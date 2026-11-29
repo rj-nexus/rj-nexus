@@ -10,16 +10,16 @@
 
 ![Status](https://img.shields.io/badge/Status-Stable-brightgreen)
 ![Release](https://img.shields.io/badge/Release-RJ%20CORE%201-10b981)
-![Version](https://img.shields.io/badge/Version-v1.12.4-blue)
+[![Version](https://img.shields.io/badge/Version-v1.12.4-blue)](https://github.com/rj-nexus/rj-nexus/releases)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Laravel](https://img.shields.io/badge/Laravel-12-red)
+[![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-![Languages](https://img.shields.io/badge/Languages-64-orange)
-![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)
+[![Languages](https://img.shields.io/badge/Languages-64-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
 
-[Website](https://rjnexus.org) &nbsp;&bull;&nbsp; [Changelog](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) &nbsp;&bull;&nbsp; [RJBuilder Changelog](https://github.com/rj-nexus/rj-nexus/blob/main/resources/views/rjbuilder/CHANGELOG.md) &nbsp;&bull;&nbsp; [Themes & Plugins](https://rj-nexus.github.io/rj-registration/) &nbsp;&bull;&nbsp; [Discussions](https://github.com/orgs/rj-nexus/discussions) &nbsp;&bull;&nbsp; [Source Code](https://github.com/rj-nexus/rj-nexus) &nbsp;&bull;&nbsp; [Documentation](https://rj-nexus.github.io/documents)
+[Website](https://rjnexus.org) &nbsp;&bull;&nbsp; [Download](https://rjnexus.org/en/download) &nbsp;&bull;&nbsp; [Documentation](https://rjnexus.org/en/docs) &nbsp;&bull;&nbsp; [Changelog](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) &nbsp;&bull;&nbsp; [RJBuilder Changelog](https://github.com/rj-nexus/rj-nexus/blob/main/resources/views/rjbuilder/CHANGELOG.md) &nbsp;&bull;&nbsp; [Themes & Plugins](https://rj-nexus.github.io/rj-registration/) &nbsp;&bull;&nbsp; [Discussions](https://github.com/orgs/rj-nexus/discussions) &nbsp;&bull;&nbsp; [Source Code](https://github.com/rj-nexus/rj-nexus)
 
 </div>
 
@@ -27,11 +27,11 @@
 
 ## About
 
-**RJ Nexus** is a modern, self-hosted content management system built on **Laravel 12**. You install it on your own hosting, keep full ownership of your data, and extend it through an isolated plugin and theme system. It ships with a visual page builder (RJBuilder) with 80+ widgets, a built-in **Marketing Post Generator**, a dual AI engine, **64 languages** with per-language URLs, a **two-layer caching system** (Response Cache + LiteSpeed LSCache), and a browser-based installer that works on any shared hosting or VPS.
+**RJ Nexus** is a modern, self-hosted content management system built on **Laravel 12.74.0**. You install it on your own hosting, keep full ownership of your data, and extend it through an isolated plugin and theme system. It ships with a visual page builder ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)) with 80+ widgets, a built-in **Marketing Post Generator**, a dual AI engine ([AI setup](https://rjnexus.org/en/docs/ai-setup)), **64 languages** with per-language URLs ([supported languages](https://rj-nexus.github.io/documents/#supported-languages)), a **two-layer caching system** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)), and a browser-based installer that works on any shared hosting or VPS.
 
 **RJ Nexus** is the organization behind it. It hosts the CMS core and the ecosystem around it.
 
-Official website: **[rjnexus.org](https://rjnexus.org)**
+Official website: **[rjnexus.org](https://rjnexus.org)** &nbsp;&bull;&nbsp; Download: **[rjnexus.org/en/download](https://rjnexus.org/en/download)** &nbsp;&bull;&nbsp; Documentation: **[rjnexus.org/en/docs](https://rjnexus.org/en/docs)**
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
@@ -49,7 +49,7 @@ This release adds **9 new languages**, bringing the total to **64**. Translation
     <td width="50%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/slugs.svg" width="44" height="44" alt=""/><br/>
       <b>Translations in Post &amp; Page Editors</b><br/>
-      The translation tabs in the post and page editors now include all newly added languages, so you can translate content into any of them directly from the editor.
+      The translation tabs in the post and page editors now include all newly added languages, so you can translate content into any of them directly from the editor. See the <a href="https://rjnexus.org/en/docs/translations">translation guide</a>.
     </td>
   </tr>
   <tr>
@@ -78,6 +78,12 @@ RJ CMS installs on any shared hosting or VPS without touching a single line of c
 4. **Demo data.** The installer imports default pages, menus and builder templates, so your site does not start empty.
 5. **Secure the site.** Delete `install.php` and the `installer/` folder when the wizard asks you to.
 
+Download the latest ZIP from [rjnexus.org/en/download](https://rjnexus.org/en/download), [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) or [SourceForge](https://sourceforge.net/projects/rj-nexus/files/release/). Full details are in the [installation guide](https://rjnexus.org/en/docs/installation) and [getting started guide](https://rjnexus.org/en/docs/getting-started).
+
+### Updates
+
+Updates are applied from the admin panel: open **Update** in the sidebar, check for updates and install the new version. To update by hand, see the [manual update guide](https://rjnexus.org/en/docs/manual-update).
+
 ### Video Guide
 
 <a href="https://www.youtube.com/watch?v=BU4UXY2D3FU">
@@ -93,12 +99,12 @@ RJ CMS installs on any shared hosting or VPS without touching a single line of c
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/builder.svg" width="44" height="44" alt=""/><br/>
       <b>RJBuilder &mdash; 80+ Widgets</b><br/>
-      Elementor-like visual page builder with <b>80+ ready-made widgets</b>, drag-and-drop, responsive controls and dynamic tags. See the <a href="https://github.com/rj-nexus/rj-nexus/blob/main/resources/views/rjbuilder/CHANGELOG.md">RJBuilder changelog</a>.
+      Elementor-like visual page builder with <b>80+ ready-made widgets</b>, drag-and-drop, responsive controls and dynamic tags. See the <a href="https://rjnexus.org/en/docs/rj-builder">RJBuilder guide</a>, the <a href="https://rjnexus.org/en/docs/widget-development">widget development guide</a> and the <a href="https://github.com/rj-nexus/rj-nexus/blob/main/resources/views/rjbuilder/CHANGELOG.md">RJBuilder changelog</a>.
     </td>
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/ai.svg" width="44" height="44" alt=""/><br/>
       <b>AI Integration</b><br/>
-      Content generation, bulk translation that preserves HTML, and automatic SEO audits.
+      Content generation, bulk translation that preserves HTML, and automatic SEO audits. See <a href="https://rjnexus.org/en/docs/ai-setup">AI setup</a> and <a href="https://rjnexus.org/en/docs/auto-seo">Auto SEO</a>.
     </td>
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/security.svg" width="44" height="44" alt=""/><br/>
@@ -120,19 +126,19 @@ RJ CMS installs on any shared hosting or VPS without touching a single line of c
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>Multilingual &amp; RTL</b><br/>
-      <b>64 languages</b> with per-language URLs and automatic right-to-left rendering for Arabic, Persian, Hebrew, Pashto, Urdu and other RTL languages.
+      <b>64 languages</b> with per-language URLs and automatic right-to-left rendering for Arabic, Persian, Hebrew, Pashto, Urdu and other RTL languages. See the <a href="https://rj-nexus.github.io/documents/#supported-languages">language list</a> and the <a href="https://rjnexus.org/en/docs/translations">translation guide</a>.
     </td>
   </tr>
   <tr>
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/performance.svg" width="44" height="44" alt=""/><br/>
       <b>Performance First</b><br/>
-      Two-layer page caching (Response Cache + LiteSpeed LSCache), WebP optimization, lazy loading and fast asset compilation via Vite.
+      Two-layer page caching (Response Cache + LiteSpeed LSCache), WebP optimization, lazy loading and fast asset compilation via Vite. See the <a href="https://rjnexus.org/en/docs/caching">caching guide</a>.
     </td>
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/modular.svg" width="44" height="44" alt=""/><br/>
       <b>Modular Architecture</b><br/>
-      Plugins and themes are fully isolated, with their own routes, views and migrations.
+      Plugins and themes are fully isolated, with their own routes, views and migrations. See the <a href="https://rjnexus.org/en/docs/plugins">plugins</a> and <a href="https://rjnexus.org/en/docs/theme-development">theme development</a> guides.
     </td>
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/themes.svg" width="44" height="44" alt=""/><br/>
@@ -187,13 +193,13 @@ RJ CMS ships with a built-in, two-layer page caching system, so your site stays 
 | Hosting requirement | Any PHP hosting | LiteSpeed / OpenLiteSpeed |
 | Best for | Universal baseline speed-up | Maximum speed on LiteSpeed hosts |
 
-Cache behavior is managed from **Admin &rarr; Settings &rarr; Cache**.
+Cache behavior is managed from **Admin &rarr; Settings &rarr; Cache**. See the [caching guide](https://rjnexus.org/en/docs/caching).
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
 ## Supported Languages
 
-64 languages are supported, including per-language URLs (for example `/en/about` and `/az/haqqimizda`). See the [full list with native names and text direction](https://rj-nexus.github.io/documents/#supported-languages).
+64 languages are supported, including per-language URLs (for example `/en/about` and `/az/haqqimizda`). See the [full list with native names and text direction](https://rj-nexus.github.io/documents/#supported-languages). Want to add a language or improve a translation? Read the [translation guide](https://rjnexus.org/en/docs/translations).
 
 <table>
   <tr>
@@ -347,6 +353,8 @@ Cache behavior is managed from **Admin &rarr; Settings &rarr; Cache**.
 
 #### Settings
 
+See the guides for [colors](https://rjnexus.org/en/docs/colors), [notifications](https://rjnexus.org/en/docs/notifications) and [AI setup](https://rjnexus.org/en/docs/ai-setup).
+
 <table>
   <tr>
     <td width="50%" align="center">
@@ -419,6 +427,8 @@ Cache behavior is managed from **Admin &rarr; Settings &rarr; Cache**.
 
 ### Error Pages
 
+See the [error pages guide](https://rjnexus.org/en/docs/error-pages) to learn how they work and how to customize them.
+
 <table>
   <tr>
     <td width="33%" align="center"><b>400 Bad Request</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/400-error.png" alt="Screenshot of the 400 Bad Request error page" width="100%"/></td>
@@ -445,7 +455,7 @@ Cache behavior is managed from **Admin &rarr; Settings &rarr; Cache**.
 
 | Layer | Technology |
 |-------|------------|
-| Backend | Laravel 12, PHP 8.2 |
+| Backend | Laravel 12.74.0, PHP 8.2 |
 | Database | MySQL |
 | Frontend | Blade, Tailwind CSS v3, Alpine.js |
 | Build tool | Vite |
@@ -457,6 +467,9 @@ Cache behavior is managed from **Admin &rarr; Settings &rarr; Cache**.
 | | Resource | Description |
 |:-:|----------|-------------|
 | <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/website.svg" width="28" alt=""/> | [rjnexus.org](https://rjnexus.org) | Official website |
+| <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/website.svg" width="28" alt=""/> | [Download](https://rjnexus.org/en/download) | Latest ZIP release (also on [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) and [SourceForge](https://sourceforge.net/projects/rj-nexus/files/release/)) |
+| <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/changelog.svg" width="28" alt=""/> | [Documentation](https://rjnexus.org/en/docs) | Guides and references on the official website |
+| <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/changelog.svg" width="28" alt=""/> | [Documentation hub](https://rj-nexus.github.io/documents/) | All documentation pages in one place, including [supported languages](https://rj-nexus.github.io/documents/#supported-languages) |
 | <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/changelog.svg" width="28" alt=""/> | [Changelog](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) | Full release history of RJ CMS |
 | <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/builder.svg" width="28" alt=""/> | [RJBuilder Changelog](https://github.com/rj-nexus/rj-nexus/blob/main/resources/views/rjbuilder/CHANGELOG.md) | Release history of the page builder |
 | <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/themes.svg" width="28" alt=""/> | [Themes & Plugins](https://github.com/rj-nexus/rj-registration) | Catalog of available themes and plugins |
@@ -468,13 +481,13 @@ Cache behavior is managed from **Admin &rarr; Settings &rarr; Cache**.
 
 ## Community & Support
 
-Have a question, a suggestion or a complaint? Join the conversation in [GitHub Discussions](https://github.com/orgs/rj-nexus/discussions).
+Have a question, a suggestion or a complaint? Join the conversation in [GitHub Discussions](https://github.com/orgs/rj-nexus/discussions). Found a bug? Open an [issue](https://github.com/rj-nexus/rj-nexus/issues). Looking for answers first? Browse the [documentation](https://rjnexus.org/en/docs).
 
 ## Contributing
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/contribute.svg" width="40" height="40" align="left" alt=""/>
 
-Bug reports, feature ideas and pull requests are welcome. Open an issue before starting work on a large change, fork the repository, create a feature branch, follow PSR-12 and open a pull request with a clear description.
+Bug reports, feature ideas and pull requests are welcome. Open an issue before starting work on a large change, fork the repository, create a feature branch, follow PSR-12 and open a pull request with a clear description. Helpful guides: [widget development](https://rjnexus.org/en/docs/widget-development), [plugins](https://rjnexus.org/en/docs/plugins), [theme development](https://rjnexus.org/en/docs/theme-development), [helper functions](https://rjnexus.org/en/docs/helper-functions) and the [translation guide](https://rjnexus.org/en/docs/translations). Browse [open issues](https://github.com/rj-nexus/rj-nexus/issues) to find something to work on.
 
 <br clear="left"/>
 
@@ -482,6 +495,6 @@ Bug reports, feature ideas and pull requests are welcome. Open an issue before s
 
 <div align="center">
 
-Created by **Ruhid Javadov** &nbsp;&bull;&nbsp; Released under the MIT License &nbsp;&bull;&nbsp; [rjnexus.org](https://rjnexus.org)
+Created by **Ruhid Javadov** &nbsp;&bull;&nbsp; Released under the MIT License &nbsp;&bull;&nbsp; [rjnexus.org](https://rjnexus.org) &nbsp;&bull;&nbsp; [Documentation](https://rjnexus.org/en/docs)
 
 </div>
