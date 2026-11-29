@@ -4,6 +4,9 @@
 
 @section('content')
 @php
+    $rjTitleMax = 120;
+    $rjSlugMax = 100;
+
     $rjFlagUrl = function (string $code) {
         static $cache = [];
         if (array_key_exists($code, $cache)) {
@@ -27,6 +30,19 @@
 
         return $cache[$code] = null;
     };
+
+    $rjTexts = [
+        'trashTitle' => __('Move to trash?'),
+        'trashText' => __('The post will be moved to trash. You can restore it later.'),
+        'trashLabel' => __('Move to Trash'),
+        'deleteTitle' => __('Delete permanently?'),
+        'deleteText' => __('This cannot be undone.'),
+        'deleteLabel' => __('Delete'),
+        'bulkTrashText' => __(':n item(s) will be moved to trash.'),
+        'bulkDeleteText' => __(':n item(s) will be permanently deleted. This cannot be undone.'),
+        'failed' => __('Failed to save.'),
+        'network' => __('Network error.'),
+    ];
 @endphp
 
 <style>
@@ -39,38 +55,7 @@
     .rj-qtab-dot { width: 6px; height: 6px; border-radius: 50%; background: #ec4899; }
 </style>
 
-<div class="space-y-6" x-data="{
-    selected: [],
-    bulkAction: '',
-    quickEditId: null,
-    quickSaving: false,
-
-    async quickSave(formEl) {
-        if (this.quickSaving) return;
-        this.quickSaving = true;
-        try {
-            const res = await fetch(formEl.action, {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: new FormData(formEl)
-            });
-            const data = await res.json();
-            if (data.success) {
-                window.location.reload();
-            } else {
-                alert(data.message || '{{ __('Failed to save.') }}');
-            }
-        } catch (e) {
-            alert('{{ __('Network error.') }}');
-        } finally {
-            this.quickSaving = false;
-        }
-    }
-}">
+<div class="space-y-6" x-data="postsList()" @keydown.escape.window="closeConfirm()" @pageshow.window="busy = false">
 
     <div class="flex items-center justify-between gap-4 flex-wrap">
         <div>
@@ -182,306 +167,307 @@
                 </a>
             </div>
         @else
-            <form method="POST" action="{{ route('admin.posts.bulk') }}" @submit.prevent="if (selected.length === 0 || !bulkAction) return; $el.submit()">
-                @csrf
+            <div x-show="selected.length > 0" x-cloak class="px-4 py-2.5 border-b border-gray-100 bg-rj-purple/5 flex items-center gap-3 flex-wrap">
+                <span class="text-xs text-gray-600"><b x-text="selected.length"></b> {{ __('selected') }}</span>
 
-                <div x-show="selected.length > 0" x-cloak class="px-4 py-2.5 border-b border-gray-100 bg-rj-purple/5 flex items-center gap-3 flex-wrap">
-                    <span class="text-xs text-gray-600"><b x-text="selected.length"></b> {{ __('selected') }}</span>
+                <select x-model="bulkAction" class="rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-xs">
+                    <option value="">{{ __('Bulk Actions') }}</option>
+                    <option value="publish">{{ __('Publish') }}</option>
+                    <option value="draft">{{ __('Move to Draft') }}</option>
+                    <option value="sticky">{{ __('Mark Sticky') }}</option>
+                    <option value="unsticky">{{ __('Unmark Sticky') }}</option>
+                    <option value="trash">{{ __('Move to Trash') }}</option>
+                    <option value="delete">{{ __('Delete Permanently') }}</option>
+                </select>
 
-                    <select x-model="bulkAction" class="rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-xs">
-                        <option value="">{{ __('Bulk Actions') }}</option>
-                        <option value="publish">{{ __('Publish') }}</option>
-                        <option value="draft">{{ __('Move to Draft') }}</option>
-                        <option value="sticky">{{ __('Mark Sticky') }}</option>
-                        <option value="unsticky">{{ __('Unmark Sticky') }}</option>
-                        <option value="trash">{{ __('Move to Trash') }}</option>
-                        <option value="delete">{{ __('Delete Permanently') }}</option>
-                    </select>
+                <button type="button" @click="askBulk()" :disabled="!bulkAction || busy"
+                        class="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-medium hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                    {{ __('Apply') }}
+                </button>
+            </div>
 
-                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-medium hover:bg-gray-800 transition">
-                        {{ __('Apply') }}
-                    </button>
-
-                    <template x-for="id in selected" :key="id">
-                        <input type="hidden" name="ids[]" :value="id">
-                    </template>
-                    <input type="hidden" name="action" :value="bulkAction">
-                </div>
-
-                <table class="w-full text-sm table-fixed" style="table-layout:fixed;width:100%;">
-                    <thead class="bg-gray-50 border-b border-gray-100">
-                        <tr>
-                            <th class="w-10 px-4 py-3">
-                                <input type="checkbox"
-                                       @change="selected = $event.target.checked ? [{{ $posts->pluck('id')->implode(',') }}] : []"
-                                       :checked="selected.length === {{ $posts->count() }} && {{ $posts->count() }} > 0"
+            <table class="w-full text-sm table-fixed" style="table-layout:fixed;width:100%;">
+                <thead class="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                        <th class="w-10 px-4 py-3">
+                            <input type="checkbox"
+                                   aria-label="{{ __('Select all') }}"
+                                   @change="selected = $event.target.checked ? @js($posts->pluck('id')->values()->all()) : []"
+                                   :checked="selected.length === {{ $posts->count() }} && {{ $posts->count() }} > 0"
+                                   class="rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
+                        </th>
+                        <th class="text-left font-medium text-gray-600 px-4 py-3" style="width:auto;">{{ __('Title') }}</th>
+                        <th class="w-40 text-left font-medium text-gray-600 px-4 py-3 hidden lg:table-cell">{{ __('Author') }}</th>
+                        <th class="w-48 text-left font-medium text-gray-600 px-4 py-3 hidden xl:table-cell">{{ __('Categories / Tags') }}</th>
+                        <th class="w-24 text-center font-medium text-gray-600 px-4 py-3 hidden md:table-cell">{{ __('Comments') }}</th>
+                        <th class="w-32 text-left font-medium text-gray-600 px-4 py-3 hidden md:table-cell">{{ __('Date') }}</th>
+                        <th class="w-52 text-right font-medium text-gray-600 px-3 py-3">{{ __('Actions') }}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @foreach ($posts as $post)
+                        <tr class="hover:bg-gray-50/50 transition" :class="quickEditId === {{ $post->id }} ? 'bg-blue-50/40' : ''">
+                            <td class="px-4 py-3">
+                                <input type="checkbox" :value="{{ $post->id }}" x-model.number="selected"
+                                       aria-label="{{ __('Select') }}"
                                        class="rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
-                            </th>
-                            <th class="text-left font-medium text-gray-600 px-4 py-3" style="width:auto;">{{ __('Title') }}</th>
-                            <th class="w-40 text-left font-medium text-gray-600 px-4 py-3 hidden lg:table-cell">{{ __('Author') }}</th>
-                            <th class="w-48 text-left font-medium text-gray-600 px-4 py-3 hidden xl:table-cell">{{ __('Categories / Tags') }}</th>
-                            <th class="w-24 text-center font-medium text-gray-600 px-4 py-3 hidden md:table-cell">{{ __('Comments') }}</th>
-                            <th class="w-32 text-left font-medium text-gray-600 px-4 py-3 hidden md:table-cell">{{ __('Date') }}</th>
-                            <th class="w-52 text-right font-medium text-gray-600 px-3 py-3">{{ __('Actions') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach ($posts as $post)
-                            <tr class="hover:bg-gray-50/50 transition" :class="quickEditId === {{ $post->id }} ? 'bg-blue-50/40' : ''">
-                                <td class="px-4 py-3">
-                                    <input type="checkbox" :value="{{ $post->id }}" x-model.number="selected"
-                                           class="rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
-                                </td>
+                            </td>
 
-                                <td class="px-4 py-3" style="max-width:0;overflow:hidden;">
-                                    <div class="flex items-start gap-3" style="min-width:0;">
-                                        @if ($post->featured_image)
-                                            <img src="{{ Str::startsWith($post->featured_image, 'http') ? $post->featured_image : asset($post->featured_image) }}"
-                                                 alt="" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-gray-200">
-                                        @else
-                                            <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-rj-purple/15 to-rj-pink/15 flex items-center justify-center flex-shrink-0">
-                                                <svg class="w-5 h-5 text-rj-purple/60" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v8a2 2 0 01-2 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 4v6h6"/></svg>
-                                            </div>
-                                        @endif
-
-                                        <div class="flex-1" style="min-width:0;overflow:hidden;">
-                                            <div class="flex items-center gap-2" style="min-width:0;">
-                                                @if ($post->is_sticky)
-                                                    <span title="{{ __('Sticky') }}" class="text-amber-500 flex-shrink-0">
-                                                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                                                    </span>
-                                                @endif
-
-                                                <a href="{{ route('admin.posts.edit', $post) }}"
-                                                   class="block flex-1 text-sm font-medium text-gray-900 hover:text-rj-purple" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
-                                                   title="{{ $post->title ?: __('(no title)') }}">
-                                                    {{ $post->title ?: __('(no title)') }}
-                                                </a>
-
-                                                @if ($post->status === 'draft')
-                                                    <span class="px-1.5 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700 flex-shrink-0">{{ __('Draft') }}</span>
-                                                @elseif ($post->status === 'scheduled')
-                                                    <span class="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 flex-shrink-0">{{ __('Scheduled') }}</span>
-                                                @elseif ($post->status === 'trash')
-                                                    <span class="px-1.5 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700 flex-shrink-0">{{ __('Trash') }}</span>
-                                                @endif
-                                            </div>
-
-                                            <div class="text-xs text-gray-500 mt-0.5" style="min-width:0;overflow:hidden;" title="/{{ $post->slug }}">
-                                                <code class="font-mono" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">/{{ $post->slug }}</code>
-                                            </div>
+                            <td class="px-4 py-3" style="max-width:0;overflow:hidden;">
+                                <div class="flex items-start gap-3" style="min-width:0;">
+                                    @if ($post->featured_image)
+                                        <img src="{{ Str::startsWith($post->featured_image, 'http') ? $post->featured_image : asset($post->featured_image) }}"
+                                             alt="" loading="lazy" class="w-12 h-12 rounded-lg object-cover flex-shrink-0 border border-gray-200">
+                                    @else
+                                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-rj-purple/15 to-rj-pink/15 flex items-center justify-center flex-shrink-0">
+                                            <svg class="w-5 h-5 text-rj-purple/60" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v8a2 2 0 01-2 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 4v6h6"/></svg>
                                         </div>
-                                    </div>
-                                </td>
+                                    @endif
 
-                                <td class="px-4 py-3 hidden lg:table-cell">
-                                    <div class="flex items-center gap-2">
-                                        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-rj-purple to-rj-pink flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-                                            {{ strtoupper(substr($post->author->name ?? '?', 0, 1)) }}
-                                        </div>
-                                        <span class="text-sm text-gray-700 truncate">{{ $post->author->name ?? '—' }}</span>
-                                    </div>
-                                </td>
-
-                                <td class="px-4 py-3 hidden xl:table-cell">
-                                    <div class="flex flex-wrap gap-1">
-                                        @foreach ($post->categories->take(2) as $cat)
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-rj-purple/10 text-rj-purple text-xs font-medium truncate max-w-[80px]">
-                                                {{ $cat->name }}
-                                            </span>
-                                        @endforeach
-
-                                        @if ($post->categories->count() > 2)
-                                            <span class="text-xs text-gray-400">+{{ $post->categories->count() - 2 }}</span>
-                                        @endif
-
-                                        @if ($post->categories->isEmpty() && $post->tags->isEmpty())
-                                            <span class="text-xs text-gray-400">—</span>
-                                        @endif
-                                    </div>
-                                </td>
-
-                                <td class="px-4 py-3 hidden md:table-cell text-center">
-                                    <span class="inline-flex items-center gap-1 text-xs text-gray-500">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                                        {{ $post->comments_count ?? 0 }}
-                                    </span>
-                                </td>
-
-                                <td class="px-4 py-3 hidden md:table-cell">
-                                    <div class="text-xs text-gray-600 whitespace-nowrap">
-                                        @if ($post->status === 'scheduled' && $post->published_at)
-                                            <div class="text-blue-600 font-medium">{{ __('Scheduled') }}</div>
-                                            <div>{{ $post->published_at->format('M d, Y H:i') }}</div>
-                                        @elseif ($post->published_at)
-                                            <div>{{ $post->published_at->format('M d, Y') }}</div>
-                                            <div class="text-gray-400">{{ $post->published_at->format('H:i') }}</div>
-                                        @else
-                                            <div>{{ $post->created_at->format('M d, Y') }}</div>
-                                            <div class="text-gray-400">{{ __('Last modified') }}</div>
-                                        @endif
-                                    </div>
-                                </td>
-
-                                <td class="px-3 py-3">
-                                    <div class="flex items-center justify-end gap-0.5">
-                                        @if ($post->status === 'trash')
-                                            <form method="POST" action="{{ route('admin.posts.restore', $post) }}" class="inline">
-                                                @csrf
-                                                <button type="submit" class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-green-50 hover:text-green-600 transition" title="{{ __('Restore') }}">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                                                </button>
-                                            </form>
-
-                                            <form method="POST" action="{{ route('admin.posts.destroy', $post) }}"
-                                                  onsubmit="return confirm('{{ __('Permanently delete this post?') }}')" class="inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition" title="{{ __('Delete Permanently') }}">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
-                                                </button>
-                                            </form>
-                                        @else
-                                            <button type="button"
-                                                    @click="quickEditId = (quickEditId === {{ $post->id }} ? null : {{ $post->id }})"
-                                                    class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-blue-50 hover:text-blue-600 transition"
-                                                    :class="quickEditId === {{ $post->id }} ? 'bg-blue-100 text-blue-600' : ''"
-                                                    title="{{ __('Quick Edit') }}">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                            </button>
-
-                                            <a href="{{ route('admin.posts.edit', $post) }}"
-                                               class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-rj-purple/10 hover:text-rj-purple transition" title="{{ __('Edit') }}">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                                            </a>
-
-                                            <a href="{{ route('admin.posts.show', $post) }}"
-                                               class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition" title="{{ __('View') }}">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.46 12C3.73 7.94 7.52 5 12 5s8.27 2.94 9.54 7c-1.27 4.06-5.06 7-9.54 7S3.73 16.06 2.46 12z"/></svg>
-                                            </a>
-
-                                            @if ($post->status === 'published' && $post->public_url)
-                                                <a href="{{ $post->public_url }}" target="_blank" rel="noopener"
-                                                   class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-emerald-50 hover:text-emerald-600 transition" title="{{ __('View Site') }}">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                                                </a>
+                                    <div class="flex-1" style="min-width:0;overflow:hidden;">
+                                        <div class="flex items-center gap-2" style="min-width:0;">
+                                            @if ($post->is_sticky)
+                                                <span title="{{ __('Sticky') }}" class="text-amber-500 flex-shrink-0">
+                                                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                                </span>
                                             @endif
 
-                                            <form method="POST" action="{{ route('admin.posts.duplicate', $post) }}" class="inline">
-                                                @csrf
-                                                <button type="submit" class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition" title="{{ __('Duplicate') }}">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-                                                </button>
-                                            </form>
+                                            <a href="{{ route('admin.posts.edit', $post) }}"
+                                               class="block flex-1 text-sm font-medium text-gray-900 hover:text-rj-purple" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+                                               title="{{ $post->title ?: __('(no title)') }}">
+                                                {{ $post->title ?: __('(no title)') }}
+                                            </a>
 
-                                            <form method="POST" action="{{ route('admin.posts.trash-action', $post) }}"
-                                                  onsubmit="return confirm('{{ __('Move this post to trash?') }}')" class="inline">
-                                                @csrf
-                                                <button type="submit" class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition" title="{{ __('Move to Trash') }}">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
-                                                </button>
-                                            </form>
-                                        @endif
+                                            @if ($post->status === 'draft')
+                                                <span class="px-1.5 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700 flex-shrink-0">{{ __('Draft') }}</span>
+                                            @elseif ($post->status === 'scheduled')
+                                                <span class="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 flex-shrink-0">{{ __('Scheduled') }}</span>
+                                            @elseif ($post->status === 'trash')
+                                                <span class="px-1.5 py-0.5 rounded text-xs font-medium bg-red-50 text-red-700 flex-shrink-0">{{ __('Trash') }}</span>
+                                            @endif
+                                        </div>
+
+                                        <div class="text-xs text-gray-500 mt-0.5" style="min-width:0;overflow:hidden;" title="/{{ $post->slug }}">
+                                            <code class="font-mono" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">/{{ $post->slug }}</code>
+                                        </div>
                                     </div>
+                                </div>
+                            </td>
+
+                            <td class="px-4 py-3 hidden lg:table-cell">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-full bg-gradient-to-br from-rj-purple to-rj-pink flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+                                        {{ strtoupper(substr($post->author->name ?? '?', 0, 1)) }}
+                                    </div>
+                                    <span class="text-sm text-gray-700 truncate">{{ $post->author->name ?? '—' }}</span>
+                                </div>
+                            </td>
+
+                            <td class="px-4 py-3 hidden xl:table-cell">
+                                <div class="flex flex-wrap gap-1">
+                                    @foreach ($post->categories->take(2) as $cat)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-rj-purple/10 text-rj-purple text-xs font-medium truncate max-w-[80px]">
+                                            {{ $cat->name }}
+                                        </span>
+                                    @endforeach
+
+                                    @if ($post->categories->count() > 2)
+                                        <span class="text-xs text-gray-400">+{{ $post->categories->count() - 2 }}</span>
+                                    @endif
+
+                                    @if ($post->categories->isEmpty() && $post->tags->isEmpty())
+                                        <span class="text-xs text-gray-400">—</span>
+                                    @endif
+                                </div>
+                            </td>
+
+                            <td class="px-4 py-3 hidden md:table-cell text-center">
+                                <span class="inline-flex items-center gap-1 text-xs text-gray-500">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                                    {{ $post->comments_count ?? 0 }}
+                                </span>
+                            </td>
+
+                            <td class="px-4 py-3 hidden md:table-cell">
+                                <div class="text-xs text-gray-600 whitespace-nowrap">
+                                    @if ($post->status === 'scheduled' && $post->published_at)
+                                        <div class="text-blue-600 font-medium">{{ __('Scheduled') }}</div>
+                                        <div>{{ $post->published_at->format('M d, Y H:i') }}</div>
+                                    @elseif ($post->published_at)
+                                        <div>{{ $post->published_at->format('M d, Y') }}</div>
+                                        <div class="text-gray-400">{{ $post->published_at->format('H:i') }}</div>
+                                    @else
+                                        <div>{{ $post->created_at->format('M d, Y') }}</div>
+                                        <div class="text-gray-400">{{ __('Last modified') }}</div>
+                                    @endif
+                                </div>
+                            </td>
+
+                            <td class="px-3 py-3">
+                                <div class="flex items-center justify-end gap-0.5">
+                                    @if ($post->status === 'trash')
+                                        <button type="button"
+                                                @click="rowSubmit(@js(route('admin.posts.restore', $post)), 'POST')"
+                                                :disabled="busy"
+                                                class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-green-50 hover:text-green-600 transition disabled:opacity-50"
+                                                title="{{ __('Restore') }}" aria-label="{{ __('Restore') }}">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                        </button>
+
+                                        <button type="button"
+                                                @click="ask({ title: T.deleteTitle, text: T.deleteText, label: T.deleteLabel, danger: true, run: () => rowSubmit(@js(route('admin.posts.destroy', $post)), 'DELETE') })"
+                                                class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition"
+                                                title="{{ __('Delete Permanently') }}" aria-label="{{ __('Delete Permanently') }}">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                                        </button>
+                                    @else
+                                        <button type="button"
+                                                @click="quickEditId = (quickEditId === {{ $post->id }} ? null : {{ $post->id }})"
+                                                class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-blue-50 hover:text-blue-600 transition"
+                                                :class="quickEditId === {{ $post->id }} ? 'bg-blue-100 text-blue-600' : ''"
+                                                title="{{ __('Quick Edit') }}" aria-label="{{ __('Quick Edit') }}">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                        </button>
+
+                                        <a href="{{ route('admin.posts.edit', $post) }}"
+                                           class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-rj-purple/10 hover:text-rj-purple transition"
+                                           title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                                        </a>
+
+                                        <a href="{{ route('admin.posts.show', $post) }}"
+                                           class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition"
+                                           title="{{ __('View') }}" aria-label="{{ __('View') }}">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.46 12C3.73 7.94 7.52 5 12 5s8.27 2.94 9.54 7c-1.27 4.06-5.06 7-9.54 7S3.73 16.06 2.46 12z"/></svg>
+                                        </a>
+
+                                        @if ($post->status === 'published' && $post->public_url)
+                                            <a href="{{ $post->public_url }}" target="_blank" rel="noopener"
+                                               class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-emerald-50 hover:text-emerald-600 transition"
+                                               title="{{ __('View Site') }}" aria-label="{{ __('View Site') }}">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                            </a>
+                                        @endif
+
+                                        <button type="button"
+                                                @click="rowSubmit(@js(route('admin.posts.duplicate', $post)), 'POST')"
+                                                :disabled="busy"
+                                                class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition disabled:opacity-50"
+                                                title="{{ __('Duplicate') }}" aria-label="{{ __('Duplicate') }}">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                        </button>
+
+                                        <button type="button"
+                                                @click="ask({ title: T.trashTitle, text: T.trashText, label: T.trashLabel, danger: true, run: () => rowSubmit(@js(route('admin.posts.trash-action', $post)), 'POST') })"
+                                                class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition"
+                                                title="{{ __('Move to Trash') }}" aria-label="{{ __('Move to Trash') }}">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                                        </button>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+
+                        @if ($post->status !== 'trash')
+                            <tr x-show="quickEditId === {{ $post->id }}" x-cloak>
+                                <td colspan="7" class="px-4 py-5 bg-gradient-to-b from-blue-50/60 to-white border-b border-blue-100">
+                                    <form method="POST" action="{{ route('admin.posts.quick-edit', $post) }}"
+                                          x-data="{ lang: @js($baseLocale) }"
+                                          @submit.prevent="quickSave($el)">
+                                        @csrf
+
+                                        <div class="flex items-center gap-2 mb-4">
+                                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                            <h4 class="text-sm font-bold text-gray-900">{{ __('Quick Edit') }}</h4>
+                                            <span class="text-xs text-gray-500 truncate min-w-0">— {{ $post->title ?: __('(no title)') }}</span>
+                                        </div>
+
+                                        <div class="flex flex-wrap gap-2 mb-4">
+                                            @foreach ($locales as $locale)
+                                                @php $flag = $rjFlagUrl($locale); @endphp
+                                                <button type="button"
+                                                        @click="lang = @js($locale)"
+                                                        :class="lang === @js($locale) ? 'is-on' : ''"
+                                                        class="rj-qtab"
+                                                        title="{{ rj_lang_name($locale) }}">
+                                                    @if ($flag)
+                                                        <img src="{{ $flag }}" alt="" class="rj-qflag" loading="lazy" draggable="false">
+                                                    @else
+                                                        <span class="rj-qflag rj-qflag-ph" aria-hidden="true">{{ substr($locale, 0, 2) }}</span>
+                                                    @endif
+                                                    <span>{{ strtoupper($locale) }}</span>
+                                                    @if ($locale === $baseLocale)
+                                                        <span class="rj-qtab-dot"></span>
+                                                    @endif
+                                                </button>
+                                            @endforeach
+                                        </div>
+
+                                        <div class="mb-4">
+                                            @foreach ($locales as $locale)
+                                                @php
+                                                    $t = $post->translations->firstWhere('locale', $locale);
+                                                    $isBase = $locale === $baseLocale;
+                                                @endphp
+                                                <div x-show="lang === @js($locale)" @if (! $isBase) x-cloak @endif
+                                                     class="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-3xl">
+                                                    <div class="min-w-0">
+                                                        <label class="block text-[11px] font-medium text-gray-500 mb-1">{{ __('Title') }}</label>
+                                                        <input type="text"
+                                                               name="{{ $isBase ? 'title' : "translations[{$locale}][title]" }}"
+                                                               value="{{ $isBase ? $post->title : ($t?->title) }}"
+                                                               maxlength="{{ $rjTitleMax }}"
+                                                               placeholder="{{ __('Title') }}"
+                                                               class="w-full text-sm rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple">
+                                                    </div>
+
+                                                    <div class="min-w-0">
+                                                        <label class="block text-[11px] font-medium text-gray-500 mb-1">{{ __('Slug') }}</label>
+                                                        <input type="text"
+                                                               name="{{ $isBase ? 'slug' : "translations[{$locale}][slug]" }}"
+                                                               value="{{ $isBase ? $post->slug : ($t?->slug) }}"
+                                                               maxlength="{{ $rjSlugMax }}"
+                                                               spellcheck="false"
+                                                               placeholder="{{ __('Slug') }}"
+                                                               @blur="$el.value = slugify($el.value, {{ $rjSlugMax }})"
+                                                               class="w-full text-sm font-mono rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple">
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+
+                                        <div class="flex items-center justify-between gap-3 flex-wrap">
+                                            <div class="flex items-center gap-2">
+                                                <label class="text-xs font-medium text-gray-700">{{ __('Status') }}:</label>
+                                                <select name="status" class="text-sm rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple">
+                                                    <option value="draft" {{ $post->status === 'draft' ? 'selected' : '' }}>{{ __('Draft') }}</option>
+                                                    <option value="published" {{ $post->status === 'published' ? 'selected' : '' }}>{{ __('Published') }}</option>
+                                                    <option value="scheduled" {{ $post->status === 'scheduled' ? 'selected' : '' }}>{{ __('Scheduled') }}</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="flex items-center gap-2">
+                                                <button type="button"
+                                                        @click="quickEditId = null"
+                                                        class="px-4 py-1.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 transition">
+                                                    {{ __('Cancel') }}
+                                                </button>
+                                                <button type="submit"
+                                                        :disabled="quickSaving"
+                                                        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-gradient-to-r from-rj-purple to-rj-pink text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-60">
+                                                    <svg x-show="!quickSaving" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                                    <svg x-show="quickSaving" x-cloak class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"/></svg>
+                                                    <span x-text="quickSaving ? @js(__('Saving...')) : @js(__('Update'))"></span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </form>
                                 </td>
                             </tr>
-
-                            @if ($post->status !== 'trash')
-                                <tr x-show="quickEditId === {{ $post->id }}" x-cloak>
-                                    <td colspan="7" class="px-4 py-5 bg-gradient-to-b from-blue-50/60 to-white border-b border-blue-100">
-                                        <form method="POST" action="{{ route('admin.posts.quick-edit', $post) }}"
-                                              x-data="{ lang: '{{ $baseLocale }}' }"
-                                              @submit.prevent="quickSave($el)">
-                                            @csrf
-
-                                            <div class="flex items-center gap-2 mb-4">
-                                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                                <h4 class="text-sm font-bold text-gray-900">{{ __('Quick Edit') }}</h4>
-                                                <span class="text-xs text-gray-500 truncate min-w-0">— {{ $post->title ?: __('(no title)') }}</span>
-                                            </div>
-
-                                            <div class="flex flex-wrap gap-2 mb-4">
-                                                @foreach ($locales as $locale)
-                                                    @php $flag = $rjFlagUrl($locale); @endphp
-                                                    <button type="button"
-                                                            @click="lang = '{{ $locale }}'"
-                                                            :class="lang === '{{ $locale }}' ? 'is-on' : ''"
-                                                            class="rj-qtab">
-                                                        @if ($flag)
-                                                            <img src="{{ $flag }}" alt="{{ strtoupper($locale) }}" class="rj-qflag" loading="lazy" draggable="false">
-                                                        @else
-                                                            <span class="rj-qflag rj-qflag-ph">{{ substr($locale, 0, 2) }}</span>
-                                                        @endif
-                                                        <span>{{ strtoupper($locale) }}</span>
-                                                        @if ($locale === $baseLocale)
-                                                            <span class="rj-qtab-dot"></span>
-                                                        @endif
-                                                    </button>
-                                                @endforeach
-                                            </div>
-
-                                            <div class="mb-4">
-                                                @foreach ($locales as $locale)
-                                                    @php
-                                                        $t = $post->translations->firstWhere('locale', $locale);
-                                                        $isBase = $locale === $baseLocale;
-                                                    @endphp
-                                                    <div x-show="lang === '{{ $locale }}'" @if (! $isBase) x-cloak @endif
-                                                         class="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-3xl">
-                                                        <div class="min-w-0">
-                                                            <label class="block text-[11px] font-medium text-gray-500 mb-1">{{ __('Title') }}</label>
-                                                            <input type="text"
-                                                                   name="{{ $isBase ? 'title' : "translations[{$locale}][title]" }}"
-                                                                   value="{{ $isBase ? $post->title : ($t?->title) }}"
-                                                                   placeholder="{{ __('Title') }}"
-                                                                   class="w-full text-sm rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple">
-                                                        </div>
-
-                                                        <div class="min-w-0">
-                                                            <label class="block text-[11px] font-medium text-gray-500 mb-1">{{ __('Slug') }}</label>
-                                                            <input type="text"
-                                                                   name="{{ $isBase ? 'slug' : "translations[{$locale}][slug]" }}"
-                                                                   value="{{ $isBase ? $post->slug : ($t?->slug) }}"
-                                                                   placeholder="{{ __('Slug') }}"
-                                                                   class="w-full text-sm font-mono rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple">
-                                                        </div>
-                                                    </div>
-                                                @endforeach
-                                            </div>
-
-                                            <div class="flex items-center justify-between gap-3 flex-wrap">
-                                                <div class="flex items-center gap-2">
-                                                    <label class="text-xs font-medium text-gray-700">{{ __('Status') }}:</label>
-                                                    <select name="status" class="text-sm rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple">
-                                                        <option value="draft" {{ $post->status === 'draft' ? 'selected' : '' }}>{{ __('Draft') }}</option>
-                                                        <option value="published" {{ $post->status === 'published' ? 'selected' : '' }}>{{ __('Published') }}</option>
-                                                        <option value="scheduled" {{ $post->status === 'scheduled' ? 'selected' : '' }}>{{ __('Scheduled') }}</option>
-                                                    </select>
-                                                </div>
-
-                                                <div class="flex items-center gap-2">
-                                                    <button type="button"
-                                                            @click="quickEditId = null"
-                                                            class="px-4 py-1.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 transition">
-                                                        {{ __('Cancel') }}
-                                                    </button>
-                                                    <button type="submit"
-                                                            :disabled="quickSaving"
-                                                            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-gradient-to-r from-rj-purple to-rj-pink text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-60">
-                                                        <svg x-show="!quickSaving" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                                        <svg x-show="quickSaving" x-cloak class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"/></svg>
-                                                        <span x-text="quickSaving ? '{{ __('Saving...') }}' : '{{ __('Update') }}'"></span>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endif
-                        @endforeach
-                    </tbody>
-                </table>
-            </form>
+                        @endif
+                    @endforeach
+                </tbody>
+            </table>
 
             @if ($posts->hasPages())
                 <div class="px-4 py-3 border-t border-gray-100">
@@ -492,5 +478,182 @@
 
     </div>
 
+    <form x-ref="actForm" method="POST" action="" class="hidden">
+        @csrf
+        <input type="hidden" name="_method" x-ref="actMethod" value="POST">
+    </form>
+
+    <form x-ref="bulkForm" method="POST" action="{{ route('admin.posts.bulk') }}" class="hidden">
+        @csrf
+        <template x-for="id in selected" :key="id">
+            <input type="hidden" name="ids[]" :value="id">
+        </template>
+        <input type="hidden" name="action" :value="bulkAction">
+    </form>
+
+    <div x-show="confirmBox.open" x-cloak
+         class="fixed inset-0 flex items-center justify-center p-4"
+         style="z-index: 9999;"
+         role="alertdialog" aria-modal="true" aria-labelledby="rj-confirm-title" aria-describedby="rj-confirm-text">
+
+        <div class="absolute inset-0 bg-gray-900/50 backdrop-blur-sm"
+             x-show="confirmBox.open"
+             x-transition.opacity
+             @click="closeConfirm()"></div>
+
+        <div class="relative w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6 text-center"
+             x-show="confirmBox.open"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95">
+
+            <div class="mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-4"
+                 :class="confirmBox.danger ? 'bg-red-50 text-red-600' : 'bg-rj-purple/10 text-rj-purple'">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+            </div>
+
+            <h3 id="rj-confirm-title" class="text-base font-semibold text-gray-900" x-text="confirmBox.title"></h3>
+            <p id="rj-confirm-text" class="mt-1.5 text-sm text-gray-500" x-text="confirmBox.text"></p>
+
+            <div class="mt-6 flex items-center justify-center gap-3">
+                <button type="button" x-ref="confirmCancel" @click="closeConfirm()"
+                        class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 transition">
+                    {{ __('Cancel') }}
+                </button>
+                <button type="button" @click="runConfirm()"
+                        class="px-4 py-2 rounded-lg text-white text-sm font-medium transition"
+                        :class="confirmBox.danger ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-900 hover:bg-gray-800'"
+                        x-text="confirmBox.label"></button>
+            </div>
+        </div>
+    </div>
+
 </div>
+
+<script>
+function postsList() {
+    const T = @js($rjTexts);
+
+    return {
+        T: T,
+        selected: [],
+        bulkAction: '',
+        quickEditId: null,
+        quickSaving: false,
+        busy: false,
+        confirmBox: { open: false, title: '', text: '', label: '', danger: true, run: null },
+
+        ask(options) {
+            this.confirmBox = Object.assign({ open: true, danger: true, run: null }, options);
+            this.$nextTick(() => {
+                if (this.$refs.confirmCancel) this.$refs.confirmCancel.focus();
+            });
+        },
+
+        closeConfirm() {
+            this.confirmBox.open = false;
+        },
+
+        runConfirm() {
+            const run = this.confirmBox.run;
+            this.confirmBox.open = false;
+            if (typeof run === 'function') run();
+        },
+
+        rowSubmit(url, method) {
+            if (this.busy) return;
+            this.busy = true;
+            this.$refs.actForm.action = url;
+            this.$refs.actMethod.value = method;
+            this.$refs.actForm.submit();
+        },
+
+        askBulk() {
+            if (!this.selected.length || !this.bulkAction || this.busy) return;
+
+            const n = this.selected.length;
+
+            if (this.bulkAction === 'delete') {
+                this.ask({
+                    title: T.deleteTitle,
+                    text: T.bulkDeleteText.replace(':n', n),
+                    label: T.deleteLabel,
+                    danger: true,
+                    run: () => this.submitBulk()
+                });
+                return;
+            }
+
+            if (this.bulkAction === 'trash') {
+                this.ask({
+                    title: T.trashTitle,
+                    text: T.bulkTrashText.replace(':n', n),
+                    label: T.trashLabel,
+                    danger: true,
+                    run: () => this.submitBulk()
+                });
+                return;
+            }
+
+            this.submitBulk();
+        },
+
+        submitBulk() {
+            if (this.busy) return;
+            this.busy = true;
+            this.$refs.bulkForm.submit();
+        },
+
+        slugify(value, max) {
+            return String(value || '')
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+                .replace(/[^\p{L}\p{N}\-_]+/gu, '')
+                .replace(/-+/g, '-')
+                .replace(/^-|-$/g, '')
+                .slice(0, max)
+                .replace(/-$/, '');
+        },
+
+        async quickSave(formEl) {
+            if (this.quickSaving) return;
+            this.quickSaving = true;
+
+            try {
+                const res = await fetch(formEl.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: new FormData(formEl)
+                });
+
+                if (res.status === 422) {
+                    const err = await res.json();
+                    alert(Object.values(err.errors || {}).flat().join('\n') || T.failed);
+                    return;
+                }
+
+                const data = await res.json();
+
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert(data.message || T.failed);
+                }
+            } catch (e) {
+                alert(T.network);
+            } finally {
+                this.quickSaving = false;
+            }
+        }
+    };
+}
+</script>
 @endsection
