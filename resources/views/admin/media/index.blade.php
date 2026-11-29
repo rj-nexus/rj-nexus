@@ -11,7 +11,7 @@
             <p class="text-sm text-gray-500 mt-1">
                 {{ __('Total') }}: <strong>{{ number_format($stats['total']) }}</strong> ·
                 {{ __('Images') }}: <strong>{{ number_format($stats['images']) }}</strong> ·
-                {{ __('Size') }}: <strong>{{ \App\Models\Media::query()->first()?->humanSize() ? '' : '' }}{{ number_format($stats['size'] / 1048576, 2) }} MB</strong>
+                {{ __('Size') }}: <strong>{{ number_format($stats['size'] / 1048576, 2) }} MB</strong>
             </p>
         </div>
 
@@ -74,7 +74,7 @@
                 <span class="text-sm text-gray-700">
                     <strong x-text="selected.length"></strong> {{ __('item(s) selected') }}
                 </span>
-                <button type="submit" onclick="return confirm('{{ __('Delete selected items?') }}')"
+                <button type="button" @click="confirmBulkDelete()"
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-medium hover:bg-red-700 transition">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
                     {{ __('Delete Selected') }}
@@ -132,7 +132,7 @@
                                     <svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                 </a>
                                 <button type="button"
-                                        onclick="if(confirm('{{ __('Delete this file?') }}')) document.getElementById('del-{{ $item->id }}').submit()"
+                                        @click.stop="confirmDelete({{ $item->id }}, @js($item->original_name))"
                                         class="w-8 h-8 rounded-full bg-white flex items-center justify-center hover:bg-red-50 transition"
                                         title="{{ __('Delete') }}">
                                     <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
@@ -159,12 +159,57 @@
         </form>
     @endforeach
 
+    <div x-show="confirm.show" x-cloak x-transition.opacity.duration.150ms
+         class="fixed inset-0 z-[70] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4"
+         @keydown.escape.window="confirm.show = false">
+        <div x-show="confirm.show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+             @click.outside="confirm.show = false">
+            <div class="p-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-2.98l-6.93-12a2 2 0 00-3.48 0l-6.93 12A2 2 0 005.07 19z"/></svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-lg font-bold text-gray-900" x-text="confirm.title"></h3>
+                        <p class="mt-2 text-sm text-gray-600 leading-relaxed" x-text="confirm.message"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t border-gray-100">
+                <button type="button" @click="confirm.show = false"
+                        class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                    {{ __('Cancel') }}
+                </button>
+                <button type="button" @click="confirm.onConfirm && confirm.onConfirm()"
+                        class="px-4 py-2 rounded-lg bg-red-600 text-sm font-medium text-white hover:bg-red-700 transition">
+                    <span x-text="confirm.confirmLabel"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
 function mediaLibrary() {
     return {
         selected: [],
+
+        confirm: {
+            show: false,
+            title: '',
+            message: '',
+            confirmLabel: '{{ __('Delete') }}',
+            onConfirm: null,
+        },
+
         toggle(id) {
             const index = this.selected.indexOf(id);
             if (index === -1) {
@@ -172,7 +217,35 @@ function mediaLibrary() {
             } else {
                 this.selected.splice(index, 1);
             }
-        }
+        },
+
+        confirmDelete(id, name) {
+            this.confirm = {
+                show: true,
+                title: '{{ __('Delete this file?') }}',
+                message: '{{ __('Are you sure you want to delete') }} "' + name + '"? {{ __('This action cannot be undone.') }}',
+                confirmLabel: '{{ __('Delete') }}',
+                onConfirm: () => {
+                    this.confirm.show = false;
+                    document.getElementById('del-' + id).submit();
+                },
+            };
+        },
+
+        confirmBulkDelete() {
+            if (this.selected.length === 0) return;
+
+            this.confirm = {
+                show: true,
+                title: '{{ __('Delete selected items?') }}',
+                message: '{{ __('Are you sure you want to delete') }} ' + this.selected.length + ' {{ __('item(s)? This action cannot be undone.') }}',
+                confirmLabel: '{{ __('Delete Selected') }}',
+                onConfirm: () => {
+                    this.confirm.show = false;
+                    document.getElementById('bulkForm').submit();
+                },
+            };
+        },
     }
 }
 </script>
