@@ -5,7 +5,6 @@
 @section('content')
 <div class="h-[calc(100vh-8rem)] flex gap-4" x-data="logViewer(@js($files))" x-init="init()">
 
-    {{-- SIDEBAR: FILE LIST --}}
     <div class="w-72 bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col flex-shrink-0 overflow-hidden">
         <div class="px-4 py-3 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
             <h3 class="text-sm font-bold text-gray-900">{{ __('Log Files') }}</h3>
@@ -13,12 +12,12 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
             </button>
         </div>
-        
+
         <div class="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1">
             <template x-if="files.length === 0">
                 <div class="p-4 text-center text-xs text-gray-400">{{ __('No log files found.') }}</div>
             </template>
-            
+
             <template x-for="file in files" :key="file.name">
                 <button @click="loadLogs(file.name)"
                         class="w-full text-left px-3 py-2.5 rounded-lg transition flex flex-col gap-1"
@@ -33,10 +32,8 @@
         </div>
     </div>
 
-    {{-- MAIN CONTENT: LOG VIEWER --}}
     <div class="flex-1 bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col min-w-0 overflow-hidden">
-        
-        {{-- TOOLBAR --}}
+
         <div class="px-4 py-3 border-b border-gray-100 bg-gray-50/50 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3 flex-1 min-w-[200px]">
                 <div class="relative flex-1 max-w-sm">
@@ -44,7 +41,7 @@
                     <input type="search" x-model.debounce.150ms="search" placeholder="{{ __('Search logs...') }}"
                            class="w-full h-9 pl-9 pr-3 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
-                
+
                 <select x-model="levelFilter" class="h-9 rounded-lg border-gray-300 text-sm focus:ring-indigo-500">
                     <option value="">{{ __('All Levels') }}</option>
                     <option value="EMERGENCY">EMERGENCY</option>
@@ -70,7 +67,7 @@
                     <svg :class="loading ? 'animate-spin' : ''" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     {{ __('Refresh') }}
                 </button>
-                
+
                 <a :href="'/admin/tools/logs/download/' + activeFile" x-show="activeFile" class="h-9 px-3 rounded-lg bg-white border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 transition flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                     {{ __('Download') }}
@@ -83,11 +80,10 @@
             </div>
         </div>
 
-        {{-- STATS BAR --}}
         <div class="px-4 py-2 border-b border-gray-100 flex items-center gap-4 text-xs font-medium bg-white">
             <span class="text-gray-500">{{ __('Loaded') }}: <span class="text-gray-900" x-text="entries.length"></span></span>
             <span class="text-gray-500">{{ __('Filtered') }}: <span class="text-indigo-600" x-text="filteredEntries.length"></span></span>
-            
+
             <div class="flex items-center gap-1 ml-auto">
                 <template x-if="counts.ERROR > 0">
                     <span class="px-2 py-0.5 rounded bg-red-100 text-red-700" x-text="counts.ERROR + ' ERR'"></span>
@@ -101,9 +97,8 @@
             </div>
         </div>
 
-        {{-- LOG ENTRIES --}}
         <div class="flex-1 overflow-y-auto bg-gray-50/50 p-4 space-y-2 custom-scrollbar relative">
-            
+
             <div x-show="loading" class="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
                 <div class="flex flex-col items-center gap-2">
                     <svg class="w-8 h-8 text-indigo-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"/></svg>
@@ -121,8 +116,7 @@
             <template x-for="(entry, index) in filteredEntries" :key="index">
                 <div class="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden group">
                     <div class="px-4 py-3 flex items-start gap-3">
-                        
-                        {{-- Level Badge --}}
+
                         <span class="flex-shrink-0 mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border"
                               :class="{
                                  'bg-red-50 text-red-700 border-red-200': entry.level === 'EMERGENCY' || entry.level === 'ALERT' || entry.level === 'CRITICAL' || entry.level === 'ERROR',
@@ -132,16 +126,14 @@
                               }"
                               x-text="entry.level"></span>
 
-                        {{-- Content --}}
                         <div class="flex-1 min-w-0">
                             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-1">
                                 <span class="text-xs font-semibold text-gray-500 font-mono" x-text="entry.timestamp"></span>
                                 <span class="text-[10px] text-gray-400" x-text="entry.environment"></span>
                             </div>
-                            
+
                             <p class="text-sm text-gray-900 break-words font-mono leading-relaxed" x-text="entry.message"></p>
 
-                            {{-- Context --}}
                             <template x-if="entry.context">
                                 <div class="mt-2 rounded bg-gray-900 p-3 overflow-x-auto relative group/ctx">
                                     <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">{{ __('Context') }}</div>
@@ -153,7 +145,6 @@
                             </template>
                         </div>
 
-                        {{-- Expand Stack Trace Button --}}
                         <button x-show="entry.stack" @click="expanded[index] = !expanded[index]"
                                 class="flex-shrink-0 text-gray-400 hover:text-indigo-600 transition"
                                 :title="expanded[index] ? '{{ __('Hide Stack Trace') }}' : '{{ __('Show Stack Trace') }}'">
@@ -161,7 +152,6 @@
                         </button>
                     </div>
 
-                    {{-- Stack Trace --}}
                     <div x-show="expanded[index]" x-collapse x-cloak class="border-t border-gray-100 bg-gray-50 p-4 overflow-x-auto">
                         <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">{{ __('Stack Trace') }}</div>
                         <pre class="text-xs text-gray-700 font-mono leading-relaxed whitespace-pre" x-text="entry.stack"></pre>
@@ -171,10 +161,60 @@
         </div>
     </div>
 
-    {{-- TOAST --}}
-    <div x-show="toast.show" x-cloak x-transition aria-live="polite"
-         class="fixed bottom-6 right-6 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-bold z-[60]"
-         :class="toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'" x-text="toast.message"></div>
+    <div x-show="confirm.show" x-cloak x-transition.opacity.duration.150ms
+         class="fixed inset-0 z-[70] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4"
+         @keydown.escape.window="confirm.show = false">
+        <div x-show="confirm.show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+             @click.outside="confirm.show = false">
+            <div class="p-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-2.98l-6.93-12a2 2 0 00-3.48 0l-6.93 12A2 2 0 005.07 19z"/></svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-lg font-bold text-gray-900" x-text="confirm.title"></h3>
+                        <p class="mt-2 text-sm text-gray-600 leading-relaxed" x-text="confirm.message"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t border-gray-100">
+                <button type="button" @click="confirm.show = false"
+                        class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                    {{ __('Cancel') }}
+                </button>
+                <button type="button" @click="confirm.onConfirm && confirm.onConfirm(); confirm.show = false"
+                        :disabled="confirm.loading"
+                        class="px-4 py-2 rounded-lg bg-red-600 text-sm font-medium text-white hover:bg-red-700 transition disabled:opacity-60 flex items-center gap-2">
+                    <svg x-show="confirm.loading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".3"/><path fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"/></svg>
+                    <span x-text="confirm.confirmLabel"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div x-show="toast.show" x-cloak
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+         x-transition:leave-end="opacity-0 translate-y-4 scale-95"
+         aria-live="polite"
+         class="fixed bottom-6 right-6 z-[80] max-w-sm">
+        <div class="flex items-start gap-3 px-4 py-3 rounded-xl shadow-lg text-white text-sm font-medium"
+             :class="toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'">
+            <svg x-show="toast.type === 'success'" class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <svg x-show="toast.type === 'error'" class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            <span x-text="toast.message"></span>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -186,10 +226,19 @@ function logViewer(initialFiles) {
         counts: {},
         limit: 500,
         loading: false,
-        
+
         search: '',
         levelFilter: '',
         expanded: {},
+
+        confirm: {
+            show: false,
+            title: '',
+            message: '',
+            confirmLabel: '{{ __('Confirm') }}',
+            loading: false,
+            onConfirm: null,
+        },
 
         toast: { show: false, message: '', type: 'success' },
         _toastTimer: null,
@@ -212,8 +261,6 @@ function logViewer(initialFiles) {
         async loadFiles() {
             try {
                 const res = await fetch(window.location.href, { headers: { 'Accept': 'application/json' } });
-                // Since index is a view, we just refresh the page for simplicity, 
-                // or we could add an API endpoint. For now, window reload is easiest if files change.
                 window.location.reload();
             } catch (e) {}
         },
@@ -237,7 +284,7 @@ function logViewer(initialFiles) {
                 });
 
                 const data = await res.json();
-                
+
                 if (data.success) {
                     this.entries = data.entries;
                     this.counts = data.counts;
@@ -251,9 +298,22 @@ function logViewer(initialFiles) {
             }
         },
 
-        async clearLog() {
+        clearLog() {
             if (!this.activeFile) return;
-            if (!confirm('{{ __('Are you sure you want to clear this log file? This action cannot be undone.') }}')) return;
+
+            this.confirm = {
+                show: true,
+                title: '{{ __('Clear log file?') }}',
+                message: '{{ __('This will permanently delete all entries in') }} ' + this.activeFile + '. {{ __('This action cannot be undone.') }}',
+                confirmLabel: '{{ __('Clear Log') }}',
+                loading: false,
+                onConfirm: () => this.performClear(),
+            };
+        },
+
+        async performClear() {
+            if (!this.activeFile) return;
+            this.confirm.loading = true;
 
             try {
                 const res = await fetch('{{ route('admin.tools.logs.clear') }}', {
@@ -267,7 +327,7 @@ function logViewer(initialFiles) {
                 });
 
                 const data = await res.json();
-                
+
                 if (data.success) {
                     this.showToast(data.message || '{{ __('Log cleared.') }}', 'success');
                     this.entries = [];
@@ -277,6 +337,8 @@ function logViewer(initialFiles) {
                 }
             } catch (e) {
                 this.showToast('{{ __('Network error.') }}', 'error');
+            } finally {
+                this.confirm.loading = false;
             }
         },
 
