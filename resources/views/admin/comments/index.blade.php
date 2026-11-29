@@ -5,7 +5,7 @@
 @section('content')
 @php $commentsEnabled = (bool) rj_get_option('comments_enabled', true); @endphp
 
-<div class="space-y-6" x-data="{ selected: [], bulkAction: '' }">
+<div class="space-y-6" x-data="commentsPage()">
 
     <form id="bulk-form" method="POST" action="{{ route('admin.comments.bulk') }}">
         @csrf
@@ -127,7 +127,7 @@
                         <option value="delete">{{ __('Delete Permanently') }}</option>
                     </select>
 
-                    <button type="submit" form="bulk-form" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-medium hover:bg-gray-800 transition">
+                    <button type="button" @click="applyBulk()" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-medium hover:bg-gray-800 transition">
                         {{ __('Apply') }}
                     </button>
                 </div>
@@ -269,14 +269,11 @@
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.46 12C3.73 7.94 7.52 5 12 5s8.27 2.94 9.54 7c-1.27 4.06-5.06 7-9.54 7S3.73 16.06 2.46 12z"/></svg>
                                         </a>
 
-                                        <form method="POST" action="{{ route('admin.comments.destroy', $comment) }}"
-                                              onsubmit="return confirm('{{ __('Permanently delete this comment?') }}')" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition" title="{{ __('Delete') }}">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l-1 13a2 2 0 01-2 2H9a2 2 0 01-2-2L6 7zM9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M10 11v7M14 11v7"/></svg>
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                                @click="confirmDelete({{ $comment->id }}, @js($comment->author_name ?: __('Anonymous')))"
+                                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition" title="{{ __('Delete') }}">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12l-1 13a2 2 0 01-2 2H9a2 2 0 01-2-2L6 7zM9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M10 11v7M14 11v7"/></svg>
+                                        </button>
 
                                     </div>
                                 </td>
@@ -294,6 +291,13 @@
         @endif
 
     </div>
+
+    @foreach ($comments as $comment)
+        <form method="POST" action="{{ route('admin.comments.destroy', $comment) }}" id="del-{{ $comment->id }}" class="hidden">
+            @csrf
+            @method('DELETE')
+        </form>
+    @endforeach
 
     <div x-data="{
             aiOpen: false,
@@ -382,5 +386,97 @@
         </div>
     </div>
 
+    <div x-show="confirm.show" x-cloak x-transition.opacity.duration.150ms
+         class="fixed inset-0 z-[70] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4"
+         @keydown.escape.window="confirm.show = false">
+        <div x-show="confirm.show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+             @click.outside="confirm.show = false">
+            <div class="p-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-2.98l-6.93-12a2 2 0 00-3.48 0l-6.93 12A2 2 0 005.07 19z"/></svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-lg font-bold text-gray-900" x-text="confirm.title"></h3>
+                        <p class="mt-2 text-sm text-gray-600 leading-relaxed" x-text="confirm.message"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t border-gray-100">
+                <button type="button" @click="confirm.show = false"
+                        class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                    {{ __('Cancel') }}
+                </button>
+                <button type="button" @click="confirm.onConfirm && confirm.onConfirm()"
+                        class="px-4 py-2 rounded-lg bg-red-600 text-sm font-medium text-white hover:bg-red-700 transition">
+                    <span x-text="confirm.confirmLabel"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
 </div>
+
+<script>
+function commentsPage() {
+    return {
+        selected: [],
+        bulkAction: '',
+
+        confirm: {
+            show: false,
+            title: '',
+            message: '',
+            confirmLabel: '{{ __('Delete') }}',
+            onConfirm: null,
+        },
+
+        applyBulk() {
+            if (!this.bulkAction) {
+                return;
+            }
+
+            if (this.selected.length === 0) {
+                return;
+            }
+
+            if (this.bulkAction === 'delete') {
+                this.confirm = {
+                    show: true,
+                    title: '{{ __('Permanently delete selected comments?') }}',
+                    message: '{{ __('Are you sure you want to permanently delete') }} ' + this.selected.length + ' {{ __('comment(s)? This action cannot be undone.') }}',
+                    confirmLabel: '{{ __('Delete Permanently') }}',
+                    onConfirm: () => {
+                        this.confirm.show = false;
+                        document.getElementById('bulk-form').submit();
+                    },
+                };
+                return;
+            }
+
+            document.getElementById('bulk-form').submit();
+        },
+
+        confirmDelete(id, authorName) {
+            this.confirm = {
+                show: true,
+                title: '{{ __('Permanently delete comment?') }}',
+                message: '{{ __('Are you sure you want to permanently delete the comment by') }} "' + authorName + '"? {{ __('This action cannot be undone.') }}',
+                confirmLabel: '{{ __('Delete') }}',
+                onConfirm: () => {
+                    this.confirm.show = false;
+                    document.getElementById('del-' + id).submit();
+                },
+            };
+        },
+    }
+}
+</script>
 @endsection
