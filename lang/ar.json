@@ -5147,6 +5147,25 @@
   "in": "في",
   "to enable IP-based features.": "لتمكين الميزات القائمة على بروتوكول الإنترنت.",
   "to prevent self-lockout. Configure": "لمنع الإغلاق الذاتي. قم بضبط الإعدادات",
-  "— Select a page —": "— اختر صفحة —"
-
+  "— Select a page —": "— اختر صفحة —",
+    "Account Status": "حالة الحساب",
+    "Add New User": "إضافة مستخدم جديد",
+    "Add a new user to your system and assign their role.": "أضف مستخدمًا جديدًا إلى نظامك وحدد دوره.",
+    "Add rich text, images, and headings.": "أضف نصوصًا منسقة وصورًا وعناوين.",
+    "Administrator": "مدير النظام",
+    "Are you sure you want to delete this user?": "هل أنت متأكد أنك تريد حذف هذا المستخدم؟",
+    "Back to Users": "العودة إلى المستخدمين",
+    "Get started by adding your first user.": "ابدأ بإضافة أول مستخدم لك.",
+    "Joined Date": "تاريخ الانضمام",
+    "Lowercase letters, numbers and hyphens.": "أحرف صغيرة وأرقام وواصلات.",
+    "Manage your system users, roles, and permissions.": "إدارة مستخدمي النظام والأدوار والصلاحيات.",
+    "No users found": "لم يتم العثور على مستخدمين",
+    "Short and clear titles work best.": "العناوين القصيرة والواضحة تعمل بشكل أفضل.",
+    "Standard User": "مستخدم قياسي",
+    "Text Editor": "محرر النصوص",
+    "This language has errors.": "تحتوي هذه اللغة على أخطاء.",
+    "Translated": "مترجم",
+    "Update User": "تحديث المستخدم",
+    "Update user details, change their role, or reset their password.": "تحديث بيانات المستخدم أو تغيير دوره أو إعادة تعيين كلمة المرور الخاصة به."
 }
+

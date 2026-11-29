@@ -5147,6 +5147,24 @@
   "min before sunset": "সূর্যাস্তের মিনিট আগে",
   "tall": "লম্বা",
   "wide": "প্রশস্ত",
-  "{age} is replaced with the minimum age.": "{age} সর্বনিম্ন বয়স দিয়ে প্রতিস্থাপিত হয়।"
-
+  "{age} is replaced with the minimum age.": "{age} সর্বনিম্ন বয়স দিয়ে প্রতিস্থাপিত হয়।",
+    "Account Status": "অ্যাকাউন্টের অবস্থা",
+    "Add New User": "নতুন ব্যবহারকারী যোগ করুন",
+    "Add a new user to your system and assign their role.": "আপনার সিস্টেমে একজন নতুন ব্যবহারকারী যোগ করুন এবং তার ভূমিকা নির্ধারণ করুন।",
+    "Add rich text, images, and headings.": "রিচ টেক্সট, ছবি এবং শিরোনাম যোগ করুন।",
+    "Administrator": "অ্যাডমিনিস্ট্রেটর",
+    "Are you sure you want to delete this user?": "আপনি কি নিশ্চিত যে আপনি এই ব্যবহারকারীকে মুছে ফেলতে চান?",
+    "Back to Users": "ব্যবহারকারীদের তালিকায় ফিরে যান",
+    "Get started by adding your first user.": "আপনার প্রথম ব্যবহারকারী যোগ করার মাধ্যমে শুরু করুন।",
+    "Joined Date": "যোগদানের তারিখ",
+    "Lowercase letters, numbers and hyphens.": "ছোট হাতের অক্ষর, সংখ্যা এবং হাইফেন।",
+    "Manage your system users, roles, and permissions.": "আপনার সিস্টেমের ব্যবহারকারী, ভূমিকা এবং অনুমতি পরিচালনা করুন।",
+    "No users found": "কোনো ব্যবহারকারী পাওয়া যায়নি",
+    "Short and clear titles work best.": "সংক্ষিপ্ত এবং স্পষ্ট শিরোনাম সবচেয়ে ভালো কাজ করে।",
+    "Standard User": "সাধারণ ব্যবহারকারী",
+    "Text Editor": "টেক্সট এডিটর",
+    "This language has errors.": "এই ভাষায় ত্রুটি রয়েছে।",
+    "Translated": "অনূদিত",
+    "Update User": "ব্যবহারকারী আপডেট করুন",
+    "Update user details, change their role, or reset their password.": "ব্যবহারকারীর বিবরণ আপডেট করুন, তার ভূমিকা পরিবর্তন করুন বা পাসওয়ার্ড রিসেট করুন।"
 }
