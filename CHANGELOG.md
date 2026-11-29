@@ -1,9 +1,17 @@
 # Changelog
 
-## [v1.12.2] - 2026-11-27
+All notable changes to RJ Nexus will be documented in this file.
 
-### 🐛 Fixed
+## [v1.12.3] - 2026-11-29
 
-- **RJ Builder — Text Widget & Live Preview:** fixed issues with the Text Widget where changes made in the sidebar did not appear on the canvas in real time, and the toolbar scrolled out of view when working lower in the panel. See `resources/views/rjbuilder/CHANGELOG.md` for the full details.
+### 🔒 Security
 
-- Release details: https://github.com/rj-nexus/rj-nexus/releases
+- **Dependency security updates:** Updated Symfony components (`symfony/http-kernel`, `symfony/routing`, `symfony/mailer`) to patched versions. The updates address security advisories CVE-2026-133743, CVE-2026-133746, CVE-2026-133751, CVE-2026-133754, and CVE-2026-133755.
+
+### ⚡ Improved
+
+- **Laravel framework:** Updated Laravel from `12.69.3` to `12.74.0`. This is a maintenance update within Laravel 12 and contains no breaking changes.
+
+### Upgrade
+
+Replace the updated files (including `vendor/` and `composer.lock`) and clear the cache with `php artisan optimize:clear`. Your settings and data remain unchanged.
