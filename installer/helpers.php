@@ -31,6 +31,7 @@ function rj_languages(): array
         'ko' => '한국어',
         'ku' => 'Kurdî',
         'ky' => 'Кыргызча',
+        'mg' => 'Malagasy',
         'mi' => 'Te Reo Māori',
         'mr' => 'मराठी',
         'my' => 'မြန်မာ',
