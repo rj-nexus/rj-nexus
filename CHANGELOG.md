@@ -4,14 +4,12 @@ All notable changes to RJ Nexus will be documented in this file.
 
 ## [v1.12.3] - 2026-11-29
 
-### 🔒 Security
+### 🚀 Added
 
-- **Dependency security updates:** Updated Symfony components (`symfony/http-kernel`, `symfony/routing`, `symfony/mailer`) to patched versions. The updates address security advisories CVE-2026-133743, CVE-2026-133746, CVE-2026-133751, CVE-2026-133754, and CVE-2026-133755.
+- **9 new languages:** Added Catalan (`ca`), Basque (`eu`), Welsh (`cy`), Yoruba (`yo`), Samoan (`sm`), Burmese (`my`), Punjabi (`pa`), Pashto (`ps`), and Malagasy (`mg`) to both the installer and the core system. See the [full language list](https://rj-nexus.github.io/documents/#supported-languages).
+- **Translations extended to post and page editors:** The post and page translation tabs now include all newly added languages, so content can be translated into any of them directly from the editor.
+- **Custom delete confirmation modal:** Replaced the browser's native `confirm()` dialog with a styled in-app modal across the admin panel — comments, media library, system logs, RJBuilder templates, and newsletter subscribers. The modal supports `Escape`, click-outside, and a `Cancel` button to dismiss, and clearly shows the item name (or count) before deletion.
 
-### ⚡ Improved
+### 🐛 Fixed
 
-- **Laravel framework:** Updated Laravel from `12.69.3` to `12.74.0`. This is a maintenance update within Laravel 12 and contains no breaking changes.
-
-### Upgrade
-
-Replace the updated files (including `vendor/` and `composer.lock`) and clear the cache with `php artisan optimize:clear`. Your settings and data remain unchanged.
+- **Tag and category archives in the frontend:** Visiting `/blog?term=...&taxonomy=tag` or `/blog?term=...&taxonomy=category` returned a 404 because the archive controller was querying the generic `Term` model instead of the dedicated `Category` and `Tag` models. The filter now correctly resolves slugs, and archive pages display the matching posts.
