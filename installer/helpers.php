@@ -3,16 +3,19 @@ if (!defined('RJ_INSTALLER')) { http_response_code(403); exit; }
 
 function rj_languages(): array
 {
-return [
+    return [
         'en' => 'English',
         'az' => 'Azərbaycan',
         'am' => 'አማርኛ',
         'ar' => 'العربية',
         'bn' => 'বাংলা',
+        'ca' => 'Català',
         'cs' => 'Čeština',
+        'cy' => 'Cymraeg',
         'de' => 'Deutsch',
         'el' => 'Ελληνικά',
         'es' => 'Español',
+        'eu' => 'Euskara',
         'fa' => 'فارسی',
         'fr' => 'Français',
         'ha' => 'Hausa',
@@ -30,6 +33,7 @@ return [
         'ky' => 'Кыргызча',
         'mi' => 'Te Reo Māori',
         'mr' => 'मराठी',
+        'my' => 'မြန်မာ',
         'nl' => 'Nederlands',
         'pl' => 'Polski',
         'pt' => 'Português',
@@ -37,6 +41,7 @@ return [
         'qu' => 'Runa Simi',
         'ro' => 'Română',
         'ru' => 'Русский',
+        'sm' => 'Gagana Sāmoa',
         'sw' => 'Kiswahili',
         'te' => 'తెలుగు',
         'tl' => 'Tagalog',
@@ -45,6 +50,7 @@ return [
         'ur' => 'اردو',
         'uz' => 'Oʻzbekcha',
         'vi' => 'Tiếng Việt',
+        'yo' => 'Yorùbá',
         'zh' => '中文',
         'he' => 'עברית',
         'th' => 'ไทย',
