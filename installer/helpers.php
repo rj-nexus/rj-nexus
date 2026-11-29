@@ -35,7 +35,9 @@ function rj_languages(): array
         'mr' => 'मराठी',
         'my' => 'မြန်မာ',
         'nl' => 'Nederlands',
+        'pa' => 'ਪੰਜਾਬੀ',
         'pl' => 'Polski',
+        'ps' => 'پښتو',
         'pt' => 'Português',
         'pt_BR' => 'Português (Brasil)',
         'qu' => 'Runa Simi',
@@ -59,7 +61,7 @@ function rj_languages(): array
 
 function rj_rtl_languages(): array
 {
-    return ['ar', 'fa', 'ur', 'ku'];
+    return ['ar', 'fa', 'ur', 'ku', 'ps'];
 }
 
 function rj_is_rtl(?string $lang = null): bool
