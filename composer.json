@@ -1,9 +1,10 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "rj-nexus/rj-nexus",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "RJ Nexus is a modern, self-hosted Laravel CMS with a visual page builder (RJBuilder), 55+ languages, a free AI engine, and a browser-based installer.",
+    "keywords": ["rj-nexus", "cms", "laravel", "php", "page-builder", "multilingual", "self-hosted", "open-source"],
+    "homepage": "https://rjnexus.org",
     "license": "MIT",
     "require": {
         "php": "^8.2",

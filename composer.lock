@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "c2b9f5f0649eb9a854e5c4fa6b616ed5",
+    "content-hash": "d419abb2f364bb5adab08ce2fe660e2a",
     "packages": [
         {
             "name": "6tail/lunar-php",
