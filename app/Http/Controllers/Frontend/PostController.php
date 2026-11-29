@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Post;
-use App\Models\Term;
+use App\Models\Tag;
 use App\Services\ThemeManager;
 use App\Services\ThemeResolver;
 use Illuminate\Http\Request;
@@ -91,23 +92,28 @@ class PostController extends Controller
 
         if ($term = $request->input('term')) {
             $taxonomy = $request->input('taxonomy', 'category');
+            $termModel = null;
 
-            $termModel = Term::where('taxonomy', $taxonomy)
-                ->where('slug', $term)
-                ->first();
+            if ($taxonomy === 'category') {
+                $termModel = Category::where('slug', $term)->first();
+
+                if ($termModel) {
+                    $query->whereHas('categories', fn($q) => $q->where('rj_categories.id', $termModel->id));
+                }
+            } elseif ($taxonomy === 'tag') {
+                $termModel = Tag::where('slug', $term)->first();
+
+                if ($termModel) {
+                    $query->whereHas('tags', fn($q) => $q->where('rj_tags.id', $termModel->id));
+                }
+            }
 
             if (!$termModel) {
                 abort(404);
             }
 
-            if ($taxonomy === 'category') {
-                $query->whereHas('categories', fn($q) => $q->where('rj_categories.id', $termModel->id));
-            } else {
-                $query->whereHas('tags', fn($q) => $q->where('rj_tags.id', $termModel->id));
-            }
-
             $archiveTitle = $termModel->name;
-            $archiveDescription = (string) $termModel->description;
+            $archiveDescription = (string) ($termModel->description ?? '');
         }
 
         if ($search = $request->input('s')) {
