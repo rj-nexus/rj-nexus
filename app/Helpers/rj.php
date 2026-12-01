@@ -521,9 +521,9 @@ if (!function_exists('rj_social_regions')) {
      * Regions used to group social login providers.
      *
      * - `flag` : legacy emoji, kept only as a text fallback / backward compatibility.
-     * - `cc`   : ISO 3166-1 alpha-2 country code used to load an SVG flag (null = globe icon).
+     * - `cc`   : ISO 3166-1 alpha-2 country code of the embedded SVG flag (null = SVG globe).
      *
-     * To render the SVG icon use rj_social_region_icon($key).
+     * To render the icon use {!! rj_social_region_icon($key) !!}.
      */
     function rj_social_regions(): array
     {
@@ -539,45 +539,96 @@ if (!function_exists('rj_social_regions')) {
 }
 
 if (!function_exists('rj_globe_svg')) {
+    /**
+     * Colored "Earth" icon (replacement for the 🌍 emoji), inline SVG, no external requests.
+     */
     function rj_globe_svg(int $size = 20): string
     {
         $size = max(8, $size);
 
         return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '"'
-            . ' fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
-            . ' class="rj-region-icon" aria-hidden="true">'
-            . '<circle cx="12" cy="12" r="9"/>'
-            . '<path d="M3 12h18"/>'
-            . '<path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>'
+            . ' class="rj-region-icon" role="img" aria-label="Global" style="display:inline-block;vertical-align:middle">'
+            . '<circle cx="12" cy="12" r="10" fill="#2f80ed"/>'
+            . '<path fill="#43a047" d="M4.2 7.5c1-.9 2.4-.9 3.2-.2.4 1-.6 1.6-.9 2.5-.6.9-.2 2-.9 2.9-.8.6-1.9-.1-2.2-1.1-.3-1.5-.4-3.3.8-4.1z"/>'
+            . '<path fill="#43a047" d="M11 4.5c1.2-.5 2.6-.3 3.4.5-.4.8-1.3 1-1.9 1.4-.9.4-1.2 1.4-2.2 1.3-.9-.6-.8-2.5.7-3.2z"/>'
+            . '<path fill="#43a047" d="M10.5 9c1.3-.4 3 .2 3.8 1.3.9 1.3.5 2.7.9 4-.4 1.7-1.8 3.4-3.3 4-.9-.6-1.1-2-1.3-3.1-.2-1.4-1.6-2.1-1.8-3.5-.2-1.2.4-2.3 1-2.7z"/>'
+            . '<path fill="#43a047" d="M16.5 7c1.2-.3 2.5.3 3 1.3-.3 1-1.4 1.3-2.3 1.1-1-.4-1.6-1.8-.7-2.4z"/>'
+            . '<circle cx="12" cy="12" r="10" fill="none" stroke="#1565c0" stroke-width="0.8"/>'
             . '</svg>';
     }
 }
 
-if (!function_exists('rj_country_flag_url')) {
+if (!function_exists('rj_flag_svg_inner')) {
     /**
-     * SVG flag URL for a country code. Uses a local file in public/images/flags/{cc}.svg
-     * when it exists, otherwise falls back to flagcdn.com.
+     * Hand-drawn SVG flags (viewBox 0 0 640 480), embedded so no internet access is needed.
+     * Supported: ru, cn, kr, jp, ir.
      */
-    function rj_country_flag_url(string $cc): ?string
+    function rj_flag_svg_inner(string $cc): ?string
     {
-        $cc = strtolower(preg_replace('/[^a-z-]/i', '', $cc));
+        $star = 'M0 -1L.2245 -.309L.951 -.309L.363 .118L.588 .809L0 .382L-.588 .809L-.363 .118L-.951 -.309L-.2245 -.309Z';
 
-        if ($cc === '') {
-            return null;
+        $solid = '<rect x="-40" y="-6" width="80" height="12"/>';
+        $broken = '<rect x="-40" y="-6" width="34" height="12"/><rect x="6" y="-6" width="34" height="12"/>';
+        $trigram = function (string $top, string $mid, string $bot) {
+            return '<g transform="translate(0 -22)">' . $top . '</g><g>' . $mid . '</g><g transform="translate(0 22)">' . $bot . '</g>';
+        };
+
+        switch (strtolower($cc)) {
+            case 'ru':
+                return '<rect width="640" height="160" fill="#fff"/>'
+                    . '<rect y="160" width="640" height="160" fill="#0039a6"/>'
+                    . '<rect y="320" width="640" height="160" fill="#d52b1e"/>';
+
+            case 'jp':
+                return '<rect width="640" height="480" fill="#fff"/>'
+                    . '<circle cx="320" cy="240" r="144" fill="#bc002d"/>';
+
+            case 'cn':
+                return '<rect width="640" height="480" fill="#de2910"/>'
+                    . '<g transform="translate(0 26.67) scale(21.333)" fill="#ffde00">'
+                    . '<path transform="translate(5 5) scale(3)" d="' . $star . '"/>'
+                    . '<path transform="translate(10 2) rotate(-121) scale(1)" d="' . $star . '"/>'
+                    . '<path transform="translate(12 4) rotate(-98) scale(1)" d="' . $star . '"/>'
+                    . '<path transform="translate(12 7) rotate(-74) scale(1)" d="' . $star . '"/>'
+                    . '<path transform="translate(10 9) rotate(-51) scale(1)" d="' . $star . '"/>'
+                    . '</g>';
+
+            case 'kr':
+                return '<rect width="640" height="480" fill="#fff"/>'
+                    . '<g transform="rotate(-33.69 320 240)">'
+                    . '<path d="M200 240a120 120 0 0 1 240 0z" fill="#cd2e3a"/>'
+                    . '<path d="M200 240a120 120 0 0 0 240 0z" fill="#0047a0"/>'
+                    . '<circle cx="260" cy="240" r="60" fill="#cd2e3a"/>'
+                    . '<circle cx="380" cy="240" r="60" fill="#0047a0"/>'
+                    . '</g>'
+                    . '<g fill="#000">'
+                    . '<g transform="translate(168 126) rotate(-53.13)">' . $trigram($solid, $solid, $solid) . '</g>'
+                    . '<g transform="translate(472 126) rotate(53.13)">' . $trigram($broken, $solid, $broken) . '</g>'
+                    . '<g transform="translate(168 354) rotate(-126.87)">' . $trigram($solid, $broken, $solid) . '</g>'
+                    . '<g transform="translate(472 354) rotate(-53.13)">' . $trigram($broken, $broken, $broken) . '</g>'
+                    . '</g>';
+
+            case 'ir':
+                return '<rect width="640" height="480" fill="#fff"/>'
+                    . '<rect width="640" height="160" fill="#239f40"/>'
+                    . '<rect y="320" width="640" height="160" fill="#da0000"/>'
+                    . '<g fill="none" stroke="#da0000" stroke-width="12" stroke-linecap="round">'
+                    . '<path d="M288 278a34 34 0 0 1 0-76"/>'
+                    . '<path d="M352 278a34 34 0 0 0 0-76"/>'
+                    . '<path d="M320 196v88"/>'
+                    . '<path d="M302 226q18-24 36 0"/>'
+                    . '</g>';
         }
 
-        if (file_exists(public_path("images/flags/{$cc}.svg"))) {
-            return asset("images/flags/{$cc}.svg");
-        }
-
-        return "https://flagcdn.com/{$cc}.svg";
+        return null;
     }
 }
 
 if (!function_exists('rj_social_region_icon')) {
     /**
      * Returns ready-to-print HTML (use with {!! !!}) for a social region icon:
-     * an inline SVG globe for "global", an SVG flag <img> for country regions.
+     * a colored inline SVG globe for "global", an inline SVG flag for country regions.
+     * Everything is embedded, nothing is loaded from the internet.
      */
     function rj_social_region_icon(string $region, int $size = 20): string
     {
@@ -588,22 +639,20 @@ if (!function_exists('rj_social_region_icon')) {
         }
 
         $cc = $regions[$region]['cc'] ?? null;
+        $inner = $cc ? rj_flag_svg_inner($cc) : null;
 
-        if (!$cc) {
+        if (!$inner) {
             return rj_globe_svg($size);
         }
 
-        $url = rj_country_flag_url($cc);
-
-        if (!$url) {
-            return rj_globe_svg($size);
-        }
-
+        $size = max(8, $size);
         $height = (int) round($size * 0.75);
 
-        return '<img src="' . e($url) . '" alt="' . e($regions[$region]['label']) . '"'
-            . ' width="' . $size . '" height="' . $height . '" loading="lazy"'
-            . ' class="rj-region-icon" style="display:inline-block;object-fit:cover;border-radius:2px;vertical-align:middle">';
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="' . $size . '" height="' . $height . '"'
+            . ' class="rj-region-icon" role="img" aria-label="' . e($regions[$region]['label']) . '"'
+            . ' style="display:inline-block;vertical-align:middle;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)">'
+            . $inner
+            . '</svg>';
     }
 }
 
