@@ -1,6 +1,6 @@
-# RJ CMS — Developer Guide
+# RJ Nexus — Developer Guide
 
-Conventions and best practices for theme and plugin developers. Read this guide before building anything that touches the RJ CMS core.
+Conventions and best practices for theme and plugin developers. Read this guide before building anything that touches the RJ Nexus core.
 
 ## Table of Contents
 
