@@ -369,12 +369,19 @@ class SettingsController extends Controller
             'mail_username' => ['nullable', 'string', 'max:255'],
             'mail_password' => ['nullable', 'string', 'max:255'],
             'mail_encryption' => ['nullable', 'in:tls,ssl,null'],
-            'mail_from_address' => ['required', 'email'],
-            'mail_from_name' => ['required', 'string', 'max:255'],
+            
+            // DÜZƏLİŞ: required yerinə nullable edirik
+            'mail_from_address' => ['nullable', 'email'],
+            'mail_from_name' => ['nullable', 'string', 'max:255'],
         ]);
 
         if ($data['mail_encryption'] === 'null') {
             $data['mail_encryption'] = null;
+        }
+
+        // YENİ: Əgər şifrə sahəsi boş buraxılıbsa, onu yeniləmə (mövcud şifrə qalsın)
+        if (empty($data['mail_password'])) {
+            unset($data['mail_password']);
         }
 
         foreach ($data as $name => $value) {
