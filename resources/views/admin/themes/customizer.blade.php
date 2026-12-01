@@ -221,6 +221,42 @@
             </div>
         </div>
 
+        <div x-show="confirmModal.show" x-cloak x-transition.opacity.duration.150ms
+             class="fixed inset-0 z-[70] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4"
+             @keydown.escape.window="confirmModal.show = false">
+            <div x-show="confirmModal.show"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-95"
+                 class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+                 @click.outside="confirmModal.show = false">
+                <div class="p-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-2.98l-6.93-12a2 2 0 00-3.48 0l-6.93 12A2 2 0 005.07 19z"/></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-lg font-bold text-gray-900" x-text="confirmModal.title"></h3>
+                            <p class="mt-2 text-sm text-gray-600 leading-relaxed" x-text="confirmModal.message"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t border-gray-100">
+                    <button type="button" @click="confirmModal.show = false"
+                            class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                        {{ __('Cancel') }}
+                    </button>
+                    <button type="button" @click="confirmModal.onConfirm && confirmModal.onConfirm()"
+                            class="px-4 py-2 rounded-lg bg-red-600 text-sm font-medium text-white hover:bg-red-700 transition">
+                        <span x-text="confirmModal.confirmLabel"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <div x-show="toast.show" x-cloak
              x-transition
              class="fixed bottom-6 right-6 px-5 py-3 rounded-xl shadow-2xl text-white text-sm font-medium z-50"
@@ -237,6 +273,20 @@
             importing: false,
             toast: { show: false, message: '', type: 'success' },
 
+            confirmModal: {
+                show: false,
+                title: '',
+                message: '',
+                confirmLabel: '{{ __('Confirm') }}',
+                onConfirm: null,
+            },
+
+            sectionLabels: {
+                @foreach ($sections as $sk => $s)
+                    @js($sk): @js($s['label']),
+                @endforeach
+            },
+
             csrf() {
                 return document.querySelector('meta[name="csrf-token"]').content;
             },
@@ -246,11 +296,29 @@
                 setTimeout(() => { this.toast.show = false; }, 3500);
             },
 
-            async importDemo() {
-                if (!confirm(@js(__('Import demo content? This will overwrite pages with matching slugs and may set a new front page.')))) {
-                    return;
-                }
+            askConfirm(opts) {
+                this.confirmModal = {
+                    show: true,
+                    title: opts.title,
+                    message: opts.message,
+                    confirmLabel: opts.confirmLabel || '{{ __('Confirm') }}',
+                    onConfirm: () => {
+                        this.confirmModal.show = false;
+                        if (opts.onConfirm) opts.onConfirm();
+                    },
+                };
+            },
 
+            importDemo() {
+                this.askConfirm({
+                    title: @js(__('Import Demo Content?')),
+                    message: @js(__('This will overwrite pages with matching slugs and may set a new front page. Existing content with the same slugs will be replaced.')) + ' ' + @js(__('Continue?')),
+                    confirmLabel: @js(__('Import Demo')),
+                    onConfirm: () => this.performImportDemo(),
+                });
+            },
+
+            async performImportDemo() {
                 this.importing = true;
 
                 try {
@@ -310,11 +378,18 @@
                 }
             },
 
-            async resetSection(sectionKey) {
-                if (!confirm(@js(__('Reset this section to default values?')))) {
-                    return;
-                }
+            resetSection(sectionKey) {
+                const label = this.sectionLabels[sectionKey] || sectionKey;
 
+                this.askConfirm({
+                    title: @js(__('Reset this section?')),
+                    message: @js(__('Are you sure you want to reset')) + ' "' + label + '" ' + @js(__('to default values? All customizations in this section will be lost.')) ,
+                    confirmLabel: @js(__('Reset Section')),
+                    onConfirm: () => this.performResetSection(sectionKey),
+                });
+            },
+
+            async performResetSection(sectionKey) {
                 this.saving[sectionKey] = true;
 
                 try {
@@ -344,11 +419,16 @@
                 }
             },
 
-            async resetAll() {
-                if (!confirm(@js(__('Reset ALL customizations for this theme? This cannot be undone.')))) {
-                    return;
-                }
+            resetAll() {
+                this.askConfirm({
+                    title: @js(__('Restore Defaults?')),
+                    message: @js(__('Are you sure you want to reset ALL customizations for')) + ' "' + @js($theme->name) + '"? ' + @js(__('Every section will be reset to its default values. This action cannot be undone.')),
+                    confirmLabel: @js(__('Restore Defaults')),
+                    onConfirm: () => this.performResetAll(),
+                });
+            },
 
+            async performResetAll() {
                 this.saving['__all'] = true;
 
                 try {
