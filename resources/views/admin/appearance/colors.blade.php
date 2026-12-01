@@ -134,6 +134,45 @@
         </div>
     </div>
 
+    <div x-show="confirm.show" x-cloak x-transition.opacity.duration.150ms
+         class="fixed inset-0 z-[70] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4"
+         @keydown.escape.window="confirm.show = false">
+        <div x-show="confirm.show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+             @click.outside="confirm.show = false">
+            <div class="p-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
+                         :class="confirm.danger ? 'bg-red-50' : 'bg-amber-50'">
+                        <svg x-show="confirm.danger" class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-2.98l-6.93-12a2 2 0 00-3.48 0l-6.93 12A2 2 0 005.07 19z"/></svg>
+                        <svg x-show="!confirm.danger" class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-lg font-bold text-gray-900" x-text="confirm.title"></h3>
+                        <p class="mt-2 text-sm text-gray-600 leading-relaxed" x-text="confirm.message"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t border-gray-100">
+                <button type="button" @click="confirm.show = false"
+                        class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                    {{ __('Cancel') }}
+                </button>
+                <button type="button" @click="runConfirm()"
+                        class="px-4 py-2 rounded-lg text-sm font-medium text-white transition"
+                        :class="confirm.danger ? 'bg-red-600 hover:bg-red-700' : 'bg-amber-600 hover:bg-amber-700'">
+                    <span x-text="confirm.confirmLabel"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div x-show="toast.show" x-cloak x-transition
          class="fixed bottom-6 right-6 px-5 py-3 rounded-xl shadow-2xl text-white text-sm font-medium z-50"
          :style="'background:' + (toast.type === 'error' ? '#dc2626' : '#059669')"
@@ -152,6 +191,15 @@ function colorPalette(initial, defaults) {
         dragIndex: null,
         toast: { show: false, message: '', type: 'success' },
 
+        confirm: {
+            show: false,
+            title: '',
+            message: '',
+            confirmLabel: '{{ __('Confirm') }}',
+            danger: false,
+            onConfirm: null,
+        },
+
         markDirty() {
             this.isDirty = JSON.stringify(this.colors) !== this.originalSnapshot;
         },
@@ -159,6 +207,25 @@ function colorPalette(initial, defaults) {
         showToast(message, type) {
             this.toast = { show: true, message, type: type || 'success' };
             setTimeout(() => { this.toast.show = false; }, 3500);
+        },
+
+        askConfirm(opts) {
+            this.confirm = {
+                show: true,
+                title: opts.title,
+                message: opts.message,
+                confirmLabel: opts.confirmLabel || '{{ __('Confirm') }}',
+                danger: opts.danger !== undefined ? opts.danger : true,
+                onConfirm: opts.onConfirm || null,
+            };
+        },
+
+        runConfirm() {
+            const cb = this.confirm.onConfirm;
+            this.confirm.show = false;
+            if (typeof cb === 'function') {
+                cb();
+            }
         },
 
         addColor() {
@@ -175,9 +242,19 @@ function colorPalette(initial, defaults) {
         },
 
         removeColor(i) {
-            if (!confirm('{{ __('Delete this color?') }}')) return;
-            this.colors.splice(i, 1);
-            this.markDirty();
+            const c = this.colors[i];
+            const name = c?.name || c?.id || '{{ __('this color') }}';
+
+            this.askConfirm({
+                title: '{{ __('Delete this color?') }}',
+                message: '{{ __('Are you sure you want to delete') }} "' + name + '"? {{ __('Any theme or widget that references this color token will lose it.') }}',
+                confirmLabel: '{{ __('Delete Color') }}',
+                danger: true,
+                onConfirm: () => {
+                    this.colors.splice(i, 1);
+                    this.markDirty();
+                },
+            });
         },
 
         dragStart(i, e) {
@@ -248,8 +325,17 @@ function colorPalette(initial, defaults) {
             }
         },
 
-        async resetAll() {
-            if (!confirm('{{ __('Reset palette to default colors? This cannot be undone.') }}')) return;
+        resetAll() {
+            this.askConfirm({
+                title: '{{ __('Restore default colors?') }}',
+                message: '{{ __('This will replace your current palette with the default color set. Any unsaved changes will be lost. This action cannot be undone.') }}',
+                confirmLabel: '{{ __('Restore Defaults') }}',
+                danger: true,
+                onConfirm: () => this.performResetAll(),
+            });
+        },
+
+        async performResetAll() {
             this.saving = true;
 
             try {
@@ -282,11 +368,21 @@ function colorPalette(initial, defaults) {
             const file = e.target.files?.[0];
             if (!file) return;
 
-            if (this.isDirty && !confirm('{{ __('Unsaved changes will be lost. Continue?') }}')) {
-                e.target.value = '';
+            if (this.isDirty) {
+                this.askConfirm({
+                    title: '{{ __('Discard unsaved changes?') }}',
+                    message: '{{ __('You have unsaved changes in the palette. Importing a file will replace them. Continue?') }}',
+                    confirmLabel: '{{ __('Discard & Import') }}',
+                    danger: false,
+                    onConfirm: () => this.performImport(file, e.target),
+                });
                 return;
             }
 
+            this.performImport(file, e.target);
+        },
+
+        async performImport(file, inputEl) {
             const fd = new FormData();
             fd.append('file', file);
             fd.append('_token', document.querySelector('meta[name="csrf-token"]').content);
@@ -314,7 +410,7 @@ function colorPalette(initial, defaults) {
                 this.showToast('{{ __('Network error.') }}', 'error');
             } finally {
                 this.saving = false;
-                e.target.value = '';
+                if (inputEl) inputEl.value = '';
             }
         },
     };
