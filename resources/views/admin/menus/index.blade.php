@@ -3,7 +3,7 @@
 @section('title', __('Menus'))
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-6" x-data="menusPage()">
 
     <div>
         <h2 class="text-base font-semibold text-gray-900">{{ __('Menus') }}</h2>
@@ -161,17 +161,12 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                     </a>
 
-                                    <form method="POST" action="{{ route('admin.menus.destroy', $menu) }}"
-                                          onsubmit="return confirm('{{ __('Delete this menu? All items will be removed.') }}')"
-                                          class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit"
-                                                class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition"
-                                                title="{{ __('Delete') }}">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
-                                        </button>
-                                    </form>
+                                    <button type="button"
+                                            @click="confirmDelete({{ $menu->id }}, @js($menu->name), {{ $menu->items_count }})"
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition"
+                                            title="{{ __('Delete') }}">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -181,5 +176,83 @@
         @endif
     </div>
 
+    @foreach ($menus as $menu)
+        <form method="POST" action="{{ route('admin.menus.destroy', $menu) }}" id="del-{{ $menu->id }}" class="hidden">
+            @csrf
+            @method('DELETE')
+        </form>
+    @endforeach
+
+    <div x-show="confirm.show" x-cloak x-transition.opacity.duration.150ms
+         class="fixed inset-0 z-[70] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4"
+         @keydown.escape.window="confirm.show = false">
+        <div x-show="confirm.show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+             @click.outside="confirm.show = false">
+            <div class="p-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-2.98l-6.93-12a2 2 0 00-3.48 0l-6.93 12A2 2 0 005.07 19z"/></svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-lg font-bold text-gray-900" x-text="confirm.title"></h3>
+                        <p class="mt-2 text-sm text-gray-600 leading-relaxed" x-text="confirm.message"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t border-gray-100">
+                <button type="button" @click="confirm.show = false"
+                        class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                    {{ __('Cancel') }}
+                </button>
+                <button type="button" @click="confirm.onConfirm && confirm.onConfirm()"
+                        class="px-4 py-2 rounded-lg bg-red-600 text-sm font-medium text-white hover:bg-red-700 transition">
+                    <span x-text="confirm.confirmLabel"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
 </div>
+
+<script>
+function menusPage() {
+    return {
+        confirm: {
+            show: false,
+            title: '',
+            message: '',
+            confirmLabel: '{{ __('Delete') }}',
+            onConfirm: null,
+        },
+
+        confirmDelete(id, name, itemsCount) {
+            let msg = '{{ __('Are you sure you want to delete') }} "' + name + '"?';
+
+            if (itemsCount > 0) {
+                msg += ' ' + itemsCount + ' {{ __('item(s) inside this menu will be removed too.') }}';
+            }
+
+            msg += ' {{ __('This action cannot be undone.') }}';
+
+            this.confirm = {
+                show: true,
+                title: '{{ __('Delete this menu?') }}',
+                message: msg,
+                confirmLabel: '{{ __('Delete Menu') }}',
+                onConfirm: () => {
+                    this.confirm.show = false;
+                    document.getElementById('del-' + id).submit();
+                },
+            };
+        },
+    }
+}
+</script>
 @endsection
