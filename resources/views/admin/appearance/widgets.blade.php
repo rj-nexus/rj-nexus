@@ -184,23 +184,88 @@
         @endforeach
     @endif
 
-    <div x-data="widgetToasts()" @widget-toast.window="show($event.detail.message, $event.detail.type)">
+    <div x-data="pageFeedback()"
+         @widget-toast.window="showToast($event.detail.message, $event.detail.type)"
+         @widget-confirm.window="askConfirm($event.detail)">
+
         <div x-show="toast.show" x-cloak x-transition
              class="fixed bottom-6 right-6 px-5 py-3 rounded-xl shadow-2xl text-white text-sm font-medium z-50"
              :style="'background:' + (toast.type === 'error' ? '#dc2626' : '#059669')"
              x-text="toast.message"></div>
+
+        <div x-show="confirm.show" x-cloak x-transition.opacity.duration.150ms
+             class="fixed inset-0 z-[70] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4"
+             @keydown.escape.window="confirm.show = false">
+            <div x-show="confirm.show"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-95"
+                 class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+                 @click.outside="confirm.show = false">
+                <div class="p-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86a2 2 0 001.74-2.98l-6.93-12a2 2 0 00-3.48 0l-6.93 12A2 2 0 005.07 19z"/></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-lg font-bold text-gray-900" x-text="confirm.title"></h3>
+                            <p class="mt-2 text-sm text-gray-600 leading-relaxed" x-text="confirm.message"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t border-gray-100">
+                    <button type="button" @click="confirm.show = false"
+                            class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                        {{ __('Cancel') }}
+                    </button>
+                    <button type="button" @click="runConfirm()"
+                            class="px-4 py-2 rounded-lg bg-red-600 text-sm font-medium text-white hover:bg-red-700 transition">
+                        <span x-text="confirm.confirmLabel"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
 </div>
 
 <script>
-function widgetToasts() {
+function pageFeedback() {
     return {
         toast: { show: false, message: '', type: 'success' },
-        show(message, type) {
+        confirm: {
+            show: false,
+            title: '',
+            message: '',
+            confirmLabel: '{{ __('Confirm') }}',
+            onConfirm: null,
+        },
+
+        showToast(message, type) {
             this.toast = { show: true, message, type: type || 'success' };
             setTimeout(() => { this.toast.show = false; }, 3500);
-        }
+        },
+
+        askConfirm(detail) {
+            this.confirm = {
+                show: true,
+                title: detail.title || '',
+                message: detail.message || '',
+                confirmLabel: detail.confirmLabel || '{{ __('Confirm') }}',
+                onConfirm: detail.onConfirm || null,
+            };
+        },
+
+        runConfirm() {
+            const cb = this.confirm.onConfirm;
+            this.confirm.show = false;
+            if (typeof cb === 'function') {
+                cb();
+            }
+        },
     };
 }
 
@@ -211,6 +276,7 @@ function widgetCard(item, contextKeys) {
 
     return {
         id: item.id,
+        name: item.name,
         enabled: item.enabled,
         category: item.category,
         contexts: item.contexts || contextKeys.slice(),
@@ -286,15 +352,23 @@ function widgetCard(item, contextKeys) {
             }
         },
 
-        async resetWidget() {
-            if (!confirm('{{ __('Reset this widget to defaults?') }}')) return;
-            const result = await this.request('reset');
-            if (result.ok) {
-                this.notify(result.data.message || '{{ __('Reset') }}', 'success');
-                setTimeout(() => window.location.reload(), 600);
-            } else {
-                this.notify(result.data.message || '{{ __('Reset failed') }}', 'error');
-            }
+        resetWidget() {
+            window.dispatchEvent(new CustomEvent('widget-confirm', {
+                detail: {
+                    title: '{{ __('Reset widget?') }}',
+                    message: '{{ __('Are you sure you want to reset') }} "' + this.name + '" {{ __('to default settings? All customizations for this widget will be lost.') }}',
+                    confirmLabel: '{{ __('Reset Widget') }}',
+                    onConfirm: async () => {
+                        const result = await this.request('reset');
+                        if (result.ok) {
+                            this.notify(result.data.message || '{{ __('Reset') }}', 'success');
+                            setTimeout(() => window.location.reload(), 600);
+                        } else {
+                            this.notify(result.data.message || '{{ __('Reset failed') }}', 'error');
+                        }
+                    },
+                },
+            }));
         },
     };
 }
