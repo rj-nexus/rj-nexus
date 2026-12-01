@@ -188,11 +188,13 @@ class PostController extends Controller
 
         $post = $this->service->update($post, $validated, $request);
 
+        $post->refresh();
+
         if ($request->expectsJson()) {
             return response()->json(['success' => true, 'post' => $post]);
         }
 
-        return back()->with('success', __('Post saved.'));
+        return $this->editRedirect($post)->with('success', __('Post saved.'));
     }
 
     public function quickEdit(Request $request, Post $post)
