@@ -10,7 +10,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Stable-brightgreen)
 ![Release](https://img.shields.io/badge/Release-RJ%20CORE%201-10b981)
-[![Version](https://img.shields.io/badge/Version-v1.12.5-blue)](https://github.com/rj-nexus/rj-nexus/releases)
+[![Version](https://img.shields.io/badge/Version-v1.12.6-blue)](https://github.com/rj-nexus/rj-nexus/releases)
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
@@ -37,11 +37,11 @@
 
 ## Общая информация
 
-Текущая версия: **v1.12.5**. Новые возможности, исправления и полный список изменений каждого релиза публикуются в [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) и в [списке изменений](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md).
+Текущая версия: **v1.12.6**. Новые возможности, исправления и полный список изменений каждого релиза публикуются в [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) и в [списке изменений](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md).
 
 | | |
 |---|---|
-| **Текущая версия** | [v1.12.5](https://github.com/rj-nexus/rj-nexus/releases) |
+| **Текущая версия** | [v1.12.6](https://github.com/rj-nexus/rj-nexus/releases) |
 | **Что нового** | [Releases](https://github.com/rj-nexus/rj-nexus/releases) и [список изменений](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) |
 | **Лицензия** | MIT |
 | **Официальный сайт** | [rjnexus.org](https://rjnexus.org) |

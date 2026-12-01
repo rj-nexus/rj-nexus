@@ -10,7 +10,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Stable-brightgreen)
 ![Release](https://img.shields.io/badge/Release-RJ%20CORE%201-10b981)
-[![Version](https://img.shields.io/badge/Version-v1.12.5-blue)](https://github.com/rj-nexus/rj-nexus/releases)
+[![Version](https://img.shields.io/badge/Version-v1.12.6-blue)](https://github.com/rj-nexus/rj-nexus/releases)
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
@@ -37,11 +37,11 @@
 
 ## 基本信息
 
-当前版本：**v1.12.5**。每个版本的新功能、修复和完整变更列表都发布在 [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) 和[更新日志](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md)中。
+当前版本：**v1.12.6**。每个版本的新功能、修复和完整变更列表都发布在 [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) 和[更新日志](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md)中。
 
 | | |
 |---|---|
-| **当前版本** | [v1.12.5](https://github.com/rj-nexus/rj-nexus/releases) |
+| **当前版本** | [v1.12.6](https://github.com/rj-nexus/rj-nexus/releases) |
 | **最新动态** | [Releases](https://github.com/rj-nexus/rj-nexus/releases) 和[更新日志](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) |
 | **许可证** | MIT |
 | **官方网站** | [rjnexus.org](https://rjnexus.org) |

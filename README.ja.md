@@ -10,7 +10,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Stable-brightgreen)
 ![Release](https://img.shields.io/badge/Release-RJ%20CORE%201-10b981)
-[![Version](https://img.shields.io/badge/Version-v1.12.5-blue)](https://github.com/rj-nexus/rj-nexus/releases)
+[![Version](https://img.shields.io/badge/Version-v1.12.6-blue)](https://github.com/rj-nexus/rj-nexus/releases)
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
@@ -37,11 +37,11 @@
 
 ## 一般情報
 
-現在のバージョン：**v1.12.5**。各リリースの新機能、修正、変更点の全一覧は、[GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) と[変更履歴](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md)で公開されています。
+現在のバージョン：**v1.12.6**。各リリースの新機能、修正、変更点の全一覧は、[GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) と[変更履歴](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md)で公開されています。
 
 | | |
 |---|---|
-| **現在のバージョン** | [v1.12.5](https://github.com/rj-nexus/rj-nexus/releases) |
+| **現在のバージョン** | [v1.12.6](https://github.com/rj-nexus/rj-nexus/releases) |
 | **新着情報** | [リリース](https://github.com/rj-nexus/rj-nexus/releases)と[変更履歴](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) |
 | **ライセンス** | MIT |
 | **公式サイト** | [rjnexus.org](https://rjnexus.org) |

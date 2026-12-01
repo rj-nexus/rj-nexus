@@ -10,7 +10,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Stable-brightgreen)
 ![Release](https://img.shields.io/badge/Release-RJ%20CORE%201-10b981)
-[![Version](https://img.shields.io/badge/Version-v1.12.5-blue)](https://github.com/rj-nexus/rj-nexus/releases)
+[![Version](https://img.shields.io/badge/Version-v1.12.6-blue)](https://github.com/rj-nexus/rj-nexus/releases)
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
@@ -37,11 +37,11 @@
 
 ## 일반 정보
 
-현재 버전: **v1.12.5**. 각 릴리스의 새로운 기능, 수정 사항, 전체 변경 목록은 [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases)와 [변경 내역](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md)에 게시됩니다.
+현재 버전: **v1.12.6**. 각 릴리스의 새로운 기능, 수정 사항, 전체 변경 목록은 [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases)와 [변경 내역](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md)에 게시됩니다.
 
 | | |
 |---|---|
-| **현재 버전** | [v1.12.5](https://github.com/rj-nexus/rj-nexus/releases) |
+| **현재 버전** | [v1.12.6](https://github.com/rj-nexus/rj-nexus/releases) |
 | **새로운 소식** | [릴리스](https://github.com/rj-nexus/rj-nexus/releases) 및 [변경 내역](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) |
 | **라이선스** | MIT |
 | **공식 웹사이트** | [rjnexus.org](https://rjnexus.org) |

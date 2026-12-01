@@ -10,7 +10,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Stable-brightgreen)
 ![Release](https://img.shields.io/badge/Release-RJ%20CORE%201-10b981)
-[![Version](https://img.shields.io/badge/Version-v1.12.5-blue)](https://github.com/rj-nexus/rj-nexus/releases)
+[![Version](https://img.shields.io/badge/Version-v1.12.6-blue)](https://github.com/rj-nexus/rj-nexus/releases)
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
@@ -37,11 +37,11 @@ Website oficial: **[rjnexus.org](https://rjnexus.org)** &nbsp;&bull;&nbsp; Desca
 
 ## Informação geral
 
-Versão atual: **v1.12.5**. As novas funcionalidades, correções e a lista completa de alterações de cada versão são publicadas nas [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) e no [Registo de alterações](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md).
+Versão atual: **v1.12.6**. As novas funcionalidades, correções e a lista completa de alterações de cada versão são publicadas nas [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) e no [Registo de alterações](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md).
 
 | | |
 |---|---|
-| **Versão atual** | [v1.12.5](https://github.com/rj-nexus/rj-nexus/releases) |
+| **Versão atual** | [v1.12.6](https://github.com/rj-nexus/rj-nexus/releases) |
 | **Novidades** | [Releases](https://github.com/rj-nexus/rj-nexus/releases) e [Registo de alterações](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) |
 | **Licença** | MIT |
 | **Website oficial** | [rjnexus.org](https://rjnexus.org) |
