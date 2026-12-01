@@ -521,7 +521,7 @@ function rj_install_run(?string $sqlContent = null): array
 
         file_put_contents(RJ_LOCK, json_encode([
             'installed_at' => date('c'),
-            'version' => '1.12.4',
+            'version' => '1.12.5',
             'lang' => $lang,
         ], JSON_PRETTY_PRINT));
 
