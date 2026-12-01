@@ -520,27 +520,27 @@ if (!function_exists('rj_social_regions')) {
     /**
      * Regions used to group social login providers.
      *
-     * - `flag` : legacy emoji, kept only as a text fallback / backward compatibility.
-     * - `cc`   : ISO 3166-1 alpha-2 country code of the embedded SVG flag (null = SVG globe).
+     * - `cc`    : ISO 3166-1 alpha-2 code of the embedded fallback SVG flag (null = globe).
+     * - `files` : file names (without extension) looked up in public/images/flags/.
      *
-     * To render the icon use {!! rj_social_region_icon($key) !!}.
+     * Render the icon with {!! rj_social_region_icon($key) !!}. No emoji is used anywhere.
      */
     function rj_social_regions(): array
     {
         return [
-            'global' => ['label' => 'Global', 'flag' => '🌍', 'cc' => null],
-            'russia' => ['label' => 'Russia & CIS', 'flag' => '🇷🇺', 'cc' => 'ru'],
-            'china' => ['label' => 'China', 'flag' => '🇨🇳', 'cc' => 'cn'],
-            'korea' => ['label' => 'South Korea', 'flag' => '🇰🇷', 'cc' => 'kr'],
-            'japan' => ['label' => 'Japan', 'flag' => '🇯🇵', 'cc' => 'jp'],
-            'iran' => ['label' => 'Iran', 'flag' => '🇮🇷', 'cc' => 'ir'],
+            'global' => ['label' => 'Global', 'cc' => null, 'files' => ['globe', 'global', 'world']],
+            'russia' => ['label' => 'Russia & CIS', 'cc' => 'ru', 'files' => ['ru']],
+            'china' => ['label' => 'China', 'cc' => 'cn', 'files' => ['cn', 'zh']],
+            'korea' => ['label' => 'South Korea', 'cc' => 'kr', 'files' => ['kr', 'ko']],
+            'japan' => ['label' => 'Japan', 'cc' => 'jp', 'files' => ['jp', 'ja']],
+            'iran' => ['label' => 'Iran', 'cc' => 'ir', 'files' => ['ir', 'fa']],
         ];
     }
 }
 
 if (!function_exists('rj_globe_svg')) {
     /**
-     * Colored "Earth" icon (replacement for the 🌍 emoji), inline SVG, no external requests.
+     * Colored "Earth" icon as inline SVG (no emoji, no external requests).
      */
     function rj_globe_svg(int $size = 20): string
     {
@@ -626,30 +626,47 @@ if (!function_exists('rj_flag_svg_inner')) {
 
 if (!function_exists('rj_social_region_icon')) {
     /**
-     * Returns ready-to-print HTML (use with {!! !!}) for a social region icon:
-     * a colored inline SVG globe for "global", an inline SVG flag for country regions.
-     * Everything is embedded, nothing is loaded from the internet.
+     * Returns ready-to-print HTML (use with {!! !!}) for a social region icon.
+     *
+     * 1. If a file exists in public/images/flags/ (svg, png, webp...) it is used as <img>.
+     * 2. Otherwise an embedded inline SVG is used (colored globe for "global", flag for countries).
      */
     function rj_social_region_icon(string $region, int $size = 20): string
     {
         $regions = rj_social_regions();
+        $size = max(8, $size);
 
         if (!isset($regions[$region])) {
             return rj_globe_svg($size);
         }
 
-        $cc = $regions[$region]['cc'] ?? null;
-        $inner = $cc ? rj_flag_svg_inner($cc) : null;
+        $info = $regions[$region];
+        $isGlobe = empty($info['cc']);
+        $height = $isGlobe ? $size : (int) round($size * 0.75);
+
+        foreach ($info['files'] ?? [] as $name) {
+            foreach (['svg', 'png', 'webp', 'jpg', 'jpeg'] as $ext) {
+                if (file_exists(public_path("images/flags/{$name}.{$ext}"))) {
+                    return '<img src="' . e(asset("images/flags/{$name}.{$ext}")) . '" alt="' . e($info['label']) . '"'
+                        . ' width="' . $size . '" height="' . $height . '" loading="lazy" class="rj-region-icon"'
+                        . ' style="display:inline-block;vertical-align:middle;object-fit:contain;'
+                        . ($isGlobe ? '' : 'border-radius:2px;') . '">';
+                }
+            }
+        }
+
+        if ($isGlobe) {
+            return rj_globe_svg($size);
+        }
+
+        $inner = rj_flag_svg_inner($info['cc']);
 
         if (!$inner) {
             return rj_globe_svg($size);
         }
 
-        $size = max(8, $size);
-        $height = (int) round($size * 0.75);
-
         return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="' . $size . '" height="' . $height . '"'
-            . ' class="rj-region-icon" role="img" aria-label="' . e($regions[$region]['label']) . '"'
+            . ' class="rj-region-icon" role="img" aria-label="' . e($info['label']) . '"'
             . ' style="display:inline-block;vertical-align:middle;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15)">'
             . $inner
             . '</svg>';
