@@ -1,7 +1,7 @@
 @extends('admin.settings.layout')
 
 @section('settings')
-<div class="space-y-6">
+<div class="space-y-6" x-data="{ showClearLogsModal: false }">
 
     <div class="bg-white rounded-lg shadow-sm border border-gray-100">
         <div class="px-6 py-4 border-b border-gray-100">
@@ -232,20 +232,64 @@
 
     </form>
 
+    {{-- Log File Bölməsi --}}
     <div class="bg-white rounded-lg shadow-sm border border-gray-100">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
             <div>
                 <h2 class="text-base font-semibold text-gray-900">{{ __('Log File') }}</h2>
                 <p class="text-sm text-gray-500 mt-1">{{ __('Application error logs are stored in storage/logs/laravel.log') }}</p>
             </div>
-            <form method="POST" action="{{ route('admin.settings.advanced.clear-logs') }}"
-                  onsubmit="return confirm('{{ __('Clear the log file? This cannot be undone.') }}')">
+            {{-- DÜZƏLİŞ: onsubmit yerinə Alpine.js istifadə edirik --}}
+            <form x-ref="clearLogsForm" method="POST" action="{{ route('admin.settings.advanced.clear-logs') }}" @submit.prevent="showClearLogsModal = true">
                 @csrf
                 <button type="submit" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
                     {{ __('Clear Logs') }}
                 </button>
             </form>
+        </div>
+    </div>
+
+    {{-- YENİ: Clear Logs Təsdiq Modalı --}}
+    <div x-show="showClearLogsModal" x-cloak class="fixed inset-0 z-[9999] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        {{-- Arxa fon qaralması --}}
+        <div x-show="showClearLogsModal" x-transition.opacity @click="showClearLogsModal = false" class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"></div>
+
+        {{-- Modal Kartı --}}
+        <div x-show="showClearLogsModal"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+            
+            <div class="p-6 flex items-start gap-4">
+                {{-- İkon --}}
+                <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-red-100 text-red-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                </div>
+                
+                {{-- Mətn --}}
+                <div class="flex-1 min-w-0">
+                    <h3 class="text-lg font-bold text-gray-900">{{ __('Clear Log File') }}</h3>
+                    <p class="text-sm text-gray-500 mt-2 leading-relaxed">
+                        {{ __('Are you sure you want to clear the log file? This action cannot be undone and all error history will be lost.') }}
+                    </p>
+                </div>
+            </div>
+
+            {{-- Düymələr --}}
+            <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t border-gray-100">
+                <button type="button" @click="showClearLogsModal = false" class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                    {{ __('Cancel') }}
+                </button>
+                <button type="button" @click="showClearLogsModal = false; $refs.clearLogsForm.submit()" 
+                        class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition shadow-sm">
+                    {{ __('Yes, Clear Logs') }}
+                </button>
+            </div>
         </div>
     </div>
 
