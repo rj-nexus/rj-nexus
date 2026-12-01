@@ -3,7 +3,17 @@
 @section('title', __('Roles & Permissions'))
 
 @section('content')
-<div class="space-y-6" x-data="{ search: '' }">
+<div class="space-y-6" x-data="{ 
+    search: '',
+    deleteModalOpen: false,
+    deleteUrl: '',
+    roleName: '',
+    openDeleteModal(url, name) {
+        this.deleteUrl = url;
+        this.roleName = name;
+        this.deleteModalOpen = true;
+    }
+}">
 
     <div class="flex items-center justify-between gap-4 flex-wrap">
         <div>
@@ -21,13 +31,13 @@
     </div>
 
     @if (session('success'))
-        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 px-4 py-3 rounded-r-lg">
+        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 px-4 py-3 rounded-r-lg shadow-sm">
             {{ session('success') }}
         </div>
     @endif
 
     @if (session('error'))
-        <div class="bg-red-50 border-l-4 border-red-500 text-red-800 px-4 py-3 rounded-r-lg">
+        <div class="bg-red-50 border-l-4 border-red-500 text-red-800 px-4 py-3 rounded-r-lg shadow-sm">
             {{ session('error') }}
         </div>
     @endif
@@ -105,13 +115,12 @@
                                     </a>
                                     
                                     @if ($role->level < 90)
-                                        <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" onsubmit="return confirm('{{ __('Are you sure you want to delete this role?') }}')" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 transition" title="{{ __('Delete') }}">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
-                                            </button>
-                                        </form>
+                                        <button type="button" 
+                                                @click="openDeleteModal('{{ route('admin.roles.destroy', $role) }}', '{{ addslashes($role->name) }}')"
+                                                class="p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 transition" 
+                                                title="{{ __('Delete') }}">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                                        </button>
                                     @endif
                                 </div>
                             </td>
@@ -121,5 +130,49 @@
             </table>
         @endif
     </div>
+
+    {{-- YENİ: Rol Silmə Təsdiq Modalı --}}
+    <div x-show="deleteModalOpen" x-cloak class="fixed inset-0 z-[9999] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div x-show="deleteModalOpen" x-transition.opacity @click="deleteModalOpen = false" class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"></div>
+
+        <div x-show="deleteModalOpen"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+            
+            <div class="p-6 flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-red-100 text-red-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                </div>
+                
+                <div class="flex-1 min-w-0">
+                    <h3 class="text-lg font-bold text-gray-900">{{ __('Delete Role') }}</h3>
+                    <p class="text-sm text-gray-500 mt-2 leading-relaxed">
+                        {{ __('Are you sure you want to delete the role') }} <strong class="text-gray-900" x-text="roleName"></strong>? 
+                        {{ __('Users assigned to this role may lose access to certain features.') }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t border-gray-100">
+                <button type="button" @click="deleteModalOpen = false" class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                    {{ __('Cancel') }}
+                </button>
+                
+                <form :action="deleteUrl" method="POST" class="inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition shadow-sm">
+                        {{ __('Yes, Delete Role') }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
 </div>
 @endsection
