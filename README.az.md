@@ -35,36 +35,16 @@ Rəsmi vebsayt: **[rjnexus.org](https://rjnexus.org)** &nbsp;&bull;&nbsp; Yükl�
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
-## v1.12.5-də yeniliklər
+## Ümumi məlumat
 
-Bu buraxılış **9 yeni dil** əlavə edir və ümumi say **64**-ə çatır. Post və səhifə redaktorlarındakı tərcümə tabları artıq bütün dilləri əhatə edir, brauzerin standart dialoqunun yerinə admin panelində üslublaşdırılmış **silmə təsdiqi modalı** işlədilir, frontend-də isə teq və kateqoriya arxivləri yenidən işləyir. Dəyişikliklərin tam siyahısı [Dəyişikliklər jurnalında](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) mövcuddur.
+Hazırkı versiya: **v1.12.5**. Hər buraxılışın yenilikləri, düzəlişləri və tam dəyişikliklər siyahısı [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) və [Dəyişikliklər jurnalında](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) dərc olunur.
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
-      <b>9 yeni dil &mdash; cəmi 64</b><br/>
-      <b>Katalan</b> (<code>ca</code>), <b>Bask</b> (<code>eu</code>), <b>Uels</b> (<code>cy</code>), <b>Yoruba</b> (<code>yo</code>), <b>Samoa</b> (<code>sm</code>), <b>Birma</b> (<code>my</code>), <b>Pəncab</b> (<code>pa</code>), <b>Puştu</b> (<code>ps</code>) və <b>Malaqasi</b> (<code>mg</code>) dilləri artıq həm quraşdırıcıda, həm də sistem nüvəsində mövcuddur. <a href="https://rj-nexus.github.io/documents/#supported-languages">Dillərin tam siyahısına</a> baxın.
-    </td>
-    <td width="50%" valign="top">
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/slugs.svg" width="44" height="44" alt=""/><br/>
-      <b>Post və səhifə redaktorlarında tərcümələr</b><br/>
-      Post və səhifə redaktorlarındakı tərcümə tabları indi yeni əlavə olunan bütün dilləri əhatə edir, beləliklə məzmunu birbaşa redaktordan onlardan istənilənə tərcümə edə bilərsiniz. <a href="https://rjnexus.org/en/docs/translations">Tərcümə bələdçisinə</a> baxın.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/errors.svg" width="44" height="44" alt=""/><br/>
-      <b>Fərdi silmə təsdiqi modalı</b><br/>
-      Üslublaşdırılmış tətbiqdaxili modal admin panelində brauzerin yerli <code>confirm()</code> dialoqunu əvəz edir: şərhlər, media kitabxanası, sistem jurnalları, RJBuilder şablonları və xəbər bülleteni abunəçiləri. O, silməzdən əvvəl elementin adını (və ya sayını) göstərir və <code>Escape</code>, kənara klik və ya <b>Ləğv et</b> düyməsi ilə bağlanır.
-    </td>
-    <td width="50%" valign="top">
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/search.svg" width="44" height="44" alt=""/><br/>
-      <b>Düzəliş: teq və kateqoriya arxivləri</b><br/>
-      <code>/blog?term=...&amp;taxonomy=tag</code> və <code>/blog?term=...&amp;taxonomy=category</code> kimi arxiv səhifələri artıq 404 xətası qaytarmır. Filtr indi slug-ları düzgün tanıyır və uyğun postları göstərir.
-    </td>
-  </tr>
-</table>
+| | |
+|---|---|
+| **Cari versiya** | [v1.12.5](https://github.com/rj-nexus/rj-nexus/releases) |
+| **Yeniliklər** | [Buraxılışlar](https://github.com/rj-nexus/rj-nexus/releases) və [Dəyişikliklər jurnalı](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) |
+| **Lisenziya** | MIT |
+| **Rəsmi vebsayt** | [rjnexus.org](https://rjnexus.org) |
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
