@@ -10,11 +10,11 @@
 
 ![Status](https://img.shields.io/badge/Status-Stable-brightgreen)
 ![Release](https://img.shields.io/badge/Release-RJ%20CORE%201-10b981)
-[![Version](https://img.shields.io/badge/Version-v1.12.4-blue)](https://github.com/rj-nexus/rj-nexus/releases)
+[![Version](https://img.shields.io/badge/Version-v1.12.5-blue)](https://github.com/rj-nexus/rj-nexus/releases)
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-64-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-70-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -27,7 +27,7 @@
 
 ## Haqqında
 
-**RJ Nexus** **Laravel 12.74.0** üzərində qurulmuş müasir, öz serverinizdə yerləşdirilən məzmun idarəetmə sistemidir. Onu öz hostinqinizə quraşdırırsınız, məlumatlarınızın tam sahibi qalırsınız və izolə edilmiş plagin və mövzu sistemi vasitəsilə genişləndirirsiniz. Sistemə 80-dən çox vidceti olan vizual səhifə qurucusu ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), daxili **Marketinq Post Generatoru**, ikili süni intellekt mühərriki ([AI quraşdırması](https://rjnexus.org/en/docs/ai-setup)), hər dil üçün ayrıca URL-lərlə **64 dil** ([dəstəklənən dillər](https://rj-nexus.github.io/documents/#supported-languages)), **iki qatlı keşləmə sistemi** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) və istənilən paylaşımlı hostinqdə və ya VPS-də işləyən brauzer əsaslı quraşdırıcı daxildir.
+**RJ Nexus** **Laravel 12.74.0** üzərində qurulmuş müasir, öz serverinizdə yerləşdirilən məzmun idarəetmə sistemidir. Onu öz hostinqinizə quraşdırırsınız, məlumatlarınızın tam sahibi qalırsınız və izolə edilmiş plagin və mövzu sistemi vasitəsilə genişləndirirsiniz. Sistemə 80-dən çox vidceti olan vizual səhifə qurucusu ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), daxili **Marketinq Post Generatoru**, ikili süni intellekt mühərriki ([AI quraşdırması](https://rjnexus.org/en/docs/ai-setup)), hər dil üçün ayrıca URL-lərlə **70 dil** ([dəstəklənən dillər](https://rj-nexus.github.io/documents/#supported-languages)), **iki qatlı keşləmə sistemi** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) və istənilən paylaşımlı hostinqdə və ya VPS-də işləyən brauzer əsaslı quraşdırıcı daxildir.
 
 **RJ Nexus** eyni zamanda layihənin arxasındakı təşkilatın adıdır. O, CMS nüvəsini və onun ətrafındakı ekosistemi özündə birləşdirir.
 
@@ -35,7 +35,7 @@ Rəsmi vebsayt: **[rjnexus.org](https://rjnexus.org)** &nbsp;&bull;&nbsp; Yükl�
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
-## v1.12.4-də yeniliklər
+## v1.12.5-də yeniliklər
 
 Bu buraxılış **9 yeni dil** əlavə edir və ümumi say **64**-ə çatır. Post və səhifə redaktorlarındakı tərcümə tabları artıq bütün dilləri əhatə edir, brauzerin standart dialoqunun yerinə admin panelində üslublaşdırılmış **silmə təsdiqi modalı** işlədilir, frontend-də isə teq və kateqoriya arxivləri yenidən işləyir. Dəyişikliklərin tam siyahısı [Dəyişikliklər jurnalında](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) mövcuddur.
 
@@ -126,7 +126,7 @@ Yeniləmələr admin panelindən tətbiq olunur: yan paneldə **Yeniləmə** bö
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>Çoxdilli və RTL</b><br/>
-      Hər dil üçün ayrıca URL-lərlə <b>64 dil</b> və ərəb, fars, ivrit, puştu, urdu və digər RTL dilləri üçün avtomatik sağdan-sola göstərmə. <a href="https://rj-nexus.github.io/documents/#supported-languages">Dillər siyahısına</a> və <a href="https://rjnexus.org/en/docs/translations">tərcümə bələdçisinə</a> baxın.
+      Hər dil üçün ayrıca URL-lərlə <b>70 dil</b> və ərəb, fars, ivrit, puştu, urdu və digər RTL dilləri üçün avtomatik sağdan-sola göstərmə. <a href="https://rj-nexus.github.io/documents/#supported-languages">Dillər siyahısına</a> və <a href="https://rjnexus.org/en/docs/translations">tərcümə bələdçisinə</a> baxın.
     </td>
   </tr>
   <tr>
@@ -199,98 +199,17 @@ Keş davranışı **Admin &rarr; Parametrlər &rarr; Keş** bölməsindən idar�
 
 ## Dəstəklənən dillər
 
-64 dil dəstəklənir, o cümlədən hər dil üçün ayrıca URL-lər (məsələn, `/en/about` və `/az/haqqimizda`). [Doğma adlar və mətn istiqaməti ilə tam siyahıya](https://rj-nexus.github.io/documents/#supported-languages) baxın. Dil əlavə etmək və ya tərcüməni yaxşılaşdırmaq istəyirsiniz? [Tərcümə bələdçisini](https://rjnexus.org/en/docs/translations) oxuyun.
+<div align="center">
 
-<table>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/et.svg" width="32" alt="AM"/><br/>Amhar<br/><code>am</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/sa.svg" width="32" alt="AR"/><br/>Ərəb<br/><code>ar</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/am.svg" width="32" alt="HY"/><br/>Erməni<br/><code>hy</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/az.svg" width="32" alt="AZ"/><br/>Azərbaycan<br/><code>az</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/es.svg" width="32" alt="EU"/><br/>Bask <b>YENİ</b><br/><code>eu</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/bd.svg" width="32" alt="BN"/><br/>Benqal<br/><code>bn</code></td>
-  </tr>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/bg.svg" width="32" alt="BG"/><br/>Bolqar<br/><code>bg</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/mm.svg" width="32" alt="MY"/><br/>Birma <b>YENİ</b><br/><code>my</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ad.svg" width="32" alt="CA"/><br/>Katalan <b>YENİ</b><br/><code>ca</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/cn.svg" width="32" alt="ZH"/><br/>Çin (Sadələşdirilmiş)<br/><code>zh</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/tw.svg" width="32" alt="ZH-TW"/><br/>Çin (Ənənəvi)<br/><code>zh_TW</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/cz.svg" width="32" alt="CS"/><br/>Çex<br/><code>cs</code></td>
-  </tr>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/dk.svg" width="32" alt="DA"/><br/>Danimarka<br/><code>da</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/nl.svg" width="32" alt="NL"/><br/>Holland<br/><code>nl</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/gb.svg" width="32" alt="EN"/><br/>İngilis<br/><code>en</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ee.svg" width="32" alt="ET"/><br/>Eston<br/><code>et</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/fi.svg" width="32" alt="FI"/><br/>Fin<br/><code>fi</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/fr.svg" width="32" alt="FR"/><br/>Fransız<br/><code>fr</code></td>
-  </tr>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ge.svg" width="32" alt="KA"/><br/>Gürcü<br/><code>ka</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/de.svg" width="32" alt="DE"/><br/>Alman<br/><code>de</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/gr.svg" width="32" alt="EL"/><br/>Yunan<br/><code>el</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ht.svg" width="32" alt="HT"/><br/>Haiti kreol<br/><code>ht</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ng.svg" width="32" alt="HA"/><br/>Hausa<br/><code>ha</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/il.svg" width="32" alt="HE"/><br/>İvrit<br/><code>he</code></td>
-  </tr>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/in.svg" width="32" alt="HI"/><br/>Hindi<br/><code>hi</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/hu.svg" width="32" alt="HU"/><br/>Macar<br/><code>hu</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/id.svg" width="32" alt="ID"/><br/>İndoneziya<br/><code>id</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/it.svg" width="32" alt="IT"/><br/>İtalyan<br/><code>it</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/jp.svg" width="32" alt="JA"/><br/>Yapon<br/><code>ja</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/kz.svg" width="32" alt="KK"/><br/>Qazax<br/><code>kk</code></td>
-  </tr>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/rw.svg" width="32" alt="RW"/><br/>Kinyarvanda<br/><code>rw</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/kr.svg" width="32" alt="KO"/><br/>Koreya<br/><code>ko</code></td>
-    <td align="center" width="16%"><b>KU</b><br/>Kürd<br/><code>ku</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/kg.svg" width="32" alt="KY"/><br/>Qırğız<br/><code>ky</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/mg.svg" width="32" alt="MG"/><br/>Malaqasi <b>YENİ</b><br/><code>mg</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/my.svg" width="32" alt="MS"/><br/>Malay<br/><code>ms</code></td>
-  </tr>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/nz.svg" width="32" alt="MI"/><br/>Maori<br/><code>mi</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/in.svg" width="32" alt="MR"/><br/>Marathi<br/><code>mr</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/no.svg" width="32" alt="NO"/><br/>Norveç<br/><code>no</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/af.svg" width="32" alt="PS"/><br/>Puştu <b>YENİ</b><br/><code>ps</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ir.svg" width="32" alt="FA"/><br/>Fars<br/><code>fa</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/pl.svg" width="32" alt="PL"/><br/>Polyak<br/><code>pl</code></td>
-  </tr>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/pt.svg" width="32" alt="PT"/><br/>Portuqal<br/><code>pt</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/br.svg" width="32" alt="PT-BR"/><br/>Portuqal (Braziliya)<br/><code>pt_BR</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/in.svg" width="32" alt="PA"/><br/>Pəncab <b>YENİ</b><br/><code>pa</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/pe.svg" width="32" alt="QU"/><br/>Keçua<br/><code>qu</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ro.svg" width="32" alt="RO"/><br/>Rumın<br/><code>ro</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ru.svg" width="32" alt="RU"/><br/>Rus<br/><code>ru</code></td>
-  </tr>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ws.svg" width="32" alt="SM"/><br/>Samoa <b>YENİ</b><br/><code>sm</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/rs.svg" width="32" alt="SR"/><br/>Serb<br/><code>sr</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/es.svg" width="32" alt="ES"/><br/>İspan<br/><code>es</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ke.svg" width="32" alt="SW"/><br/>Suahili<br/><code>sw</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/se.svg" width="32" alt="SV"/><br/>İsveç<br/><code>sv</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ph.svg" width="32" alt="TL"/><br/>Taqaloq<br/><code>tl</code></td>
-  </tr>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/in.svg" width="32" alt="TA"/><br/>Tamil<br/><code>ta</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/in.svg" width="32" alt="TE"/><br/>Teluqu<br/><code>te</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/th.svg" width="32" alt="TH"/><br/>Tay<br/><code>th</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/tr.svg" width="32" alt="TR"/><br/>Türk<br/><code>tr</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ua.svg" width="32" alt="UK"/><br/>Ukrayna<br/><code>uk</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/pk.svg" width="32" alt="UR"/><br/>Urdu<br/><code>ur</code></td>
-  </tr>
-  <tr>
-    <td align="center" width="16%"><img src="https://flagcdn.com/uz.svg" width="32" alt="UZ"/><br/>Özbək<br/><code>uz</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/vn.svg" width="32" alt="VI"/><br/>Vyetnam<br/><code>vi</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/gb-wls.svg" width="32" alt="CY"/><br/>Uels <b>YENİ</b><br/><code>cy</code></td>
-    <td align="center" width="16%"><img src="https://flagcdn.com/ng.svg" width="32" alt="YO"/><br/>Yoruba <b>YENİ</b><br/><code>yo</code></td>
-    <td align="center"></td>
-    <td align="center"></td>
-  </tr>
-</table>
+<a href="https://rj-nexus.github.io/documents/#supported-languages">
+  <img src="https://img.shields.io/badge/D%C9%99st%C9%99kl%C9%99n%C9%99n%20dill%C9%99r-70-orange?style=for-the-badge" alt="70 dil dəstəklənir, tam siyahıya baxın"/>
+</a>
+
+**[Dillərin tam siyahısına bax &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
+
+</div>
+
+RJ Nexus **70 dili** dəstəkləyir, o cümlədən hər dil üçün ayrıca URL-lər (məsələn, `/en/about` və `/az/haqqimizda`). Doğma adlar və mətn istiqaməti ilə tam siyahı [sənəd mərkəzində](https://rj-nexus.github.io/documents/#supported-languages) yerləşir. Dil əlavə etmək və ya tərcüməni yaxşılaşdırmaq istəyirsiniz? [Tərcümə bələdçisini](https://rjnexus.org/en/docs/translations) oxuyun.
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
