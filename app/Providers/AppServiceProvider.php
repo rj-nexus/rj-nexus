@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\URL;
 
 use App\Observers\ActivityLogObserver;
 use App\Observers\ResponseCacheObserver;
-use App\Observers\CommentObserver; // YENİ ƏLAVƏ EDİLDİ
+use App\Observers\CommentObserver;
 use App\Models\Post;
 use App\Models\Media;
 use App\Models\User;
@@ -102,7 +102,6 @@ class AppServiceProvider extends ServiceProvider
         Menu::observe(ActivityLogObserver::class);
         Role::observe(ActivityLogObserver::class);
         
-        // YENİ: Şərh Observer-i qeydiyyatdan keçiririk
         Comment::observe(CommentObserver::class);
 
         if (class_exists(\Spatie\ResponseCache\Facades\ResponseCache::class)) {
@@ -149,18 +148,35 @@ class AppServiceProvider extends ServiceProvider
         });
 
         if (Schema::hasTable('rj_options')) {
-            $mailHost = rj_get_option('smtp_host');
+            // DÜZƏLİŞ EDİLMİŞ MAİL AYARLARI
+            $mailDriver = rj_get_option('mail_driver', 'smtp');
 
-            if ($mailHost) {
-                Config::set('mail.default', 'smtp');
-                Config::set('mail.mailers.smtp.host', $mailHost);
-                Config::set('mail.mailers.smtp.port', rj_get_option('smtp_port', 587));
-                Config::set('mail.mailers.smtp.username', rj_get_option('smtp_username'));
-                Config::set('mail.mailers.smtp.password', rj_get_option('smtp_password'));
-                Config::set('mail.mailers.smtp.encryption', rj_get_option('smtp_encryption', 'tls'));
+            if ($mailDriver) {
+                Config::set('mail.default', $mailDriver);
 
-                Config::set('mail.from.address', rj_get_option('smtp_from_address', 'hello@example.com'));
-                Config::set('mail.from.name', rj_get_option('smtp_from_name', config('app.name')));
+                if ($mailDriver === 'smtp') {
+                    $mailHost = rj_get_option('mail_host');
+                    if ($mailHost) {
+                        Config::set('mail.mailers.smtp.host', $mailHost);
+                        Config::set('mail.mailers.smtp.port', rj_get_option('mail_port', 587));
+                        Config::set('mail.mailers.smtp.username', rj_get_option('mail_username'));
+                        Config::set('mail.mailers.smtp.password', rj_get_option('mail_password'));
+                        
+                        $encryption = rj_get_option('mail_encryption');
+                        if ($encryption === 'null') $encryption = null;
+                        Config::set('mail.mailers.smtp.encryption', $encryption);
+                    }
+                }
+
+                $fromAddress = rj_get_option('mail_from_address');
+                if ($fromAddress) {
+                    Config::set('mail.from.address', $fromAddress);
+                }
+
+                $fromName = rj_get_option('mail_from_name');
+                if ($fromName) {
+                    Config::set('mail.from.name', $fromName);
+                }
             }
 
             $forceHttps = rj_get_option('force_https') === '1';
