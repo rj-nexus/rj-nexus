@@ -38,7 +38,7 @@ if (!function_exists('rj_available_locales')) {
 
         if (is_dir($path)) {
             foreach (scandir($path) as $item) {
-                if ($item === '.' || $item === '..') {
+                if ($item === '.' || $item === '..' || $item === 'vendor') {
                     continue;
                 }
 
@@ -131,8 +131,12 @@ if (!function_exists('rj_lang_flag_url')) {
     {
         $custom = rj_get_option('lang_flag_' . $locale);
 
-        if ($custom && file_exists(public_path('images/flags/' . $custom))) {
-            return asset('images/flags/' . $custom);
+        if ($custom) {
+            $custom = basename((string) $custom);
+
+            if (file_exists(public_path('images/flags/' . $custom))) {
+                return asset('images/flags/' . $custom);
+            }
         }
 
         foreach (['svg', 'png', 'jpg', 'jpeg', 'webp'] as $ext) {
@@ -513,16 +517,93 @@ if (!function_exists('rj_social_providers')) {
 }
 
 if (!function_exists('rj_social_regions')) {
+    /**
+     * Regions used to group social login providers.
+     *
+     * - `flag` : legacy emoji, kept only as a text fallback / backward compatibility.
+     * - `cc`   : ISO 3166-1 alpha-2 country code used to load an SVG flag (null = globe icon).
+     *
+     * To render the SVG icon use rj_social_region_icon($key).
+     */
     function rj_social_regions(): array
     {
         return [
-            'global' => ['label' => 'Global', 'flag' => '🌍'],
-            'russia' => ['label' => 'Russia & CIS', 'flag' => '🇷🇺'],
-            'china' => ['label' => 'China', 'flag' => '🇨🇳'],
-            'korea' => ['label' => 'South Korea', 'flag' => '🇰🇷'],
-            'japan' => ['label' => 'Japan', 'flag' => '🇯🇵'],
-            'iran' => ['label' => 'Iran', 'flag' => '🇮🇷'],
+            'global' => ['label' => 'Global', 'flag' => '🌍', 'cc' => null],
+            'russia' => ['label' => 'Russia & CIS', 'flag' => '🇷🇺', 'cc' => 'ru'],
+            'china' => ['label' => 'China', 'flag' => '🇨🇳', 'cc' => 'cn'],
+            'korea' => ['label' => 'South Korea', 'flag' => '🇰🇷', 'cc' => 'kr'],
+            'japan' => ['label' => 'Japan', 'flag' => '🇯🇵', 'cc' => 'jp'],
+            'iran' => ['label' => 'Iran', 'flag' => '🇮🇷', 'cc' => 'ir'],
         ];
+    }
+}
+
+if (!function_exists('rj_globe_svg')) {
+    function rj_globe_svg(int $size = 20): string
+    {
+        $size = max(8, $size);
+
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '"'
+            . ' fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
+            . ' class="rj-region-icon" aria-hidden="true">'
+            . '<circle cx="12" cy="12" r="9"/>'
+            . '<path d="M3 12h18"/>'
+            . '<path d="M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>'
+            . '</svg>';
+    }
+}
+
+if (!function_exists('rj_country_flag_url')) {
+    /**
+     * SVG flag URL for a country code. Uses a local file in public/images/flags/{cc}.svg
+     * when it exists, otherwise falls back to flagcdn.com.
+     */
+    function rj_country_flag_url(string $cc): ?string
+    {
+        $cc = strtolower(preg_replace('/[^a-z-]/i', '', $cc));
+
+        if ($cc === '') {
+            return null;
+        }
+
+        if (file_exists(public_path("images/flags/{$cc}.svg"))) {
+            return asset("images/flags/{$cc}.svg");
+        }
+
+        return "https://flagcdn.com/{$cc}.svg";
+    }
+}
+
+if (!function_exists('rj_social_region_icon')) {
+    /**
+     * Returns ready-to-print HTML (use with {!! !!}) for a social region icon:
+     * an inline SVG globe for "global", an SVG flag <img> for country regions.
+     */
+    function rj_social_region_icon(string $region, int $size = 20): string
+    {
+        $regions = rj_social_regions();
+
+        if (!isset($regions[$region])) {
+            return rj_globe_svg($size);
+        }
+
+        $cc = $regions[$region]['cc'] ?? null;
+
+        if (!$cc) {
+            return rj_globe_svg($size);
+        }
+
+        $url = rj_country_flag_url($cc);
+
+        if (!$url) {
+            return rj_globe_svg($size);
+        }
+
+        $height = (int) round($size * 0.75);
+
+        return '<img src="' . e($url) . '" alt="' . e($regions[$region]['label']) . '"'
+            . ' width="' . $size . '" height="' . $height . '" loading="lazy"'
+            . ' class="rj-region-icon" style="display:inline-block;object-fit:cover;border-radius:2px;vertical-align:middle">';
     }
 }
 
@@ -893,9 +974,10 @@ if (!function_exists('rj_is_rtl')) {
     function rj_is_rtl(?string $locale = null): bool
     {
         $locale = $locale ?: app()->getLocale();
-        $rtlLocales = ['ar', 'fa', 'he', 'ur', 'yi'];
+        // ps (Pashto) added: it is written right-to-left like ar/fa/he/ur.
+        $rtlLocales = ['ar', 'fa', 'he', 'ur', 'yi', 'ps'];
 
-        return in_array(strtolower(substr($locale, 0, 2)), $rtlLocales);
+        return in_array(strtolower(substr($locale, 0, 2)), $rtlLocales, true);
     }
 }
 
@@ -937,6 +1019,11 @@ if (!function_exists('rj_set_env')) {
             return false;
         }
 
+        // Values with spaces or "#" must be quoted, otherwise .env breaks.
+        if ($value !== '' && !preg_match('/^(["\']).*\1$/s', $value) && preg_match('/[\s#]/', $value)) {
+            $value = '"' . addcslashes($value, '"\\') . '"';
+        }
+
         try {
             $content = file_get_contents($path);
 
@@ -947,7 +1034,13 @@ if (!function_exists('rj_set_env')) {
             $pattern = '/^' . preg_quote($key, '/') . '=.*/m';
 
             if (preg_match($pattern, $content)) {
-                $newContent = preg_replace($pattern, $key . '=' . $value, $content, 1);
+                // preg_replace_callback: a plain replacement string would treat "$1" or "\\" in the value as backreferences.
+                $newContent = preg_replace_callback(
+                    $pattern,
+                    fn () => $key . '=' . $value,
+                    $content,
+                    1
+                );
 
                 if ($newContent === null) {
                     return false;
