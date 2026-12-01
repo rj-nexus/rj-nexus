@@ -3,9 +3,12 @@
 @section('title', __('Users'))
 
 @section('content')
-<div class="space-y-6 pb-12">
+<div class="space-y-6 pb-12" x-data="{ 
+    deleteModalOpen: false, 
+    deleteUrl: '', 
+    userName: '' 
+}">
     
-    {{-- Başlıq və Yeni İstifadəçi Düyməsi --}}
     <div class="flex items-center justify-between gap-4 flex-wrap">
         <div>
             <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
@@ -21,7 +24,6 @@
         </a>
     </div>
 
-    {{-- Cədvəl Kartı --}}
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
@@ -38,7 +40,6 @@
                     @forelse ($users as $user)
                         <tr class="hover:bg-gray-50/50 transition group">
                             
-                            {{-- İstifadəçi (Avatar + Ad + Email) --}}
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-3">
                                     <div class="w-10 h-10 rounded-full bg-gradient-to-br from-rj-purple/20 to-rj-pink/20 text-rj-purple flex items-center justify-center text-sm font-bold flex-shrink-0 border border-rj-purple/10">
@@ -51,7 +52,6 @@
                                 </div>
                             </td>
 
-                            {{-- Rol --}}
                             <td class="px-6 py-4">
                                 @if($user->role === 'admin')
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rj-purple/10 text-rj-purple text-xs font-semibold border border-rj-purple/20">
@@ -66,7 +66,6 @@
                                 @endif
                             </td>
 
-                            {{-- Status --}}
                             <td class="px-6 py-4">
                                 @if($user->status === 'active')
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-100">
@@ -81,27 +80,22 @@
                                 @endif
                             </td>
 
-                            {{-- Tarix --}}
                             <td class="px-6 py-4 text-gray-600 text-sm whitespace-nowrap">
                                 {{ $user->created_at->format('M d, Y') }}
                             </td>
 
-                            {{-- Əməliyyatlar --}}
                             <td class="px-6 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    {{-- Edit Düyməsi --}}
                                     <a href="{{ route('admin.users.edit', $user) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-500 hover:bg-rj-purple/10 hover:text-rj-purple transition" title="{{ __('Edit') }}">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                     </a>
 
-                                    {{-- Delete Düyməsi --}}
-                                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="inline" onsubmit="return confirm('{{ __('Are you sure you want to delete this user?') }}')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition" title="{{ __('Delete') }}">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                        </button>
-                                    </form>
+                                    <button type="button" 
+                                            @click="deleteModalOpen = true; deleteUrl = '{{ route('admin.users.destroy', $user) }}'; userName = '{{ addslashes($user->name) }}'"
+                                            class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition" 
+                                            title="{{ __('Delete') }}">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -121,11 +115,53 @@
         </div>
     </div>
 
-    {{-- Pagination --}}
     @if($users->hasPages())
         <div class="mt-4">
             {{ $users->links() }}
         </div>
     @endif
+
+    <div x-show="deleteModalOpen" x-cloak class="fixed inset-0 z-[9999] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div x-show="deleteModalOpen" x-transition.opacity @click="deleteModalOpen = false" class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"></div>
+
+        <div x-show="deleteModalOpen"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95 translate-y-4"
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
+            
+            <div class="p-6 flex items-start gap-4">
+                <div class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 bg-red-100 text-red-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                </div>
+                
+                <div class="flex-1 min-w-0">
+                    <h3 class="text-lg font-bold text-gray-900">{{ __('Delete User') }}</h3>
+                    <p class="text-sm text-gray-500 mt-2 leading-relaxed">
+                        {{ __('Are you sure you want to delete') }} <strong class="text-gray-900" x-text="userName"></strong>? 
+                        {{ __('This action cannot be undone.') }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-gray-50 flex items-center justify-end gap-3 border-t border-gray-100">
+                <button type="button" @click="deleteModalOpen = false" class="px-4 py-2 rounded-lg bg-white border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                    {{ __('Cancel') }}
+                </button>
+                
+                <form :action="deleteUrl" method="POST" class="inline">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition shadow-sm">
+                        {{ __('Yes, Delete User') }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
 </div>
 @endsection
