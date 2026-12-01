@@ -4,11 +4,9 @@
 
 @section('content')
 @php
-    // Limitlər (controller validasiyası ilə eyni olmalıdır)
     $rjTitleMax = 120;
     $rjSlugMax = 100;
 
-    // Bayraq faylını tapır (svg, webp, png... və zh_TW -> zh-tw kimi variantlar)
     $rjFlagUrl = function (string $code) {
         static $cache = [];
         if (array_key_exists($code, $cache)) {
@@ -33,7 +31,6 @@
         return $cache[$code] = null;
     };
 
-    // Xətası olan dillər və xətanın hansı tabda olduğu
     $rjErrLocales = [];
     $rjContentErr = false;
     $rjSeoErr = false;
@@ -170,7 +167,6 @@
                         </nav>
                     </div>
 
-                    {{-- Dil tabları --}}
                     <template x-if="activeTab !== 'advanced'">
                         <div class="border-b border-gray-100 relative flex items-center bg-white overflow-hidden group"
                              x-data="{
@@ -288,7 +284,6 @@
 
                             <div x-show="activeLocale === @js($locale)" x-cloak class="space-y-5">
 
-                                {{-- Title (maks. {{ $rjTitleMax }}) --}}
                                 <div x-data="{ len: {{ mb_strlen($titleCur) }}, max: {{ $rjTitleMax }} }">
                                     <label for="title-{{ $locale }}" class="block text-sm font-medium text-gray-700 mb-1.5">
                                         {{ __('Title') }}
@@ -316,7 +311,6 @@
                                     </div>
                                 </div>
 
-                                {{-- Slug (maks. {{ $rjSlugMax }}) --}}
                                 <div x-data="{ len: {{ mb_strlen($slugCur) }}, max: {{ $rjSlugMax }} }">
                                     <label for="slug-{{ $locale }}" class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Slug') }}</label>
                                     <input type="text"
@@ -688,7 +682,6 @@
                         <div class="border-t border-gray-100 pt-5">
                             <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wide mb-3">{{ __('Danger Zone') }}</h4>
 
-                            {{-- Düymələr əsas formun içindədir, amma "form" atributu ilə kənardakı formları göndərir (iç-içə form olmur) --}}
                             @if($post->status === 'trash')
                                 <div class="flex items-center gap-2">
                                     <button type="submit" form="restoreForm" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-green-300 text-green-700 text-xs font-medium hover:bg-green-50 transition">
@@ -922,7 +915,6 @@
 
     </form>
 
-    {{-- Kənar formlar (iç-içə form yoxdur) --}}
     @if ($post->status === 'trash')
         <form id="restoreForm" method="POST" action="{{ route('admin.posts.restore', $post) }}" class="hidden">
             @csrf
@@ -948,7 +940,6 @@ function postEditor() {
 
     return {
         activeTab: 'content',
-        // Xəta olan dil varsa, ilk onu aç
         activeLocale: errLocales.length ? errLocales[0] : baseLocale,
         editMode: @js(old('edit_mode', $post->edit_mode ?: 'classic')),
         themeTemplate: @js(old('theme_template', $post->theme_template ?? '')),
@@ -967,7 +958,6 @@ function postEditor() {
                 if (saved) this.activeTab = saved;
             } catch (e) {}
 
-            // Xəta varsa, yadda qalmış tabdan asılı olmayaraq xətalı tabı aç
             if (errTab) this.activeTab = errTab;
 
             this.$watch('activeTab', (val) => {
@@ -975,7 +965,6 @@ function postEditor() {
             });
         },
 
-        // Slug-ı təmizləyir və limitə kəsir
         slugify(value, max) {
             return String(value || '')
                 .trim()
