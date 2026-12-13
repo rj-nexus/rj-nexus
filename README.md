@@ -216,7 +216,7 @@ RJ Nexus supports **70 languages**, including separate URLs for each language (f
   <tr>
     <td width="50%" align="center">
       <b>RJBuilder (80+ widgets)</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/02.png" alt="Screenshot of the RJBuilder page builder" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/02.png" alt="Screenshot of the RJBuilder page builder" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>Posts</b><br/><br/>
