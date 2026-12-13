@@ -216,7 +216,7 @@ RJ Nexus supports **70 languages**, including separate URLs for each language (f
   <tr>
     <td width="50%" align="center">
       <b>RJBuilder (80+ widgets)</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/02.png" alt="Screenshot of the RJBuilder page builder" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/02.png" alt="Screenshot of the RJBuilder page builder" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>Posts</b><br/><br/>
@@ -258,7 +258,7 @@ See the guides for [colors](https://rjnexus.org/en/docs/colors), [notifications]
   <tr>
     <td width="50%" align="center">
       <b>Settings &rarr; AI</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/07.png" alt="Screenshot of the AI settings page" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/07.png" alt="Screenshot of the AI settings page" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>Settings &rarr; Colors</b><br/><br/>
@@ -331,13 +331,13 @@ See the [error pages guide](https://rjnexus.org/en/docs/error-pages) to learn ho
 <table>
   <tr>
     <td width="33%" align="center"><b>400 Bad Request</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/400-error.png" alt="Screenshot of the 400 Bad Request error page" width="100%"/></td>
-    <td width="33%" align="center"><b>401 Unauthorized</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/12.png" alt="Screenshot of the 401 Unauthorized error page" width="100%"/></td>
-    <td width="33%" align="center"><b>403 Forbidden</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/09.png" alt="Screenshot of the 403 Forbidden error page" width="100%"/></td>
+    <td width="33%" align="center"><b>401 Unauthorized</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/12.png" alt="Screenshot of the 401 Unauthorized error page" width="100%"/></td>
+    <td width="33%" align="center"><b>403 Forbidden</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/09.png" alt="Screenshot of the 403 Forbidden error page" width="100%"/></td>
   </tr>
   <tr>
-    <td width="33%" align="center"><b>404 Not Found</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/10.png" alt="Screenshot of the 404 Not Found error page" width="100%"/></td>
-    <td width="33%" align="center"><b>405 Method Not Allowed</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/11.png" alt="Screenshot of the 405 Method Not Allowed error page" width="100%"/></td>
-    <td width="33%" align="center"><b>429 Too Many Requests</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/13.png" alt="Screenshot of the 429 Too Many Requests error page" width="100%"/></td>
+    <td width="33%" align="center"><b>404 Not Found</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/10.png" alt="Screenshot of the 404 Not Found error page" width="100%"/></td>
+    <td width="33%" align="center"><b>405 Method Not Allowed</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/11.png" alt="Screenshot of the 405 Method Not Allowed error page" width="100%"/></td>
+    <td width="33%" align="center"><b>429 Too Many Requests</b><br/><br/><img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/13.png" alt="Screenshot of the 429 Too Many Requests error page" width="100%"/></td>
   </tr>
 </table>
 
