@@ -194,6 +194,16 @@ class PostController extends Controller
             return response()->json(['success' => true, 'post' => $post]);
         }
 
+        if ($request->input('open_builder') === '1') {
+            $buildRoute = $post->type === 'page' && Route::has('admin.pages.build')
+                ? 'admin.pages.build'
+                : 'admin.posts.build';
+
+            return redirect()
+                ->route($buildRoute, $post)
+                ->with('success', __('Post saved. Start building!'));
+        }
+
         return $this->editRedirect($post)->with('success', __('Post saved.'));
     }
 
