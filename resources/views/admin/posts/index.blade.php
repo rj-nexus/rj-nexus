@@ -55,6 +55,11 @@
     .rj-qtab-dot { width: 6px; height: 6px; border-radius: 50%; background: #ec4899; }
 
     .rj-mobonly { display: none; }
+    .rj-kebab { display: none; }
+    .rj-acts-head, .rj-acts-close { display: none; }
+    .rj-sheet-back { position: fixed; inset: 0; z-index: 9998; background: rgba(15, 23, 42, .5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+    @keyframes rj-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+    @media (min-width: 768px) { .rj-sheet-back { display: none !important; } }
 
     @media (max-width: 767px) {
         .rj-mobonly { display: flex; }
@@ -80,7 +85,7 @@
 
         .rj-pt tr.rj-row {
             display: grid;
-            grid-template-columns: 24px minmax(0, 1fr);
+            grid-template-columns: 24px minmax(0, 1fr) 36px;
             column-gap: 12px;
             row-gap: 10px;
             align-items: start;
@@ -92,13 +97,45 @@
             max-width: none !important;
             overflow: visible !important;
         }
-        .rj-pt td.rj-c-check { grid-column: 1; padding-top: 2px !important; }
-        .rj-pt td.rj-c-title { grid-column: 2; min-width: 0; }
-        .rj-pt td.rj-c-act { grid-column: 1 / -1; }
-        .rj-pt td.rj-c-act > div { justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
-        .rj-pt td.rj-c-act a,
-        .rj-pt td.rj-c-act button { width: 40px; height: 40px; border-radius: 10px; background: #f9fafb; }
-        .rj-pt td.rj-c-act svg { width: 18px; height: 18px; }
+        .rj-pt td.rj-c-check { grid-column: 1; grid-row: 1; padding-top: 2px !important; }
+        .rj-pt td.rj-c-title { grid-column: 2; grid-row: 1; min-width: 0; }
+        .rj-pt td.rj-c-act { grid-column: 3; grid-row: 1; justify-self: end; }
+
+        .rj-kebab { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin: -4px -4px 0 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #6b7280; cursor: pointer; }
+        .rj-kebab:active { background: #f3f4f6; }
+
+        .rj-pt .rj-acts {
+            display: none;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 9999;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
+            gap: 2px;
+            padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+            max-height: 80vh;
+            overflow-y: auto;
+            border-radius: 20px 20px 0 0;
+            background: #fff;
+            box-shadow: 0 -20px 50px -10px rgba(15, 23, 42, .35);
+            animation: rj-sheet-up .28s cubic-bezier(.2, .8, .2, 1);
+        }
+        .rj-pt .rj-acts.is-open { display: flex; }
+        .rj-pt .rj-acts::before { content: ""; align-self: center; width: 36px; height: 4px; margin: 2px 0 10px; border-radius: 4px; background: #e5e7eb; }
+        .rj-pt .rj-acts-head { display: block; margin-bottom: 6px; padding: 0 12px 10px; border-bottom: 1px solid #f3f4f6; overflow: hidden; color: #6b7280; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+        .rj-pt .rj-acts > a,
+        .rj-pt .rj-acts > button { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; height: auto; padding: 13px 12px; border-radius: 12px; background: transparent; color: #111827; font-size: 15px; font-weight: 500; text-align: start; }
+        .rj-pt .rj-acts > a::after,
+        .rj-pt .rj-acts > button::after { content: attr(aria-label); }
+        .rj-pt .rj-acts > a:active,
+        .rj-pt .rj-acts > button:active { background: #f3f4f6; }
+        .rj-pt .rj-acts svg { width: 20px; height: 20px; flex-shrink: 0; }
+        .rj-pt .rj-acts .rj-danger { color: #dc2626; }
+        .rj-pt .rj-acts > .rj-acts-close { justify-content: center; margin-top: 6px; background: #f3f4f6; color: #374151; }
+        .rj-pt .rj-acts > .rj-acts-close::after { content: none; }
 
         .rj-pt .rj-ttl {
             display: -webkit-box !important;
@@ -120,7 +157,7 @@
     }
 </style>
 
-<div class="space-y-6" x-data="postsList()" @keydown.escape.window="closeConfirm()" @pageshow.window="busy = false">
+<div class="space-y-6" x-data="postsList()" @keydown.escape.window="closeConfirm(); sheetId = null" @pageshow.window="busy = false; sheetId = null">
 
     <div class="flex items-center justify-between gap-4 flex-wrap">
         <div>
@@ -391,7 +428,11 @@
                             </td>
 
                             <td class="rj-c-act px-3 py-3">
-                                <div class="flex items-center justify-end gap-0.5">
+                                <button type="button" class="rj-kebab" @click="sheetId = {{ $post->id }}" aria-label="{{ __('Actions') }}" aria-haspopup="true">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                                </button>
+                                <div class="rj-acts flex items-center justify-end gap-0.5" :class="sheetId === {{ $post->id }} ? 'is-open' : ''" @click="if ($event.target.closest('a, button')) sheetId = null">
+                                    <div class="rj-acts-head">{{ $post->title ?: __('(no title)') }}</div>
                                     @if ($post->status === 'trash')
                                         <button type="button"
                                                 @click="rowSubmit(@js(route('admin.posts.restore', $post)), 'POST')"
@@ -403,7 +444,7 @@
 
                                         <button type="button"
                                                 @click="ask({ title: T.deleteTitle, text: T.deleteText, label: T.deleteLabel, danger: true, run: () => rowSubmit(@js(route('admin.posts.destroy', $post)), 'DELETE') })"
-                                                class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition"
+                                                class="rj-danger inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition"
                                                 title="{{ __('Delete Permanently') }}" aria-label="{{ __('Delete Permanently') }}">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
                                         </button>
@@ -446,11 +487,12 @@
 
                                         <button type="button"
                                                 @click="ask({ title: T.trashTitle, text: T.trashText, label: T.trashLabel, danger: true, run: () => rowSubmit(@js(route('admin.posts.trash-action', $post)), 'POST') })"
-                                                class="inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition"
+                                                class="rj-danger inline-flex items-center justify-center w-7 h-7 rounded-lg text-gray-500 hover:bg-red-50 hover:text-red-600 transition"
                                                 title="{{ __('Move to Trash') }}" aria-label="{{ __('Move to Trash') }}">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
                                         </button>
                                     @endif
+                                    <button type="button" class="rj-acts-close">{{ __('Cancel') }}</button>
                                 </div>
                             </td>
                         </tr>
@@ -565,6 +607,8 @@
 
     </div>
 
+    <div class="rj-sheet-back" x-show="sheetId" x-cloak x-transition.opacity @click="sheetId = null"></div>
+
     <form x-ref="actForm" method="POST" action="" class="hidden">
         @csrf
         <input type="hidden" name="_method" x-ref="actMethod" value="POST">
@@ -631,7 +675,14 @@ function postsList() {
         quickEditId: null,
         quickSaving: false,
         busy: false,
+        sheetId: null,
         confirmBox: { open: false, title: '', text: '', label: '', danger: true, run: null },
+
+        init() {
+            this.$watch('sheetId', (v) => {
+                if (window.innerWidth < 768) document.body.style.overflow = v ? 'hidden' : '';
+            });
+        },
 
         ask(options) {
             this.confirmBox = Object.assign({ open: true, danger: true, run: null }, options);
