@@ -351,9 +351,7 @@
                                     <template x-if="editMode === 'classic'">
                                         <div>
                                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Content') }}</label>
-                                            <textarea name="content"
-                                                      rows="14"
-                                                      class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm font-mono">{{ old('content', $contentValue) }}</textarea>
+                                            @include('admin.posts.partials.rich-editor', ['name' => 'content', 'value' => old('content', $contentValue)])
                                             <p class="text-xs text-gray-500 mt-1">{{ __('Supports HTML and RJ shortcodes.') }}</p>
                                         </div>
                                     </template>
@@ -930,6 +928,8 @@
     @endif
 
 </div>
+
+@include('admin.posts.partials.rich-editor-assets')
 
 <script>
 function postEditor() {

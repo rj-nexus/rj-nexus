@@ -282,9 +282,7 @@
                                     <template x-if="editMode === 'classic'">
                                         <div>
                                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Content') }}</label>
-                                            <textarea name="content"
-                                                      rows="14"
-                                                      class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm font-mono">{{ old('content') }}</textarea>
+                                            @include('admin.posts.partials.rich-editor', ['name' => 'content', 'value' => old('content', '')])
                                             <p class="text-xs text-gray-500 mt-1">{{ __('Supports HTML and RJ shortcodes.') }}</p>
                                         </div>
                                     </template>
@@ -315,7 +313,7 @@
                             <input type="radio" value="classic" x-model="editMode" class="mt-0.5 text-rj-purple focus:ring-rj-purple">
                             <span class="flex-1">
                                 <span class="block text-sm font-semibold text-gray-900">{{ __('Classic Editor') }}</span>
-                                <span class="block text-xs text-gray-500 mt-0.5">{{ __('HTML content in a plain textarea.') }}</span>
+                                <span class="block text-xs text-gray-500 mt-0.5">{{ __('Visual editor with HTML mode.') }}</span>
                             </span>
                         </label>
                         @if(!empty($themeTemplates))
@@ -514,6 +512,8 @@
     </form>
 
 </div>
+
+@include('admin.posts.partials.rich-editor-assets')
 
 <script>
 function postCreator() {
