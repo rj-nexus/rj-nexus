@@ -35,6 +35,9 @@
                 bottom: 0;
                 inset-inline-start: 0;
                 transform: translateX(-100%);
+                max-width: 86vw;
+                overflow-y: auto;
+                overscroll-behavior: contain;
             }
             [dir="rtl"] .rj-aside { transform: translateX(100%); }
             .rj-aside.is-open { transform: none; }
@@ -450,7 +453,6 @@
             .rj-toast { animation: none; }
         }
 
-        /* ===== Bildiriş dropdown ===== */
         .rj-ni { display: grid; place-items: center; width: 100%; height: 100%; }
         .rj-ni svg { width: 16px; height: 16px; }
         .rj-notif-item { position: relative; transition: background .15s; }
@@ -471,7 +473,6 @@
         }
         .rj-perm button:hover { transform: translateY(-1px); }
 
-        /* ===== Toast (sağ alt künc) ===== */
         .rj-toasts {
             position: fixed; inset-block-end: 20px; inset-inline-end: 20px; z-index: 120;
             display: flex; flex-direction: column-reverse; gap: 12px;
@@ -520,8 +521,40 @@
         [dir="rtl"] .rj-toast-bar { transform-origin: right center; }
         .rj-toast:hover .rj-toast-bar { animation-play-state: paused; }
         @media (max-width: 767px) {
-            .rj-toasts { inset-inline: 12px; inset-block-end: 12px; width: auto; }
+            .rj-toasts { inset-inline: 12px; inset-block-end: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; }
         }
+
+        @media (max-width: 767px) {
+            .rj-shell { overflow-x: clip; }
+
+            header .rj-pw { position: static !important; }
+            .rj-pop {
+                position: absolute !important;
+                top: calc(100% + 8px) !important;
+                inset-inline: 12px !important;
+                width: auto !important;
+                max-width: none !important;
+                margin: 0 !important;
+            }
+            .rj-um { max-width: calc(100vw - 24px); }
+            .rj-lang-code, .rj-lang-chev { display: none; }
+            .rj-lang-search input { font-size: 16px; }
+            .rj-lang-it { padding-top: 12px; padding-bottom: 12px; }
+            .rj-pop .rj-notif-scroll { max-height: min(320px, 55vh); }
+
+            .rj-sm-tx { overflow-wrap: anywhere; }
+
+            .rj-alert { overflow-wrap: anywhere; }
+
+            .rj-main { overflow-wrap: anywhere; }
+            .rj-main table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            .rj-main pre { max-width: 100%; overflow-x: auto; }
+            .rj-main img, .rj-main video, .rj-main iframe, .rj-main canvas { max-width: 100%; }
+            .rj-main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+            .rj-main select,
+            .rj-main textarea { max-width: 100%; font-size: 16px; }
+        }
+
         @keyframes rj-toast-in { from { opacity: 0; transform: translateY(24px) scale(.92); } to { opacity: 1; transform: none; } }
         @keyframes rj-toast-out { to { opacity: 0; transform: translateX(30px) scale(.95); } }
         @keyframes rj-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
@@ -867,20 +900,20 @@
         ];
     @endphp
 
-    <div class="flex min-h-screen" x-data="rjAdminShell()" @keydown.window.prevent.cmd.k="openSearch()" @keydown.window.prevent.ctrl.k="openSearch()" @keydown.window="onKey($event)" @keydown.escape.window="searchOpen = false; notifMenu = false; langMenu = false; userMenu = false; sidebarOpen = false">
+    <div class="rj-shell flex min-h-screen" x-data="rjAdminShell()" @keydown.window.prevent.cmd.k="openSearch()" @keydown.window.prevent.ctrl.k="openSearch()" @keydown.window="onKey($event)" @keydown.escape.window="searchOpen = false; notifMenu = false; langMenu = false; userMenu = false; sidebarOpen = false">
 
         @include('admin.partials.sidebar')
 
-        <div class="flex-1 flex flex-col min-w-0 relative z-10">
-            <header class="h-16 bg-white/90 backdrop-blur border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-40">
+        <div class="flex-1 flex flex-col min-w-0 max-w-full relative z-10">
+            <header class="h-16 bg-white/90 backdrop-blur border-b border-gray-200 flex items-center justify-between gap-2 px-4 sm:px-6 sticky top-0 z-40">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" class="lg:hidden p-2 -ms-2 text-gray-500 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition" @click="sidebarOpen = true" aria-label="{{ __('Menu') }}">
+                    <button type="button" class="lg:hidden flex-shrink-0 p-2 -ms-2 text-gray-500 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition" @click="sidebarOpen = true" aria-label="{{ __('Menu') }}">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
-                    <h1 class="text-lg font-semibold text-gray-900 truncate">@yield('title', __('Dashboard'))</h1>
+                    <h1 class="text-base sm:text-lg font-semibold text-gray-900 truncate">@yield('title', __('Dashboard'))</h1>
                 </div>
 
-                <div class="flex items-center gap-1 sm:gap-3">
+                <div class="flex items-center gap-1 sm:gap-3 flex-shrink-0">
 
                     <button type="button" class="rj-sb" @click="openSearch()" aria-label="{{ __('Search') }}">
                         <span class="rj-sb-ic">
@@ -890,13 +923,13 @@
                         <kbd x-text="isMac ? '⌘K' : 'Ctrl K'"></kbd>
                     </button>
 
-                    <div class="relative" @click.away="notifMenu = false">
+                    <div class="rj-pw relative" @click.away="notifMenu = false">
                         <button @click="notifMenu = !notifMenu; if (notifMenu) { langMenu = false; userMenu = false; }" class="relative p-2 text-gray-400 hover:text-gray-600 transition rounded-full hover:bg-gray-100">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
                             <span x-show="unreadCount > 0" x-cloak class="absolute top-1.5 right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white ring-2 ring-white" x-text="unreadCount"></span>
                         </button>
 
-                        <div x-show="notifMenu" x-cloak x-transition class="absolute end-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50">
+                        <div x-show="notifMenu" x-cloak x-transition class="rj-pop absolute end-0 mt-2 w-80 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50">
                             <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-gradient-to-r from-violet-50 to-pink-50">
                                 <div class="flex items-center gap-2">
                                     <h3 class="text-sm font-bold text-gray-900">{{ __('Notifications') }}</h3>
@@ -910,7 +943,7 @@
                                 <button type="button" @click="askPerm()">{{ __('Enable') }}</button>
                             </div>
 
-                            <div class="max-h-80 overflow-y-auto">
+                            <div class="rj-notif-scroll max-h-80 overflow-y-auto">
                                 <template x-if="notifications.length === 0">
                                     <div class="p-8 text-center text-sm text-gray-500">{{ __('No notifications yet.') }}</div>
                                 </template>
@@ -936,18 +969,18 @@
                         </div>
                     </div>
 
-                    <div class="relative" @click.away="langMenu = false">
+                    <div class="rj-pw relative" @click.away="langMenu = false">
                         <button @click="toggleLang()" class="flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-gray-100 transition text-sm text-gray-600" :class="langMenu ? 'bg-gray-100' : ''" aria-haspopup="listbox" :aria-expanded="langMenu">
                             @if ($currentFlag)
                                 <img src="{{ $currentFlag }}" alt="{{ strtoupper($currentLocale) }}" class="rj-flag rj-flag-sm">
                             @else
                                 <svg class="w-5 h-5 opacity-60" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
                             @endif
-                            <span class="uppercase text-xs font-semibold">{{ $currentLocale }}</span>
-                            <svg class="w-3.5 h-3.5 opacity-60 transition-transform" :class="langMenu ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            <span class="rj-lang-code uppercase text-xs font-semibold">{{ $currentLocale }}</span>
+                            <svg class="rj-lang-chev w-3.5 h-3.5 opacity-60 transition-transform" :class="langMenu ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                         </button>
 
-                        <div x-show="langMenu" x-cloak x-transition class="rj-lang-menu">
+                        <div x-show="langMenu" x-cloak x-transition class="rj-pop rj-lang-menu">
                             <div class="rj-lang-search">
                                 <div class="relative">
                                     <svg class="w-4 h-4 text-gray-400 absolute top-1/2 -translate-y-1/2 start-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.3-4.3"/></svg>
@@ -998,7 +1031,7 @@
                             <svg class="w-3.5 h-3.5 text-gray-400 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                         </button>
 
-                        <div x-show="userMenu" x-cloak x-transition class="absolute end-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-100 py-1 rj-fade-in z-20">
+                        <div x-show="userMenu" x-cloak x-transition class="rj-um absolute end-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-100 py-1 rj-fade-in z-20">
                             <div class="px-4 py-3 border-b border-gray-100">
                                 <div class="text-sm font-medium text-gray-900">{{ auth()->user()->name }}</div>
                                 <div class="text-xs text-gray-500 truncate">{{ auth()->user()->email }}</div>
@@ -1029,9 +1062,9 @@
                 </div>
             </header>
 
-            <main class="p-4 sm:p-6 flex-1">
+            <main class="rj-main p-4 sm:p-6 flex-1 min-w-0">
                 @if ($errors->any())
-                    <div class="mb-4 bg-red-50 border-s-4 border-red-500 text-red-800 px-4 py-3 rounded-e-lg rj-fade-in">
+                    <div class="rj-alert mb-4 bg-red-50 border-s-4 border-red-500 text-red-800 px-4 py-3 rounded-e-lg rj-fade-in">
                         <ul class="text-sm space-y-1">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
@@ -1041,13 +1074,13 @@
                 @endif
 
                 @if (session('success'))
-                    <div class="mb-4 bg-green-50 border-s-4 border-green-500 text-green-800 px-4 py-3 rounded-e-lg rj-fade-in">
+                    <div class="rj-alert mb-4 bg-green-50 border-s-4 border-green-500 text-green-800 px-4 py-3 rounded-e-lg rj-fade-in">
                         {{ session('success') }}
                     </div>
                 @endif
 
                 @if (session('error'))
-                    <div class="mb-4 bg-red-50 border-s-4 border-red-500 text-red-800 px-4 py-3 rounded-e-lg rj-fade-in">
+                    <div class="rj-alert mb-4 bg-red-50 border-s-4 border-red-500 text-red-800 px-4 py-3 rounded-e-lg rj-fade-in">
                         {{ session('error') }}
                     </div>
                 @endif
@@ -1140,7 +1173,6 @@
             </div>
         </div>
 
-        {{-- Toast konteyneri (sağ alt künc) --}}
         <div class="rj-toasts" aria-live="polite" role="region">
             <template x-for="t in toasts" :key="t.key">
                 <div class="rj-toast" :class="t.leaving ? 'is-leaving' : ''" :style="'--c:' + t.color">
@@ -1332,7 +1364,6 @@
                     })
                     .then(r => r.json())
                     .then(data => {
-                        console.log('Bildiriş məlumatı:', data);
                         this.unreadCount = data.unread;
                         this.notifications = data.notifications;
                         this.pushNew();
@@ -1340,7 +1371,6 @@
                     .catch((e) => { console.error('Bildiriş fetch xətası:', e); });
                 },
 
-                /* ---- Bir dəfə göstərmə yaddaşı ---- */
                 getSeen() {
                     try {
                         const raw = JSON.parse(localStorage.getItem('rj-notif-seen') || '[]');
@@ -1381,13 +1411,11 @@
                             this.showToast(n);
                             shown = true;
                         }
-                        // Tab gizlidirsə və icazə yoxdursa: gözlə, tab açılanda toast çıxacaq
                     });
 
                     if (shown) this.playSound();
                 },
 
-                /* ---- Tab başlığı və favicon işarəsi ---- */
                 tabTitle() {
                     const n = this.unreadCount || 0;
                     return n > 0 ? '(' + (n > 99 ? '99+' : n) + ') ' + baseTitle : baseTitle;
