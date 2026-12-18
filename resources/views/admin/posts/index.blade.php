@@ -53,6 +53,71 @@
     .rj-qtab.is-on { border-color: #8b5cf6; background: rgba(139, 92, 246, .08); color: #7c3aed; }
     .rj-qtab.is-on .rj-qflag { box-shadow: 0 0 0 2px #8b5cf6, 0 0 0 4px rgba(139, 92, 246, .2); transform: scale(1.05); }
     .rj-qtab-dot { width: 6px; height: 6px; border-radius: 50%; background: #ec4899; }
+
+    .rj-mobonly { display: none; }
+
+    @media (max-width: 767px) {
+        .rj-mobonly { display: flex; }
+
+        .rj-hd-actions { width: 100%; flex-wrap: wrap; }
+        .rj-hd-actions > a { flex: 1 1 100%; justify-content: center; }
+
+        .rj-scards { gap: 10px; }
+        .rj-scards > a { padding: 14px; }
+        .rj-scards > a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+        .rj-fsearch { flex: 1 1 100% !important; width: 100%; min-width: 0 !important; max-width: none !important; }
+        .rj-fsel { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+        .rj-fbtn { flex: 1 1 auto; }
+
+        .rj-bulk > select { flex: 1 1 150px; min-width: 0; }
+        .rj-bulk > button { flex: 1 1 auto; }
+
+        .rj-selall { align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid #f3f4f6; background: #f9fafb; font-size: 12px; font-weight: 500; color: #4b5563; }
+
+        .rj-pt, .rj-pt tbody { display: block; width: 100%; }
+        .rj-pt thead { display: none; }
+
+        .rj-pt tr.rj-row {
+            display: grid;
+            grid-template-columns: 24px minmax(0, 1fr);
+            column-gap: 12px;
+            row-gap: 10px;
+            align-items: start;
+            padding: 14px;
+        }
+        .rj-pt tr.rj-row > td {
+            display: block;
+            padding: 0 !important;
+            max-width: none !important;
+            overflow: visible !important;
+        }
+        .rj-pt td.rj-c-check { grid-column: 1; padding-top: 2px !important; }
+        .rj-pt td.rj-c-title { grid-column: 2; min-width: 0; }
+        .rj-pt td.rj-c-act { grid-column: 1 / -1; }
+        .rj-pt td.rj-c-act > div { justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+        .rj-pt td.rj-c-act a,
+        .rj-pt td.rj-c-act button { width: 40px; height: 40px; border-radius: 10px; background: #f9fafb; }
+        .rj-pt td.rj-c-act svg { width: 18px; height: 18px; }
+
+        .rj-pt .rj-ttl {
+            display: -webkit-box !important;
+            white-space: normal !important;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .rj-pt tr.rj-qrow { display: block; }
+        .rj-pt tr.rj-qrow > td { display: block; padding: 16px 14px !important; }
+        .rj-pt tr.rj-qrow form .flex.items-center.justify-between > div:last-child { width: 100%; }
+        .rj-pt tr.rj-qrow form .flex.items-center.justify-between > div:last-child > * { flex: 1 1 0; justify-content: center; }
+        .rj-pt tr.rj-qrow select,
+        .rj-pt tr.rj-qrow input[type="text"] { font-size: 16px; }
+
+        .rj-empty { padding: 40px 20px !important; }
+        .rj-pager { overflow-x: auto; }
+    }
 </style>
 
 <div class="space-y-6" x-data="postsList()" @keydown.escape.window="closeConfirm()" @pageshow.window="busy = false">
@@ -63,7 +128,7 @@
             <p class="text-sm text-gray-500 mt-1">{{ __('Manage your content, drafts, and scheduled items.') }}</p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="rj-hd-actions flex items-center gap-3">
             @if ($type !== 'page')
                 <a href="{{ route('admin.tools.marketing') }}"
                    class="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rj-purple/10 backdrop-blur-md border border-rj-purple/30 text-sm font-bold text-rj-purple transition-all duration-300 hover:bg-gradient-to-r hover:from-rj-purple hover:to-rj-pink hover:text-white hover:border-transparent hover:shadow-lg hover:shadow-rj-purple/40 overflow-hidden">
@@ -85,7 +150,7 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="rj-scards grid grid-cols-2 lg:grid-cols-5 gap-4">
         @php
             $statusCards = [
                 ['key' => 'all', 'label' => __('All'), 'value' => $counts['all'], 'color' => 'text-gray-900'],
@@ -112,28 +177,28 @@
                 <input type="hidden" name="type" value="{{ $type }}">
                 <input type="hidden" name="status" value="{{ $status }}">
 
-                <div class="relative flex-1 min-w-[200px] max-w-md">
+                <div class="rj-fsearch relative flex-1 min-w-[200px] max-w-md">
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     <input type="text" name="q" value="{{ request('q') }}"
                            placeholder="{{ __('Search posts...') }}"
                            class="w-full pl-10 pr-3 py-2 rounded-lg border border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
                 </div>
 
-                <select name="category" class="rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
+                <select name="category" class="rj-fsel rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
                     <option value="">{{ __('All Categories') }}</option>
                     @foreach ($categories as $cat)
                         <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                     @endforeach
                 </select>
 
-                <select name="tag" class="rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
+                <select name="tag" class="rj-fsel rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
                     <option value="">{{ __('All Tags') }}</option>
                     @foreach ($tags as $tag)
                         <option value="{{ $tag->id }}" {{ request('tag') == $tag->id ? 'selected' : '' }}>{{ $tag->name }}</option>
                     @endforeach
                 </select>
 
-                <button type="submit" class="px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700 transition">
+                <button type="submit" class="rj-fbtn px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700 transition">
                     {{ __('Filter') }}
                 </button>
 
@@ -149,7 +214,7 @@
         </div>
 
         @if ($posts->isEmpty())
-            <div class="p-16 text-center">
+            <div class="rj-empty p-16 text-center">
                 <svg class="w-16 h-16 mx-auto text-gray-300" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v8a2 2 0 01-2 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 4v6h6M8 13h8M8 17h5"/></svg>
                 <p class="mt-4 text-sm text-gray-500">
                     @if (request('q') || request('category') || request('tag'))
@@ -167,7 +232,7 @@
                 </a>
             </div>
         @else
-            <div x-show="selected.length > 0" x-cloak class="px-4 py-2.5 border-b border-gray-100 bg-rj-purple/5 flex items-center gap-3 flex-wrap">
+            <div x-show="selected.length > 0" x-cloak class="rj-bulk px-4 py-2.5 border-b border-gray-100 bg-rj-purple/5 flex items-center gap-3 flex-wrap">
                 <span class="text-xs text-gray-600"><b x-text="selected.length"></b> {{ __('selected') }}</span>
 
                 <select x-model="bulkAction" class="rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-xs">
@@ -186,7 +251,15 @@
                 </button>
             </div>
 
-            <table class="w-full text-sm table-fixed" style="table-layout:fixed;width:100%;">
+            <label class="rj-selall rj-mobonly">
+                <input type="checkbox"
+                       @change="selected = $event.target.checked ? @js($posts->pluck('id')->values()->all()) : []"
+                       :checked="selected.length === {{ $posts->count() }} && {{ $posts->count() }} > 0"
+                       class="rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
+                <span>{{ __('Select all') }}</span>
+            </label>
+
+            <table class="rj-pt w-full text-sm table-fixed" style="table-layout:fixed;width:100%;">
                 <thead class="bg-gray-50 border-b border-gray-100">
                     <tr>
                         <th class="w-10 px-4 py-3">
@@ -206,14 +279,19 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @foreach ($posts as $post)
-                        <tr class="hover:bg-gray-50/50 transition" :class="quickEditId === {{ $post->id }} ? 'bg-blue-50/40' : ''">
-                            <td class="px-4 py-3">
+                        @php
+                            $rjMobDate = $post->status === 'scheduled' && $post->published_at
+                                ? $post->published_at->format('M d, Y H:i')
+                                : ($post->published_at ? $post->published_at->format('M d, Y') : $post->created_at->format('M d, Y'));
+                        @endphp
+                        <tr class="rj-row hover:bg-gray-50/50 transition" :class="quickEditId === {{ $post->id }} ? 'bg-blue-50/40' : ''">
+                            <td class="rj-c-check px-4 py-3">
                                 <input type="checkbox" :value="{{ $post->id }}" x-model.number="selected"
                                        aria-label="{{ __('Select') }}"
                                        class="rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
                             </td>
 
-                            <td class="px-4 py-3" style="max-width:0;overflow:hidden;">
+                            <td class="rj-c-title px-4 py-3" style="max-width:0;overflow:hidden;">
                                 <div class="flex items-start gap-3" style="min-width:0;">
                                     @if ($post->featured_image)
                                         <img src="{{ Str::startsWith($post->featured_image, 'http') ? $post->featured_image : asset($post->featured_image) }}"
@@ -233,7 +311,7 @@
                                             @endif
 
                                             <a href="{{ route('admin.posts.edit', $post) }}"
-                                               class="block flex-1 text-sm font-medium text-gray-900 hover:text-rj-purple" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+                                               class="rj-ttl block flex-1 text-sm font-medium text-gray-900 hover:text-rj-purple" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
                                                title="{{ $post->title ?: __('(no title)') }}">
                                                 {{ $post->title ?: __('(no title)') }}
                                             </a>
@@ -249,6 +327,15 @@
 
                                         <div class="text-xs text-gray-500 mt-0.5" style="min-width:0;overflow:hidden;" title="/{{ $post->slug }}">
                                             <code class="font-mono" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">/{{ $post->slug }}</code>
+                                        </div>
+
+                                        <div class="rj-mobonly flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-gray-500">
+                                            <span>{{ $post->author->name ?? '—' }}</span>
+                                            <span>{{ $rjMobDate }}</span>
+                                            <span class="inline-flex items-center gap-1">
+                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                                                {{ $post->comments_count ?? 0 }}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -303,7 +390,7 @@
                                 </div>
                             </td>
 
-                            <td class="px-3 py-3">
+                            <td class="rj-c-act px-3 py-3">
                                 <div class="flex items-center justify-end gap-0.5">
                                     @if ($post->status === 'trash')
                                         <button type="button"
@@ -369,7 +456,7 @@
                         </tr>
 
                         @if ($post->status !== 'trash')
-                            <tr x-show="quickEditId === {{ $post->id }}" x-cloak>
+                            <tr class="rj-qrow" x-show="quickEditId === {{ $post->id }}" x-cloak>
                                 <td colspan="7" class="px-4 py-5 bg-gradient-to-b from-blue-50/60 to-white border-b border-blue-100">
                                     <form method="POST" action="{{ route('admin.posts.quick-edit', $post) }}"
                                           x-data="{ lang: @js($baseLocale) }"
@@ -377,8 +464,8 @@
                                         @csrf
 
                                         <div class="flex items-center gap-2 mb-4">
-                                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                            <h4 class="text-sm font-bold text-gray-900">{{ __('Quick Edit') }}</h4>
+                                            <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                            <h4 class="text-sm font-bold text-gray-900 flex-shrink-0">{{ __('Quick Edit') }}</h4>
                                             <span class="text-xs text-gray-500 truncate min-w-0">— {{ $post->title ?: __('(no title)') }}</span>
                                         </div>
 
@@ -470,7 +557,7 @@
             </table>
 
             @if ($posts->hasPages())
-                <div class="px-4 py-3 border-t border-gray-100">
+                <div class="rj-pager px-4 py-3 border-t border-gray-100">
                     {{ $posts->links() }}
                 </div>
             @endif
