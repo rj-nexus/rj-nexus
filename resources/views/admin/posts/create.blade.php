@@ -4,11 +4,9 @@
 
 @section('content')
 @php
-    // Limitlər (controller validasiyası ilə eyni olmalıdır)
     $rjTitleMax = 120;
     $rjSlugMax = 100;
 
-    // Bayraq faylını tapır (svg, webp, png... və zh_TW -> zh-tw kimi variantlar)
     $rjFlagUrl = function (string $code) {
         static $cache = [];
         if (array_key_exists($code, $cache)) {
@@ -33,7 +31,6 @@
         return $cache[$code] = null;
     };
 
-    // Xətası olan dillər (tabda qırmızı nöqtə və avtomatik açılış üçün)
     $rjErrLocales = [];
     foreach ($locales as $l) {
         $isB = $l === $baseLocale;
@@ -114,7 +111,6 @@
 
                 <div class="bg-white rounded-lg shadow-sm border border-gray-100">
 
-                    {{-- Dil tabları --}}
                     <div class="border-b border-gray-100 relative flex items-center bg-white rounded-t-lg group"
                          x-data="{
                              isDown: false,
@@ -218,7 +214,6 @@
 
                             <div x-show="activeLocale === @js($locale)" x-cloak class="space-y-5">
 
-                                {{-- Title (maks. {{ $rjTitleMax }}) --}}
                                 <div x-data="{ len: {{ mb_strlen($titleCur) }}, max: {{ $rjTitleMax }} }">
                                     <label for="title-{{ $locale }}" class="block text-sm font-medium text-gray-700 mb-1.5">
                                         {{ __('Title') }}
@@ -247,7 +242,6 @@
                                     </div>
                                 </div>
 
-                                {{-- Slug (maks. {{ $rjSlugMax }}) --}}
                                 <div x-data="{ len: {{ mb_strlen($slugCur) }}, max: {{ $rjSlugMax }} }">
                                     <label for="slug-{{ $locale }}" class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Slug') }}</label>
                                     <input type="text"
@@ -527,7 +521,6 @@ function postCreator() {
     const errLocales = @js($rjErrLocales);
 
     return {
-        // Xəta olan dil varsa, ilk onu aç
         activeLocale: errLocales.length ? errLocales[0] : baseLocale,
         baseLocale: baseLocale,
         editMode: @js(old('edit_mode', $type === 'page' ? 'builder' : 'classic')),
@@ -535,14 +528,13 @@ function postCreator() {
         publishing: false,
         seoLoading: false,
 
-        // "Save Draft" / "Save & Open Builder": status select-i də Draft olur
-        // (əks halda sağdakı select dəyəri düymənin dəyərini əvəz edirdi)
         saveAsDraft(openBuilder) {
             this.$refs.openBuilder.value = openBuilder ? '1' : '0';
-            if (this.$refs.status) { this.$refs.status.value = 'draft'; }
+            if (!openBuilder && this.$refs.status) {
+                this.$refs.status.value = 'draft';
+            }
         },
 
-        // Slug-ı təmizləyir və limitə kəsir
         slugify(value, max) {
             return String(value || '')
                 .trim()
