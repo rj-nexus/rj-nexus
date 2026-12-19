@@ -624,4 +624,4 @@ requestAnimationFrame(frame)
 HTML;
 
 rj_render('language', $body, $extra);
-exit;
+exit; 
