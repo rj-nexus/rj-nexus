@@ -39,3 +39,9 @@ The admin panel and the installer are now optimized for mobile devices, together
 - **Post/Page Save Error:** Fixed an error in the save process on the Post and Page create/edit screens.
 - **Language Settings UI:** Fixed UI problems on the Language settings page.
 - **Sinhala Flag:** Added the Sri Lanka flag icon for Sinhala (`si`).
+
+## [v1.12.6] - 2026-12-02
+
+### 🚀 Added
+
+1. **Flags for 6 languages:** Added flag icons for **Lithuanian** (`lt`), **Nepali** (`ne`), **Sinhala** (`si`), **Croatian** (`hr`), **Swiss German** (`de_CH`) and **Belgian Dutch** (`nl_BE`), so these languages now display their flags correctly across the admin panel.
