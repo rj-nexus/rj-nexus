@@ -41,18 +41,17 @@
     ];
 @endphp
 
-<div class="sh" x-data="healthTool(@js($boot), @js($i18n), @js($urls))" @keydown.escape.window="drawer = false">
+<div class="sh" x-data="healthTool(@js($boot), @js($i18n), @js($urls))" x-effect="document.body.style.overflow = drawer ? 'hidden' : ''" @keydown.escape.window="drawer = false">
 
-    {{-- HEADER --}}
     <header class="sh-head">
-        <div>
+        <div class="sh-head-text">
             <h2 class="sh-title">{{ __('Site Health') }}</h2>
             <p class="sh-sub">
                 {{ __('Automated checks and AI-powered analysis of your site.') }}
                 <span class="sh-muted">· {{ __('Last checked') }}: <span x-text="checkedAt"></span></span>
             </p>
         </div>
-        <div class="sh-actions">
+        <div class="sh-actions sh-head-actions">
             <button type="button" class="sh-btn" @click="refresh()" :disabled="refreshing">
                 <svg :class="refreshing ? 'sh-spin' : ''" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 {{ __('Refresh') }}
@@ -75,7 +74,6 @@
         </div>
     @endif
 
-    {{-- OVERVIEW --}}
     <section class="sh-card sh-overview">
         <div class="sh-ring">
             <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -112,7 +110,6 @@
         </div>
     </section>
 
-    {{-- BODY --}}
     <div class="sh-body">
 
         <aside class="sh-aside">
@@ -137,10 +134,12 @@
             <div class="sh-toolbar">
                 <div class="sh-search">
                     <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/></svg>
-                    <input type="search" x-model.debounce.150ms="query" placeholder="{{ __('Search checks...') }}">
+                    <input type="search" x-model.debounce.150ms="query" placeholder="{{ __('Search checks...') }}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
                 </div>
-                <button type="button" class="sh-btn sh-btn-ghost" x-show="status !== 'all' || query" x-cloak @click="status = 'all'; query = ''">{{ __('Clear filters') }}</button>
-                <button type="button" class="sh-btn sh-btn-ghost" @click="toggleAll()" x-text="allCollapsed ? t.expandAll : t.collapseAll"></button>
+                <div class="sh-toolbar-btns">
+                    <button type="button" class="sh-btn sh-btn-ghost" x-show="status !== 'all' || query" x-cloak @click="status = 'all'; query = ''">{{ __('Clear filters') }}</button>
+                    <button type="button" class="sh-btn sh-btn-ghost" @click="toggleAll()" x-text="allCollapsed ? t.expandAll : t.collapseAll"></button>
+                </div>
             </div>
 
             <div class="sh-card sh-empty" x-show="visibleCategories.length === 0" x-cloak>
@@ -179,7 +178,6 @@
         </div>
     </div>
 
-    {{-- AI DRAWER --}}
     <div class="sh-overlay" x-show="drawer" x-cloak role="dialog" aria-modal="true">
         <div class="sh-backdrop" x-show="drawer" x-transition.opacity @click="drawer = false"></div>
 
@@ -188,7 +186,7 @@
              x-transition:leave="sh-slide" x-transition:leave-start="sh-slide-in" x-transition:leave-end="sh-slide-out">
 
             <div class="sh-drawer-head">
-                <div>
+                <div class="sh-drawer-title">
                     <h3>{{ __('AI Health Analysis') }}</h3>
                     <p class="sh-muted"><span x-text="aiData && aiData.model ? aiData.model : aiModel"></span><span x-show="aiCached" x-cloak> · {{ __('cached result') }}</span></p>
                 </div>
@@ -487,12 +485,19 @@ function healthTool(boot, t, urls) {
                 } else {
                     const ta = document.createElement('textarea');
                     ta.value = text;
+                    ta.setAttribute('readonly', '');
                     ta.style.position = 'fixed';
+                    ta.style.top = '0';
+                    ta.style.left = '0';
+                    ta.style.fontSize = '16px';
                     ta.style.opacity = '0';
                     document.body.appendChild(ta);
+                    ta.focus();
                     ta.select();
-                    document.execCommand('copy');
+                    ta.setSelectionRange(0, text.length);
+                    const ok = document.execCommand('copy');
                     document.body.removeChild(ta);
+                    if (!ok) throw new Error('copy failed');
                 }
                 this.copiedIdx = idx;
                 setTimeout(() => { if (this.copiedIdx === idx) this.copiedIdx = null; }, 1800);
@@ -523,6 +528,7 @@ function healthTool(boot, t, urls) {
     color: var(--sh-text);
     font-size: 14px;
     line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
 }
 .sh *, .sh *::before, .sh *::after { box-sizing: border-box; }
 .sh h2, .sh h3, .sh h4, .sh h5, .sh p, .sh ul, .sh ol { margin: 0; padding: 0; }
@@ -534,24 +540,35 @@ function healthTool(boot, t, urls) {
 .sh-sub { color: var(--sh-muted); font-size: 14px; margin-top: 2px; }
 .sh-title { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
 
-/* header */
 .sh-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.sh-head-text { min-width: 0; flex: 1 1 320px; }
 .sh-actions { display: flex; align-items: center; gap: 8px; }
 
 .sh-btn {
-    display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 14px;
     border-radius: 8px; border: 1px solid var(--sh-line); background: var(--sh-bg); color: var(--sh-text);
     font-size: 13.5px; font-weight: 500; transition: background .15s, border-color .15s;
 }
-.sh-btn:hover:not(:disabled) { background: var(--sh-soft); border-color: #d1d5db; }
+.sh-btn:active:not(:disabled) { background: var(--sh-soft); }
 .sh-btn:disabled { opacity: .55; cursor: not-allowed; }
 .sh-btn:focus-visible, .sh-stat:focus-visible, .sh-cat-head:focus-visible { outline: 2px solid var(--sh-accent); outline-offset: 2px; }
 .sh-btn-primary { background: var(--sh-accent); border-color: var(--sh-accent); color: #fff; }
-.sh-btn-primary:hover:not(:disabled) { background: #4338ca; border-color: #4338ca; }
+.sh-btn-primary:active:not(:disabled) { background: #4338ca; border-color: #4338ca; }
 .sh-btn-dark { background: #111827; border-color: #111827; color: #fff; }
-.sh-btn-dark:hover:not(:disabled) { background: #1f2937; border-color: #1f2937; }
+.sh-btn-dark:active:not(:disabled) { background: #1f2937; border-color: #1f2937; }
 .sh-btn-ghost { border-color: transparent; background: transparent; color: var(--sh-muted); }
-.sh-btn-icon { width: 38px; padding: 0; justify-content: center; }
+.sh-btn-icon { width: 38px; padding: 0; }
+
+@media (hover: hover) {
+    .sh-btn:hover:not(:disabled) { background: var(--sh-soft); border-color: #d1d5db; }
+    .sh-btn-primary:hover:not(:disabled) { background: #4338ca; border-color: #4338ca; }
+    .sh-btn-dark:hover:not(:disabled) { background: #1f2937; border-color: #1f2937; }
+    .sh-stat:hover { border-color: #cbd5e1; }
+    .sh-nav-item:hover { background: var(--sh-soft); }
+    .sh-cat-head:hover { background: var(--sh-soft); }
+    .sh-link:hover { text-decoration: underline; }
+    .sh-code-head button:hover { color: #fff; }
+}
 
 .sh-spin { animation: sh-spin .8s linear infinite; }
 @keyframes sh-spin { to { transform: rotate(360deg); } }
@@ -562,7 +579,6 @@ function healthTool(boot, t, urls) {
 
 .sh-card { background: var(--sh-bg); border: 1px solid var(--sh-line); border-radius: var(--sh-radius); }
 
-/* overview */
 .sh-overview { display: grid; grid-template-columns: 170px 1fr; gap: 32px; align-items: center; padding: 24px 28px; margin-bottom: 24px; }
 .sh-ring { position: relative; width: 160px; height: 160px; }
 .sh-ring svg { width: 100%; height: 100%; }
@@ -582,21 +598,19 @@ function healthTool(boot, t, urls) {
 .sh-bg-critical { background: var(--sh-critical); }
 
 .sh-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.sh-stat { text-align: left; padding: 12px 14px; border: 1px solid var(--sh-line); border-radius: 10px; background: var(--sh-bg); transition: border-color .15s, background .15s; }
-.sh-stat:hover { border-color: #cbd5e1; }
+.sh-stat { text-align: left; padding: 12px 14px; border: 1px solid var(--sh-line); border-radius: 10px; background: var(--sh-bg); transition: border-color .15s, background .15s; min-width: 0; }
 .sh-stat-label { display: flex; align-items: center; gap: 8px; color: var(--sh-muted); font-size: 13px; }
+.sh-stat-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sh-stat strong { display: block; font-size: 26px; font-weight: 700; line-height: 1.2; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .sh-stat.is-active.sh-ring-good { border-color: var(--sh-good); background: #f0fdf4; }
 .sh-stat.is-active.sh-ring-warning { border-color: #f59e0b; background: #fffbeb; }
 .sh-stat.is-active.sh-ring-critical { border-color: var(--sh-critical); background: #fef2f2; }
 .sh-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-/* body */
 .sh-body { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
-.sh-aside { position: sticky; top: 16px; }
+.sh-aside { position: sticky; top: 16px; min-width: 0; }
 .sh-nav { padding: 6px; }
 .sh-nav-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 8px; color: var(--sh-text); text-decoration: none; font-size: 13.5px; }
-.sh-nav-item:hover { background: var(--sh-soft); }
 .sh-nav-name { display: flex; align-items: center; gap: 10px; min-width: 0; color: #374151; }
 .sh-nav-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sh-nav-name svg { color: #9ca3af; }
@@ -607,22 +621,21 @@ function healthTool(boot, t, urls) {
 
 .sh-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .sh-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sh-toolbar-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .sh-search { position: relative; flex: 1; min-width: 200px; }
 .sh-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; }
-.sh-search input { width: 100%; height: 38px; padding: 0 12px 0 36px; border: 1px solid var(--sh-line); border-radius: 8px; background: var(--sh-bg); font: inherit; color: var(--sh-text); }
+.sh-search input { width: 100%; height: 38px; padding: 0 12px 0 36px; border: 1px solid var(--sh-line); border-radius: 8px; background: var(--sh-bg); font: inherit; color: var(--sh-text); -webkit-appearance: none; appearance: none; }
 .sh-search input:focus { outline: 2px solid var(--sh-accent); outline-offset: -1px; border-color: transparent; }
 
 .sh-empty { padding: 48px 16px; text-align: center; border-style: dashed; }
-.sh-link { background: none; border: 0; color: var(--sh-accent); margin-top: 6px; }
-.sh-link:hover { text-decoration: underline; }
+.sh-link { background: none; border: 0; color: var(--sh-accent); margin-top: 6px; padding: 8px; }
 
 .sh-cat { overflow: hidden; scroll-margin-top: 16px; }
 .sh-cat-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--sh-bg); border: 0; text-align: left; color: var(--sh-text); }
-.sh-cat-head:hover { background: var(--sh-soft); }
-.sh-cat-name { display: flex; align-items: center; gap: 12px; }
+.sh-cat-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .sh-cat-name strong { font-size: 14.5px; font-weight: 600; }
 .sh-cat-name small { color: var(--sh-muted); font-size: 12px; }
-.sh-icon { width: 32px; height: 32px; border-radius: 8px; background: #f3f4f6; color: #4b5563; display: inline-flex; align-items: center; justify-content: center; }
+.sh-icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background: #f3f4f6; color: #4b5563; display: inline-flex; align-items: center; justify-content: center; }
 .sh-chevron { color: #9ca3af; transition: transform .2s; }
 .sh-chevron.is-open { transform: rotate(180deg); }
 
@@ -633,8 +646,8 @@ function healthTool(boot, t, urls) {
 .sh-row-main { flex: 1; min-width: 0; }
 .sh-row-top { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
 .sh-row-label { font-weight: 600; }
-.sh-row-msg { color: var(--sh-muted); word-break: break-word; }
-.sh-note { margin-top: 6px; padding-left: 10px; border-left: 2px solid; font-size: 12.5px; }
+.sh-row-msg { color: var(--sh-muted); word-break: break-word; overflow-wrap: anywhere; }
+.sh-note { margin-top: 6px; padding-left: 10px; border-left: 2px solid; font-size: 12.5px; word-break: break-word; }
 .sh-note-good { border-color: #86efac; color: #166534; }
 .sh-note-warning { border-color: #fcd34d; color: #92400e; }
 .sh-note-critical { border-color: #fca5a5; color: #991b1b; }
@@ -644,7 +657,6 @@ function healthTool(boot, t, urls) {
 .sh-badge-warning { background: #fef3c7; color: #92400e; }
 .sh-badge-critical { background: #fee2e2; color: #991b1b; }
 
-/* drawer */
 .sh-overlay { position: fixed; inset: 0; z-index: 9999; }
 .sh-backdrop { position: absolute; inset: 0; background: rgba(17,24,39,.45); }
 .sh-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--sh-bg); box-shadow: -12px 0 40px rgba(0,0,0,.18); display: flex; flex-direction: column; }
@@ -652,8 +664,10 @@ function healthTool(boot, t, urls) {
 .sh-slide-out { transform: translateX(100%); }
 .sh-slide-in { transform: translateX(0); }
 .sh-drawer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--sh-line); }
+.sh-drawer-title { min-width: 0; }
+.sh-drawer-title p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sh-drawer-head h3 { font-size: 16px; font-weight: 600; }
-.sh-drawer-body { flex: 1; overflow-y: auto; padding: 20px; }
+.sh-drawer-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 20px; }
 .sh-drawer-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--sh-line); background: var(--sh-soft); }
 
 .sh-skel { height: 96px; border-radius: 10px; background: #f1f5f9; margin-top: 12px; animation: sh-pulse 1.4s ease-in-out infinite; }
@@ -674,12 +688,12 @@ function healthTool(boot, t, urls) {
 
 .sh-h4 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
 .sh-plan { display: flex; flex-direction: column; gap: 12px; }
-.sh-step { padding: 16px; border: 1px solid var(--sh-line); border-left-width: 3px; border-radius: 10px; }
+.sh-step { padding: 16px; border: 1px solid var(--sh-line); border-left-width: 3px; border-radius: 10px; min-width: 0; }
 .sh-step-critical { border-left-color: var(--sh-critical); }
 .sh-step-high { border-left-color: #ea580c; }
 .sh-step-medium { border-left-color: #f59e0b; }
 .sh-step-low { border-left-color: #9ca3af; }
-.sh-step-top { display: flex; align-items: center; gap: 10px; }
+.sh-step-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .sh-step-n { margin-left: auto; }
 .sh-step h5 { font-size: 14px; font-weight: 600; margin-top: 10px; }
 .sh-step > p { margin-top: 4px; color: #4b5563; font-size: 13.5px; }
@@ -690,31 +704,75 @@ function healthTool(boot, t, urls) {
 
 .sh-code { margin-top: 12px; background: #111827; border-radius: 8px; overflow: hidden; }
 .sh-code-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; border-bottom: 1px solid rgba(255,255,255,.1); font-size: 12px; color: #9ca3af; }
-.sh-code-head button { background: none; border: 0; color: #d1d5db; font-size: 12px; }
-.sh-code-head button:hover { color: #fff; }
-.sh-code pre { margin: 0; padding: 12px; color: #f3f4f6; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+.sh-code-head button { background: none; border: 0; color: #d1d5db; font-size: 12px; padding: 6px 4px; }
+.sh-code pre { margin: 0; padding: 12px; color: #f3f4f6; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
 
 .sh-wins { padding: 16px; border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 10px; }
 .sh-wins ul { display: flex; flex-direction: column; gap: 8px; }
 .sh-wins li { display: flex; gap: 8px; align-items: flex-start; color: #166534; }
 .sh-wins li svg { margin-top: 3px; color: var(--sh-good); }
 
-/* toast */
 .sh-toast { position: fixed; right: 24px; bottom: 24px; z-index: 10000; padding: 10px 16px; border-radius: 8px; background: #059669; color: #fff; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
 .sh-toast.is-error { background: #dc2626; }
 
 @media (max-width: 900px) {
-    .sh-overview { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .sh-overview { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 20px; }
     .sh-overview-main { width: 100%; text-align: left; }
-    .sh-body { grid-template-columns: 1fr; }
+    .sh-body { grid-template-columns: 1fr; gap: 16px; }
     .sh-aside { position: static; }
-    .sh-nav { display: flex; overflow-x: auto; gap: 4px; }
-    .sh-nav-item { flex-shrink: 0; }
+    .sh-nav { display: flex; overflow-x: auto; gap: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .sh-nav::-webkit-scrollbar { display: none; }
+    .sh-nav-item { flex-shrink: 0; padding: 10px 12px; border: 1px solid var(--sh-line); }
 }
-@media (max-width: 520px) {
-    .sh-stats { grid-template-columns: 1fr; }
-    .sh-overview { padding: 18px; }
+
+@media (max-width: 640px) {
+    .sh { font-size: 14px; }
+    .sh-title { font-size: 20px; }
+    .sh-head { margin-bottom: 16px; gap: 12px; }
+    .sh-head-actions { width: 100%; }
+    .sh-head-actions .sh-btn { flex: 1; }
+
+    .sh-btn { height: 44px; }
+    .sh-btn-icon { width: 44px; }
+
+    .sh-notice { margin-bottom: 16px; font-size: 13px; }
+
+    .sh-overview { padding: 18px 14px; margin-bottom: 16px; }
+    .sh-ring { width: 136px; height: 136px; }
+    .sh-ring-text strong { font-size: 34px; }
+    .sh-verdict-title { font-size: 17px; }
+    .sh-verdict-title small { display: block; margin-left: 0; margin-top: 2px; }
+    .sh-stats { gap: 8px; }
+    .sh-stat { padding: 10px; }
+    .sh-stat-label { font-size: 12px; gap: 6px; }
+    .sh-stat strong { font-size: 22px; }
+
+    .sh-toolbar { flex-direction: column; align-items: stretch; }
+    .sh-search { min-width: 0; flex: none; }
+    .sh-search input { height: 44px; font-size: 16px; }
+    .sh-toolbar-btns .sh-btn { flex: 1; }
+
+    .sh-cat-head { padding: 12px 14px; min-height: 52px; }
+    .sh-row { padding: 12px 14px; gap: 10px; }
+    .sh-row-top { flex-direction: column; gap: 2px; }
+    .sh-badge { font-size: 11px; padding: 2px 6px; }
+
+    .sh-drawer { width: 100%; }
+    .sh-drawer-head { padding: 12px 14px; }
+    .sh-drawer-body { padding: 14px; }
+    .sh-drawer-foot { flex-direction: column-reverse; align-items: stretch; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); }
+    .sh-drawer-foot .sh-btn { width: 100%; }
+    .sh-verdict { padding: 14px; }
+    .sh-step { padding: 14px; }
+    .sh-wins { padding: 14px; }
+
+    .sh-toast { left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); text-align: center; }
 }
+
+@media (max-width: 360px) {
+    .sh-stat-label .sh-dot { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sh-ring-fg, .sh-bar i, .sh-slide, .sh-chevron { transition: none; }
     .sh-spin, .sh-skel { animation: none; }
