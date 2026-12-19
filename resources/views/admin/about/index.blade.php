@@ -8,7 +8,7 @@
 
     // Patreon linki. Link düzgün deyilsə null yaz, "Coming soon" göstərilər:
     // $patreonUrl = null;
-    $patreonUrl = 'https://www.patreon.com/c/mr_ruhid';
+    $patreonUrl = 'https://www.patreon.com/cw/mr_ruhid';
 
     $quickLinks = [
         [
