@@ -418,24 +418,97 @@
     .rjai-send svg { width: 20px; height: 20px; }
     .rjai-note { margin: 8px 0 0; color: #94a3b8; font-size: 11px; text-align: center; }
 
+    /* ---------- Mobile: full-screen messenger-style chat ---------- */
+    html.rjai-lock, html.rjai-lock body { overflow: hidden; overscroll-behavior: none; }
+
     @media (max-width: 640px) {
-        .rjai { height: calc(100vh - 7.5rem); height: calc(100dvh - 7.5rem); border-radius: 16px; }
-        .rjai-head { padding: 10px 12px; gap: 10px; }
+        /* Fills the whole area under the admin top bar (4rem) edge to edge.
+           --rjai-vh follows visualViewport so the input stays above the keyboard. */
+        .rjai {
+            position: fixed;
+            top: 4rem;
+            left: 0;
+            right: 0;
+            z-index: 30;
+            height: calc(100vh - 4rem);
+            height: calc(var(--rjai-vh, 100dvh) - 4rem);
+            min-height: 0;
+            border: 0;
+            border-radius: 0;
+            background: #eef2f7;
+            box-shadow: none;
+        }
+        .rjai-bg { display: none; }
+
+        /* Header: compact app bar */
+        .rjai-head {
+            padding: 8px 12px;
+            gap: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #fff;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+        .rjai-head .rjai-orb { --s: 34px !important; }
         .rjai-ht h2 { font-size: 15px; }
+        .rjai-st { margin-top: 1px; font-size: 11px; }
+        .rjai-clear { padding: 9px; border-radius: 50%; }
         .rjai-clear span { display: none; }
-        .rjai-clear { padding: 8px; }
-        .rjai-body { padding: 14px 12px; }
-        .rjai-welcome .rjai-orb { --s: 84px !important; margin-bottom: 18px; }
-        .rjai-sub { margin-bottom: 20px; font-size: 13px; }
-        .rjai-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        .rjai-card { flex-direction: row; align-items: center; gap: 10px; padding: 12px; }
+        .rjai-clear svg { width: 18px; height: 18px; }
+
+        /* Message area */
+        .rjai-body { padding: 12px 10px; }
+        .rjai-list > * + * { margin-top: 12px; }
+        .rjai-msg { gap: 8px; }
+        .rjai-av.user { display: none; }
+        .rjai-av { margin-top: 0; align-self: flex-end; }
+        .rjai-av .rjai-orb { --s: 26px !important; }
+        .rjai-col { max-width: 82%; }
+        .rjai-bub {
+            padding: 9px 13px;
+            border-color: #e2e8f0;
+            border-radius: 4px 18px 18px 18px;
+            background: #fff;
+            font-size: 15px;
+            line-height: 1.5;
+            box-shadow: 0 1px 1px rgba(15, 23, 42, .06);
+        }
+        .is-user .rjai-bub { border-radius: 18px 4px 18px 18px; }
+        .rjai-act { margin-top: 2px; }
+        .rjai-act button { padding: 6px 9px; }
+        .rjai-think { gap: 8px; align-items: flex-end; }
+        .rjai-think .rjai-orb { --s: 26px !important; }
+        .rjai-think-b { max-width: 70%; padding: 10px 14px; border-radius: 4px 18px 18px 18px; background: #fff; }
+
+        /* Welcome screen */
+        .rjai-welcome { justify-content: flex-start; padding-top: 12px; }
+        .rjai-welcome .rjai-orb { --s: 72px !important; margin-bottom: 14px; }
+        .rjai-title { font-size: 22px; }
+        .rjai-sub { margin-bottom: 16px; font-size: 13px; }
+        .rjai-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .rjai-card { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #fff; }
         .rjai-card-ic { flex-shrink: 0; width: 30px; height: 30px; }
         .rjai-card-tx b { font-size: 18px; }
-        .rjai-col { max-width: 88%; }
-        .rjai-bub { padding: 10px 13px; font-size: 14.5px; }
-        .rjai-foot { padding: 10px 12px 12px; }
-        .rjai-field { font-size: 16px; }
-        .rjai-send { width: 40px; height: 40px; }
+
+        /* Input bar: messenger-style pill pinned to the bottom */
+        .rjai-foot {
+            padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+            border-top: 1px solid #e5e7eb;
+            background: #fff;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+        .rjai-follow { margin-bottom: 8px; }
+        .rjai-fc { padding: 7px 13px; }
+        .rjai-box { padding: 3px 3px 3px 14px; border-radius: 24px; box-shadow: none; }
+        .rjai-box::before { background: #e2e8f0; }
+        .rjai-box::after { display: none; }
+        .rjai-box:focus-within { box-shadow: none; }
+        .rjai-box:focus-within::before { background: #22c55e; }
+        .rjai-box-in { border-radius: 23px; background: #f8fafc; }
+        .rjai-field { padding: 9px 0 !important; font-size: 16px; }
+        .rjai-send { width: 38px; height: 38px; border-radius: 50%; box-shadow: none; }
+        .rjai-send svg { width: 18px; height: 18px; }
         .rjai-note { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -480,6 +553,8 @@
             statusIdx: 0,
             statusTimer: null,
             uid: 0,
+            mobileMq: null,
+            fitViewport: null,
 
             get busy() {
                 return this.loading || this.typing;
@@ -499,6 +574,7 @@
 
             init() {
                 this.animateCounts();
+                this.setupMobile();
 
                 const root = this.$el;
                 root.addEventListener('pointermove', (e) => {
@@ -509,6 +585,43 @@
 
                 if (window.matchMedia('(min-width: 768px)').matches && this.$refs.field) {
                     this.$refs.field.focus();
+                }
+            },
+
+            // Mobile: lock page scroll and keep the chat sized to the visual viewport (keyboard-aware).
+            setupMobile() {
+                const mq = window.matchMedia('(max-width: 640px)');
+                const root = this.$el;
+                const vv = window.visualViewport;
+
+                const fit = () => {
+                    if (!mq.matches) {
+                        root.style.removeProperty('--rjai-vh');
+                        return;
+                    }
+                    if (vv) {
+                        root.style.setProperty('--rjai-vh', vv.height + 'px');
+                        window.scrollTo(0, 0);
+                    }
+                };
+
+                const apply = () => {
+                    document.documentElement.classList.toggle('rjai-lock', mq.matches);
+                    fit();
+                };
+
+                this.mobileMq = mq;
+                this.fitViewport = fit;
+
+                mq.addEventListener('change', apply);
+                if (vv) vv.addEventListener('resize', fit);
+                apply();
+            },
+
+            destroy() {
+                document.documentElement.classList.remove('rjai-lock');
+                if (window.visualViewport && this.fitViewport) {
+                    window.visualViewport.removeEventListener('resize', this.fitViewport);
                 }
             },
 
@@ -670,9 +783,16 @@
             },
 
             onEnter(e) {
+                // On touch devices Enter inserts a new line (like messengers); the send button sends.
                 if (e.shiftKey || e.isComposing) return;
+                if (window.matchMedia('(pointer: coarse)').matches) return;
                 e.preventDefault();
                 this.sendMessage();
+            },
+
+            onFocus() {
+                // After the keyboard opens, keep the latest message visible.
+                setTimeout(() => this.scrollToBottom(true), 300);
             },
 
             resize() {
@@ -734,7 +854,7 @@
             <h2>{{ __('RJ AI Assistant') }}</h2>
             <p class="rjai-st"><i></i><span x-text="stateText"></span></p>
         </div>
-        <button type="button" class="rjai-clear" x-cloak x-show="messages.length > 0" x-transition.opacity @click="clearChat()" :disabled="busy">
+        <button type="button" class="rjai-clear" x-cloak x-show="messages.length > 0" x-transition.opacity @click="clearChat()" :disabled="busy" aria-label="{{ __('Clear Chat') }}">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
             <span>{{ __('Clear Chat') }}</span>
         </button>
@@ -823,6 +943,7 @@
                       class="rjai-field"
                       :readonly="busy"
                       @input="resize()"
+                      @focus="onFocus()"
                       @keydown.enter="onEnter($event)"
                       placeholder="{{ __('Message RJ AI Assistant...') }}"></textarea>
             <button type="submit" class="rjai-send" :class="typing ? 'is-stop' : ''" :disabled="!typing && (!input.trim() || busy)" :aria-label="typing ? T.stop : '{{ __('Send') }}'">
