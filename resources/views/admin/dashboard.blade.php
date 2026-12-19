@@ -425,13 +425,15 @@
         /* Fills the whole area under the admin top bar (4rem) edge to edge.
            --rjai-vh follows visualViewport so the input stays above the keyboard. */
         .rjai {
+            /* Bottom mobile nav height (adjust if your nav is taller/shorter) */
+            --rjai-nav: calc(4rem + env(safe-area-inset-bottom, 0px));
             position: fixed;
             top: 4rem;
             left: 0;
             right: 0;
             z-index: 30;
-            height: calc(100vh - 4rem);
-            height: calc(var(--rjai-vh, 100dvh) - 4rem);
+            height: calc(100vh - 4rem - var(--rjai-nav));
+            height: calc(var(--rjai-vh, 100dvh) - 4rem - var(--rjai-nav));
             min-height: 0;
             border: 0;
             border-radius: 0;
@@ -439,6 +441,9 @@
             box-shadow: none;
         }
         .rjai-bg { display: none; }
+
+        /* Keyboard open: the nav is hidden behind it, so use the full height and sit above the nav */
+        .rjai[data-kb="1"] { --rjai-nav: 0px; z-index: 60; }
 
         /* Header: compact app bar */
         .rjai-head {
@@ -492,7 +497,7 @@
 
         /* Input bar: messenger-style pill pinned to the bottom */
         .rjai-foot {
-            padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+            padding: 8px 10px 8px;
             border-top: 1px solid #e5e7eb;
             background: #fff;
             -webkit-backdrop-filter: none;
@@ -554,6 +559,8 @@
             statusTimer: null,
             uid: 0,
             mobileMq: null,
+            kb: false,
+            kbTimer: null,
             fitViewport: null,
 
             get busy() {
@@ -791,8 +798,16 @@
             },
 
             onFocus() {
+                clearTimeout(this.kbTimer);
+                this.kb = true;
                 // After the keyboard opens, keep the latest message visible.
                 setTimeout(() => this.scrollToBottom(true), 300);
+            },
+
+            onBlur() {
+                // Small delay so a tap on the send button isn't lost to a layout jump.
+                clearTimeout(this.kbTimer);
+                this.kbTimer = setTimeout(() => { this.kb = false; }, 200);
             },
 
             resize() {
@@ -845,7 +860,7 @@
     };
 </script>
 
-<div class="rjai" x-data="aiChat(@js($statsData), @js($T), @js($quick))" :data-state="orbState">
+<div class="rjai" x-data="aiChat(@js($statsData), @js($T), @js($quick))" :data-state="orbState" :data-kb="kb ? '1' : '0'">
     <div class="rjai-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
     <div class="rjai-head">
@@ -944,9 +959,10 @@
                       :readonly="busy"
                       @input="resize()"
                       @focus="onFocus()"
+                      @blur="onBlur()"
                       @keydown.enter="onEnter($event)"
                       placeholder="{{ __('Message RJ AI Assistant...') }}"></textarea>
-            <button type="submit" class="rjai-send" :class="typing ? 'is-stop' : ''" :disabled="!typing && (!input.trim() || busy)" :aria-label="typing ? T.stop : '{{ __('Send') }}'">
+            <button type="submit" class="rjai-send" @mousedown.prevent :class="typing ? 'is-stop' : ''" :disabled="!typing && (!input.trim() || busy)" :aria-label="typing ? T.stop : '{{ __('Send') }}'">
                 <svg x-show="!typing" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
                 <svg x-show="typing" x-cloak fill="currentColor" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
             </button>
