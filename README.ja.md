@@ -27,7 +27,7 @@
 
 ## 概要
 
-**RJ Nexus** は、**Laravel 12.74.0** 上に構築された、モダンなセルフホスト型のコンテンツ管理システムです。ご自身のホスティングにインストールでき、データの完全な所有権を保ったまま、独立したプラグインとテーマの仕組みで拡張できます。80 種類以上のウィジェットを備えたビジュアルページビルダー（[RJBuilder](https://rjnexus.org/en/docs/rj-builder)）、内蔵の**マーケティング投稿ジェネレーター**、デュアル AI エンジン（[AI セットアップ](https://rjnexus.org/en/docs/ai-setup)）、言語ごとに個別の URL を持つ **70 言語**（[対応言語](https://rj-nexus.github.io/documents/#supported-languages)）、**2 層のキャッシュシステム**（[Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)）、そしてあらゆる共有ホスティングや VPS で動作するブラウザベースのインストーラーを備えています。
+**RJ Nexus** は、**Laravel 12.74.0** 上に構築された、モダンなセルフホスト型のコンテンツ管理システムです。ご自身のホスティングにインストールでき、データの完全な所有権を保ったまま、独立したプラグインとテーマの仕組みで拡張できます。80 種類以上のウィジェットを備えたビジュアルページビルダー（[RJBuilder](https://rjnexus.org/en/docs/rj-builder)）、内蔵の**マーケティング投稿ジェネレーター**、デュアル AI エンジン（[AI セットアップ](https://rjnexus.org/en/docs/ai-setup)）、言語ごとに個別の URL を持つ **75 言語**（[対応言語](https://rj-nexus.github.io/documents/#supported-languages)）、**2 層のキャッシュシステム**（[Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)）、そしてあらゆる共有ホスティングや VPS で動作するブラウザベースのインストーラーを備えています。
 
 **RJ Nexus** は、このプロジェクトを運営する組織の名前でもあります。CMS のコアと、その周囲のエコシステムをひとつにまとめています。
 
@@ -106,7 +106,7 @@ RJ CMS は、コードを 1 行も触ることなく、あらゆる共有ホス�
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>多言語対応と RTL</b><br/>
-      言語ごとに個別の URL を持つ <b>70 言語</b>に対応し、アラビア語、ペルシア語、ヘブライ語、パシュトー語、ウルドゥー語などの RTL 言語は自動的に右から左へ表示されます。<a href="https://rj-nexus.github.io/documents/#supported-languages">言語一覧</a>と<a href="https://rjnexus.org/en/docs/translations">翻訳ガイド</a>をご覧ください。
+      言語ごとに個別の URL を持つ <b>75 言語</b>に対応し、アラビア語、ペルシア語、ヘブライ語、パシュトー語、ウルドゥー語などの RTL 言語は自動的に右から左へ表示されます。<a href="https://rj-nexus.github.io/documents/#supported-languages">言語一覧</a>と<a href="https://rjnexus.org/en/docs/translations">翻訳ガイド</a>をご覧ください。
     </td>
   </tr>
   <tr>
@@ -182,14 +182,14 @@ RJ CMS には 2 層のページキャッシュシステムが組み込まれて�
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/%E5%AF%BE%E5%BF%9C%E8%A8%80%E8%AA%9E-75-orange?style=for-the-badge" alt="70 言語に対応、全一覧を見る"/>
+  <img src="https://img.shields.io/badge/%E5%AF%BE%E5%BF%9C%E8%A8%80%E8%AA%9E-75-orange?style=for-the-badge" alt="75 言語に対応、全一覧を見る"/>
 </a>
 
 **[対応言語の全一覧を見る &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
 
 </div>
 
-RJ Nexus は、言語ごとに個別の URL（例：`/en/about` と `/az/haqqimizda`）を含め、**70 言語**に対応しています。各言語の現地名と文字の方向を含む全一覧は、[ドキュメントセンター](https://rj-nexus.github.io/documents/#supported-languages)にあります。言語を追加したり、翻訳を改善したりしたい場合は、[翻訳ガイド](https://rjnexus.org/en/docs/translations)をお読みください。
+RJ Nexus は、言語ごとに個別の URL（例：`/en/about` と `/az/haqqimizda`）を含め、**75 言語**に対応しています。各言語の現地名と文字の方向を含む全一覧は、[ドキュメントセンター](https://rj-nexus.github.io/documents/#supported-languages)にあります。言語を追加したり、翻訳を改善したりしたい場合は、[翻訳ガイド](https://rjnexus.org/en/docs/translations)をお読みください。
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 

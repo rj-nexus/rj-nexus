@@ -27,7 +27,7 @@
 
 ## Haqqında
 
-**RJ Nexus** **Laravel 12.74.0** üzərində qurulmuş müasir, öz serverinizdə yerləşdirilən məzmun idarəetmə sistemidir. Onu öz hostinqinizə quraşdırırsınız, məlumatlarınızın tam sahibi qalırsınız və izolə edilmiş plagin və mövzu sistemi vasitəsilə genişləndirirsiniz. Sistemə 80-dən çox vidceti olan vizual səhifə qurucusu ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), daxili **Marketinq Post Generatoru**, ikili süni intellekt mühərriki ([AI quraşdırması](https://rjnexus.org/en/docs/ai-setup)), hər dil üçün ayrıca URL-lərlə **70 dil** ([dəstəklənən dillər](https://rj-nexus.github.io/documents/#supported-languages)), **iki qatlı keşləmə sistemi** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) və istənilən paylaşımlı hostinqdə və ya VPS-də işləyən brauzer əsaslı quraşdırıcı daxildir.
+**RJ Nexus** **Laravel 12.74.0** üzərində qurulmuş müasir, öz serverinizdə yerləşdirilən məzmun idarəetmə sistemidir. Onu öz hostinqinizə quraşdırırsınız, məlumatlarınızın tam sahibi qalırsınız və izolə edilmiş plagin və mövzu sistemi vasitəsilə genişləndirirsiniz. Sistemə 80-dən çox vidceti olan vizual səhifə qurucusu ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), daxili **Marketinq Post Generatoru**, ikili süni intellekt mühərriki ([AI quraşdırması](https://rjnexus.org/en/docs/ai-setup)), hər dil üçün ayrıca URL-lərlə **75 dil** ([dəstəklənən dillər](https://rj-nexus.github.io/documents/#supported-languages)), **iki qatlı keşləmə sistemi** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) və istənilən paylaşımlı hostinqdə və ya VPS-də işləyən brauzer əsaslı quraşdırıcı daxildir.
 
 **RJ Nexus** eyni zamanda layihənin arxasındakı təşkilatın adıdır. O, CMS nüvəsini və onun ətrafındakı ekosistemi özündə birləşdirir.
 
@@ -106,7 +106,7 @@ Yeniləmələr admin panelindən tətbiq olunur: yan paneldə **Yeniləmə** bö
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>Çoxdilli və RTL</b><br/>
-      Hər dil üçün ayrıca URL-lərlə <b>70 dil</b> və ərəb, fars, ivrit, puştu, urdu və digər RTL dilləri üçün avtomatik sağdan-sola göstərmə. <a href="https://rj-nexus.github.io/documents/#supported-languages">Dillər siyahısına</a> və <a href="https://rjnexus.org/en/docs/translations">tərcümə bələdçisinə</a> baxın.
+      Hər dil üçün ayrıca URL-lərlə <b>75 dil</b> və ərəb, fars, ivrit, puştu, urdu və digər RTL dilləri üçün avtomatik sağdan-sola göstərmə. <a href="https://rj-nexus.github.io/documents/#supported-languages">Dillər siyahısına</a> və <a href="https://rjnexus.org/en/docs/translations">tərcümə bələdçisinə</a> baxın.
     </td>
   </tr>
   <tr>
@@ -182,14 +182,14 @@ Keş davranışı **Admin &rarr; Parametrlər &rarr; Keş** bölməsindən idar�
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/D%C9%99st%C9%99kl%C9%99n%C9%99n%20dill%C9%99r-75-orange?style=for-the-badge" alt="70 dil dəstəklənir, tam siyahıya baxın"/>
+  <img src="https://img.shields.io/badge/D%C9%99st%C9%99kl%C9%99n%C9%99n%20dill%C9%99r-75-orange?style=for-the-badge" alt="75 dil dəstəklənir, tam siyahıya baxın"/>
 </a>
 
 **[Dillərin tam siyahısına bax &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
 
 </div>
 
-RJ Nexus **70 dili** dəstəkləyir, o cümlədən hər dil üçün ayrıca URL-lər (məsələn, `/en/about` və `/az/haqqimizda`). Doğma adlar və mətn istiqaməti ilə tam siyahı [sənəd mərkəzində](https://rj-nexus.github.io/documents/#supported-languages) yerləşir. Dil əlavə etmək və ya tərcüməni yaxşılaşdırmaq istəyirsiniz? [Tərcümə bələdçisini](https://rjnexus.org/en/docs/translations) oxuyun.
+RJ Nexus **75 dili** dəstəkləyir, o cümlədən hər dil üçün ayrıca URL-lər (məsələn, `/en/about` və `/az/haqqimizda`). Doğma adlar və mətn istiqaməti ilə tam siyahı [sənəd mərkəzində](https://rj-nexus.github.io/documents/#supported-languages) yerləşir. Dil əlavə etmək və ya tərcüməni yaxşılaşdırmaq istəyirsiniz? [Tərcümə bələdçisini](https://rjnexus.org/en/docs/translations) oxuyun.
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 

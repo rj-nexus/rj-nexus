@@ -27,7 +27,7 @@
 
 ## Acerca de
 
-**RJ Nexus** es un sistema de gestión de contenidos moderno y autoalojado, construido sobre **Laravel 12.74.0**. Lo instalas en tu propio hosting, sigues siendo el propietario total de tus datos y lo amplías mediante un sistema aislado de plugins y temas. Incluye un constructor visual de páginas con más de 80 widgets ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), un **Generador de publicaciones de marketing** integrado, un motor de IA dual ([configuración de IA](https://rjnexus.org/en/docs/ai-setup)), **70 idiomas** con URL independientes para cada idioma ([idiomas compatibles](https://rj-nexus.github.io/documents/#supported-languages)), un **sistema de caché de dos capas** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) y un instalador basado en navegador que funciona en cualquier hosting compartido o VPS.
+**RJ Nexus** es un sistema de gestión de contenidos moderno y autoalojado, construido sobre **Laravel 12.74.0**. Lo instalas en tu propio hosting, sigues siendo el propietario total de tus datos y lo amplías mediante un sistema aislado de plugins y temas. Incluye un constructor visual de páginas con más de 80 widgets ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), un **Generador de publicaciones de marketing** integrado, un motor de IA dual ([configuración de IA](https://rjnexus.org/en/docs/ai-setup)), **75 idiomas** con URL independientes para cada idioma ([idiomas compatibles](https://rj-nexus.github.io/documents/#supported-languages)), un **sistema de caché de dos capas** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) y un instalador basado en navegador que funciona en cualquier hosting compartido o VPS.
 
 **RJ Nexus** es también el nombre de la organización detrás del proyecto. Reúne el núcleo del CMS y el ecosistema que lo rodea.
 
@@ -106,7 +106,7 @@ Las actualizaciones se aplican desde el panel de administración: abre la secci�
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>Multilingüe y RTL</b><br/>
-      <b>70 idiomas</b> con URL independientes para cada idioma y visualización automática de derecha a izquierda para árabe, persa, hebreo, pastún, urdu y otros idiomas RTL. Consulta la <a href="https://rj-nexus.github.io/documents/#supported-languages">lista de idiomas</a> y la <a href="https://rjnexus.org/en/docs/translations">guía de traducción</a>.
+      <b>75 idiomas</b> con URL independientes para cada idioma y visualización automática de derecha a izquierda para árabe, persa, hebreo, pastún, urdu y otros idiomas RTL. Consulta la <a href="https://rj-nexus.github.io/documents/#supported-languages">lista de idiomas</a> y la <a href="https://rjnexus.org/en/docs/translations">guía de traducción</a>.
     </td>
   </tr>
   <tr>
@@ -182,14 +182,14 @@ El comportamiento de la caché se gestiona en **Admin &rarr; Ajustes &rarr; Cach
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/Idiomas%20compatibles-75-orange?style=for-the-badge" alt="70 idiomas compatibles, ver la lista completa"/>
+  <img src="https://img.shields.io/badge/Idiomas%20compatibles-75-orange?style=for-the-badge" alt="75 idiomas compatibles, ver la lista completa"/>
 </a>
 
 **[Ver la lista completa de idiomas &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
 
 </div>
 
-RJ Nexus es compatible con **70 idiomas**, incluidas URL independientes para cada idioma (por ejemplo, `/en/about` y `/az/haqqimizda`). La lista completa con los nombres nativos y la dirección del texto está en el [centro de documentación](https://rj-nexus.github.io/documents/#supported-languages). ¿Quieres añadir un idioma o mejorar una traducción? Lee la [guía de traducción](https://rjnexus.org/en/docs/translations).
+RJ Nexus es compatible con **75 idiomas**, incluidas URL independientes para cada idioma (por ejemplo, `/en/about` y `/az/haqqimizda`). La lista completa con los nombres nativos y la dirección del texto está en el [centro de documentación](https://rj-nexus.github.io/documents/#supported-languages). ¿Quieres añadir un idioma o mejorar una traducción? Lee la [guía de traducción](https://rjnexus.org/en/docs/translations).
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
