@@ -49,8 +49,10 @@
 <style>
     .ab-hero {
         position: relative; overflow: hidden; isolation: isolate; border-radius: 1.25rem; color: #fff;
-        min-height: 520px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-        padding: 52px 20px 40px; text-align: center; user-select: none; -webkit-tap-highlight-color: transparent;
+        min-height: 520px; min-height: min(560px, 88svh);
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+        padding: 52px 20px 40px; text-align: center; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+        touch-action: pan-y;
         background: radial-gradient(120% 90% at 50% 0%, #251a5e 0%, #120d33 45%, #07061a 100%);
         box-shadow: 0 20px 60px -20px rgba(80, 50, 200, .55), inset 0 0 0 1px rgba(255, 255, 255, .06);
         --mx: 0; --my: 0;
@@ -79,6 +81,8 @@
         position: relative; width: 170px; height: 170px; flex: none; cursor: pointer;
         transform: translate3d(calc(var(--mx) * 16px), calc(var(--my) * 10px), 0); transition: transform .25s ease-out;
     }
+    /* Toxunma sahəsini genişləndirir (kiçik ulduzu telefonda basmaq asan olsun) */
+    .ab-star::before { content: ""; position: absolute; inset: -22px; border-radius: 9999px; }
     .ab-glow {
         position: absolute; inset: -130px; border-radius: 9999px; pointer-events: none;
         background: radial-gradient(circle, rgba(200, 215, 255, .55) 0%, rgba(150, 130, 255, .22) 28%, rgba(0, 0, 0, 0) 62%);
@@ -109,11 +113,11 @@
     .ab-star.ab-hyper .ab-core { animation: ab-hyper .35s ease-in-out infinite; }
     @keyframes ab-hyper { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
 
-    .ab-content { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; margin-top: 22px; pointer-events: none; }
+    .ab-content { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; margin-top: 22px; pointer-events: none; max-width: 100%; }
     .ab-content > * { pointer-events: auto; }
     .ab-label { font-size: 12px; letter-spacing: .42em; text-transform: uppercase; color: #c4b5fd; font-weight: 600; }
     .ab-title {
-        font-size: clamp(40px, 8vw, 76px); font-weight: 800; line-height: 1; margin-top: 10px; letter-spacing: .02em;
+        font-size: clamp(40px, 8vw, 76px); font-weight: 800; line-height: 1; margin-top: 10px; letter-spacing: .02em; word-break: break-word;
         background: linear-gradient(90deg, #e0e7ff, #fff, #fbcfe8, #c4b5fd, #e0e7ff); background-size: 300% 100%;
         -webkit-background-clip: text; background-clip: text; color: transparent; animation: ab-shine 7s linear infinite;
         filter: drop-shadow(0 0 22px rgba(167, 139, 250, .55));
@@ -135,11 +139,12 @@
     .ab-fact {
         position: absolute; z-index: 4; top: 16px; left: 50%; max-width: min(520px, 90%); transform: translate(-50%, -14px); opacity: 0; pointer-events: none;
         padding: 10px 18px; border-radius: 14px; font-size: 13px; line-height: 1.45; color: #e0e7ff; text-align: center;
-        background: rgba(15, 12, 45, .72); border: 1px solid rgba(167, 139, 250, .4); backdrop-filter: blur(10px);
+        background: rgba(15, 12, 45, .72); border: 1px solid rgba(167, 139, 250, .4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
         box-shadow: 0 10px 40px -10px rgba(120, 90, 255, .7); transition: opacity .35s, transform .35s;
     }
     .ab-fact.show { opacity: 1; transform: translate(-50%, 0); }
     .ab-hint { position: absolute; z-index: 3; right: 18px; bottom: 14px; font-size: 11px; letter-spacing: .12em; color: rgba(203, 213, 225, .55); text-transform: uppercase; pointer-events: none; }
+    .ab-hint .m { display: none; }
 
     .ab-intro { opacity: 0; transform: translateY(12px); animation: ab-intro .9s ease-out forwards; }
     .ab-intro.d1 { animation-delay: .15s; } .ab-intro.d2 { animation-delay: .3s; } .ab-intro.d3 { animation-delay: .45s; } .ab-intro.d4 { animation-delay: .6s; }
@@ -149,6 +154,7 @@
         position: relative; display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 1rem; overflow: hidden; text-decoration: none; color: #e2e8f0;
         background: linear-gradient(160deg, #15113a 0%, #0d0a26 100%); border: 1px solid rgba(255, 255, 255, .08);
         box-shadow: 0 14px 40px -20px rgba(60, 40, 160, .7); transition: transform .3s, box-shadow .3s, border-color .3s;
+        -webkit-tap-highlight-color: transparent;
     }
     .ab-card:hover { transform: translateY(-3px); border-color: var(--c); box-shadow: 0 22px 50px -18px var(--c); }
     .ab-card .ic {
@@ -159,10 +165,42 @@
     .ab-card h3 { font-size: 14px; font-weight: 700; color: #fff; }
     .ab-card p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
 
+    /* Hover yalnız siçanlı cihazlarda; toxunuşda ilişib qalmasın */
+    @media (hover: none) {
+        .ab-card:hover { transform: none; box-shadow: 0 14px 40px -20px rgba(60, 40, 160, .7); border-color: rgba(255, 255, 255, .08); }
+        .ab-card:hover .ic, .ab-star:hover .ab-core { transform: none; }
+        .ab-btn:hover { transform: none; box-shadow: 0 0 40px -6px #a78bfa; }
+        .ab-card:active { transform: scale(.98); border-color: var(--c); }
+        .ab-btn:active { transform: scale(.97); }
+    }
+
     @media (max-width: 640px) {
-        .ab-hero { min-height: 480px; padding-top: 60px; }
-        .ab-star { width: 140px; height: 140px; }
-        .ab-hint { display: none; }
+        .ab-hero { min-height: 0; padding: 36px 16px 56px; border-radius: 1rem; }
+        .ab-nebula { filter: none; inset: -10%; animation: none; }
+        .ab-star { width: 120px; height: 120px; }
+        .ab-glow { inset: -80px; }
+        .ab-rays::before { width: 300px; }
+        .ab-rays::after { height: 300px; }
+        .ab-core { width: 44px; height: 40px; margin: -20px 0 0 -22px; }
+
+        .ab-content { margin-top: 14px; width: 100%; }
+        .ab-label { font-size: 10px; letter-spacing: .3em; }
+        .ab-title { font-size: clamp(30px, 10.5vw, 44px); }
+        .ab-desc { font-size: 13px; line-height: 1.6; padding: 0 4px; }
+        .ab-chips { gap: 6px; }
+        .ab-chip { font-size: 10px; padding: 3px 10px; }
+
+        .ab-btn { width: 100%; max-width: 320px; margin-top: 20px; }
+        .ab-btn .in { justify-content: center; padding: 14px 20px; }
+
+        .ab-fact { top: 10px; font-size: 12px; padding: 8px 12px; max-width: calc(100% - 24px); }
+
+        .ab-hint { display: block; right: 0; left: 0; bottom: 14px; text-align: center; font-size: 10px; }
+        .ab-hint .d { display: none; }
+        .ab-hint .m { display: inline; }
+
+        .ab-card { padding: 14px 16px; gap: 14px; }
+        .ab-card .ic { width: 42px; height: 42px; }
     }
     @media (prefers-reduced-motion: reduce) {
         .ab-hero, .ab-hero *, .ab-card, .ab-intro { animation: none !important; }
@@ -171,7 +209,7 @@
 </style>
 
 {{-- Hero: Altair ulduzu (Updates səhifəsindəki kimi) --}}
-<section id="abHero" class="ab-hero mb-8"
+<section id="abHero" class="ab-hero mb-6 sm:mb-8"
          data-facts="{{ json_encode([
              __('Altair is the brightest star in Aquila, the Eagle.'),
              __('Altair spins once in about 9 hours. Our Sun needs roughly 25 days.'),
@@ -214,11 +252,11 @@
         </a>
     </div>
 
-    <div class="ab-hint">✦ {{ __('Click the star') }}</div>
+    <div class="ab-hint">✦ <span class="d">{{ __('Click the star') }}</span><span class="m">{{ __('Tap the star') }}</span></div>
 </section>
 
 {{-- Sürətli linklər --}}
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
     @foreach ($quickLinks as $link)
         <a href="{{ $link['url'] }}" @if ($link['external']) target="_blank" rel="noopener" @endif class="ab-card" style="--c: {{ $link['color'] }};">
             <span class="ic">
@@ -232,18 +270,18 @@
     @endforeach
 </div>
 
-{{-- Dəstək / Donate bölməsi (standart dizayn) --}}
-<div id="support" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 mb-8 relative overflow-hidden" style="scroll-margin-top:90px;">
+{{-- Dəstək / Donate bölməsi --}}
+<div id="support" class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 sm:p-8 mb-8 relative overflow-hidden" style="scroll-margin-top:90px;">
     <div class="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-pink-500/10 to-orange-500/10 rounded-full blur-3xl -z-10"></div>
 
     <div class="flex flex-col lg:flex-row gap-8 items-start">
-        <div class="flex-1 min-w-0">
-            <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ __('Support the Project') }}</h2>
-            <p class="text-gray-500 text-sm leading-relaxed mb-6">
+        <div class="flex-1 min-w-0 w-full">
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 mb-2">{{ __('Support the Project') }}</h2>
+            <p class="text-gray-500 text-sm leading-relaxed mb-5 sm:mb-6">
                 {{ __('If this project has been useful to you, consider supporting its continued development and maintenance.') }}
             </p>
 
-            <div class="flex flex-wrap gap-4 items-center mb-6">
+            <div class="flex flex-wrap gap-3 sm:gap-4 items-center mb-6">
                 <a href="https://kofe.al/@ruhidjavadoff" target="_blank" rel="noopener" class="hover:-translate-y-1 transition-transform">
                     <img src="https://github.com/mr-ruhid/rare-logos-vault/blob/main/logo/monetization/kofe.al/kofe.al_logo.svg?raw=true" alt="Support on Kofe.al"
                          style="height:40px; width:auto; max-width:100%; background-color:#ffffff; padding:6px; border-radius:8px; border:1px solid #e5e7eb;">
@@ -268,30 +306,30 @@
                 @endif
             </div>
 
-            <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 overflow-x-auto">
-                <table class="w-full text-sm text-left">
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-2 sm:p-4 overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-left">
                     <thead class="text-xs text-gray-500 uppercase bg-gray-100/50">
                         <tr>
-                            <th class="px-3 py-2 rounded-l-lg">{{ __('Method') }}</th>
-                            <th class="px-3 py-2 rounded-r-lg">{{ __('Details') }}</th>
+                            <th class="px-2 sm:px-3 py-2 rounded-l-lg">{{ __('Method') }}</th>
+                            <th class="px-2 sm:px-3 py-2 rounded-r-lg">{{ __('Details') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
                         <tr>
-                            <td class="px-3 py-2 font-medium text-gray-900">Kofe.al</td>
-                            <td class="px-3 py-2"><a href="https://kofe.al/@ruhidjavadoff" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">@ruhidjavadoff</a></td>
+                            <td class="px-2 sm:px-3 py-2 font-medium text-gray-900">Kofe.al</td>
+                            <td class="px-2 sm:px-3 py-2"><a href="https://kofe.al/@ruhidjavadoff" target="_blank" rel="noopener" class="text-indigo-600 hover:underline break-all">@ruhidjavadoff</a></td>
                         </tr>
                         <tr>
-                            <td class="px-3 py-2 font-medium text-gray-900">Çayvoy</td>
-                            <td class="px-3 py-2"><a href="https://cayvoy.com/donate/ruhid4715" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">ruhid4715</a></td>
+                            <td class="px-2 sm:px-3 py-2 font-medium text-gray-900">Çayvoy</td>
+                            <td class="px-2 sm:px-3 py-2"><a href="https://cayvoy.com/donate/ruhid4715" target="_blank" rel="noopener" class="text-indigo-600 hover:underline break-all">ruhid4715</a></td>
                         </tr>
                         <tr>
-                            <td class="px-3 py-2 font-medium text-gray-900">PayPal</td>
-                            <td class="px-3 py-2 text-gray-600">ruhidjavadoff@gmail.com</td>
+                            <td class="px-2 sm:px-3 py-2 font-medium text-gray-900">PayPal</td>
+                            <td class="px-2 sm:px-3 py-2 text-gray-600 break-all">ruhidjavadoff@gmail.com</td>
                         </tr>
                         <tr>
-                            <td class="px-3 py-2 font-medium text-gray-900">Patreon</td>
-                            <td class="px-3 py-2">
+                            <td class="px-2 sm:px-3 py-2 font-medium text-gray-900">Patreon</td>
+                            <td class="px-2 sm:px-3 py-2">
                                 @if ($patreonUrl)
                                     <a href="{{ $patreonUrl }}" target="_blank" rel="noopener" class="text-indigo-600 hover:underline">mr_ruhid</a>
                                 @else
@@ -300,8 +338,8 @@
                             </td>
                         </tr>
                         <tr>
-                            <td class="px-3 py-2 font-medium text-gray-900 whitespace-nowrap">{{ __('Crypto (USDT, BEP20)') }}</td>
-                            <td class="px-3 py-2 font-mono text-xs break-all text-gray-600">0x9a4AD41762D6B07B8C266b312Cf0dBe31FAd890</td>
+                            <td class="px-2 sm:px-3 py-2 font-medium text-gray-900 sm:whitespace-nowrap">{{ __('Crypto (USDT, BEP20)') }}</td>
+                            <td class="px-2 sm:px-3 py-2 font-mono text-[11px] sm:text-xs break-all text-gray-600 select-all">0x9a4AD41762D6B07B8C266b312Cf0dBe31FAd890</td>
                         </tr>
                     </tbody>
                 </table>
@@ -331,23 +369,27 @@
     try { facts = JSON.parse(hero.dataset.facts || '[]'); } catch (e) {}
 
     var colors = ['#ffffff', '#c4b5fd', '#93c5fd', '#f9a8d4'];
-    var W = 0, H = 0, t = 0, mx = 0, my = 0, tmx = 0, tmy = 0, clicks = 0, factIdx = 0, factTimer = null;
+    var W = 0, H = 0, lastW = 0, t = 0, mx = 0, my = 0, tmx = 0, tmy = 0, factIdx = 0, factTimer = null, resizeTimer = null;
     var stars = [], parts = [], rings = [], shoots = [], lastShoot = 0;
     var running = true, visible = true;
+    var isTouch = window.matchMedia && matchMedia('(hover: none)').matches;
+    var isSmall = function () { return W < 640; };
 
     function rand(a, b) { return a + Math.random() * (b - a); }
 
     function resize() {
-        var r = hero.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = r.width; H = r.height;
+        var r = hero.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, isTouch ? 1.5 : 2);
+        W = r.width; H = r.height; lastW = window.innerWidth;
         cv.width = W * dpr; cv.height = H * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var n = Math.round(Math.min(240, Math.max(100, W * H / 2600)));
+        var max = isSmall() ? 110 : 240, min = isSmall() ? 60 : 100;
+        var n = Math.round(Math.min(max, Math.max(min, W * H / 2600)));
         stars = [];
         for (var i = 0; i < n; i++) {
             stars.push({ x: Math.random(), y: Math.random(), z: rand(.15, 1), r: rand(.4, 1.6), sp: rand(.6, 2.6), ph: rand(0, 6.28),
                          c: Math.random() < .12 ? colors[(Math.random() * colors.length) | 0] : '#ffffff' });
         }
+        if (reduce) { ctx.clearRect(0, 0, W, H); drawStars(); }
     }
 
     function center() {
@@ -356,11 +398,13 @@
     }
 
     function burst(x, y, n, power) {
+        if (isSmall()) n = Math.round(n * .6);
         for (var i = 0; i < n; i++) {
             var a = rand(0, 6.283), s = rand(.4, 1) * power;
             parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, max: rand(50, 110), r: rand(.8, 2.4), c: colors[(Math.random() * colors.length) | 0] });
         }
-        if (parts.length > 600) parts.splice(0, parts.length - 600);
+        var cap = isSmall() ? 350 : 600;
+        if (parts.length > cap) parts.splice(0, parts.length - cap);
     }
     function ring(x, y, max, speed, col) { rings.push({ x: x, y: y, r: 6, max: max, sp: speed, c: col }); }
 
@@ -372,14 +416,16 @@
         factTimer = setTimeout(function () { factEl.classList.remove('show'); }, 6000);
     }
 
+    function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
     function supernova(c) {
-        clicks++;
-        burst(c.x, c.y, 160, 4.2);
+        burst(c.x, c.y, 160, isSmall() ? 3.4 : 4.2);
         ring(c.x, c.y, Math.max(W, H) * .8, 7, 'rgba(255,255,255,');
         ring(c.x, c.y, Math.max(W, H) * .55, 4.5, 'rgba(167,139,250,');
         hero.classList.remove('ab-boom'); void hero.offsetWidth; hero.classList.add('ab-boom');
         star.classList.add('ab-hyper');
         setTimeout(function () { star.classList.remove('ab-hyper'); }, 2000);
+        vibrate(30);
         if (facts.length) { showFact(facts[factIdx % facts.length]); factIdx++; }
     }
 
@@ -445,30 +491,56 @@
     function start() { if (!running && visible && !document.hidden) { running = true; requestAnimationFrame(frame); } }
     function stop() { running = false; }
 
+    function setTilt(clientX, clientY) {
+        var r = hero.getBoundingClientRect();
+        tmx = ((clientX - r.left) / W - .5) * 2;
+        tmy = ((clientY - r.top) / H - .5) * 2;
+    }
+
+    // Siçan (yalnız desktop)
     hero.addEventListener('mousemove', function (e) {
         var r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, c = center();
-        tmx = (x / W - .5) * 2; tmy = (y / H - .5) * 2;
+        setTilt(e.clientX, e.clientY);
         hero.style.cursor = Math.hypot(x - c.x, y - c.y) < c.r * .55 ? 'pointer' : 'crosshair';
     });
     hero.addEventListener('mouseleave', function () { tmx = 0; tmy = 0; });
+
+    // Klik / toxunuş (toxunuşda ulduz üçün daha geniş sahə)
     hero.addEventListener('click', function (e) {
         if (e.target.closest('a, button')) return;
         var r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, c = center();
-        if (Math.hypot(x - c.x, y - c.y) < c.r * .6) { supernova(c); }
+        var hit = c.r * (isTouch ? 1.1 : .6);
+        if (Math.hypot(x - c.x, y - c.y) < hit) { supernova(c); }
         else { burst(x, y, 36, 2.4); ring(x, y, 70, 2.2, 'rgba(196,181,253,'); }
         if (reduce) { ctx.clearRect(0, 0, W, H); drawStars(); }
     });
-    hero.addEventListener('touchmove', function (e) {
-        var tch = e.touches[0]; if (!tch) return;
-        var r = hero.getBoundingClientRect();
-        tmx = ((tch.clientX - r.left) / W - .5) * 2; tmy = ((tch.clientY - r.top) / H - .5) * 2;
+
+    // Barmaq hərəkəti (parallax) – scroll-u bloklamır
+    hero.addEventListener('touchstart', function (e) {
+        var tch = e.touches[0]; if (tch) setTilt(tch.clientX, tch.clientY);
     }, { passive: true });
+    hero.addEventListener('touchmove', function (e) {
+        var tch = e.touches[0]; if (tch) setTilt(tch.clientX, tch.clientY);
+    }, { passive: true });
+    hero.addEventListener('touchend', function () { tmx = 0; tmy = 0; }, { passive: true });
+    hero.addEventListener('touchcancel', function () { tmx = 0; tmy = 0; }, { passive: true });
 
     if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (en) { visible = en[0].isIntersecting; visible ? start() : stop(); }, { threshold: .05 }).observe(hero);
     }
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
-    window.addEventListener('resize', resize);
+
+    // Resize: yalnız eni dəyişəndə (mobil URL bar hündürlüyü dəyişəndə ulduzlar yenilənməsin) + debounce
+    window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+            if (window.innerWidth !== lastW) resize();
+        }, 150);
+    });
+    window.addEventListener('orientationchange', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 250);
+    });
 
     resize();
     requestAnimationFrame(frame);
