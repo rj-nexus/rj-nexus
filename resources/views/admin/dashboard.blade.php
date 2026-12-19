@@ -560,7 +560,6 @@
             uid: 0,
             mobileMq: null,
             kb: false,
-            kbTimer: null,
             fitViewport: null,
 
             get busy() {
@@ -604,10 +603,13 @@
                 const fit = () => {
                     if (!mq.matches) {
                         root.style.removeProperty('--rjai-vh');
+                        this.kb = false;
                         return;
                     }
                     if (vv) {
                         root.style.setProperty('--rjai-vh', vv.height + 'px');
+                        // Keyboard is open only if the visible viewport really shrank (never true on desktop).
+                        this.kb = (window.innerHeight - vv.height) > 120;
                         window.scrollTo(0, 0);
                     }
                 };
@@ -798,16 +800,8 @@
             },
 
             onFocus() {
-                clearTimeout(this.kbTimer);
-                this.kb = true;
                 // After the keyboard opens, keep the latest message visible.
                 setTimeout(() => this.scrollToBottom(true), 300);
-            },
-
-            onBlur() {
-                // Small delay so a tap on the send button isn't lost to a layout jump.
-                clearTimeout(this.kbTimer);
-                this.kbTimer = setTimeout(() => { this.kb = false; }, 200);
             },
 
             resize() {
@@ -959,7 +953,6 @@
                       :readonly="busy"
                       @input="resize()"
                       @focus="onFocus()"
-                      @blur="onBlur()"
                       @keydown.enter="onEnter($event)"
                       placeholder="{{ __('Message RJ AI Assistant...') }}"></textarea>
             <button type="submit" class="rjai-send" @mousedown.prevent :class="typing ? 'is-stop' : ''" :disabled="!typing && (!input.trim() || busy)" :aria-label="typing ? T.stop : '{{ __('Send') }}'">
