@@ -1,8 +1,4 @@
-<div class="rj-aside-back lg:hidden" x-show="sidebarOpen" x-cloak @click="sidebarOpen = false"
-     x-transition:enter="rj-o-e" x-transition:enter-start="rj-o-0" x-transition:enter-end="rj-o-1"
-     x-transition:leave="rj-o-l" x-transition:leave-start="rj-o-1" x-transition:leave-end="rj-o-0"></div>
-
-<aside class="rj-aside w-64 h-screen sticky top-0 self-start z-50 bg-gradient-to-b from-rj-dark-1 via-rj-dark-2 to-rj-dark-1 text-gray-300 flex-shrink-0 flex flex-col" :class="{ 'is-open': sidebarOpen }">
+<aside class="rj-aside hidden lg:flex w-64 h-screen sticky top-0 self-start z-50 bg-gradient-to-b from-rj-dark-1 via-rj-dark-2 to-rj-dark-1 text-gray-300 flex-shrink-0 flex-col">
     <div class="h-20 flex items-center justify-center px-5 border-b border-white/5 flex-shrink-0 relative">
         <a href="{{ route('admin.dashboard') }}" class="hover:opacity-90 transition inline-flex items-center">
             @if ($logoMask)
@@ -11,9 +7,6 @@
                 <img src="{{ asset('images/logo.svg') }}" alt="Logo" class="h-12 w-auto">
             @endif
         </a>
-        <button type="button" class="lg:hidden absolute top-3 end-3 p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition" @click="sidebarOpen = false" aria-label="{{ __('Close') }}">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
     </div>
 
     <nav class="rj-scrollbar flex-1 overflow-y-auto p-3 space-y-0.5 text-sm">
