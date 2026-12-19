@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ rj_dir() }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', __('Dashboard')) - {{ config('app.name') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
@@ -564,6 +564,105 @@
         @keyframes rj-ld { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
         @keyframes rj-it { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         @keyframes rj-float { 50% { transform: translateY(-5px); } }
+
+        /* ===== Mobile app-style navigation ===== */
+        .rj-bn, .rj-mob { display: none; }
+
+        @media (max-width: 1023px) {
+            .rj-aside, .rj-aside-back { display: none !important; }
+
+            :root { --rj-bn-h: 64px; }
+
+            .rj-main { padding-bottom: calc(var(--rj-bn-h) + 24px + env(safe-area-inset-bottom, 0px)) !important; }
+            .rj-toasts { inset-block-end: calc(var(--rj-bn-h) + 12px + env(safe-area-inset-bottom, 0px)) !important; }
+
+            .rj-bn {
+                position: fixed; inset-inline: 0; bottom: 0; z-index: 50;
+                display: flex; align-items: stretch; justify-content: space-around;
+                height: calc(var(--rj-bn-h) + env(safe-area-inset-bottom, 0px));
+                padding: 0 6px env(safe-area-inset-bottom, 0px);
+                background: rgba(255,255,255,.94);
+                -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+                border-top: 1px solid #e2e8f0;
+                box-shadow: 0 -8px 24px -12px rgba(15,23,42,.18);
+            }
+            .rj-bn-it {
+                position: relative; flex: 1 1 0; min-width: 0;
+                display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+                border: 0; background: transparent; color: #94a3b8; cursor: pointer;
+                font-family: inherit; font-size: 10.5px; font-weight: 600;
+                -webkit-tap-highlight-color: transparent;
+                transition: color .15s, transform .15s;
+            }
+            .rj-bn-it:active { transform: scale(.92); }
+            .rj-bn-ic { display: grid; place-items: center; width: 40px; height: 28px; border-radius: 14px; transition: background .2s, color .2s, transform .25s cubic-bezier(.34,1.56,.64,1); }
+            .rj-bn-ic svg { width: 21px; height: 21px; }
+            .rj-bn-lb { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .rj-bn-it.is-on { color: #7c3aed; }
+            .rj-bn-it.is-on .rj-bn-ic { background: linear-gradient(135deg, rgba(139,92,246,.16), rgba(236,72,153,.10)); transform: translateY(-2px); }
+
+            .rj-mob { display: block; }
+            .rj-sh-back {
+                position: fixed; inset: 0; z-index: 48;
+                background: rgba(15,23,42,.45);
+                -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+            }
+            .rj-sh {
+                position: fixed; inset-inline: 0; z-index: 49;
+                bottom: calc(var(--rj-bn-h) + env(safe-area-inset-bottom, 0px));
+                max-height: calc(100dvh - var(--rj-bn-h) - env(safe-area-inset-bottom, 0px) - 56px);
+                display: flex; flex-direction: column;
+                border-radius: 22px 22px 0 0;
+                background: #fff;
+                box-shadow: 0 -20px 50px -16px rgba(15,23,42,.35);
+                overflow: hidden;
+            }
+            .rj-sh-handle { flex-shrink: 0; padding: 10px 0 6px; cursor: grab; touch-action: none; }
+            .rj-sh-handle i { display: block; width: 40px; height: 4px; margin: 0 auto; border-radius: 4px; background: #cbd5e1; }
+            .rj-sh-head { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 4px 18px 10px; }
+            .rj-sh-head b { font-size: 16px; font-weight: 700; color: #0f172a; }
+            .rj-sh-x { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #f1f5f9; color: #64748b; }
+            .rj-sh-x svg { width: 13px; height: 13px; }
+            .rj-sh-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 14px 16px; -webkit-overflow-scrolling: touch; }
+
+            .rj-sh-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .rj-sh-tile {
+                display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 14px;
+                border: 1px solid #eef2f7; border-radius: 14px; background: #f8fafc;
+                color: #334155; font-size: 13.5px; font-weight: 600; text-decoration: none;
+                transition: background .15s, transform .15s, border-color .15s;
+            }
+            .rj-sh-tile:active { transform: scale(.97); }
+            .rj-sh-tile.is-on { border-color: #ddd6fe; background: linear-gradient(135deg, rgba(139,92,246,.12), rgba(236,72,153,.06)); color: #6d28d9; }
+
+            .rj-sh-user { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 12px; border-radius: 16px; background: linear-gradient(135deg, rgba(139,92,246,.10), rgba(236,72,153,.06)); }
+            .rj-sh-av { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff; font-weight: 700; }
+            .rj-sh-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+            .rj-sh-q {
+                display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px;
+                border: 0; border-radius: 14px; background: #f8fafc; color: #475569;
+                font-family: inherit; font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer;
+            }
+            .rj-sh-q svg { width: 20px; height: 20px; color: #8b5cf6; }
+            .rj-sh-q { position: relative; }
+            .rj-sh-q .rj-dot { position: absolute; top: 6px; inset-inline-end: 18px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #ef4444; color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
+
+            .rj-sh-sec { margin: 14px 4px 6px; color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+            .rj-sh-row {
+                display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 10px; border: 0; border-radius: 12px;
+                background: transparent; color: #334155; font-family: inherit; font-size: 14px; font-weight: 600; text-align: start; text-decoration: none; cursor: pointer;
+            }
+            .rj-sh-row:active { background: #f1f5f9; }
+            .rj-sh-row.is-on { background: linear-gradient(90deg, rgba(139,92,246,.11), rgba(236,72,153,.04)); color: #6d28d9; }
+            .rj-sh-row > span:nth-child(2) { flex: 1; min-width: 0; }
+            .rj-sh-chev { width: 16px; height: 16px; color: #94a3b8; transition: transform .2s; }
+            .rj-sh-chev.is-open { transform: rotate(180deg); }
+            .rj-sh-sub { margin: 2px 0 6px; padding-inline-start: 22px; border-inline-start: 2px solid #ede9fe; margin-inline-start: 20px; }
+            .rj-sh-sub a { display: block; padding: 10px 12px; border-radius: 10px; color: #64748b; font-size: 13.5px; font-weight: 500; text-decoration: none; }
+            .rj-sh-sub a:active { background: #f1f5f9; }
+            .rj-sh-sub a.is-on { color: #7c3aed; font-weight: 700; background: #f5f3ff; }
+            .rj-sh-out { margin-top: 14px; width: 100%; padding: 12px; border: 0; border-radius: 14px; background: #fef2f2; color: #dc2626; font-family: inherit; font-size: 14px; font-weight: 700; }
+        }
     </style>
 </head>
 <body class="font-sans bg-gray-50 text-gray-900 antialiased">
@@ -821,6 +920,35 @@
         }
         unset($rj_section, $rj_item);
 
+        $mobMap = function (array $item) {
+            return [
+                'label'    => (string) ($item['label'] ?? ''),
+                'icon'     => $item['icon'] ?? '',
+                'url'      => $item['url'] ?? null,
+                'active'   => (bool) ($item['active'] ?? false),
+                'children' => array_map(fn ($c) => [
+                    'label' => (string) ($c['label'] ?? ''),
+                    'url'   => $c['url'] ?? '#',
+                    'on'    => !empty($c['route']) && request()->routeIs($c['route']),
+                ], $item['children'] ?? []),
+            ];
+        };
+
+        $mobTabs = [];
+        foreach ([0, 1, 3, 5] as $ix) { // Dashboard, Posts, Media, Appearance
+            if (isset($navSections[0]['items'][$ix])) {
+                $mobTabs[] = $mobMap($navSections[0]['items'][$ix]);
+            }
+        }
+
+        $mobSections = [];
+        foreach ($navSections as $sec) {
+            $mobSections[] = [
+                'title' => $sec['title'],
+                'items' => array_map($mobMap, array_values($sec['items'])),
+            ];
+        }
+
         $searchIndex = [];
         foreach ($navSections as $section) {
             foreach ($section['items'] as $item) {
@@ -900,14 +1028,14 @@
         ];
     @endphp
 
-    <div class="rj-shell flex min-h-screen" x-data="rjAdminShell()" @keydown.window.prevent.cmd.k="openSearch()" @keydown.window.prevent.ctrl.k="openSearch()" @keydown.window="onKey($event)" @keydown.escape.window="searchOpen = false; notifMenu = false; langMenu = false; userMenu = false; sidebarOpen = false">
+    <div class="rj-shell flex min-h-screen" x-data="rjAdminShell()" @keydown.window.prevent.cmd.k="openSearch()" @keydown.window.prevent.ctrl.k="openSearch()" @keydown.window="onKey($event)" @keydown.escape.window="searchOpen = false; notifMenu = false; langMenu = false; userMenu = false; sidebarOpen = false; sheet = null">
 
         @include('admin.partials.sidebar')
 
         <div class="flex-1 flex flex-col min-w-0 max-w-full relative z-10">
             <header class="h-16 bg-white/90 backdrop-blur border-b border-gray-200 flex items-center justify-between gap-2 px-4 sm:px-6 sticky top-0 z-40">
                 <div class="flex items-center gap-3 min-w-0">
-                    <button type="button" class="lg:hidden flex-shrink-0 p-2 -ms-2 text-gray-500 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition" @click="sidebarOpen = true" aria-label="{{ __('Menu') }}">
+                    <button type="button" class="lg:hidden flex-shrink-0 p-2 -ms-2 text-gray-500 hover:text-gray-800 rounded-lg hover:bg-gray-100 transition" @click="sheet = '__more'" aria-label="{{ __('Menu') }}">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
                     <h1 class="text-base sm:text-lg font-semibold text-gray-900 truncate">@yield('title', __('Dashboard'))</h1>
@@ -1173,6 +1301,119 @@
             </div>
         </div>
 
+        {{-- ===== Mobile bottom navigation ===== --}}
+        <nav class="rj-bn" aria-label="{{ __('Menu') }}">
+            <template x-for="t in mobTabs" :key="t.label">
+                <button type="button" class="rj-bn-it" :class="(t.active || sheet === t.label) ? 'is-on' : ''" @click="tapTab(t)">
+                    <span class="rj-bn-ic" x-html="t.icon"></span>
+                    <span class="rj-bn-lb" x-text="t.label"></span>
+                </button>
+            </template>
+            <button type="button" class="rj-bn-it" :class="(sheet === '__more' || !mobTabs.some(t => t.active)) ? 'is-on' : ''" @click="sheet = (sheet === '__more') ? null : '__more'">
+                <span class="rj-bn-ic">
+                    <svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                </span>
+                <span class="rj-bn-lb">{{ __('Menu') }}</span>
+            </button>
+        </nav>
+
+        <div class="rj-mob">
+            <div class="rj-sh-back" x-show="sheet" x-cloak @click="sheet = null"
+                 x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                 x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"></div>
+
+            {{-- Sub-menu sheet (Appearance, Posts, Media...) --}}
+            <div class="rj-sh" x-show="sheet && sheet !== '__more'" x-cloak
+                 x-transition:enter="transition ease-out duration-250" x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
+                 x-transition:leave="transition ease-in duration-180" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full">
+                <div class="rj-sh-handle" @touchstart.passive="touchY = $event.touches[0].clientY" @touchend="if ($event.changedTouches[0].clientY - touchY > 50) sheet = null"><i></i></div>
+                <div class="rj-sh-head">
+                    <b x-text="sheetTab ? sheetTab.label : ''"></b>
+                    <button type="button" class="rj-sh-x" @click="sheet = null" aria-label="{{ __('Close') }}">
+                        <svg fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+                <div class="rj-sh-body">
+                    <div class="rj-sh-grid">
+                        <template x-for="c in (sheetTab ? sheetTab.children : [])" :key="c.url">
+                            <a :href="c.url" class="rj-sh-tile" :class="c.on ? 'is-on' : ''" x-text="c.label"></a>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Full menu sheet --}}
+            <div class="rj-sh" x-show="sheet === '__more'" x-cloak
+                 x-transition:enter="transition ease-out duration-250" x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0"
+                 x-transition:leave="transition ease-in duration-180" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full">
+                <div class="rj-sh-handle" @touchstart.passive="touchY = $event.touches[0].clientY" @touchend="if ($event.changedTouches[0].clientY - touchY > 50) sheet = null"><i></i></div>
+                <div class="rj-sh-body">
+                    <div class="rj-sh-user">
+                        <div class="rj-sh-av">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-bold text-gray-900 truncate">{{ auth()->user()->name }}</div>
+                            <div class="text-xs text-gray-500 truncate">{{ ucfirst(auth()->user()->role) }} · {{ auth()->user()->email }}</div>
+                        </div>
+                    </div>
+
+                    <div class="rj-sh-quick">
+                        <button type="button" class="rj-sh-q" @click="sheet = null; openSearch()">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                            {{ __('Search') }}
+                        </button>
+                        <a href="{{ route('admin.notifications.index') }}" class="rj-sh-q">
+                            <svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                            <span class="rj-dot" x-show="unreadCount > 0" x-cloak x-text="unreadCount"></span>
+                            {{ __('Notifications') }}
+                        </a>
+                        <button type="button" class="rj-sh-q" @click="sheet = null; $nextTick(() => { langMenu = true })">
+                            <svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>
+                            {{ strtoupper($currentLocale) }}
+                        </button>
+                        <a href="{{ route('home') }}" target="_blank" class="rj-sh-q">
+                            <svg fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                            {{ __('View Site') }}
+                        </a>
+                    </div>
+
+                    <template x-for="(sec, si) in mobSections" :key="si">
+                        <div x-show="sec.items.length > 0">
+                            <div class="rj-sh-sec" x-show="sec.title" x-text="sec.title"></div>
+                            <template x-for="(it, ii) in sec.items" :key="si + '-' + ii">
+                                <div>
+                                    <template x-if="it.children.length === 0">
+                                        <a :href="it.url || '#'" class="rj-sh-row" :class="it.active ? 'is-on' : ''">
+                                            <span x-html="it.icon"></span>
+                                            <span x-text="it.label"></span>
+                                        </a>
+                                    </template>
+                                    <template x-if="it.children.length > 0">
+                                        <div>
+                                            <button type="button" class="rj-sh-row" :class="it.active ? 'is-on' : ''" @click="grp = (grp === si + '-' + ii) ? null : si + '-' + ii">
+                                                <span x-html="it.icon"></span>
+                                                <span x-text="it.label"></span>
+                                                <svg class="rj-sh-chev" :class="(grp === si + '-' + ii) ? 'is-open' : ''" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+                                            </button>
+                                            <div class="rj-sh-sub" x-show="grp === si + '-' + ii || it.active && grp === null" x-cloak x-collapse>
+                                                <template x-for="c in it.children" :key="c.url">
+                                                    <a :href="c.url" :class="c.on ? 'is-on' : ''" x-text="c.label"></a>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="rj-sh-out">{{ __('Logout') }}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
         <div class="rj-toasts" aria-live="polite" role="region">
             <template x-for="t in toasts" :key="t.key">
                 <div class="rj-toast" :class="t.leaving ? 'is-leaving' : ''" :style="'--c:' + t.color">
@@ -1244,6 +1485,12 @@
             };
 
             return {
+                sheet: null,
+                grp: null,
+                touchY: 0,
+                mobTabs: @js($mobTabs),
+                mobSections: @js($mobSections),
+
                 userMenu: false,
                 langMenu: false,
                 notifMenu: false,
@@ -1337,6 +1584,22 @@
                     this.$watch('sidebarOpen', (v) => {
                         if (window.innerWidth < 1024) document.body.style.overflow = v ? 'hidden' : '';
                     });
+
+                    this.$watch('sheet', (v) => {
+                        if (window.innerWidth < 1024) document.body.style.overflow = v ? 'hidden' : '';
+                    });
+                },
+
+                get sheetTab() {
+                    return this.mobTabs.find(t => t.label === this.sheet) || null;
+                },
+
+                tapTab(t) {
+                    if (t.children && t.children.length) {
+                        this.sheet = (this.sheet === t.label) ? null : t.label;
+                    } else if (t.url) {
+                        window.location.href = t.url;
+                    }
                 },
 
                 toggleLang() {
@@ -1572,6 +1835,7 @@
                     this.langMenu = false;
                     this.userMenu = false;
                     this.sidebarOpen = false;
+                    this.sheet = null;
                     this.searchOpen = true;
                     this.$nextTick(() => { if (this.$refs.searchInput) this.$refs.searchInput.focus(); });
                 },
