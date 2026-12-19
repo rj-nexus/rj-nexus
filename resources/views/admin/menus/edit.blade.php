@@ -13,21 +13,30 @@
     .rj-switch input:focus-visible ~ .rj-switch-track { box-shadow: 0 0 0 4px rgba(124,58,237,.18); }
     .rj-tab { transition: background-color .2s, color .2s, box-shadow .2s; }
     #menu-tree .sortable-ghost { opacity: .4; }
+
+    /* Tree indentation: tighter on phones, wider on larger screens (RTL safe) */
+    .rj-ind { margin-inline-start: calc(var(--d, 0) * 12px); }
+    .rj-ind-edit { margin-inline-start: calc(var(--d, 0) * 12px + 12px); }
+    @media (min-width: 640px) {
+        .rj-ind { margin-inline-start: calc(var(--d, 0) * 24px); }
+        .rj-ind-edit { margin-inline-start: calc(var(--d, 0) * 24px + 24px); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .rj-switch-track, .rj-switch-fill, .rj-switch-knob, .rj-tab { transition: none; }
     }
 </style>
 
-<div class="space-y-8" x-data="menuEditor()">
+<div class="space-y-5 sm:space-y-8" x-data="menuEditor()">
 
     <div class="flex items-center justify-between gap-4 flex-wrap">
-        <div class="flex items-center gap-4">
-            <a href="{{ route('admin.menus.index') }}" aria-label="{{ __('Back') }}" class="w-11 h-11 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:text-rj-purple hover:border-rj-purple/30 hover:-translate-x-0.5 transition shadow-sm">
+        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+            <a href="{{ route('admin.menus.index') }}" aria-label="{{ __('Back') }}" class="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:text-rj-purple hover:border-rj-purple/30 hover:-translate-x-0.5 transition shadow-sm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
             </a>
-            <div>
-                <div class="flex items-center gap-3 flex-wrap">
-                    <h2 class="text-2xl font-extrabold tracking-tight text-gray-900">{{ $menu->name }}</h2>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900 break-words">{{ $menu->name }}</h2>
                     @if ($menu->is_active)
                         <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>{{ __('Active') }}
@@ -68,31 +77,31 @@
         </div>
     @endif
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 min-w-0 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-8 min-w-0 items-start">
 
-        <div class="lg:col-span-2 space-y-8 min-w-0">
+        <div class="lg:col-span-2 space-y-5 sm:space-y-8 min-w-0">
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                <div class="px-6 py-5 border-b border-gray-100 flex items-center gap-4">
+                <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 flex items-center gap-3 sm:gap-4">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rj-purple to-rj-pink text-white flex items-center justify-center shadow-sm flex-shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <h3 class="text-base font-bold text-gray-900">{{ __('Add Menu Item') }}</h3>
                         <p class="text-sm text-gray-500 mt-0.5">{{ __('Choose a type and add it to the menu.') }}</p>
                     </div>
                 </div>
 
-                <div class="px-6 pt-5" x-data="{
+                <div class="px-4 sm:px-6 pt-4 sm:pt-5" x-data="{
                          isDragging: false, isMoved: false, startX: 0, scrollLeft: 0,
                          scrollTabs(e) { if (e.deltaY !== 0) { this.$refs.tabContainer.scrollLeft += e.deltaY; e.preventDefault(); } },
                          startDrag(e) { this.isDragging = true; this.isMoved = false; this.startX = e.pageX - this.$refs.tabContainer.offsetLeft; this.scrollLeft = this.$refs.tabContainer.scrollLeft; },
                          stopDrag() { this.isDragging = false; },
                          doDrag(e) { if (!this.isDragging) return; const x = e.pageX - this.$refs.tabContainer.offsetLeft; const walk = (x - this.startX) * 2; if (Math.abs(x - this.startX) > 5) { this.isMoved = true; e.preventDefault(); } this.$refs.tabContainer.scrollLeft = this.scrollLeft - walk; }
                      }">
-                    <div x-ref="tabContainer" @wheel="scrollTabs" @mousedown="startDrag" @mouseleave="stopDrag" @mouseup="stopDrag" @mousemove="doDrag" :class="isDragging ? 'cursor-grabbing' : 'cursor-grab'" class="flex gap-1 p-1 bg-gray-100 rounded-xl overflow-x-auto snap-x scroll-smooth select-none no-scrollbar" style="scrollbar-width: none; -ms-overflow-style: none;">
+                    <div x-ref="tabContainer" @wheel="scrollTabs" @mousedown="startDrag" @mouseleave="stopDrag" @mouseup="stopDrag" @mousemove="doDrag" :class="isDragging ? 'cursor-grabbing' : 'cursor-grab'" class="flex gap-1 p-1 bg-gray-100 rounded-xl overflow-x-auto snap-x scroll-smooth select-none no-scrollbar" style="scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;">
                         @foreach (\App\Models\MenuItem::types() as $key => $meta)
-                            <button type="button" @click="if(!isMoved) { activeType = '{{ $key }}'; loadOptions('{{ $key }}') }" :class="activeType === '{{ $key }}' ? 'bg-white text-rj-purple shadow-sm' : 'text-gray-500 hover:text-gray-800'" class="rj-tab flex-1 justify-center px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap flex-shrink-0 snap-start pointer-events-auto">
+                            <button type="button" @click="if(!isMoved) { activeType = '{{ $key }}'; loadOptions('{{ $key }}') }" :class="activeType === '{{ $key }}' ? 'bg-white text-rj-purple shadow-sm' : 'text-gray-500 hover:text-gray-800'" class="rj-tab flex-1 justify-center px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-lg text-sm font-semibold flex items-center gap-2 whitespace-nowrap flex-shrink-0 snap-start pointer-events-auto">
                                 @if($key === 'custom')
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                                 @elseif($key === 'page')
@@ -110,7 +119,7 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('admin.menus.items.store', $menu) }}" class="space-y-5 p-6">
+                <form method="POST" action="{{ route('admin.menus.items.store', $menu) }}" class="space-y-4 sm:space-y-5 p-4 sm:p-6">
                     @csrf
                     <input type="hidden" name="type" :value="activeType">
 
@@ -128,7 +137,7 @@
                         @php $locales = rj_frontend_locales(); @endphp
                         @if (count($locales) > 1)
                             <div x-data="{ openTranslations: false }" class="rounded-xl border border-gray-200 bg-gray-50/60">
-                                <button type="button" @click="openTranslations = !openTranslations" class="w-full flex items-center justify-between px-4 py-2.5 text-sm font-semibold text-gray-700 hover:text-rj-purple transition">
+                                <button type="button" @click="openTranslations = !openTranslations" class="w-full flex items-center justify-between px-4 py-3 sm:py-2.5 text-sm font-semibold text-gray-700 hover:text-rj-purple transition">
                                     <span class="flex items-center gap-2">
                                         <svg class="w-4 h-4 text-rj-purple" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
                                         {{ __('Translations') }}
@@ -144,7 +153,7 @@
                                                 <label class="block text-xs font-semibold text-gray-600 mb-1">
                                                     {{ rj_lang_name($locale) }} <span class="uppercase text-gray-400 font-normal">({{ $locale }})</span>
                                                 </label>
-                                                <input type="text" name="translations[{{ $locale }}]" value="{{ old('translations.' . $locale) }}" placeholder="{{ __('Optional') }}" class="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white focus:border-rj-purple focus:ring-2 focus:ring-rj-purple/20 text-sm transition">
+                                                <input type="text" name="translations[{{ $locale }}]" value="{{ old('translations.' . $locale) }}" placeholder="{{ __('Optional') }}" class="w-full px-4 py-2.5 sm:py-2 rounded-xl border border-gray-300 bg-white focus:border-rj-purple focus:ring-2 focus:ring-rj-purple/20 text-sm transition">
                                             </div>
                                         @endforeach
                                     </div>
@@ -174,7 +183,7 @@
                         <input type="text" name="url" value="{{ old('url') }}" x-model="url" placeholder="{{ __('https://example.com or /path') }}" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-gray-50 hover:border-gray-300 focus:bg-white focus:border-rj-purple focus:ring-2 focus:ring-rj-purple/20 text-sm font-mono transition">
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('Parent') }}</label>
                             <select name="parent_id" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 bg-white hover:border-gray-400 focus:border-rj-purple focus:ring-2 focus:ring-rj-purple/20 text-sm transition">
@@ -203,21 +212,21 @@
             </div>
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-                <div class="px-6 py-5 border-b border-gray-100 flex items-center justify-between gap-4">
-                    <div class="flex items-center gap-4">
+                <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 flex items-center justify-between gap-3 sm:gap-4">
+                    <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                         <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center flex-shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7"/></svg>
                         </div>
-                        <div>
+                        <div class="min-w-0">
                             <h3 class="text-base font-bold text-gray-900">{{ __('Menu Structure') }}</h3>
                             <p class="text-sm text-gray-500 mt-0.5">{{ __('Drag items to reorder. Items with children are collapsible.') }}</p>
                         </div>
                     </div>
-                    <span class="bg-gray-100 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap">{{ $menu->itemCount() }} {{ __('items') }}</span>
+                    <span class="bg-gray-100 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap flex-shrink-0">{{ $menu->itemCount() }} {{ __('items') }}</span>
                 </div>
 
                 @if ($menu->items->isEmpty())
-                    <div class="p-14 text-center">
+                    <div class="p-8 sm:p-14 text-center">
                         <div class="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-4 border border-dashed border-gray-300">
                             <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                         </div>
@@ -225,7 +234,7 @@
                         <p class="text-xs text-gray-500 mt-1">{{ __('Add your first item using the form above.') }}</p>
                     </div>
                 @else
-                    <div class="p-5 bg-gray-50/60">
+                    <div class="p-3 sm:p-5 bg-gray-50/60">
                         <div id="menu-tree" class="space-y-2">
                             @foreach ($menu->items->whereNull('parent_id') as $item)
                                 @include('admin.menus.partials.item-row', ['item' => $item, 'depth' => 0])
@@ -243,14 +252,14 @@
                 @csrf
                 @method('PUT')
 
-                <div class="px-6 py-5 border-b border-gray-100 flex items-center gap-3">
+                <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center flex-shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     </div>
                     <h3 class="text-base font-bold text-gray-900">{{ __('Menu Settings') }}</h3>
                 </div>
 
-                <div class="p-6 space-y-5">
+                <div class="p-4 sm:p-6 space-y-4 sm:space-y-5">
 
                     <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-1.5">{{ __('Name') }}</label>
@@ -293,7 +302,7 @@
 
                 </div>
 
-                <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/70">
+                <div class="px-4 sm:px-6 py-4 border-t border-gray-100 bg-gray-50/70">
                     <button type="submit" class="inline-flex items-center justify-center w-full gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-rj-purple to-rj-pink text-white text-sm font-bold hover:opacity-90 active:scale-[.99] focus-visible:ring-2 focus-visible:ring-rj-purple/20 transition shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                         {{ __('Save Settings') }}
@@ -365,15 +374,16 @@ document.addEventListener('DOMContentLoaded', function () {
         animation: 150,
         handle: '.drag-handle',
         ghostClass: 'opacity-40',
+        delay: 0,
+        touchStartThreshold: 4,
         onEnd: function () {
-            const items = [];
-            tree.querySelectorAll('[data-id]').forEach((el, index) => {
-                items.push({
-                    id: parseInt(el.dataset.id),
-                    parent_id: null,
-                    sort_order: index,
-                });
-            });
+            // Only the direct (top-level) rows are sortable here.
+            // Using tree.children keeps nested children from being flattened.
+            const items = Array.from(tree.children).map((el, index) => ({
+                id: parseInt(el.dataset.id),
+                parent_id: null,
+                sort_order: index,
+            }));
 
             fetch('{{ route('admin.menus.items.reorder', $menu) }}', {
                 method: 'POST',
