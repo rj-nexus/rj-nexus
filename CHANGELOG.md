@@ -40,7 +40,7 @@ The admin panel and the installer are now optimized for mobile devices, together
 - **Language Settings UI:** Fixed UI problems on the Language settings page.
 - **Sinhala Flag:** Added the Sri Lanka flag icon for Sinhala (`si`).
 
-## [v1.12.6] - 2026-12-02
+## [v1.13.0] - 2026-12-02
 
 ### 🚀 Added
 

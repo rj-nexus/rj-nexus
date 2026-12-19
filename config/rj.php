@@ -1,5 +1,5 @@
 <?php
 
 return [
-    'version' => '1.12.6',
+    'version' => '1.13.0',
 ];
