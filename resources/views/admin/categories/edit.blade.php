@@ -3,7 +3,56 @@
 @section('title', __('Edit Category'))
 
 @section('content')
-<div class="space-y-4 sm:space-y-6" x-data="{ activeLocale: @js(config('app.locale')) }">
+@php
+    $rjBase = config('app.locale');
+
+    $rjFlagUrl = function (string $code) {
+        static $cache = [];
+        if (array_key_exists($code, $cache)) {
+            return $cache[$code];
+        }
+
+        $names = array_values(array_unique(array_filter([
+            $code,
+            strtolower($code),
+            str_replace('_', '-', strtolower($code)),
+            strtolower(preg_split('/[-_]/', $code)[0] ?? ''),
+        ])));
+
+        foreach ($names as $n) {
+            foreach (['svg', 'webp', 'png', 'jpg', 'jpeg', 'gif', 'avif'] as $e) {
+                if (file_exists(public_path("images/flags/{$n}.{$e}"))) {
+                    return $cache[$code] = asset("images/flags/{$n}.{$e}");
+                }
+            }
+        }
+
+        return $cache[$code] = null;
+    };
+
+    $rjErrLocales = [];
+    foreach ($locales as $l) {
+        if ($errors->hasAny([
+            "translations.{$l}.name",
+            "translations.{$l}.description",
+            "translations.{$l}.seo_title",
+            "translations.{$l}.seo_description",
+            "translations.{$l}.seo_image",
+        ])) {
+            $rjErrLocales[] = $l;
+        }
+    }
+
+    $rjActive = count($rjErrLocales) ? $rjErrLocales[0] : $rjBase;
+@endphp
+
+<style>
+    .rj-cflag { display: inline-block; flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #e2e8f0; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08), 0 2px 5px -1px rgba(15, 23, 42, .18); transition: box-shadow .2s, transform .2s; }
+    .rj-cflag-ph { display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    .rj-ltab.is-on .rj-cflag { box-shadow: 0 0 0 2px #8b5cf6, 0 0 0 4px rgba(139, 92, 246, .2); transform: scale(1.08); }
+</style>
+
+<div class="space-y-4 sm:space-y-6" x-data="{ activeLocale: @js($rjActive) }">
 
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div class="flex items-center gap-3 min-w-0">
@@ -37,16 +86,17 @@
                         <p class="text-sm text-gray-500 mt-1">{{ __('Category name and description in each language.') }}</p>
                     </div>
 
-                    <div class="border-b border-gray-100 relative flex items-center bg-white overflow-hidden group"
+                    <div class="border-b border-gray-100 relative flex items-center bg-white group"
                          x-data="{
                              isDown: false,
+                             moved: false,
                              startX: 0,
                              scrollLeft: 0,
                              startDrag(e) {
                                  this.isDown = true;
-                                 this.startX = e.pageX - this.$refs.langTabs.offsetLeft;
+                                 this.moved = false;
+                                 this.startX = e.pageX;
                                  this.scrollLeft = this.$refs.langTabs.scrollLeft;
-                                 this.$refs.langTabs.classList.add('cursor-grabbing', 'select-none');
                              },
                              stopDrag() {
                                  this.isDown = false;
@@ -54,12 +104,30 @@
                              },
                              doDrag(e) {
                                  if (!this.isDown) return;
-                                 e.preventDefault();
-                                 const x = e.pageX - this.$refs.langTabs.offsetLeft;
-                                 const walk = (x - this.startX) * 2;
-                                 this.$refs.langTabs.scrollLeft = this.scrollLeft - walk;
+                                 const dx = e.pageX - this.startX;
+                                 if (Math.abs(dx) > 5) {
+                                     this.moved = true;
+                                     this.$refs.langTabs.classList.add('cursor-grabbing', 'select-none');
+                                 }
+                                 if (this.moved) {
+                                     e.preventDefault();
+                                     this.$refs.langTabs.scrollLeft = this.scrollLeft - dx;
+                                 }
+                             },
+                             pick(l) {
+                                 if (this.moved) { this.moved = false; return; }
+                                 activeLocale = l;
+                             },
+                             reveal() {
+                                 this.$nextTick(() => {
+                                     const nav = this.$refs.langTabs;
+                                     const el = nav ? nav.querySelector('.rj-ltab.is-on') : null;
+                                     if (!nav || !el) return;
+                                     nav.scrollTo({ left: Math.max(0, el.offsetLeft - nav.clientWidth / 2 + el.offsetWidth / 2), behavior: 'smooth' });
+                                 });
                              }
                          }"
+                         x-init="$watch('activeLocale', () => reveal()); reveal()"
                          @mouseup.window="stopDrag()">
 
                         <button type="button" @click="$refs.langTabs.scrollBy({ left: -200, behavior: 'smooth' })"
@@ -68,33 +136,40 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
                         </button>
 
-                        <nav class="flex gap-1 overflow-x-auto rj-scrollbar scroll-smooth w-full px-2 sm:px-8 pb-px"
+                        <nav class="flex gap-1 overflow-x-auto rj-scrollbar w-full px-2 sm:px-8 pb-px"
                              x-ref="langTabs"
                              @mousedown="startDrag($event)"
                              @mouseleave="stopDrag()"
                              @mousemove="doDrag($event)"
-                             style="scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;"
+                             style="scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch; cursor: grab;"
                              role="tablist">
                             @foreach ($locales as $locale)
                                 @php
-                                    $hasTranslation = $category->translations->firstWhere('locale', $locale);
+                                    $tr = $category->translations->firstWhere('locale', $locale);
+                                    $hasTranslation = $tr && $tr->name;
+                                    $flag = $rjFlagUrl($locale);
                                 @endphp
                                 <button type="button"
                                         role="tab"
-                                        @click="activeLocale = @js($locale)"
-                                        :class="activeLocale === @js($locale) ? 'border-rj-purple text-rj-purple bg-rj-purple/5' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 hover:bg-gray-50'"
+                                        title="{{ rj_lang_name($locale) }}"
+                                        @click="pick(@js($locale))"
+                                        :class="activeLocale === @js($locale) ? 'is-on border-rj-purple text-rj-purple bg-rj-purple/5' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 hover:bg-gray-50'"
                                         :aria-selected="activeLocale === @js($locale)"
-                                        class="px-3 sm:px-4 py-2.5 sm:py-3 border-b-2 text-sm font-medium transition flex items-center gap-2 whitespace-nowrap rounded-t-lg flex-shrink-0">
-                                    @if (file_exists(public_path("images/flags/{$locale}.svg")))
-                                        <img src="{{ asset("images/flags/{$locale}.svg") }}" alt="{{ strtoupper($locale) }}" class="w-4 h-3 object-cover rounded-sm" draggable="false">
+                                        class="rj-ltab px-3 sm:px-4 py-2.5 sm:py-3 border-b-2 text-sm font-medium transition flex items-center gap-2 whitespace-nowrap rounded-t-lg flex-shrink-0">
+                                    @if ($flag)
+                                        <img src="{{ $flag }}" alt="" class="rj-cflag" loading="lazy" draggable="false">
+                                    @else
+                                        <span class="rj-cflag rj-cflag-ph" aria-hidden="true">{{ substr($locale, 0, 2) }}</span>
                                     @endif
                                     {{ rj_lang_name($locale) }}
                                     <span class="text-xs uppercase opacity-60">{{ $locale }}</span>
-                                    @if ($hasTranslation)
-                                        <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                    @if ($locale === $rjBase)
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rj-pink" title="{{ __('Default language') }}"></span>
+                                    @elseif ($hasTranslation)
+                                        <span class="w-1.5 h-1.5 rounded-full bg-green-500" title="{{ __('Translated') }}"></span>
                                     @endif
-                                    @if ($locale === config('app.locale'))
-                                        <span class="w-1.5 h-1.5 rounded-full bg-rj-pink"></span>
+                                    @if (in_array($locale, $rjErrLocales, true))
+                                        <span class="w-1.5 h-1.5 rounded-full bg-red-500" title="{{ __('This language has errors.') }}"></span>
                                     @endif
                                 </button>
                             @endforeach
@@ -119,7 +194,7 @@
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-1.5">
                                         {{ __('Name') }}
-                                        @if ($locale === config('app.locale'))
+                                        @if ($locale === $rjBase)
                                             <span class="text-red-500">*</span>
                                         @endif
                                     </label>
@@ -127,7 +202,7 @@
                                            name="translations[{{ $locale }}][name]"
                                            value="{{ old("translations.{$locale}.name", $t?->name) }}"
                                            class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-base sm:text-sm"
-                                           {{ $locale === config('app.locale') ? 'required' : '' }}>
+                                           {{ $locale === $rjBase ? 'required' : '' }}>
                                     @error("translations.{$locale}.name")
                                         <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                                     @enderror
