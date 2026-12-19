@@ -14,7 +14,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-70-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-75-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -182,7 +182,7 @@ Das Cache-Verhalten wird unter **Admin &rarr; Einstellungen &rarr; Cache** verwa
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/Unterst%C3%BCtzte%20Sprachen-70-orange?style=for-the-badge" alt="70 Sprachen unterstützt, vollständige Liste ansehen"/>
+  <img src="https://img.shields.io/badge/Unterst%C3%BCtzte%20Sprachen-75-orange?style=for-the-badge" alt="70 Sprachen unterstützt, vollständige Liste ansehen"/>
 </a>
 
 **[Vollständige Sprachliste ansehen &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**

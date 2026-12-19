@@ -14,7 +14,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-70-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-75-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -182,7 +182,7 @@ RJ CMS 内置了双层页面缓存系统，即使在配置较低的共享主机�
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/Supported%20languages-70-orange?style=for-the-badge" alt="支持 70 种语言，查看完整列表"/>
+  <img src="https://img.shields.io/badge/Supported%20languages-75-orange?style=for-the-badge" alt="支持 70 种语言，查看完整列表"/>
 </a>
 
 **[查看完整语言列表 &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**

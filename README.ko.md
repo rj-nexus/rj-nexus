@@ -14,7 +14,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-70-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-75-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -182,7 +182,7 @@ RJ CMS에는 2단계 페이지 캐시 시스템이 내장되어 있어, 성능�
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/%EC%A7%80%EC%9B%90%20%EC%96%B8%EC%96%B4-70-orange?style=for-the-badge" alt="70개 언어 지원, 전체 목록 보기"/>
+  <img src="https://img.shields.io/badge/%EC%A7%80%EC%9B%90%20%EC%96%B8%EC%96%B4-75-orange?style=for-the-badge" alt="70개 언어 지원, 전체 목록 보기"/>
 </a>
 
 **[전체 언어 목록 보기 &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
