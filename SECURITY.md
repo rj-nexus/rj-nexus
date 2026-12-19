@@ -8,8 +8,8 @@ Security fixes are released for the latest minor version only. Please update bef
 
 | Version  | Supported          |
 | -------- | ------------------ |
-| 1.12.x   | :white_check_mark: |
-| < 1.12   | :x:                |
+| 1.13.x   | :white_check_mark: |
+| < 1.13   | :x:                |
 
 Update from **Admin → Updates**, or follow the manual upgrade steps in the [documentation](https://rj-nexus.github.io/documents/).
 
