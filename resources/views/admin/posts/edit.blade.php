@@ -61,7 +61,36 @@
     .rj-ltab.is-on .rj-cflag { box-shadow: 0 0 0 2px #8b5cf6, 0 0 0 4px rgba(139, 92, 246, .2); transform: scale(1.08); }
 </style>
 
-<div class="space-y-6" x-data="postEditor()" x-init="init()" @pageshow.window="publishing = false">
+<div class="space-y-6" x-data="postEditor()" x-init="init()" @pageshow.window="publishing = false" @resize.window="detectDevice()">
+
+    @if (session('warning'))
+        <div class="bg-amber-50 border-l-4 border-amber-400 text-amber-900 px-4 py-3 rounded-r-lg flex items-start gap-3" role="alert">
+            <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            <div class="text-sm">
+                <p class="font-semibold">{{ __('RJ Builder is not supported on this device') }}</p>
+                <p class="mt-0.5 text-amber-800">{{ session('warning') }}</p>
+            </div>
+        </div>
+    @endif
+
+    <div x-show="builderNotice" x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 -translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed top-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 bg-amber-50 border border-amber-300 text-amber-900 rounded-lg shadow-lg px-4 py-3 flex items-start gap-3"
+         role="alert">
+        <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        <div class="flex-1 text-sm">
+            <p class="font-semibold">{{ __('RJ Builder is not supported on this device') }}</p>
+            <p class="mt-0.5 text-amber-800">{{ __('RJ Builder requires a PC or laptop. Please open this page on a desktop computer.') }}</p>
+        </div>
+        <button type="button" @click="builderNotice = false" class="text-amber-500 hover:text-amber-700" aria-label="{{ __('Close') }}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+    </div>
 
     <form method="POST" action="{{ route('admin.posts.update', $post) }}" class="space-y-6" @submit="publishing = true">
         @csrf
@@ -100,13 +129,30 @@
                     {{ __('Save') }}
                 </button>
 
-                <template x-if="editMode === 'builder'">
+                <template x-if="editMode === 'builder' && isDesktop">
                     <a href="{{ route('admin.posts.build', $post) }}"
                        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-rj-purple to-rj-pink text-white text-sm font-medium hover:opacity-90 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
                         {{ __('Open Builder') }}
                     </a>
                 </template>
+
+                <template x-if="editMode === 'builder' && !isDesktop">
+                    <button type="button" @click="blockBuilder()"
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-rj-purple to-rj-pink text-white text-sm font-medium opacity-60 cursor-not-allowed">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
+                        {{ __('Open Builder') }}
+                    </button>
+                </template>
+            </div>
+        </div>
+
+        <div x-show="editMode === 'builder' && !isDesktop" x-cloak
+             class="bg-amber-50 border-l-4 border-amber-400 text-amber-900 px-4 py-3 rounded-r-lg flex items-start gap-3" role="alert">
+            <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            <div class="text-sm">
+                <p class="font-semibold">{{ __('RJ Builder is not supported on this device') }}</p>
+                <p class="mt-0.5 text-amber-800">{{ __('You can still edit the basic fields and save. RJ Builder requires a PC or laptop.') }}</p>
             </div>
         </div>
 
@@ -722,6 +768,7 @@
                             <span class="flex-1">
                                 <span class="block text-sm font-semibold text-gray-900">RJBuilder</span>
                                 <span class="block text-xs text-gray-500 mt-0.5">{{ __('Drag-and-drop blocks.') }}</span>
+                                <span x-show="!isDesktop" x-cloak class="block text-xs text-amber-600 mt-1">{{ __('Requires a PC or laptop.') }}</span>
                             </span>
                         </label>
 
@@ -944,6 +991,9 @@ function postEditor() {
         editMode: @js(old('edit_mode', $post->edit_mode ?: 'classic')),
         themeTemplate: @js(old('theme_template', $post->theme_template ?? '')),
         publishing: false,
+        isDesktop: true,
+        builderNotice: false,
+        noticeTimer: null,
 
         analyzing: false,
         seoAnalysis: null,
@@ -953,6 +1003,8 @@ function postEditor() {
         seoLoading: false,
 
         init() {
+            this.detectDevice();
+
             try {
                 const saved = sessionStorage.getItem(tabKey);
                 if (saved) this.activeTab = saved;
@@ -963,6 +1015,22 @@ function postEditor() {
             this.$watch('activeTab', (val) => {
                 try { sessionStorage.setItem(tabKey, val); } catch (e) {}
             });
+        },
+
+        detectDevice() {
+            const ua = navigator.userAgent || '';
+            const mobileUa = /Android|iPhone|iPad|iPod|Mobi|Tablet|Silk|Kindle|PlayBook/i.test(ua);
+            const ipadOs = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
+            const coarse = window.matchMedia('(pointer: coarse)').matches;
+            const noHover = window.matchMedia('(hover: none)').matches;
+            const narrow = window.innerWidth < 1024;
+            this.isDesktop = !(mobileUa || ipadOs || coarse || noHover || narrow);
+        },
+
+        blockBuilder() {
+            this.builderNotice = true;
+            clearTimeout(this.noticeTimer);
+            this.noticeTimer = setTimeout(() => { this.builderNotice = false; }, 6000);
         },
 
         slugify(value, max) {
