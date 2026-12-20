@@ -51,7 +51,7 @@
     .rj-ltab.is-on .rj-cflag { box-shadow: 0 0 0 2px #8b5cf6, 0 0 0 4px rgba(139, 92, 246, .2); transform: scale(1.08); }
 </style>
 
-<div class="space-y-6" x-data="postCreator()" @pageshow.window="publishing = false">
+<div class="space-y-6" x-data="postCreator()" @pageshow.window="publishing = false" @resize.window="detectDevice()">
 
     <form method="POST" action="{{ route('admin.posts.store') }}" class="space-y-6" @submit="publishing = true">
         @csrf
@@ -59,6 +59,7 @@
         <input type="hidden" name="edit_mode" :value="editMode">
         <input type="hidden" name="theme_template" :value="editMode === 'theme' ? themeTemplate : ''">
         <input type="hidden" name="open_builder" x-ref="openBuilder" value="0">
+        <input type="hidden" name="builder_blocked" x-ref="builderBlocked" value="0">
 
         <div class="flex items-center justify-between gap-4 flex-wrap">
             <div class="flex items-center gap-3">
@@ -89,9 +90,18 @@
                             class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-rj-purple to-rj-pink text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed">
                         <svg x-show="!publishing" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
                         <svg x-show="publishing" x-cloak class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                        {{ __('Save & Open Builder') }}
+                        <span x-text="isDesktop ? @js(__('Save & Open Builder')) : @js(__('Save'))"></span>
                     </button>
                 </template>
+            </div>
+        </div>
+
+        <div x-show="editMode === 'builder' && !isDesktop" x-cloak
+             class="bg-amber-50 border-l-4 border-amber-400 text-amber-900 px-4 py-3 rounded-r-lg flex items-start gap-3" role="alert">
+            <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            <div class="text-sm">
+                <p class="font-semibold">{{ __('RJ Builder is not supported on this device') }}</p>
+                <p class="mt-0.5 text-amber-800">{{ __('The content will be saved as a draft, but the builder will not open. RJ Builder requires a PC or laptop.') }}</p>
             </div>
         </div>
 
@@ -306,6 +316,7 @@
                             <span class="flex-1">
                                 <span class="block text-sm font-semibold text-gray-900">RJBuilder</span>
                                 <span class="block text-xs text-gray-500 mt-0.5">{{ __('Drag-and-drop blocks. Visual editing.') }}</span>
+                                <span x-show="!isDesktop" x-cloak class="block text-xs text-amber-600 mt-1">{{ __('Requires a PC or laptop.') }}</span>
                             </span>
                         </label>
                         <label class="flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition"
@@ -527,10 +538,28 @@ function postCreator() {
         themeTemplate: @js(old('theme_template', '')),
         publishing: false,
         seoLoading: false,
+        isDesktop: true,
+
+        init() {
+            this.detectDevice();
+        },
+
+        detectDevice() {
+            const ua = navigator.userAgent || '';
+            const mobileUa = /Android|iPhone|iPad|iPod|Mobi|Tablet|Silk|Kindle|PlayBook/i.test(ua);
+            const ipadOs = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
+            const coarse = window.matchMedia('(pointer: coarse)').matches;
+            const noHover = window.matchMedia('(hover: none)').matches;
+            const narrow = window.innerWidth < 1024;
+            this.isDesktop = !(mobileUa || ipadOs || coarse || noHover || narrow);
+        },
 
         saveAsDraft(openBuilder) {
-            this.$refs.openBuilder.value = openBuilder ? '1' : '0';
-            if (!openBuilder && this.$refs.status) {
+            this.detectDevice();
+            const blocked = openBuilder && !this.isDesktop;
+            this.$refs.openBuilder.value = (openBuilder && this.isDesktop) ? '1' : '0';
+            this.$refs.builderBlocked.value = blocked ? '1' : '0';
+            if ((!openBuilder || blocked) && this.$refs.status) {
                 this.$refs.status.value = 'draft';
             }
         },
