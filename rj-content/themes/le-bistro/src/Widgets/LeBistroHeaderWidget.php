@@ -1,19 +1,19 @@
 <?php
 
-namespace Spotlight\Widgets;
+namespace LeBistro\Widgets;
 
 use App\Widgets\BaseWidget;
 
-class SpotlightHeaderWidget extends BaseWidget
+class LeBistroHeaderWidget extends BaseWidget
 {
     public function id(): string
     {
-        return 'spotlight-header';
+        return 'le-bistro-header';
     }
 
     public function name(): string
     {
-        return __('Spotlight Header');
+        return __('Le Bistro Header');
     }
 
     public function icon(): string
@@ -28,7 +28,7 @@ class SpotlightHeaderWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('A transparent, glassmorphism header with sticky support, menu, language switcher, and CTA button.');
+        return __('An elegant, light-themed header with sticky support, menu, language switcher, and CTA button.');
     }
 
     public function schema(): array
@@ -38,7 +38,7 @@ class SpotlightHeaderWidget extends BaseWidget
                 'name' => 'logo_text',
                 'type' => 'text',
                 'label' => __('Logo Text'),
-                'default' => '',
+                'default' => 'Le Bistro',
             ],
             [
                 'name' => 'logo_image',
@@ -50,7 +50,7 @@ class SpotlightHeaderWidget extends BaseWidget
                 'name' => 'menu_id',
                 'type' => 'select',
                 'label' => __('Select Menu'),
-                'options' => rj_menu_options(),
+                'options' => function_exists('rj_menu_options') ? rj_menu_options() : [],
                 'default' => '',
             ],
             [
@@ -60,22 +60,28 @@ class SpotlightHeaderWidget extends BaseWidget
                 'default' => true,
             ],
             [
+                'name' => 'show_login',
+                'type' => 'toggle',
+                'label' => __('Show Login Button'),
+                'default' => true,
+            ],
+            [
                 'name' => 'cta_text',
                 'type' => 'text',
                 'label' => __('CTA Button Text'),
-                'default' => __('Get started'),
+                'default' => __('Book a Table'),
             ],
             [
                 'name' => 'cta_url',
                 'type' => 'text',
                 'label' => __('CTA Button URL'),
-                'default' => '/',
+                'default' => '#',
             ],
         ];
     }
 
     public function render(array $settings): string
     {
-        return view('theme::widgets.spotlight-header', compact('settings'))->render();
+        return view('le-bistro::widgets.le-bistro-header', compact('settings'))->render();
     }
 }
