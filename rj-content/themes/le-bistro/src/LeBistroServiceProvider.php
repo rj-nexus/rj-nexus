@@ -1,10 +1,11 @@
 <?php
 
-namespace LeBistro;
+namespace LeBistro\Services;
 
 use Illuminate\Support\ServiceProvider;
 use LeBistro\Services\LeBistroStarterContent;
 use LeBistro\Widgets\LeBistroHeaderWidget;
+use LeBistro\Widgets\LeBistroFooterWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
@@ -14,7 +15,7 @@ class LeBistroServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->loadViewsFrom(__DIR__ . '/../views', 'le-bistro');
+        $this->loadViewsFrom(__DIR__ . '/../../views', 'le-bistro');
 
         $this->registerWidgets();
         $this->maybeSetupStarterContent();
@@ -26,6 +27,7 @@ class LeBistroServiceProvider extends ServiceProvider
             rj_add_filter('builder.widgets', function ($existing) {
                 $widgets = [
                     new LeBistroHeaderWidget(),
+                    new LeBistroFooterWidget(),
                 ];
                 return array_merge($existing, $widgets);
             });
