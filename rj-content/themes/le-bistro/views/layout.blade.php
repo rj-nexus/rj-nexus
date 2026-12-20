@@ -483,6 +483,50 @@
         @media (prefers-reduced-motion: reduce) {
             .rj-glass, .rj-wine, .rj-drop { animation: none; }
         }
+
+        .rj-cursor-glass {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 40px;
+            height: 48px;
+            z-index: 99998;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .25s ease;
+            will-change: transform;
+            filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .9));
+        }
+        .rj-cursor-glass.rj-on { opacity: 1; }
+        .rj-cursor-glass svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        .rj-cg-line {
+            fill: none;
+            stroke: #111;
+            stroke-width: 5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .rj-cg-rim { fill: #fff; }
+        .rj-cg-wine { fill: #111; }
+        .rj-cursor-drop {
+            position: fixed;
+            left: 0;
+            top: 0;
+            border-radius: 50%;
+            background: #111;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .7);
+            pointer-events: none;
+            z-index: 99998;
+            will-change: transform, opacity;
+        }
+        @media (hover: none), (pointer: coarse) {
+            .rj-cursor-glass, .rj-cursor-drop { display: none; }
+        }
     </style>
 
     @php $activeTheme = \App\Models\Theme::active(); @endphp
