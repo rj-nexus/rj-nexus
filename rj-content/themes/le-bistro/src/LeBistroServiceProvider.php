@@ -4,6 +4,7 @@ namespace LeBistro;
 
 use Illuminate\Support\ServiceProvider;
 use LeBistro\Services\LeBistroStarterContent;
+use LeBistro\Widgets\LeBistroHeaderWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
@@ -24,6 +25,7 @@ class LeBistroServiceProvider extends ServiceProvider
         if (function_exists('rj_add_filter')) {
             rj_add_filter('builder.widgets', function ($existing) {
                 $widgets = [
+                    new LeBistroHeaderWidget(),
                 ];
                 return array_merge($existing, $widgets);
             });
