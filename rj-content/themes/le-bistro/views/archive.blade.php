@@ -3,252 +3,245 @@
 @push('styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Antonio:wght@400;700&family=Instrument+Serif&family=Inter:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
-            --pe-bg: #fffaf8;
-            --pe-blush: #f8e4e6;
-            --pe-line: #ecd3d7;
-            --pe-rose: #b8325c;
-            --pe-ink: #2b2540;
-            --pe-muted: #7d7390;
-            --pe-font-heading: 'Cormorant Garamond', Georgia, serif;
-            --pe-font-body: 'Jost', system-ui, sans-serif;
+            --pe-ink: #1a1a1a;
+            --pe-coral: #ff7b85;
+            --pe-sand: #e7d5c3;
+            --pe-font-display: 'Abril Fatface', 'Playfair Display', serif;
+            --pe-font-label: 'Antonio', 'Oswald', sans-serif;
+            --pe-font-title: 'Instrument Serif', Georgia, serif;
+            --pe-font-body: 'Inter', system-ui, sans-serif;
         }
         .pe-main {
             position: relative;
-            isolation: isolate;
-            background: var(--pe-bg);
+            overflow: hidden;
             color: var(--pe-ink);
             font-family: var(--pe-font-body);
+            background: linear-gradient(120deg, #f3e4d3 0%, #f0e3d5 55%, #ebe2da 100%);
         }
-        .pe-bg-video {
+
+        /* ---------- Hero ---------- */
+        .pe-hero {
+            position: relative;
+            height: max(640px, 46vw);
+            min-height: 70vh;
+            --k: 1;
+        }
+        .pe-float { position: absolute; inset: 0; }
+        .pe-fi {
             position: absolute;
-            inset: 0 0 auto 0;
-            height: 70vh;
-            z-index: 0;
-            pointer-events: none;
-            overflow: hidden;
+            left: calc(var(--l) * 1%);
+            top: calc(var(--t) * 1%);
+            width: calc(var(--w) * 1vw * var(--k));
+            z-index: var(--z);
+            transform: translate3d(calc(var(--mx, 0) * var(--depth) * -70px), calc(var(--my, 0) * var(--depth) * -70px), 0);
+            will-change: transform;
         }
-        .pe-bg-video video {
+        .pe-fi img {
+            display: block;
             width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: saturate(.8) blur(1px);
+            height: auto;
+            opacity: 0;
+            animation:
+                pe-pop .9s cubic-bezier(.2, .8, .2, 1) var(--delay) forwards,
+                pe-float var(--dur) ease-in-out calc(var(--delay) + .9s) infinite alternate;
         }
-        .pe-bg-video::after {
-            content: '';
+        @keyframes pe-pop {
+            from { opacity: 0; transform: scale(.55) rotate(-8deg); }
+            to   { opacity: 1; transform: scale(1) rotate(0); }
+        }
+        @keyframes pe-float {
+            from { transform: translate3d(0, 0, 0) rotate(calc(var(--rot) * -1)); }
+            to   { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)); }
+        }
+
+        .pe-hero-text {
             position: absolute;
-            inset: 0;
-            background: linear-gradient(to bottom, rgba(255, 250, 248, .82), var(--pe-bg) 95%);
+            left: 0;
+            right: 0;
+            top: 21%;
+            z-index: 2;
+            text-align: center;
+            pointer-events: none;
         }
+        .pe-hero-title {
+            margin: 0;
+            font-family: var(--pe-font-display);
+            font-weight: 400;
+            font-size: clamp(120px, 21vw, 420px);
+            line-height: .82;
+            letter-spacing: -0.02em;
+            display: flex;
+            justify-content: center;
+        }
+        .pe-hero-title span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(60%);
+            animation: pe-rise .9s cubic-bezier(.2, .8, .2, 1) forwards;
+            animation-delay: calc(.15s + var(--i) * .09s);
+        }
+        @keyframes pe-rise { to { opacity: 1; transform: none; } }
+        .pe-hero-sub {
+            position: relative;
+            z-index: 3;
+            margin: -.08em 0 0;
+            font-family: var(--pe-font-label);
+            font-weight: 700;
+            font-size: clamp(36px, 5.2vw, 96px);
+            line-height: 1;
+            letter-spacing: -0.01em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: pe-rise .9s cubic-bezier(.2, .8, .2, 1) .7s forwards;
+        }
+
+        /* ---------- List ---------- */
         .pe-wrap {
             position: relative;
             z-index: 1;
-            max-width: 1180px;
+            max-width: 1720px;
             margin: 0 auto;
-            padding: 88px 24px 112px;
+            padding: 0 clamp(20px, 3.2vw, 56px) clamp(72px, 9vw, 140px);
         }
-
-        /* Heading */
-        .pe-hero { text-align: center; margin-bottom: 56px; }
-        .pe-hero h1 {
-            margin: 0;
-            font-family: var(--pe-font-heading);
-            font-weight: 300;
-            font-size: clamp(52px, 8vw, 96px);
-            line-height: 1;
-            letter-spacing: -0.02em;
-        }
-        .pe-hero p {
-            margin: 18px auto 0;
-            max-width: 46ch;
-            font-size: 16px;
-            font-weight: 300;
-            line-height: 1.7;
-            color: var(--pe-muted);
-        }
-
-        /* Toolbar */
         .pe-toolbar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 20px;
-            padding: 18px 0;
-            margin-bottom: 56px;
-            border-top: 1px solid var(--pe-line);
-            border-bottom: 1px solid var(--pe-line);
+            margin-bottom: clamp(40px, 5vw, 72px);
         }
-        .pe-cats {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .pe-cats a, .pe-tags a {
-            display: inline-block;
-            padding: 7px 18px;
-            border: 1px solid var(--pe-line);
+        .pe-cats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+        .pe-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 26px;
+            border: 1.5px solid var(--pe-ink);
             border-radius: 999px;
-            font-size: 14px;
-            font-weight: 300;
+            font-family: var(--pe-font-label);
+            font-size: 20px;
+            line-height: 1.1;
+            text-transform: uppercase;
             color: var(--pe-ink);
             text-decoration: none;
-            transition: background .25s, border-color .25s, color .25s;
+            transition: background .25s, color .25s, border-color .25s;
         }
-        .pe-cats a:hover, .pe-tags a:hover,
-        .pe-cats a:focus-visible, .pe-tags a:focus-visible {
-            background: var(--pe-blush);
-            border-color: var(--pe-rose);
-            color: var(--pe-rose);
+        .pe-chip:hover, .pe-chip:focus-visible, .pe-chip.is-active {
+            background: var(--pe-ink);
+            color: #f3e4d3;
             outline: none;
         }
-        .pe-search { position: relative; width: 260px; max-width: 100%; }
+        .pe-search { position: relative; width: 280px; max-width: 100%; }
         .pe-search input {
             width: 100%;
-            padding: 8px 32px 8px 0;
-            border: 0;
-            border-bottom: 1px solid var(--pe-line);
+            padding: 11px 52px 11px 24px;
+            border: 1.5px solid var(--pe-ink);
+            border-radius: 999px;
             background: transparent;
-            font: 300 15px var(--pe-font-body);
+            font: 400 15px var(--pe-font-body);
             color: var(--pe-ink);
             outline: none;
-            transition: border-color .25s;
+            transition: background .25s, border-color .25s;
         }
-        .pe-search input::placeholder { color: var(--pe-muted); }
-        .pe-search input:focus { border-bottom-color: var(--pe-rose); }
+        .pe-search input::placeholder { color: #7a6d62; }
+        .pe-search input:focus { background: #fbf4ee; border-color: var(--pe-coral); }
         .pe-search button {
             position: absolute;
-            right: 0;
+            right: 6px;
             top: 50%;
             transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
             border: 0;
-            background: none;
-            padding: 4px;
-            color: var(--pe-rose);
-            cursor: pointer;
+            border-radius: 50%;
+            background: var(--pe-coral);
+            color: #fff;
             display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
         }
-
-        /* Grid */
-        .pe-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 64px 36px;
-        }
-        .pe-grid[data-cols="1"] { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
-        .pe-grid[data-cols="2"] { grid-template-columns: repeat(2, 1fr); }
-        .pe-grid[data-cols="3"] { grid-template-columns: repeat(3, 1fr); }
 
         .pe-empty { text-align: center; padding: 96px 24px; }
-        .pe-empty h2 {
-            margin: 0 0 12px;
-            font-family: var(--pe-font-heading);
-            font-weight: 300;
-            font-size: 36px;
-        }
-        .pe-empty p { margin: 0 0 20px; color: var(--pe-muted); font-weight: 300; }
-        .pe-empty a { color: var(--pe-rose); }
+        .pe-empty h2 { margin: 0 0 12px; font-family: var(--pe-font-title); font-weight: 400; font-size: 56px; }
+        .pe-empty p { margin: 0 0 20px; color: #5d5248; }
 
-        /* Pagination */
-        .pe-pages {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 10px;
-            margin-top: 72px;
-            flex-wrap: wrap;
-        }
+        .pe-pages { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
         .pe-pages a, .pe-pages span {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 1px solid transparent;
-            font-size: 15px;
-            font-weight: 300;
+            min-width: 52px;
+            height: 52px;
+            padding: 0 14px;
+            border: 1.5px solid var(--pe-ink);
+            border-radius: 999px;
+            font-family: var(--pe-font-label);
+            font-size: 20px;
             color: var(--pe-ink);
             text-decoration: none;
-            transition: border-color .25s, background .25s;
+            transition: background .25s, color .25s;
         }
-        .pe-pages a:hover { border-color: var(--pe-line); background: var(--pe-blush); }
-        .pe-pages .pe-current { border-color: var(--pe-rose); color: var(--pe-rose); }
+        .pe-pages a:hover { background: var(--pe-ink); color: #f3e4d3; }
+        .pe-pages .pe-current { background: var(--pe-coral); border-color: var(--pe-coral); color: #fff; }
         .pe-pages .pe-disabled { opacity: .3; }
 
-        /* Footer strip: recent posts + tags */
-        .pe-more {
-            display: grid;
-            grid-template-columns: 1.4fr 1fr;
-            gap: 64px;
-            margin-top: 112px;
-            padding-top: 56px;
-            border-top: 1px solid var(--pe-line);
-        }
-        .pe-more h3 {
-            margin: 0 0 24px;
-            font-family: var(--pe-font-heading);
-            font-style: italic;
-            font-weight: 400;
-            font-size: 28px;
-        }
-        .pe-recent { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
-        .pe-recent li { display: flex; gap: 16px; align-items: center; }
-        .pe-recent img, .pe-recent .pe-thumb {
-            width: 64px;
-            height: 64px;
-            flex-shrink: 0;
-            border-radius: 50%;
-            object-fit: cover;
-            background: var(--pe-blush);
-            border: 1px solid var(--pe-line);
-        }
-        .pe-recent time { display: block; font-size: 13px; font-weight: 300; color: var(--pe-muted); }
-        .pe-recent a {
-            font-family: var(--pe-font-heading);
-            font-size: 20px;
-            line-height: 1.25;
-            color: var(--pe-ink);
-            text-decoration: none;
-        }
-        .pe-recent a:hover { color: var(--pe-rose); }
-        .pe-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-
-        @media (max-width: 900px) {
-            .pe-grid[data-cols="3"], .pe-grid[data-cols="2"] { grid-template-columns: repeat(2, 1fr); }
-            .pe-more { grid-template-columns: 1fr; gap: 48px; }
-        }
-        @media (max-width: 640px) {
-            .pe-wrap { padding: 56px 20px 72px; }
-            .pe-grid, .pe-grid[data-cols="3"], .pe-grid[data-cols="2"] { grid-template-columns: 1fr; gap: 48px; }
+        @media (max-width: 820px) {
+            .pe-hero { --k: 2.3; height: 118vw; min-height: 520px; }
+            .pe-hero-text { top: 16%; }
             .pe-toolbar { flex-direction: column; align-items: stretch; }
             .pe-search { width: 100%; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .pe-fi img, .pe-hero-title span, .pe-hero-sub { animation: none; opacity: 1; transform: none; }
+            .pe-fi { transform: none; }
         }
     </style>
 @endpush
 
 @php
     $locale = app()->getLocale();
-    $showExcerpt = filter_var(rj_theme_mod('show_excerpt', true, 'blog_list'), FILTER_VALIDATE_BOOLEAN);
-    $gridColumns = rj_theme_mod('columns', '3', 'blog_list');
-    $bgVideo = trim((string) rj_theme_mod('background_video', '', 'blog_list'));
+    $showExcerpt = filter_var(rj_theme_mod('show_excerpt', false, 'blog_list'), FILTER_VALIDATE_BOOLEAN);
 
     try {
         $sidebarCategories = \App\Models\Category::take(10)->get();
-        $sidebarRecent = \App\Models\Post::where('type', 'post')->where('status', 'published')->orderByDesc('published_at')->take(5)->get();
-        $sidebarTags = \App\Models\Tag::take(15)->get();
     } catch (\Throwable $e) {
         $sidebarCategories = collect();
-        $sidebarRecent = collect();
-        $sidebarTags = collect();
     }
 
     $blogUrl = route('frontend.posts.index', ['locale' => $locale]);
+
+    $cdn = 'https://cdn.prod.website-files.com/685193d6882b191cbbc36414/';
+    $img = [
+        'croissant' => $cdn . '68ccf9ccd5ab07094864a34c_croissant-1.avif',
+        'macaron'   => $cdn . '68ccf69ecf2ac5c70e838f2f_macaron.avif',
+        'cheese'    => $cdn . '68ccf6c9f2827ec42901b7c8_artisan-cheese.avif',
+        'champagne' => $cdn . '68ccf6db0a9c50735a356314_glass-of-champagne.avif',
+        'sailor'    => $cdn . '68ccf6b6bc9801f6cd97e165_sailor.avif',
+        'wines'     => $cdn . '68ccf68ae1868711c60ed86f_bottle-of-wines.avif',
+        'cocktail'  => $cdn . '68ccf648c9c954cb1b6b37d4_cocktail.avif',
+    ];
+
+    // l/t = position in %, w = width in vw, z = layer, depth = mouse parallax strength,
+    // dx/dy/rot/dur = idle float movement, delay = entrance delay
+    $floaters = [
+        ['croissant', 10.5, 35, 9,   3, .9, '10px',  '-18px', '4deg', '6s',   '.30s'],
+        ['sailor',    24.5, 25, 7.5, 1, .5, '-8px',  '14px',  '3deg', '7s',   '.45s'],
+        ['wines',     46,    3, 14,  1, .6, '12px',  '16px',  '3deg', '8s',   '.20s'],
+        ['macaron',    0,   57, 13,  2, 1.2,'14px',  '-16px', '3deg', '7.5s', '.55s'],
+        ['cheese',    17.5, 65, 8,   2, 1,  '-10px', '12px',  '5deg', '6.5s', '.65s'],
+        ['macaron',   25,   62, 13,  3, 1.3,'-12px', '-14px', '3deg', '8.5s', '.75s'],
+        ['cheese',    30,   50, 12,  1, .5, '10px',  '10px',  '2deg', '9s',   '.40s'],
+        ['croissant', 40,   53, 14,  4, 1.4,'-14px', '-12px', '3deg', '7s',   '.85s'],
+        ['champagne', 53.5, 64, 9,   2, 1,  '10px',  '-16px', '4deg', '6.8s', '.95s'],
+        ['wines',     79,   43, 15,  3, 1.1,'-12px', '14px',  '3deg', '8s',   '.60s'],
+        ['wines',     73.5, 35, 13,  2, .6, '14px',  '-10px', '2deg', '9.5s', '.50s'],
+        ['cocktail',  89.5, 62, 10,  2, 1.2,'-10px', '-14px', '4deg', '7.2s', '1.00s'],
+        ['champagne', 80,   81, 4.5, 2, 1.5,'8px',   '-10px', '6deg', '5.5s', '1.10s'],
+    ];
 @endphp
 
 @section('header')
@@ -261,24 +254,35 @@
 
 @section('content')
     <main class="pe-main">
-        @if($bgVideo)
-            <div class="pe-bg-video" aria-hidden="true">
-                <video autoplay muted loop playsinline preload="auto" src="{{ $bgVideo }}"></video>
+        <script>document.documentElement.classList.add('pe-js');</script>
+
+        <section class="pe-hero" id="pe-hero">
+            <div class="pe-float" aria-hidden="true">
+                @foreach($floaters as $f)
+                    <div class="pe-fi" style="--l:{{ $f[1] }};--t:{{ $f[2] }};--w:{{ $f[3] }};--z:{{ $f[4] }};--depth:{{ $f[5] }};">
+                        <img src="{{ $img[$f[0]] }}" alt="" loading="eager" style="--dx:{{ $f[6] }};--dy:{{ $f[7] }};--rot:{{ $f[8] }};--dur:{{ $f[9] }};--delay:{{ $f[10] }};">
+                    </div>
+                @endforeach
             </div>
-        @endif
+
+            <div class="pe-hero-text">
+                <h1 class="pe-hero-title" aria-label="{{ __('Blog') }}">
+                    @foreach(mb_str_split(__('Blog')) as $i => $ch)
+                        <span style="--i:{{ $i }}" aria-hidden="true">{{ $ch }}</span>
+                    @endforeach
+                </h1>
+                <p class="pe-hero-sub">{{ __('Articles') }}</p>
+            </div>
+        </section>
 
         <div class="pe-wrap">
-            <header class="pe-hero">
-                <h1>{{ __('Blog') }}</h1>
-                <p>{{ __('Travel tips, hidden corners and stories from the city.') }}</p>
-            </header>
-
             <div class="pe-toolbar">
                 <ul class="pe-cats">
-                    <li><a href="{{ $blogUrl }}">{{ __('All') }}</a></li>
+                    <li><a class="pe-chip {{ request()->route('term') ? '' : 'is-active' }}" href="{{ $blogUrl }}">{{ __('All') }}</a></li>
                     @foreach($sidebarCategories as $cat)
                         <li>
-                            <a href="{{ route('frontend.posts.index', ['locale' => $locale, 'term' => $cat->slug, 'taxonomy' => 'category']) }}">{{ $cat->name }}</a>
+                            <a class="pe-chip {{ request()->route('term') === $cat->slug ? 'is-active' : '' }}"
+                               href="{{ route('frontend.posts.index', ['locale' => $locale, 'term' => $cat->slug, 'taxonomy' => 'category']) }}">{{ $cat->name }}</a>
                         </li>
                     @endforeach
                 </ul>
@@ -286,13 +290,13 @@
                 <form method="GET" action="{{ $blogUrl }}" class="pe-search" role="search">
                     <input type="text" name="s" placeholder="{{ __('Search posts...') }}" value="{{ request('s') }}" aria-label="{{ __('Search') }}">
                     <button type="submit" aria-label="{{ __('Search') }}">
-                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </button>
                 </form>
             </div>
 
             @if(isset($posts) && $posts->isNotEmpty())
-                <div class="pe-grid" data-cols="{{ $gridColumns }}">
+                <div class="pe-list">
                     @foreach($posts as $post)
                         @include('le-bistro::partials.loop-card', ['post' => $post, 'showExcerpt' => $showExcerpt])
                     @endforeach
@@ -325,49 +329,63 @@
                 <div class="pe-empty">
                     <h2>{{ __('Nothing here yet') }}</h2>
                     <p>{{ __('No posts found. Try searching for something else.') }}</p>
-                    <a href="{{ $blogUrl }}">{{ __('Clear Search') }}</a>
+                    <a class="pe-chip" href="{{ $blogUrl }}">{{ __('Clear Search') }}</a>
                 </div>
-            @endif
-
-            @if($sidebarRecent->isNotEmpty() || $sidebarTags->isNotEmpty())
-                <section class="pe-more">
-                    @if($sidebarRecent->isNotEmpty())
-                        <div>
-                            <h3>{{ __('Recent posts') }}</h3>
-                            <ul class="pe-recent">
-                                @foreach($sidebarRecent as $rPost)
-                                    <li>
-                                        @if($rPost->featured_image)
-                                            <img src="{{ $rPost->featured_image }}" alt="" loading="lazy">
-                                        @else
-                                            <span class="pe-thumb"></span>
-                                        @endif
-                                        <div>
-                                            @if($rPost->published_at)
-                                                <time datetime="{{ $rPost->published_at->toIso8601String() }}">{{ $rPost->published_at->format('F Y') }}</time>
-                                            @endif
-                                            <a href="{{ $rPost->public_url }}">{{ $rPost->title }}</a>
-                                        </div>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    @if($sidebarTags->isNotEmpty())
-                        <div>
-                            <h3>{{ __('Tags') }}</h3>
-                            <div class="pe-tags">
-                                @foreach($sidebarTags as $tag)
-                                    <a href="{{ route('frontend.posts.index', ['locale' => $locale, 'term' => $tag->slug, 'taxonomy' => 'tag']) }}">#{{ $tag->name }}</a>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-                </section>
             @endif
         </div>
     </main>
+
+    <script>
+        (function () {
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var hover = window.matchMedia('(hover: hover)').matches;
+
+            // hero: floaters follow the mouse softly
+            var hero = document.getElementById('pe-hero');
+            if (hero && hover && !reduce) {
+                var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+                var loop = function () {
+                    cx += (tx - cx) * 0.08;
+                    cy += (ty - cy) * 0.08;
+                    hero.style.setProperty('--mx', cx.toFixed(4));
+                    hero.style.setProperty('--my', cy.toFixed(4));
+                    raf = (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) ? requestAnimationFrame(loop) : null;
+                };
+                var kick = function () { if (!raf) raf = requestAnimationFrame(loop); };
+                hero.addEventListener('mousemove', function (e) {
+                    var r = hero.getBoundingClientRect();
+                    tx = (e.clientX - r.left) / r.width - 0.5;
+                    ty = (e.clientY - r.top) / r.height - 0.5;
+                    kick();
+                });
+                hero.addEventListener('mouseleave', function () { tx = 0; ty = 0; kick(); });
+            }
+
+            // rows: "Read more" label follows the cursor over the image
+            document.querySelectorAll('.pe-row-media').forEach(function (m) {
+                var t = m.querySelector('.pe-read');
+                if (!t) return;
+                m.addEventListener('mousemove', function (e) {
+                    var r = m.getBoundingClientRect();
+                    t.style.setProperty('--x', (e.clientX - r.left) + 'px');
+                    t.style.setProperty('--y', (e.clientY - r.top) + 'px');
+                });
+            });
+
+            // rows: reveal on scroll
+            var rows = document.querySelectorAll('.pe-row');
+            if ('IntersectionObserver' in window && !reduce) {
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (en) {
+                        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+                    });
+                }, { threshold: 0.12 });
+                rows.forEach(function (r) { io.observe(r); });
+            } else {
+                rows.forEach(function (r) { r.classList.add('is-in'); });
+            }
+        })();
+    </script>
 @endsection
 
 @section('footer')

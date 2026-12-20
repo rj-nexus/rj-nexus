@@ -6,138 +6,158 @@
     $showExcerpt = isset($showExcerpt) ? $showExcerpt : true;
 @endphp
 
-<article class="pe-card">
-    <a href="{{ $cardUrl }}" class="pe-card-media" tabindex="-1" aria-hidden="true">
+<article class="pe-row">
+    <a href="{{ $cardUrl }}" class="pe-row-media" tabindex="-1" aria-hidden="true">
         @if($cardImage)
             <img src="{{ $cardImage }}" alt="" loading="lazy">
         @else
-            <span class="pe-card-placeholder">
-                <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            </span>
+            <span class="pe-row-placeholder"></span>
         @endif
+        <span class="pe-read">{{ __('Read more') }}</span>
     </a>
 
-    <div class="pe-card-body">
-        <p class="pe-card-meta">
-            @if($cardCategory)
-                <span class="pe-card-cat">{{ $cardCategory->name }}</span>
-            @endif
+    <div class="pe-row-body">
+        <div class="pe-pills">
+            <span>{{ $cardCategory->name ?? __('Article') }}</span>
             @if($post->published_at)
                 <time datetime="{{ $post->published_at->toIso8601String() }}">{{ $post->published_at->format('F Y') }}</time>
             @endif
-        </p>
+        </div>
 
-        <h2 class="pe-card-title"><a href="{{ $cardUrl }}">{{ $post->title ?? '' }}</a></h2>
+        <h2 class="pe-row-title"><a href="{{ $cardUrl }}">{{ $post->title ?? '' }}</a></h2>
 
         @if($showExcerpt && $cardExcerpt)
-            <p class="pe-card-excerpt">{{ $cardExcerpt }}</p>
+            <p class="pe-row-excerpt">{{ $cardExcerpt }}</p>
         @endif
 
-        @if(optional($post->author)->name)
-            <p class="pe-card-author">{{ $post->author->name }}</p>
-        @endif
+        <a href="{{ $cardUrl }}" class="pe-row-arrow" aria-label="{{ $post->title ?? __('Read more') }}">
+            <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M8 6h10v10"/></svg>
+        </a>
     </div>
 </article>
 
 @once
     <style>
-        .pe-card {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            color: var(--pe-ink, #2b2540);
+        .pe-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+            gap: clamp(28px, 4vw, 70px);
+            margin-bottom: clamp(48px, 6vw, 88px);
+            color: var(--pe-ink, #1a1a1a);
         }
-        .pe-card-media {
+        .pe-row-media {
+            position: relative;
             display: block;
-            aspect-ratio: 4 / 5;
+            aspect-ratio: 818 / 520;
             overflow: hidden;
-            border-radius: 200px 200px 6px 6px; /* soft Parisian window arch */
-            background: var(--pe-blush, #f8e4e6);
-            border: 1px solid var(--pe-line, #ecd3d7);
+            border-radius: clamp(22px, 2.2vw, 40px);
+            background: var(--pe-sand, #e7d5c3);
+            cursor: pointer;
         }
-        .pe-card-media img {
+        .pe-row-media img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
-            transition: transform .8s cubic-bezier(.2, .6, .2, 1);
+            transition: transform 1s cubic-bezier(.2, .6, .2, 1);
         }
-        .pe-card:hover .pe-card-media img { transform: scale(1.04); }
-        .pe-card-placeholder {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--pe-rose, #b8325c);
-            opacity: .5;
-        }
-        .pe-card-body {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding: 0 4px;
-            text-align: center;
-        }
-        .pe-card-meta {
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-            font-family: var(--pe-font-body, 'Jost', system-ui, sans-serif);
-            font-size: 13px;
-            font-weight: 300;
-            color: var(--pe-muted, #7d7390);
-        }
-        .pe-card-cat {
-            color: var(--pe-rose, #b8325c);
-            font-style: italic;
-            font-family: var(--pe-font-heading, 'Cormorant Garamond', Georgia, serif);
-            font-size: 16px;
-        }
-        .pe-card-title {
-            margin: 0;
-            font-family: var(--pe-font-heading, 'Cormorant Garamond', Georgia, serif);
+        .pe-row:hover .pe-row-media img { transform: scale(1.04); }
+        .pe-row-placeholder { display: block; width: 100%; height: 100%; }
+
+        /* label that follows the cursor */
+        .pe-read {
+            position: absolute;
+            left: 0;
+            top: 0;
+            padding: 10px 26px;
+            border-radius: 12px;
+            background: #e4defc;
+            color: var(--pe-ink, #1a1a1a);
+            font-family: var(--pe-font-label, 'Antonio', sans-serif);
             font-size: 26px;
-            font-weight: 400;
-            line-height: 1.2;
-            letter-spacing: -0.005em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            pointer-events: none;
+            transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%)) rotate(-5deg) scale(0);
+            transition: transform .18s ease-out;
         }
-        .pe-card-title a {
-            color: inherit;
-            text-decoration: none;
-            background: linear-gradient(var(--pe-rose, #b8325c), var(--pe-rose, #b8325c)) 50% 100% / 0 1px no-repeat;
-            transition: background-size .4s ease;
+        @media (hover: hover) {
+            .pe-row-media:hover .pe-read {
+                transform: translate(calc(var(--x, 0px) - 50%), calc(var(--y, 0px) - 50%)) rotate(-5deg) scale(1);
+            }
+        }
+
+        .pe-row-body { display: flex; flex-direction: column; min-width: 0; }
+        .pe-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+        .pe-pills > * {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 32px;
+            border: 1.5px solid var(--pe-ink, #1a1a1a);
+            border-radius: 999px;
+            font-family: var(--pe-font-label, 'Antonio', sans-serif);
+            font-size: clamp(18px, 1.7vw, 28px);
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+        .pe-row-title {
+            margin: clamp(22px, 2.2vw, 32px) 0 0;
+            padding-top: clamp(20px, 2vw, 30px);
+            border-top: 2px solid var(--pe-ink, #1a1a1a);
+            font-family: var(--pe-font-title, 'Instrument Serif', Georgia, serif);
+            font-weight: 400;
+            font-size: clamp(32px, 3.6vw, 60px);
+            line-height: 1.22;
+            letter-spacing: -0.025em;
+        }
+        .pe-row-title a { color: inherit; text-decoration: none; }
+        .pe-row-title a:focus-visible { outline: 2px solid var(--pe-coral, #ff7b85); outline-offset: 6px; }
+        .pe-row-excerpt {
+            margin: 18px 0 0;
+            max-width: 52ch;
+            font-family: var(--pe-font-body, 'Inter', system-ui, sans-serif);
+            font-size: 16px;
+            line-height: 1.65;
+            color: #5d5248;
             display: -webkit-box;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-        .pe-card:hover .pe-card-title a,
-        .pe-card-title a:focus-visible { background-size: 60% 1px; }
-        .pe-card-title a:focus-visible { outline: 2px solid var(--pe-rose, #b8325c); outline-offset: 4px; }
-        .pe-card-excerpt {
-            margin: 0;
-            font-family: var(--pe-font-body, 'Jost', system-ui, sans-serif);
-            font-size: 14.5px;
-            font-weight: 300;
-            line-height: 1.7;
-            color: var(--pe-muted, #7d7390);
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+        .pe-row-arrow {
+            margin-top: auto;
+            align-self: flex-end;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(60px, 5.6vw, 104px);
+            height: clamp(60px, 5.6vw, 104px);
+            border-radius: 50%;
+            background: #fbf4ee;
+            border: 1px solid #ddd0c3;
+            color: var(--pe-ink, #1a1a1a);
+            transition: background .3s, border-color .3s, transform .4s cubic-bezier(.2, .6, .2, 1);
         }
-        .pe-card-author {
-            margin: 4px 0 0;
-            font-family: var(--pe-font-body, 'Jost', system-ui, sans-serif);
-            font-size: 12.5px;
-            font-weight: 300;
-            color: var(--pe-muted, #7d7390);
+        .pe-row-arrow svg { transition: transform .4s cubic-bezier(.2, .6, .2, 1); }
+        .pe-row:hover .pe-row-arrow, .pe-row-arrow:focus-visible {
+            background: var(--pe-coral, #ff7b85);
+            border-color: var(--pe-coral, #ff7b85);
+            outline: none;
+        }
+        .pe-row:hover .pe-row-arrow svg { transform: rotate(45deg); }
+
+        /* scroll reveal (only when JS is on) */
+        .pe-js .pe-row { opacity: 0; transform: translateY(48px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .6, .2, 1); }
+        .pe-js .pe-row.is-in { opacity: 1; transform: none; }
+
+        @media (max-width: 820px) {
+            .pe-row { grid-template-columns: 1fr; gap: 24px; }
+            .pe-row-arrow { margin-top: 24px; }
+            .pe-pills > * { padding: 6px 22px; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .pe-card-media img, .pe-card-title a { transition: none; }
-            .pe-card:hover .pe-card-media img { transform: none; }
+            .pe-js .pe-row { opacity: 1; transform: none; transition: none; }
+            .pe-row-media img, .pe-row-arrow, .pe-row-arrow svg, .pe-read { transition: none; }
         }
     </style>
 @endonce
