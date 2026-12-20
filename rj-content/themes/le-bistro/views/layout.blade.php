@@ -69,9 +69,6 @@
     if (empty($rj_favicon)) {
         $rj_favicon = rj_get_option('site_favicon');
     }
-
-    $activeTheme = \App\Models\Theme::active();
-    $themeAssets = $activeTheme ? ($activeTheme->metadata()['assets'] ?? []) : [];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ rj_dir() }}">
@@ -81,17 +78,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ $cBg }}">
 
-    {{-- Loader switch: decides BEFORE first paint whether the wine-glass loader is shown. --}}
     <script>
     (function () {
-        var ONCE_PER_SESSION = true; // false = show on every full page load
         try {
-            var force   = /[?&]loader(=1)?(&|$)/.test(location.search);          // ?loader=1 always shows it
-            var nav     = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-            var reload  = nav && nav.type === 'reload';                            // F5 shows it again
-            var seen    = ONCE_PER_SESSION && sessionStorage.getItem('rj_loader');
-            var inFrame = window.self !== window.top;                              // builder preview
-            if (!force && (inFrame || (seen && !reload))) {
+            if (sessionStorage.getItem('rj_loader') || window.self !== window.top) {
                 document.documentElement.classList.add('rj-no-loader');
             }
         } catch (e) {}
@@ -152,9 +142,6 @@
             background: var(--rj-bg);
             color: var(--rj-text);
         }
-        @media (prefers-reduced-motion: no-preference) {
-            html { scroll-behavior: smooth; }
-        }
         body {
             overflow-x: clip;
             max-width: 100%;
@@ -177,7 +164,6 @@
         a { color: var(--rj-link); text-decoration: none; }
         a:hover { color: var(--rj-secondary); }
         ::selection { background: var(--rj-primary); color: var(--rj-bg); }
-        :focus-visible { outline: 2px solid var(--rj-primary); outline-offset: 3px; }
 
         .rj-frontend {
             min-height: 100vh;
@@ -253,7 +239,6 @@
             padding: 0 24px;
         }
 
-        /* ---------- Forms ---------- */
         .rj-form-wrap { width: 100%; }
         .rj-form { display: flex; flex-direction: column; gap: 16px; margin: 0; }
         .rj-form-stack .rj-form-field { width: 100%; }
@@ -363,7 +348,6 @@
             .rj-form-inline { flex-direction: column; align-items: stretch; }
         }
 
-        /* ---------- Back to top ---------- */
         .rj-btt {
             position: fixed;
             bottom: 30px;
@@ -417,7 +401,6 @@
             }
         }
 
-        /* ---------- Loader (wine glass) ---------- */
         .rj-loader {
             position: fixed;
             inset: 0;
@@ -501,7 +484,6 @@
             .rj-glass, .rj-wine, .rj-drop { animation: none; }
         }
 
-        /* ---------- Cursor wine glass ---------- */
         .rj-cursor-glass {
             position: fixed;
             left: 0;
@@ -547,7 +529,9 @@
         }
     </style>
 
+    @php $activeTheme = \App\Models\Theme::active(); @endphp
     @if($activeTheme)
+        @php $themeAssets = $activeTheme->metadata()['assets'] ?? []; @endphp
         @foreach(($themeAssets['css'] ?? []) as $css)
             <link rel="stylesheet" href="{{ $activeTheme->assetUrl($css) }}">
         @endforeach
@@ -586,7 +570,26 @@
     </div>
 
     <div class="rj-frontend rj-frontend-wrapper">
+        <header class="rj-frontend-header">
+            @if($activeHeaderTemplate)
+                {!! rj_render_template($activeHeaderTemplate) !!}
+            @else
+                @include('le-bistro::partials.header')
+            @endif
+        </header>
+
         @yield('content')
+
+        <footer class="rj-frontend-footer">
+            @php
+                $activeFooterTemplate = app(\App\Services\ThemeResolver::class)->footer();
+            @endphp
+            @if($activeFooterTemplate)
+                {!! rj_render_template($activeFooterTemplate) !!}
+            @else
+                @include('le-bistro::partials.footer')
+            @endif
+        </footer>
     </div>
 
     @if(view()->exists('le-bistro::partials.popup'))
@@ -597,7 +600,6 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
     </button>
 
-    {{-- Loader: min 1.8s, then fades out and tells the page ("rj:loader-done") --}}
     <script>
     (function () {
         var el = document.getElementById('rj-loader');
@@ -617,9 +619,7 @@
             var wait = Math.max(0, 1800 - (Date.now() - start));
             setTimeout(function () {
                 el.classList.add('rj-hide');
-                document.documentElement.classList.add('rj-loaded');
                 try { sessionStorage.setItem('rj_loader', '1'); } catch (e) {}
-                try { document.dispatchEvent(new Event('rj:loader-done')); } catch (e) {}
                 setTimeout(function () { el.remove(); }, 600);
             }, wait);
         }
@@ -634,7 +634,6 @@
     })();
     </script>
 
-    {{-- Back to top --}}
     <script>
     (function() {
         var btt = document.getElementById('rj-back-to-top');
@@ -654,126 +653,6 @@
     })();
     </script>
 
-    {{-- Cursor wine glass: follows the mouse, leans into movement, wine sloshes, drops splash --}}
-    <script>
-    (function () {
-        if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
-
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-        var glass = document.createElement('div');
-        glass.className = 'rj-cursor-glass';
-        glass.setAttribute('aria-hidden', 'true');
-        glass.style.transformOrigin = '50% 92%';
-        glass.innerHTML =
-            '<svg viewBox="0 0 100 120" aria-hidden="true">' +
-                '<defs><clipPath id="rj-cg-clip"><path d="M30 14 Q30 52 50 56 Q70 52 70 14 Z"/></clipPath></defs>' +
-                '<g clip-path="url(#rj-cg-clip)">' +
-                    '<g class="rj-cg-winebox" style="transform-origin:50px 40px">' +
-                        '<path class="rj-cg-wine" d="M-30 34 Q20 30 50 34 T130 34 V90 H-30 Z"/>' +
-                    '</g>' +
-                '</g>' +
-                '<path class="rj-cg-line" d="M30 14 Q30 52 50 56 Q70 52 70 14"/>' +
-                '<ellipse class="rj-cg-line rj-cg-rim" cx="50" cy="14" rx="20" ry="4.5"/>' +
-                '<line class="rj-cg-line" x1="50" y1="56" x2="50" y2="100"/>' +
-                '<ellipse class="rj-cg-line" cx="50" cy="104" rx="16" ry="4"/>' +
-            '</svg>';
-        document.body.appendChild(glass);
-        var wine = glass.querySelector('.rj-cg-winebox');
-
-        var px = 0, py = 0;          // target (mouse + offset)
-        var x = 0, y = 0;            // eased glass position
-        var rot = 0, wr = 0, wv = 0; // glass tilt, wine tilt, wine velocity
-        var shown = false, raf = null, tick = 0, moved = false;
-        var drops = [];
-
-        function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-
-        function spawn(vx) {
-            if (drops.length > 22) return;
-            var el = document.createElement('div');
-            el.className = 'rj-cursor-drop';
-            var s = 3 + Math.random() * 3;
-            el.style.width = el.style.height = s + 'px';
-            document.body.appendChild(el);
-            drops.push({
-                el: el,
-                x: x + 20 + (Math.random() - 0.5) * 14,
-                y: y + 4,
-                vx: -vx * 0.35 + (Math.random() - 0.5) * 4,
-                vy: -(2 + Math.random() * 3),
-                life: 1
-            });
-        }
-
-        function frame() {
-            raf = null;
-            var dx = px - x, dy = py - y;
-            var vx = dx * 0.22, vy = dy * 0.22;
-            x += vx; y += vy;
-            var speed = Math.sqrt(vx * vx + vy * vy);
-
-            rot += (clamp(vx * 2.2, -28, 28) - rot) * 0.18;
-
-            if (!reduce) {
-                wv += ((-rot * 1.6) - wr) * 0.18;
-                wv *= 0.82;
-                wr += wv;
-                wine.style.transform = 'rotate(' + wr.toFixed(2) + 'deg)';
-
-                tick++;
-                if (shown && speed > 9 && tick % 2 === 0) spawn(vx);
-            }
-
-            glass.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + rot.toFixed(2) + 'deg)';
-
-            for (var i = drops.length - 1; i >= 0; i--) {
-                var d = drops[i];
-                d.vy += 0.35;
-                d.x += d.vx; d.y += d.vy;
-                d.life -= 0.03;
-                if (d.life <= 0 || d.y > window.innerHeight) {
-                    d.el.remove();
-                    drops.splice(i, 1);
-                } else {
-                    d.el.style.opacity = d.life.toFixed(2);
-                    d.el.style.transform = 'translate3d(' + d.x.toFixed(1) + 'px,' + d.y.toFixed(1) + 'px,0)';
-                }
-            }
-
-            var busy = Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1 || Math.abs(rot) > 0.05 ||
-                       Math.abs(wv) > 0.01 || Math.abs(wr) > 0.05 || drops.length > 0;
-            if (busy) raf = requestAnimationFrame(frame);
-        }
-        function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-
-        function show() { shown = true; glass.classList.add('rj-on'); }
-        function hide() { shown = false; glass.classList.remove('rj-on'); }
-
-        window.addEventListener('pointermove', function (e) {
-            if (e.pointerType === 'touch') return;
-            moved = true;
-
-            // text fields keep the normal I-beam, no glass there
-            var t = e.target;
-            if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) {
-                hide();
-                return;
-            }
-
-            px = e.clientX + 14;
-            py = e.clientY + 14;
-            if (!shown) { x = px; y = py; show(); }
-            kick();
-        }, { passive: true });
-
-        document.addEventListener('mouseleave', hide);
-        document.addEventListener('mouseenter', function () { if (moved) show(); });
-        window.addEventListener('blur', hide);
-    })();
-    </script>
-
-    {{-- AJAX forms --}}
     <script>
     (function () {
         const ready = (fn) => {
@@ -841,7 +720,6 @@
     })();
     </script>
 
-    {{-- Broken-image placeholder --}}
     <script>
     (function() {
         var placeholderUrl = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM4YjczNTUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgcng9IjIiLz48Y2lyY2xlIGN4PSI4LjUiIGN5PSI4LjUiIHI9IjEuNSIvPjxwYXRoIGQ9Ik0yMSAxNWwtNS01TDUgMjEiLz48L3N2Zz4=';
@@ -889,6 +767,7 @@
     </script>
 
     @if($activeTheme)
+        @php $themeAssets = $activeTheme->metadata()['assets'] ?? []; @endphp
         @foreach(($themeAssets['js'] ?? []) as $js)
             <script src="{{ $activeTheme->assetUrl($js) }}" defer></script>
         @endforeach
