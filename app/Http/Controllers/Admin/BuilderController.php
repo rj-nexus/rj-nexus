@@ -9,6 +9,18 @@ use Illuminate\Support\Str;
 
 class BuilderController extends Controller
 {
+    protected function isUnsupportedBuilderDevice(Request $request): bool
+    {
+        $ua = (string) $request->userAgent();
+
+        return (bool) preg_match('/Android|iPhone|iPad|iPod|Mobi|Tablet|Silk|Kindle|PlayBook/i', $ua);
+    }
+
+    protected function builderBlockedMessage(): string
+    {
+        return __('RJ Builder is not supported on this device. Please use a PC or laptop to open the builder.');
+    }
+
     public function index(Request $request)
     {
         $type = $request->input('type', 'header');
@@ -93,6 +105,12 @@ class BuilderController extends Controller
 
     public function build(Request $request, Template $template)
     {
+        if ($this->isUnsupportedBuilderDevice($request)) {
+            return redirect()
+                ->route('admin.rjbuilder.edit', $template)
+                ->with('warning', $this->builderBlockedMessage());
+        }
+
         $locales = rj_frontend_locales();
         $baseLocale = config('app.base_locale');
         $activeLocale = $request->input('locale', $baseLocale);
