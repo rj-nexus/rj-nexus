@@ -27,11 +27,11 @@
         aria-modal="true"
         aria-hidden="true"
     >
-        <div class="rj-popup-backdrop" style="position: absolute; inset: 0; background: rgba(5,5,8,.82); backdrop-filter: blur(8px);"></div>
+        <div class="rj-popup-backdrop" style="position: absolute; inset: 0; background: rgba(45, 36, 24, 0.6); backdrop-filter: blur(8px);"></div>
 
-        <div class="rj-popup-dialog" role="document" style="position: relative; z-index: 1; width: 100%; max-width: 560px; max-height: calc(100vh - 48px); overflow-y: auto; background: var(--rj-surface); border: 1px solid var(--rj-border); border-radius: var(--rj-radius-lg); box-shadow: 0 32px 80px -20px rgba(0,0,0,.8);">
+        <div class="rj-popup-dialog" role="document" style="position: relative; z-index: 1; width: 100%; max-width: 560px; max-height: calc(100vh - 48px); overflow-y: auto; background: var(--rj-bg, #faf6f0); border: 1px solid var(--rj-border, #e8dcc4); border-radius: var(--rj-radius-lg, 20px); box-shadow: 0 32px 80px -20px rgba(45, 36, 24, 0.3);">
             @if($popupDismissible)
-                <button type="button" class="rj-popup-close" aria-label="{{ __('Close') }}" style="position: absolute; top: 14px; right: 14px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--rj-bg) 70%, transparent); border: 1px solid var(--rj-border); color: var(--rj-muted); cursor: pointer;">
+                <button type="button" class="rj-popup-close" aria-label="{{ __('Close') }}" style="position: absolute; top: 14px; right: 14px; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--rj-surface, #f5ede0); border: 1px solid var(--rj-border, #e8dcc4); color: var(--rj-muted, #8b7355); cursor: pointer; transition: all 0.2s;">
                     <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             @endif
@@ -44,15 +44,16 @@
 
     <style>
         .rj-popup.rj-popup-open { display: flex !important; }
-        .rj-popup-content { color: var(--rj-text); font-size: 15px; line-height: 1.65; }
+        .rj-popup-content { color: var(--rj-text, #2d2418); font-size: 15px; line-height: 1.65; }
         .rj-popup-content > * { margin: 0; }
-        .rj-popup-content img { max-width: 100%; height: auto; border-radius: var(--rj-radius-sm); }
-        .rj-popup-content h2, .rj-popup-content h3 { color: var(--rj-text); margin: 0 0 12px; letter-spacing: -.02em; }
-        .rj-popup-content p { color: var(--rj-muted); margin: 0 0 16px; }
+        .rj-popup-content img { max-width: 100%; height: auto; border-radius: var(--rj-radius-sm, 8px); }
+        .rj-popup-content h2, .rj-popup-content h3 { font-family: var(--rj-font-heading, 'Playfair Display', serif); color: var(--rj-text, #2d2418); margin: 0 0 12px; letter-spacing: -0.01em; }
+        .rj-popup-content p { color: var(--rj-muted, #8b7355); margin: 0 0 16px; }
         .rj-popup-content p:last-child { margin-bottom: 0; }
-        .rj-popup-content a { color: var(--rj-primary); text-decoration: underline; text-underline-offset: 3px; }
+        .rj-popup-content a { color: var(--rj-primary, #c9a961); text-decoration: underline; text-underline-offset: 3px; }
         .rj-popup-content .rj-form { padding: 32px; }
         .rj-popup-content > div:not([class]) { padding: 32px; }
+        .rj-popup-close:hover { background: var(--rj-primary, #c9a961); color: #ffffff; border-color: var(--rj-primary, #c9a961); }
         @media (max-width: 640px) {
             .rj-popup { padding: 16px; }
             .rj-popup-dialog { max-height: calc(100vh - 32px); }
