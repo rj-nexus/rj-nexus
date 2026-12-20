@@ -36,13 +36,18 @@
             top: calc(var(--t) * 1%);
             width: calc(var(--w) * 1vw * var(--k));
             z-index: var(--z);
-            transform: translate3d(calc(var(--mx, 0) * var(--depth) * -70px), calc(var(--my, 0) * var(--depth) * -70px), 0);
+            transform: translate3d(calc(var(--mx, 0) * var(--depth) * -90px), calc(var(--my, 0) * var(--depth) * -90px), 0);
             will-change: transform;
         }
         .pe-fi img {
             display: block;
             width: 100%;
             height: auto;
+        }
+        .pe-js .pe-hero:not(.pe-go) .pe-fi img,
+        .pe-js .pe-hero:not(.pe-go) .pe-hero-title span,
+        .pe-js .pe-hero:not(.pe-go) .pe-hero-sub { opacity: 0; }
+        .pe-go .pe-fi img {
             opacity: 0;
             animation:
                 pe-pop .9s cubic-bezier(.2, .8, .2, 1) var(--delay) forwards,
@@ -76,8 +81,8 @@
             display: flex;
             justify-content: center;
         }
-        .pe-hero-title span {
-            display: inline-block;
+        .pe-hero-title span { display: inline-block; }
+        .pe-go .pe-hero-title span {
             opacity: 0;
             transform: translateY(60%);
             animation: pe-rise .9s cubic-bezier(.2, .8, .2, 1) forwards;
@@ -94,6 +99,8 @@
             line-height: 1;
             letter-spacing: -0.01em;
             text-transform: uppercase;
+        }
+        .pe-go .pe-hero-sub {
             opacity: 0;
             animation: pe-rise .9s cubic-bezier(.2, .8, .2, 1) .7s forwards;
         }
@@ -196,8 +203,7 @@
             .pe-search { width: 100%; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .pe-fi img, .pe-hero-title span, .pe-hero-sub { animation: none; opacity: 1; transform: none; }
-            .pe-fi { transform: none; }
+            .pe-go .pe-fi img { animation: pe-pop .9s cubic-bezier(.2, .8, .2, 1) var(--delay) forwards; }
         }
     </style>
 @endpush
@@ -338,11 +344,34 @@
     <script>
         (function () {
             var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            var hover = window.matchMedia('(hover: hover)').matches;
-
-            // hero: floaters follow the mouse softly
             var hero = document.getElementById('pe-hero');
-            if (hero && hover && !reduce) {
+
+            // 1) Start hero animations only after the site loader (wine glass) is gone,
+            //    otherwise they finish hidden behind it.
+            var started = false;
+            function start() {
+                if (started || !hero) return;
+                started = true;
+                hero.classList.add('pe-go');
+            }
+            var loader = document.getElementById('rj-loader');
+            if (!loader || document.documentElement.classList.contains('rj-no-loader')) {
+                start();
+            } else {
+                var check = function () {
+                    if (!document.body.contains(loader) || loader.classList.contains('rj-hide')) {
+                        mo.disconnect();
+                        start();
+                    }
+                };
+                var mo = new MutationObserver(check);
+                mo.observe(loader, { attributes: true, attributeFilter: ['class'] });
+                mo.observe(document.body, { childList: true });
+                setTimeout(start, 7000); // safety net
+            }
+
+            // 2) Mouse parallax: listens on the whole window, works anywhere over the hero
+            if (hero) {
                 var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
                 var loop = function () {
                     cx += (tx - cx) * 0.08;
@@ -352,29 +381,34 @@
                     raf = (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) ? requestAnimationFrame(loop) : null;
                 };
                 var kick = function () { if (!raf) raf = requestAnimationFrame(loop); };
-                hero.addEventListener('mousemove', function (e) {
+                window.addEventListener('pointermove', function (e) {
+                    if (e.pointerType === 'touch') return;
                     var r = hero.getBoundingClientRect();
-                    tx = (e.clientX - r.left) / r.width - 0.5;
-                    ty = (e.clientY - r.top) / r.height - 0.5;
+                    if (r.bottom < 0 || r.top > window.innerHeight) return;
+                    tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width - 0.5));
+                    ty = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height - 0.5));
                     kick();
-                });
-                hero.addEventListener('mouseleave', function () { tx = 0; ty = 0; kick(); });
+                }, { passive: true });
+                document.addEventListener('mouseleave', function () { tx = 0; ty = 0; kick(); });
             }
 
-            // rows: "Read more" label follows the cursor over the image
+            // 3) rows: "Read more" label follows the mouse over the image
             document.querySelectorAll('.pe-row-media').forEach(function (m) {
                 var t = m.querySelector('.pe-read');
                 if (!t) return;
-                m.addEventListener('mousemove', function (e) {
+                m.addEventListener('pointermove', function (e) {
+                    if (e.pointerType === 'touch') return;
                     var r = m.getBoundingClientRect();
                     t.style.setProperty('--x', (e.clientX - r.left) + 'px');
                     t.style.setProperty('--y', (e.clientY - r.top) + 'px');
+                    m.classList.add('pe-hov');
                 });
+                m.addEventListener('pointerleave', function () { m.classList.remove('pe-hov'); });
             });
 
-            // rows: reveal on scroll
+            // 4) rows: reveal on scroll
             var rows = document.querySelectorAll('.pe-row');
-            if ('IntersectionObserver' in window && !reduce) {
+            if ('IntersectionObserver' in window) {
                 var io = new IntersectionObserver(function (entries) {
                     entries.forEach(function (en) {
                         if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
