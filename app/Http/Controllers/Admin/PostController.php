@@ -51,6 +51,27 @@ class PostController extends Controller
         return route($route, array_merge([$post], $extra));
     }
 
+    protected function isUnsupportedBuilderDevice(Request $request): bool
+    {
+        $ua = (string) $request->userAgent();
+
+        return (bool) preg_match('/Android|iPhone|iPad|iPod|Mobi|Tablet|Silk|Kindle|PlayBook/i', $ua);
+    }
+
+    protected function builderBlockedMessage(): string
+    {
+        return __('RJ Builder is not supported on this device. Please use a PC or laptop to open the builder.');
+    }
+
+    protected function shouldBlockBuilder(Request $request): bool
+    {
+        if ($request->boolean('builder_blocked')) {
+            return true;
+        }
+
+        return $request->input('open_builder') === '1' && $this->isUnsupportedBuilderDevice($request);
+    }
+
     public function index(Request $request)
     {
         $type = $request->input('type') ?? $request->route()->defaults['type'] ?? 'post';
@@ -139,12 +160,28 @@ class PostController extends Controller
             }
         }
 
+        $blocked = $this->shouldBlockBuilder($request);
+
+        if ($blocked) {
+            $request->merge(['status' => 'draft', 'open_builder' => '0']);
+        }
+
         $validated = $request->validate($this->rules());
+
+        if ($blocked) {
+            $validated['status'] = 'draft';
+        }
 
         $post = $this->service->create($validated, $request);
 
         if ($request->expectsJson()) {
             return response()->json(['success' => true, 'post' => $post]);
+        }
+
+        if ($blocked) {
+            return $this->editRedirect($post)
+                ->with('success', __('Post created.'))
+                ->with('warning', $this->builderBlockedMessage());
         }
 
         if ($request->input('open_builder') === '1') {
@@ -195,6 +232,12 @@ class PostController extends Controller
         }
 
         if ($request->input('open_builder') === '1') {
+            if ($this->isUnsupportedBuilderDevice($request)) {
+                return $this->editRedirect($post)
+                    ->with('success', __('Post saved.'))
+                    ->with('warning', $this->builderBlockedMessage());
+            }
+
             $buildRoute = $post->type === 'page' && Route::has('admin.pages.build')
                 ? 'admin.pages.build'
                 : 'admin.posts.build';
@@ -334,6 +377,10 @@ class PostController extends Controller
 
     public function build(Request $request, Post $post)
     {
+        if ($this->isUnsupportedBuilderDevice($request)) {
+            return $this->editRedirect($post)->with('warning', $this->builderBlockedMessage());
+        }
+
         $baseLocale = config('app.base_locale');
         $activeLocale = $request->input('locale', $baseLocale);
 
