@@ -1,15 +1,15 @@
 {
-    "name": "Spotlight",
-    "slug": "spotlight",
-    "version": "1.1.4",
+    "name": "Le Bistro",
+    "slug": "le-bistro",
+    "version": "1.0.0",
     "author": "RJ Nexus",
-    "repo": "rj-nexus/spotlight",
+    "repo": "rj-nexus/le-bistro",
     "author_url": "https://github.com/rj-nexus",
-    "description": "Dark, modern product showcase theme with builder-first architecture.",
+    "description": "Elegant French restaurant theme with builder-first architecture.",
     "license": "MIT",
-    "logo": "https://raw.githubusercontent.com/rj-nexus/spotlight/main/screenshot.png",
-    "namespace": "Spotlight",
-    "provider": "Spotlight\\SpotlightServiceProvider",
+    "logo": "https://raw.githubusercontent.com/rj-nexus/le-bistro/main/screenshot.png",
+    "namespace": "LeBistro",
+    "provider": "LeBistro\\LeBistroServiceProvider",
     "requires": {
         "rj_cms": ">=1.8.6",
         "php": ">=8.2"
@@ -34,18 +34,18 @@
     },
     "custom_templates": [
         {
-            "id": "contact",
-            "label": "Contact Page",
-            "description": "Two-column contact layout with form and info sidebar.",
-            "view": "views/templates/contact.blade.php",
-            "icon": "mail"
+            "id": "menu",
+            "label": "Menu Page",
+            "description": "Elegant multi-column menu layout with categories.",
+            "view": "views/templates/menu.blade.php",
+            "icon": "book"
         },
         {
-            "id": "landing",
-            "label": "Landing Page",
-            "description": "Full-width dark hero with centered CTA.",
-            "view": "views/templates/landing.blade.php",
-            "icon": "rocket"
+            "id": "reservation",
+            "label": "Reservation Page",
+            "description": "Full-width layout optimized for booking forms.",
+            "view": "views/templates/reservation.blade.php",
+            "icon": "calendar"
         },
         {
             "id": "full-width",
@@ -65,23 +65,23 @@
                 "label": "Colors",
                 "icon": "palette",
                 "controls": {
-                    "primary_color": { "type": "color", "label": "Primary Color", "default": "#a78bfa" },
-                    "secondary_color": { "type": "color", "label": "Secondary Color", "default": "#f472b6" },
-                    "accent_color": { "type": "color", "label": "Accent Color", "default": "#22d3ee" },
-                    "text_color": { "type": "color", "label": "Text Color", "default": "#e5e7eb" },
+                    "primary_color": { "type": "color", "label": "Primary Color", "default": "#c5a059" },
+                    "secondary_color": { "type": "color", "label": "Secondary Color", "default": "#8b0000" },
+                    "accent_color": { "type": "color", "label": "Accent Color", "default": "#f5f5dc" },
+                    "text_color": { "type": "color", "label": "Text Color", "default": "#f1f5f9" },
                     "muted_color": { "type": "color", "label": "Muted Text Color", "default": "#94a3b8" },
-                    "background_color": { "type": "color", "label": "Background Color", "default": "#0a0a0f" },
-                    "surface_color": { "type": "color", "label": "Surface Color", "default": "#14141c" },
-                    "border_color": { "type": "color", "label": "Border Color", "default": "#262632" },
-                    "link_color": { "type": "color", "label": "Link Color", "default": "#a78bfa" }
+                    "background_color": { "type": "color", "label": "Background Color", "default": "#121212" },
+                    "surface_color": { "type": "color", "label": "Surface Color", "default": "#1e1e1e" },
+                    "border_color": { "type": "color", "label": "Border Color", "default": "#2d2d2d" },
+                    "link_color": { "type": "color", "label": "Link Color", "default": "#c5a059" }
                 }
             },
             "typography": {
                 "label": "Typography",
                 "icon": "type",
                 "controls": {
-                    "font_body": { "type": "select", "label": "Body Font", "default": "Inter", "options": { "Inter": "Inter", "Figtree": "Figtree", "Roboto": "Roboto", "Open Sans": "Open Sans", "Lato": "Lato", "Poppins": "Poppins", "system-ui": "System Default" } },
-                    "font_heading": { "type": "select", "label": "Heading Font", "default": "Inter", "options": { "Inter": "Inter", "Figtree": "Figtree", "Roboto": "Roboto", "Open Sans": "Open Sans", "Lato": "Lato", "Poppins": "Poppins", "system-ui": "System Default" } },
+                    "font_body": { "type": "select", "label": "Body Font", "default": "Inter", "options": { "Inter": "Inter", "Lato": "Lato", "Open Sans": "Open Sans", "Roboto": "Roboto", "system-ui": "System Default" } },
+                    "font_heading": { "type": "select", "label": "Heading Font", "default": "Playfair Display", "options": { "Playfair Display": "Playfair Display", "Cormorant Garamond": "Cormorant Garamond", "Lora": "Lora", "Merriweather": "Merriweather", "Inter": "Inter" } },
                     "font_size_base": { "type": "range", "label": "Base Font Size", "default": 16, "min": 12, "max": 24, "step": 1, "suffix": "px" },
                     "line_height": { "type": "range", "label": "Line Height", "default": 1.65, "min": 1.2, "max": 2.2, "step": 0.05 }
                 }
@@ -91,7 +91,7 @@
                 "icon": "layout",
                 "controls": {
                     "container_width": { "type": "range", "label": "Container Width", "default": 1200, "min": 960, "max": 1600, "step": 20, "suffix": "px" },
-                    "sidebar_position": { "type": "select", "label": "Sidebar Position", "default": "right", "options": { "right": "Right", "left": "Left", "none": "No Sidebar" } },
+                    "sidebar_position": { "type": "select", "label": "Sidebar Position", "default": "none", "options": { "right": "Right", "left": "Left", "none": "No Sidebar" } },
                     "sticky_header": { "type": "toggle", "label": "Sticky Header", "default": true }
                 }
             },
@@ -100,7 +100,7 @@
                 "icon": "list",
                 "controls": {
                     "show_excerpt": { "type": "toggle", "label": "Show Excerpt in Cards", "default": true },
-                    "columns": { "type": "select", "label": "Grid Columns", "default": "2", "options": { "1": "1 Column", "2": "2 Columns", "3": "3 Columns" } },
+                    "columns": { "type": "select", "label": "Grid Columns", "default": "3", "options": { "1": "1 Column", "2": "2 Columns", "3": "3 Columns" } },
                     "background_video": { "type": "text", "label": "Background Video URL", "default": "" }
                 }
             },
@@ -126,9 +126,9 @@
                 "label": "Header",
                 "icon": "header",
                 "controls": {
-                    "logo_text": { "type": "text", "label": "Logo Text", "default": "Spotlight" },
+                    "logo_text": { "type": "text", "label": "Logo Text", "default": "Le Bistro" },
                     "logo_image": { "type": "text", "label": "Logo Image URL", "default": "" },
-                    "header_bg": { "type": "color", "label": "Header Background", "default": "#0a0a0f" },
+                    "header_bg": { "type": "color", "label": "Header Background", "default": "#121212" },
                     "header_text_color": { "type": "color", "label": "Header Text Color", "default": "#f1f5f9" }
                 }
             },
@@ -136,8 +136,8 @@
                 "label": "Footer",
                 "icon": "footer",
                 "controls": {
-                    "footer_text": { "type": "textarea", "label": "Footer Text", "default": "© 2026 RJ Nexus. All rights reserved." },
-                    "footer_bg": { "type": "color", "label": "Footer Background", "default": "#050508" },
+                    "footer_text": { "type": "textarea", "label": "Footer Text", "default": "© 2026 Le Bistro. All rights reserved." },
+                    "footer_bg": { "type": "color", "label": "Footer Background", "default": "#0a0a0a" },
                     "footer_text_color": { "type": "color", "label": "Footer Text Color", "default": "#94a3b8" }
                 }
             },
