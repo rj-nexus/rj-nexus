@@ -32,7 +32,6 @@
 
     $showLang = $settings['show_language'] ?? true;
     $showFlag = $settings['show_flag'] ?? true;
-    $showLangName = $settings['show_language_name'] ?? true;
 
     $ctaText = $settings['cta_text'] ?? __('Book a Table');
     $ctaUrl = $settings['cta_url'] ?? '#';
@@ -117,12 +116,6 @@
                         @if($showFlag)
                             <span {!! $flagAttrs($currentLocale) !!}>{!! $getFlag($currentLocale) !!}</span>
                         @endif
-                        @if($showLangName)
-                            <span class="rj-lb-lang-code">{{ strtoupper($currentLocale) }}</span>
-                        @endif
-                        <svg class="rj-lb-lang-caret" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                        </svg>
                     </button>
                     <div class="rj-lb-lang-menu" data-menu>
                         @foreach($locales as $loc)
@@ -132,7 +125,6 @@
                                     <span {!! $flagAttrs($loc) !!}>{!! $getFlag($loc) !!}</span>
                                 @endif
                                 <span class="rj-lb-lang-name">{{ $langName($loc) }}</span>
-                                <span class="rj-lb-lang-short">{{ strtoupper($loc) }}</span>
                                 <span class="rj-lb-lang-dot"></span>
                             </a>
                         @endforeach
@@ -208,18 +200,20 @@
     .rj-lb-lang-wrap { position: relative; display: inline-flex; align-items: center; }
 
     .rj-lb-lang-btn {
-        display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
-        background: var(--rj-surface, #f5ede0); border: 1px solid var(--rj-border, #e8dcc4); border-radius: 9999px;
-        color: var(--rj-text, #2d2418); font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer;
-        transition: background 0.2s, color 0.2s, border-color 0.2s;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 40px; height: 40px;
+        background: var(--rj-surface, #f5ede0); border: 1px solid var(--rj-border, #e8dcc4); border-radius: 50%;
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s, transform 0.2s;
+        padding: 0;
         line-height: 1;
     }
-    .rj-lb-lang-btn:hover { background: var(--rj-bg, #faf6f0); border-color: var(--rj-primary, #c9a961); color: var(--rj-primary, #c9a961); }
-    .rj-lb-lang-btn.is-open { border-color: var(--rj-primary, #c9a961); color: var(--rj-primary, #c9a961); }
+    .rj-lb-lang-btn:hover { background: var(--rj-bg, #faf6f0); border-color: var(--rj-primary, #c9a961); transform: translateY(-1px); }
+    .rj-lb-lang-btn.is-open { border-color: var(--rj-primary, #c9a961); box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.15); }
 
     .rj-lb-flag {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
         overflow: hidden;
         display: inline-flex;
@@ -245,28 +239,11 @@
         text-shadow: 0 1px 2px rgba(0,0,0,.18);
     }
 
-    .rj-lb-lang-code {
-        font-weight: 700;
-        letter-spacing: .05em;
-        text-transform: uppercase;
-    }
-
-    .rj-lb-lang-caret {
-        width: 14px;
-        height: 14px;
-        flex-shrink: 0;
-        opacity: .5;
-        transition: transform .2s ease;
-    }
-    .rj-lb-lang-btn.is-open .rj-lb-lang-caret {
-        transform: rotate(180deg);
-    }
-
     .rj-lb-lang-menu {
         position: absolute;
         top: calc(100% + 8px);
         right: 0;
-        min-width: 200px;
+        min-width: 180px;
         width: max-content;
         max-width: calc(100vw - 24px);
         background: var(--rj-bg, #faf6f0);
@@ -299,7 +276,7 @@
         padding: 9px 12px;
         border-radius: 10px;
         color: var(--rj-text, #2d2418);
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 500;
         text-decoration: none;
         cursor: pointer;
@@ -320,12 +297,6 @@
     .rj-lb-lang-item .rj-lb-lang-name {
         flex: 1;
         text-align: left;
-    }
-    .rj-lb-lang-item .rj-lb-lang-short {
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .08em;
-        opacity: .5;
     }
     .rj-lb-lang-item .rj-lb-lang-dot {
         width: 6px;
@@ -390,20 +361,10 @@
         }
 
         .rj-lb-lang-btn {
-            padding: 4px;
-            border-radius: 50%;
-        }
-        .rj-lb-lang-btn .rj-lb-lang-code,
-        .rj-lb-lang-btn .rj-lb-lang-caret {
-            display: none;
+            width: 38px; height: 38px;
         }
         .rj-lb-lang-btn .rj-lb-flag {
-            width: 30px;
-            height: 30px;
-            box-shadow: 0 0 0 2px var(--rj-bg, #faf6f0), 0 0 0 3px var(--rj-primary, #c9a961);
-        }
-        .rj-lb-lang-btn .rj-lb-flag.is-badge b {
-            font-size: 11px;
+            width: 28px; height: 28px;
         }
         .rj-lb-lang-menu {
             top: calc(100% + 12px);
@@ -414,8 +375,7 @@
 
     @media (prefers-reduced-motion: reduce) {
         .rj-lb-lang-menu,
-        .rj-lb-lang-btn,
-        .rj-lb-lang-caret {
+        .rj-lb-lang-btn {
             transition-duration: .01ms !important;
         }
     }
