@@ -78,6 +78,17 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ $cBg }}">
 
+    <script>
+    (function () {
+        try {
+            if (sessionStorage.getItem('rj_loader') || window.self !== window.top) {
+                document.documentElement.classList.add('rj-no-loader');
+            }
+        } catch (e) {}
+    })();
+    </script>
+    <noscript><style>.rj-loader { display: none !important; }</style></noscript>
+
     <title>{{ $title ?? rj_get_option('site_name', config('app.name')) }}</title>
 
     @if(!empty($rj_favicon))
@@ -389,6 +400,89 @@
                 height: 18px;
             }
         }
+
+        .rj-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--rj-bg);
+            transition: opacity .5s ease, visibility .5s ease;
+        }
+        .rj-loader.rj-hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .rj-no-loader .rj-loader { display: none; }
+
+        .rj-glass-svg {
+            width: 140px;
+            height: auto;
+            overflow: visible;
+        }
+        .rj-g-line {
+            fill: none;
+            stroke: var(--rj-text);
+            stroke-width: 3.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .rj-g-rim { fill: var(--rj-bg); }
+        .rj-g-wine { fill: var(--rj-secondary); }
+        .rj-g-drop { fill: var(--rj-secondary); }
+
+        .rj-glass {
+            transform-origin: 50px 104px;
+            animation: rj-glass-tilt 2.4s ease-in-out infinite;
+        }
+        .rj-wine {
+            transform-origin: 50px 40px;
+            animation: rj-wine-slosh 2.4s ease-in-out infinite;
+        }
+        .rj-drop {
+            opacity: 0;
+            animation: rj-drop-fly 2.4s ease-out infinite;
+        }
+
+        @keyframes rj-glass-tilt {
+            0% { transform: rotate(-7deg); }
+            22% { transform: rotate(7deg); }
+            44% { transform: rotate(-7deg); }
+            56% { transform: rotate(-7deg); }
+            60% { transform: rotate(15deg); }
+            65% { transform: rotate(-15deg); }
+            70% { transform: rotate(15deg); }
+            75% { transform: rotate(-13deg); }
+            80% { transform: rotate(11deg); }
+            88% { transform: rotate(-7deg); }
+            100% { transform: rotate(-7deg); }
+        }
+        @keyframes rj-wine-slosh {
+            0% { transform: rotate(8deg) translateX(-2px); }
+            22% { transform: rotate(-8deg) translateX(2px); }
+            44% { transform: rotate(8deg) translateX(-2px); }
+            56% { transform: rotate(8deg) translateX(-2px); }
+            60% { transform: rotate(-22deg) translateX(6px); }
+            65% { transform: rotate(22deg) translateX(-6px); }
+            70% { transform: rotate(-22deg) translateX(6px); }
+            75% { transform: rotate(18deg) translateX(-5px); }
+            80% { transform: rotate(-14deg) translateX(3px); }
+            88% { transform: rotate(8deg) translateX(-2px); }
+            100% { transform: rotate(8deg) translateX(-2px); }
+        }
+        @keyframes rj-drop-fly {
+            0%, 58% { opacity: 0; transform: translate(0, 0); }
+            62% { opacity: 1; transform: translate(0, 0); }
+            80% { opacity: 1; transform: translate(calc(var(--dx) * .75), var(--up)); }
+            100% { opacity: 0; transform: translate(var(--dx), var(--down)); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rj-glass, .rj-wine, .rj-drop { animation: none; }
+        }
     </style>
 
     @php $activeTheme = \App\Models\Theme::active(); @endphp
@@ -403,6 +497,34 @@
 </head>
 <body class="{{ $isSticky ? 'has-sticky-header' : '' }}">
 
+    <div class="rj-loader" id="rj-loader" role="status" aria-label="{{ __('Loading') }}">
+        <svg class="rj-glass-svg" viewBox="0 0 100 120" aria-hidden="true">
+            <defs>
+                <clipPath id="rj-bowl-clip">
+                    <path d="M30 14 Q30 52 50 56 Q70 52 70 14 Z"/>
+                </clipPath>
+            </defs>
+            <g class="rj-glass">
+                <g clip-path="url(#rj-bowl-clip)">
+                    <g class="rj-wine">
+                        <path class="rj-g-wine" d="M-30 34 Q20 30 50 34 T130 34 V90 H-30 Z"/>
+                    </g>
+                </g>
+                <path class="rj-g-line" d="M30 14 Q30 52 50 56 Q70 52 70 14"/>
+                <ellipse class="rj-g-line rj-g-rim" cx="50" cy="14" rx="20" ry="4.5"/>
+                <line class="rj-g-line" x1="50" y1="56" x2="50" y2="100"/>
+                <ellipse class="rj-g-line" cx="50" cy="104" rx="16" ry="4"/>
+            </g>
+            <circle class="rj-drop rj-g-drop" cx="30" cy="10" r="2.6" style="--dx:-38px;--up:-18px;--down:30px;"/>
+            <circle class="rj-drop rj-g-drop" cx="34" cy="8" r="1.8" style="--dx:-26px;--up:-26px;--down:22px;animation-delay:.05s;"/>
+            <circle class="rj-drop rj-g-drop" cx="24" cy="12" r="1.5" style="--dx:-46px;--up:-8px;--down:34px;animation-delay:.1s;"/>
+            <circle class="rj-drop rj-g-drop" cx="70" cy="10" r="2.6" style="--dx:38px;--up:-18px;--down:30px;animation-delay:.03s;"/>
+            <circle class="rj-drop rj-g-drop" cx="66" cy="8" r="1.8" style="--dx:26px;--up:-26px;--down:22px;animation-delay:.08s;"/>
+            <circle class="rj-drop rj-g-drop" cx="76" cy="12" r="1.5" style="--dx:46px;--up:-8px;--down:34px;animation-delay:.12s;"/>
+            <circle class="rj-drop rj-g-drop" cx="50" cy="6" r="2" style="--dx:6px;--up:-34px;--down:18px;animation-delay:.06s;"/>
+        </svg>
+    </div>
+
     <div class="rj-frontend rj-frontend-wrapper">
         @yield('content')
     </div>
@@ -414,6 +536,40 @@
     <button id="rj-back-to-top" class="rj-btt" aria-label="{{ __('Back to top') }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
     </button>
+
+    <script>
+    (function () {
+        var el = document.getElementById('rj-loader');
+        if (!el) return;
+
+        if (document.documentElement.classList.contains('rj-no-loader')) {
+            el.remove();
+            return;
+        }
+
+        var start = Date.now();
+        var done = false;
+
+        function hide() {
+            if (done) return;
+            done = true;
+            var wait = Math.max(0, 1800 - (Date.now() - start));
+            setTimeout(function () {
+                el.classList.add('rj-hide');
+                try { sessionStorage.setItem('rj_loader', '1'); } catch (e) {}
+                setTimeout(function () { el.remove(); }, 600);
+            }, wait);
+        }
+
+        if (document.readyState === 'complete') {
+            hide();
+        } else {
+            window.addEventListener('load', hide);
+        }
+
+        setTimeout(hide, 5000);
+    })();
+    </script>
 
     <script>
     (function() {
