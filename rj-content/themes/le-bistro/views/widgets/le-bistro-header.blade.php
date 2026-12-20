@@ -31,20 +31,11 @@
     $logoText = trim((string) ($settings['logo_text'] ?? 'Le Bistro'));
 
     $showLang = $settings['show_language'] ?? true;
-    $showLogin = $settings['show_login'] ?? true;
-    $loginLabel = $settings['login_label'] ?? __('Login');
+    $showFlag = $settings['show_flag'] ?? true;
+    $showLangName = $settings['show_language_name'] ?? true;
 
     $ctaText = $settings['cta_text'] ?? __('Book a Table');
     $ctaUrl = $settings['cta_url'] ?? '#';
-
-    $authUser = auth()->user();
-    $initialUser = null;
-    if ($authUser) {
-        $initialUser = [
-            'name'    => $authUser->name,
-            'account' => route('frontend.account.index', absolute: false),
-        ];
-    }
 
     $getLocaleRedirect = function (string $targetLoc) {
         if (isset($post) && $post instanceof \App\Models\Post) {
@@ -58,6 +49,27 @@
         if ($currentPath === $currentLoc || $currentPath === $currentLoc . '/') return '/' . $targetLoc;
         if (str_starts_with($currentPath, $currentLoc . '/')) $currentPath = substr($currentPath, strlen($currentLoc) + 1);
         return '/' . $targetLoc . '/' . ltrim($currentPath, '/');
+    };
+
+    $getFlag = function (string $code): string {
+        if (function_exists('rj_lang_flag_url')) {
+            $url = rj_lang_flag_url($code);
+            if ($url) {
+                return '<img src="' . e($url) . '" alt="">';
+            }
+        }
+        $label = $code === 'en' ? 'GB' : strtoupper(mb_substr($code, 0, 2));
+        return '<b>' . e($label) . '</b>';
+    };
+
+    $flagAttrs = function (string $code): string {
+        $hasImg = function_exists('rj_lang_flag_url') && rj_lang_flag_url($code);
+        if ($hasImg) {
+            return 'class="rj-lb-flag"';
+        }
+        $h  = crc32($code) % 360;
+        $h2 = ($h + 50) % 360;
+        return 'class="rj-lb-flag is-badge" style="background:linear-gradient(135deg,hsl(' . $h . ' 75% 62%),hsl(' . $h2 . ' 72% 48%));"';
     };
 
     $langName = function (string $code): string {
@@ -100,52 +112,30 @@
 
         <div class="rj-lb-actions">
             @if($showLang && count($locales) > 1)
-                <div class="rj-lb-nav-item" id="{{ $uid }}_lang">
-                    <button type="button" class="rj-lb-lang-btn" data-toggle>
-                        <span>{{ $langName($currentLocale) }}</span>
-                        <svg class="rj-lb-chevron" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                <div class="rj-lb-lang-wrap" id="{{ $uid }}_lang">
+                    <button type="button" class="rj-lb-lang-btn" data-toggle aria-haspopup="true" aria-label="{{ $langName($currentLocale) }}">
+                        @if($showFlag)
+                            <span {!! $flagAttrs($currentLocale) !!}>{!! $getFlag($currentLocale) !!}</span>
+                        @endif
+                        @if($showLangName)
+                            <span class="rj-lb-lang-code">{{ strtoupper($currentLocale) }}</span>
+                        @endif
+                        <svg class="rj-lb-lang-caret" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
                     </button>
-                    <div class="rj-lb-dropdown rj-lb-dropdown-right" data-menu>
+                    <div class="rj-lb-lang-menu" data-menu>
                         @foreach($locales as $loc)
-                            <a href="{{ route('rj.widget.locale', ['locale' => $loc, 'redirect' => $getLocaleRedirect($loc)]) }}" class="rj-lb-dropdown-link {{ $loc === $currentLocale ? 'active' : '' }}">
-                                <span>{{ $langName($loc) }}</span>
+                            <a href="{{ route('rj.widget.locale', ['locale' => $loc, 'redirect' => $getLocaleRedirect($loc)]) }}"
+                               class="rj-lb-lang-item {{ $loc === $currentLocale ? 'is-active' : '' }}">
+                                @if($showFlag)
+                                    <span {!! $flagAttrs($loc) !!}>{!! $getFlag($loc) !!}</span>
+                                @endif
+                                <span class="rj-lb-lang-name">{{ $langName($loc) }}</span>
+                                <span class="rj-lb-lang-short">{{ strtoupper($loc) }}</span>
+                                <span class="rj-lb-lang-dot"></span>
                             </a>
                         @endforeach
-                    </div>
-                </div>
-            @endif
-
-            @if($showLogin)
-                <div id="{{ $uid }}_login" class="rj-lb-login-wrap">
-                    <div data-logged-out @if($initialUser) style="display:none;" @endif>
-                        <button type="button" class="rj-lb-login-btn" data-login-btn>{{ $loginLabel }}</button>
-                    </div>
-                    <div data-logged-in @if(!$initialUser) style="display:none;" @endif>
-                        <a href="{{ $initialUser['account'] ?? '#' }}" class="rj-lb-user-btn" data-user-link title="{{ $initialUser['name'] ?? '' }}">
-                            <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/></svg>
-                        </a>
-                    </div>
-
-                    <div class="rj-lb-modal" data-login-modal>
-                        <div class="rj-lb-modal-back" data-modal-close></div>
-                        <div class="rj-lb-modal-box">
-                            <button type="button" class="rj-lb-modal-close" data-modal-close>
-                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                            </button>
-                            <h3 class="rj-lb-modal-title">{{ __('Welcome back') }}</h3>
-                            <div class="rj-lb-modal-err" data-login-error style="display:none;"></div>
-                            <form data-login-form>
-                                <div class="rj-lb-field">
-                                    <input type="email" name="email" class="rj-lb-input" placeholder="{{ __('Email') }}" required data-login-email>
-                                </div>
-                                <div class="rj-lb-field">
-                                    <input type="password" name="password" class="rj-lb-input" placeholder="{{ __('Password') }}" required data-login-password>
-                                </div>
-                                <button type="submit" class="rj-lb-submit" data-login-submit>
-                                    <span data-login-btn-text>{{ __('Sign In') }}</span>
-                                </button>
-                            </form>
-                        </div>
                     </div>
                 </div>
             @endif
@@ -209,37 +199,146 @@
     }
     .rj-lb-dropdown::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
     .rj-lb-nav-item:hover .rj-lb-dropdown, .rj-lb-dropdown.is-open { opacity: 1; visibility: visible; transform: translateY(0); }
-    .rj-lb-dropdown-right { left: auto; right: 0; }
     .rj-lb-dropdown-link { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-size: 14px; color: var(--rj-text, #2d2418); text-decoration: none; border-radius: 8px; transition: color 0.15s, background 0.15s; }
     .rj-lb-dropdown-link:hover, .rj-lb-dropdown-link.active { color: var(--rj-primary, #c9a961); background: rgba(201, 169, 97, 0.08); }
     .rj-lb-dropdown-link.active { font-weight: 600; }
 
     .rj-lb-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 
+    .rj-lb-lang-wrap { position: relative; display: inline-flex; align-items: center; }
+
     .rj-lb-lang-btn {
-        display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px;
-        background: var(--rj-surface, #f5ede0); border: 1px solid var(--rj-border, #e8dcc4); border-radius: 8px;
-        color: var(--rj-text, #2d2418); font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+        background: var(--rj-surface, #f5ede0); border: 1px solid var(--rj-border, #e8dcc4); border-radius: 9999px;
+        color: var(--rj-text, #2d2418); font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer;
         transition: background 0.2s, color 0.2s, border-color 0.2s;
+        line-height: 1;
     }
     .rj-lb-lang-btn:hover { background: var(--rj-bg, #faf6f0); border-color: var(--rj-primary, #c9a961); color: var(--rj-primary, #c9a961); }
+    .rj-lb-lang-btn.is-open { border-color: var(--rj-primary, #c9a961); color: var(--rj-primary, #c9a961); }
 
-    .rj-lb-login-btn {
-        display: inline-flex; align-items: center; padding: 8px 18px;
-        background: transparent; border: 1px solid var(--rj-border, #e8dcc4); border-radius: 8px;
-        color: var(--rj-text, #2d2418); font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer;
-        transition: background 0.2s, color 0.2s, border-color 0.2s;
+    .rj-lb-flag {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        line-height: 1;
+        background: var(--rj-surface, #f5ede0);
+        box-shadow: 0 0 0 1px rgba(45, 36, 24, 0.08);
     }
-    .rj-lb-login-btn:hover { background: var(--rj-surface, #f5ede0); border-color: var(--rj-primary, #c9a961); color: var(--rj-primary, #c9a961); }
+    .rj-lb-flag img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .rj-lb-flag.is-badge b {
+        color: #fff;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .02em;
+        line-height: 1;
+        text-shadow: 0 1px 2px rgba(0,0,0,.18);
+    }
 
-    .rj-lb-user-btn {
-        width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
-        background: var(--rj-surface, #f5ede0); border: 1px solid var(--rj-border, #e8dcc4); border-radius: 50%;
-        color: var(--rj-text, #2d2418); text-decoration: none;
-        transition: background 0.2s, color 0.2s, border-color 0.2s;
+    .rj-lb-lang-code {
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
     }
-    .rj-lb-user-btn svg { width: 18px; height: 18px; }
-    .rj-lb-user-btn:hover { background: var(--rj-primary, #c9a961); color: #ffffff; border-color: var(--rj-primary, #c9a961); }
+
+    .rj-lb-lang-caret {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+        opacity: .5;
+        transition: transform .2s ease;
+    }
+    .rj-lb-lang-btn.is-open .rj-lb-lang-caret {
+        transform: rotate(180deg);
+    }
+
+    .rj-lb-lang-menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        min-width: 200px;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        background: var(--rj-bg, #faf6f0);
+        border: 1px solid var(--rj-border, #e8dcc4);
+        border-radius: 14px;
+        box-shadow: 0 16px 40px -12px rgba(45, 36, 24, 0.18);
+        padding: 6px;
+        opacity: 0;
+        transform: translateY(-6px);
+        pointer-events: none;
+        transition: opacity .18s ease, transform .18s ease;
+        z-index: 9999;
+        max-height: 340px;
+        overflow-y: auto;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+    .rj-lb-lang-menu::-webkit-scrollbar { width: 5px; }
+    .rj-lb-lang-menu::-webkit-scrollbar-thumb { background: var(--rj-border, #e8dcc4); border-radius: 3px; }
+    .rj-lb-lang-menu.is-open {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+
+    .rj-lb-lang-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        color: var(--rj-text, #2d2418);
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background .14s ease, color .14s ease;
+        width: 100%;
+        font-family: inherit;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .rj-lb-lang-item:hover {
+        background: rgba(201, 169, 97, 0.1);
+        color: var(--rj-primary, #c9a961);
+    }
+    .rj-lb-lang-item.is-active {
+        color: var(--rj-primary, #c9a961);
+        font-weight: 700;
+        background: rgba(201, 169, 97, 0.08);
+    }
+    .rj-lb-lang-item .rj-lb-lang-name {
+        flex: 1;
+        text-align: left;
+    }
+    .rj-lb-lang-item .rj-lb-lang-short {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        opacity: .5;
+    }
+    .rj-lb-lang-item .rj-lb-lang-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--rj-primary, #c9a961);
+        opacity: 0;
+        flex-shrink: 0;
+        transition: opacity .15s ease;
+    }
+    .rj-lb-lang-item.is-active .rj-lb-lang-dot {
+        opacity: 1;
+    }
 
     .rj-lb-cta {
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -261,21 +360,6 @@
     .rj-lb-mobile-toggle { display: none; background: transparent; border: none; color: var(--rj-text, #2d2418); cursor: pointer; padding: 8px; flex-shrink: 0; }
     .rj-lb-mobile-toggle svg { width: 24px; height: 24px; }
     .rj-icon-close { display: none; }
-
-    .rj-lb-modal { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; }
-    .rj-lb-modal.is-open { display: flex; }
-    .rj-lb-modal-back { position: absolute; inset: 0; background: rgba(45, 36, 24, 0.5); backdrop-filter: blur(6px); }
-    .rj-lb-modal-box { position: relative; background: var(--rj-bg, #faf6f0); border: 1px solid var(--rj-border, #e8dcc4); border-radius: 16px; padding: 32px 28px 26px; max-width: 400px; width: 100%; box-shadow: 0 24px 48px -12px rgba(45, 36, 24, 0.15); animation: rjLbPop .35s cubic-bezier(.34,1.56,.64,1) both; }
-    @keyframes rjLbPop { from { opacity: 0; transform: scale(.95) translateY(10px); } to { opacity: 1; transform: none; } }
-    .rj-lb-modal-close { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 8px; border: 0; background: var(--rj-surface, #f5ede0); color: var(--rj-muted, #8b7355); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background .2s, color .2s; }
-    .rj-lb-modal-close:hover { background: var(--rj-primary, #c9a961); color: #fff; }
-    .rj-lb-modal-title { font-family: var(--rj-font-heading, 'Playfair Display', serif); font-size: 22px; font-weight: 600; color: var(--rj-text, #2d2418); margin: 0 0 20px; text-align: center; }
-    .rj-lb-modal-err { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2); color: #b91c1c; font-size: 13px; padding: 10px; border-radius: 8px; margin-bottom: 14px; }
-    .rj-lb-field { margin-bottom: 14px; }
-    .rj-lb-input { width: 100%; padding: 12px 14px; font-size: 14px; border-radius: 8px; border: 1px solid var(--rj-border, #e8dcc4); background: #ffffff; color: var(--rj-text, #2d2418); outline: 0; transition: border-color .2s, box-shadow .2s; font-family: inherit; box-sizing: border-box; }
-    .rj-lb-input:focus { border-color: var(--rj-primary, #c9a961); box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.15); }
-    .rj-lb-submit { width: 100%; padding: 12px; border-radius: 8px; background: var(--rj-primary, #c9a961); color: #fff; border: 0; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity .2s, transform .1s; font-family: inherit; }
-    .rj-lb-submit:hover { opacity: .9; transform: translateY(-1px); }
 
     @media (max-width: 968px) {
         .rj-lb-nav { display: none; }
@@ -304,6 +388,36 @@
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ffffff' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'/%3E%3C/svg%3E");
             background-size: contain; background-repeat: no-repeat; background-position: center;
         }
+
+        .rj-lb-lang-btn {
+            padding: 4px;
+            border-radius: 50%;
+        }
+        .rj-lb-lang-btn .rj-lb-lang-code,
+        .rj-lb-lang-btn .rj-lb-lang-caret {
+            display: none;
+        }
+        .rj-lb-lang-btn .rj-lb-flag {
+            width: 30px;
+            height: 30px;
+            box-shadow: 0 0 0 2px var(--rj-bg, #faf6f0), 0 0 0 3px var(--rj-primary, #c9a961);
+        }
+        .rj-lb-lang-btn .rj-lb-flag.is-badge b {
+            font-size: 11px;
+        }
+        .rj-lb-lang-menu {
+            top: calc(100% + 12px);
+            right: -4px;
+            min-width: 180px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .rj-lb-lang-menu,
+        .rj-lb-lang-btn,
+        .rj-lb-lang-caret {
+            transition-duration: .01ms !important;
+        }
     }
 </style>
 
@@ -322,57 +436,26 @@
         update();
     }
 
-    var root = document.getElementById(@js($uid) + '_lang');
-    if (root) {
-        var toggleBtn = root.querySelector('[data-toggle]');
-        var menu = root.querySelector('[data-menu]');
+    var langRoot = document.getElementById(@js($uid) + '_lang');
+    if (langRoot) {
+        var toggleBtn = langRoot.querySelector('[data-toggle]');
+        var menu = langRoot.querySelector('[data-menu]');
         if (toggleBtn && menu) {
-            toggleBtn.addEventListener('click', function (e) { e.stopPropagation(); menu.classList.toggle('is-open'); toggleBtn.classList.toggle('is-open'); });
-            document.addEventListener('click', function (e) { if (!root.contains(e.target)) menu.classList.remove('is-open'); });
-        }
-    }
-
-    var loginRoot = document.getElementById(@js($uid) + '_login');
-    if (loginRoot) {
-        var modal = loginRoot.querySelector('[data-login-modal]');
-        var loginBtn = loginRoot.querySelector('[data-login-btn]');
-        var closeBtns = loginRoot.querySelectorAll('[data-modal-close]');
-        var form = loginRoot.querySelector('[data-login-form]');
-        var errorEl = loginRoot.querySelector('[data-login-error]');
-        var submitBtn = loginRoot.querySelector('[data-login-submit]');
-
-        function openModal() { if (modal) { modal.classList.add('is-open'); var email = modal.querySelector('[data-login-email]'); if(email) setTimeout(() => email.focus(), 100); } }
-        function closeModal() { if (modal) modal.classList.remove('is-open'); }
-
-        if (loginBtn) loginBtn.addEventListener('click', function (e) { e.preventDefault(); openModal(); });
-        closeBtns.forEach(function (btn) { btn.addEventListener('click', closeModal); });
-
-        if (form) {
-            form.addEventListener('submit', async function (e) {
-                e.preventDefault();
-                var email = form.querySelector('[data-login-email]').value;
-                var pass = form.querySelector('[data-login-password]').value;
-                if (!email || !pass) return;
-                if (errorEl) errorEl.style.display = 'none';
-                if (submitBtn) submitBtn.disabled = true;
-
-                try {
-                    var res = await fetch(@js(route('rj.widget.login', absolute: false)), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) },
-                        body: JSON.stringify({ email: email, password: pass, remember: 1 })
-                    });
-                    var data = await res.json();
-                    if (res.ok && data.ok) {
-                        if (data.user && data.user.account) window.location.href = data.user.account;
-                        else window.location.reload();
-                    } else {
-                        if (errorEl) { errorEl.textContent = data.message || @js(__('Login failed.')); errorEl.style.display = 'block'; }
-                    }
-                } catch (err) {
-                    if (errorEl) { errorEl.textContent = @js(__('Network error.')); errorEl.style.display = 'block'; }
-                } finally {
-                    if (submitBtn) submitBtn.disabled = false;
+            toggleBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                menu.classList.toggle('is-open');
+                toggleBtn.classList.toggle('is-open');
+            });
+            document.addEventListener('click', function (e) {
+                if (!langRoot.contains(e.target)) {
+                    menu.classList.remove('is-open');
+                    toggleBtn.classList.remove('is-open');
+                }
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    menu.classList.remove('is-open');
+                    toggleBtn.classList.remove('is-open');
                 }
             });
         }
