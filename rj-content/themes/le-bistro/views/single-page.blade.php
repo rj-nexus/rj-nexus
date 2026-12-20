@@ -1,4 +1,4 @@
-@extends('theme::layout')
+@extends('le-bistro::layout')
 
 @push('styles')
     <style>
@@ -7,8 +7,6 @@
             isolation: isolate;
             min-height: 100vh;
         }
-
-        /* === Arxa Fon Videosu === */
         .rj-bg-video {
             position: absolute;
             top: 0; left: 0;
@@ -24,25 +22,25 @@
             position: absolute; inset: 0;
             width: 100%; height: 100%;
             object-fit: cover; object-position: center center;
-            filter: grayscale(0.6) brightness(0.8) blur(2px);
+            filter: grayscale(0.4) brightness(0.7) blur(1px);
         }
         .rj-bg-video-tint {
             position: absolute; inset: 0;
-            background: #1d4ed8; mix-blend-mode: color; opacity: 0.6;
+            background: #2d2418;
+            mix-blend-mode: multiply;
+            opacity: 0.7;
         }
         .rj-bg-video-fade {
             position: absolute; inset: 0;
-            background: linear-gradient(to bottom, rgba(10, 10, 15, 0.2) 0%, transparent 40%, var(--rj-bg) 95%);
+            background: linear-gradient(to bottom, rgba(45, 36, 24, 0.3) 0%, transparent 40%, var(--background-color, #faf6f0) 95%);
             z-index: 2;
         }
-
-        /* Builder məzmunu üçün minimal konteyner (yalnız klasik redaktor üçün) */
         .rj-classic-content {
             position: relative; z-index: 1;
-            max-width: var(--rj-container);
+            max-width: var(--container-width, 1200px);
             margin: 0 auto;
             padding: 80px 24px;
-            color: var(--rj-text);
+            color: var(--text-color, #2d2418);
             font-size: 17px;
             line-height: 1.75;
         }
@@ -50,56 +48,60 @@
 @endpush
 
 @php
-    $locale = app()->getLocale();
-
-    // Arxa plan videosu (Customizer-dən oxunur)
-    $defaultBgVideo = 'https://raw.githubusercontent.com/rj-nexus/spotlight/main/assets/video/background.mp4';
+    $currentPost = $post ?? $page ?? null;
     $bgVideo = trim((string) rj_theme_mod('background_video', '', 'single_page'));
+    $defaultBgVideo = 'https://raw.githubusercontent.com/rj-nexus/le-bistro/main/assets/video/background.mp4';
     if ($bgVideo === '') {
         $bgVideo = $defaultBgVideo;
     }
 @endphp
 
-@section('content')
-
-<header class="rj-frontend-header">
-    @if($header)
+@section('header')
+    @if(isset($header) && $header)
         {!! rj_render_template($header) !!}
+    @else
+        @include('le-bistro::partials.header')
     @endif
-</header>
+@endsection
 
-<main class="rj-frontend-main">
-
-    {{-- Arxa Fon Video (Hər səhifədə görünür) --}}
-    <div class="rj-bg-video" aria-hidden="true">
-        <div class="rj-bg-video-inner">
-            <video autoplay muted loop playsinline preload="auto" src="{{ $bgVideo }}"></video>
-            <div class="rj-bg-video-tint"></div>
-            <div class="rj-bg-video-fade"></div>
-        </div>
-    </div>
-
-    {{-- Səhifə Məzmunu (Tamamilə Builder-dən asılıdır) --}}
-    @if($page)
-        @if($page->isBuilderMode() && $page->hasBlocks())
-            {{-- Builder blokları birbaşa render olunur, heç bir sarğı yoxdur --}}
-            <div style="position: relative; z-index: 1;">
-                {!! rj_render_blocks($page->blocks['blocks'] ?? []) !!}
-            </div>
-        @elseif(!empty($page->content))
-            {{-- Əgər kimsə klasik redaktorla yazıbsa, sadəcə onu göstəririk --}}
-            <div class="rj-classic-content">
-                {!! $page->content !!}
+@section('content')
+    <main class="rj-frontend-main">
+        @if($bgVideo)
+            <div class="rj-bg-video" aria-hidden="true">
+                <div class="rj-bg-video-inner">
+                    <video autoplay muted loop playsinline preload="auto" src="{{ $bgVideo }}"></video>
+                    <div class="rj-bg-video-tint"></div>
+                    <div class="rj-bg-video-fade"></div>
+                </div>
             </div>
         @endif
-    @endif
 
-</main>
+        @if($currentPost)
+            @if($currentPost->isBuilderMode() && $currentPost->hasBlocks())
+                <div style="position: relative; z-index: 1;">
+                    {!! rj_render_blocks($currentPost->blocks['blocks'] ?? []) !!}
+                </div>
+            @elseif(!empty($currentPost->content))
+                <div class="rj-classic-content">
+                    @if($currentPost->featured_image)
+                        <div class="mb-8 rounded-xl overflow-hidden shadow-sm">
+                            <img src="{{ $currentPost->featured_image }}" alt="{{ $currentPost->title }}" class="w-full h-auto object-cover">
+                        </div>
+                    @endif
+                    <h1 class="text-4xl md:text-5xl font-heading font-bold text-[var(--primary-color,#c9a961)] mb-6">
+                        {{ $currentPost->title }}
+                    </h1>
+                    {!! $currentPost->content !!}
+                </div>
+            @endif
+        @endif
+    </main>
+@endsection
 
-<footer class="rj-frontend-footer">
-    @if($footer)
+@section('footer')
+    @if(isset($footer) && $footer)
         {!! rj_render_template($footer) !!}
+    @else
+        @include('le-bistro::partials.footer')
     @endif
-</footer>
-
 @endsection
