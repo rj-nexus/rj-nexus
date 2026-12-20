@@ -27,6 +27,7 @@
     $locales = function_exists('rj_frontend_locales') ? rj_frontend_locales() : ['en'];
 
     $logoImage = trim((string) ($settings['logo_image'] ?? ''));
+    $defaultLogo = 'https://raw.githubusercontent.com/rj-nexus/le-bistro/refs/heads/main/assets/logo.png';
     $logoText = trim((string) ($settings['logo_text'] ?? 'Le Bistro'));
 
     $showLang = $settings['show_language'] ?? true;
@@ -71,7 +72,7 @@
             @if($logoImage !== '')
                 <img src="{{ $logoImage }}" alt="{{ $logoText }}">
             @else
-                <span>{{ $logoText }}</span>
+                <img src="{{ $defaultLogo }}" alt="{{ $logoText }}">
             @endif
         </a>
 
