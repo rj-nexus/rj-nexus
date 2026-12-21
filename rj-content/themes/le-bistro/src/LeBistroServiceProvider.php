@@ -1,6 +1,6 @@
 <?php
 
-namespace LeBistro\Services;
+namespace LeBistro;
 
 use Illuminate\Support\ServiceProvider;
 use LeBistro\Services\LeBistroStarterContent;
@@ -15,7 +15,7 @@ class LeBistroServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->loadViewsFrom(__DIR__ . '/../../views', 'le-bistro');
+        $this->loadViewsFrom(__DIR__ . '/../views', 'le-bistro');
 
         $this->registerWidgets();
         $this->maybeSetupStarterContent();
