@@ -89,8 +89,8 @@
     #{{ $uid }} h2, #{{ $uid }} h3 { font-family: 'Fraunces', var(--rj-font-heading, serif); font-weight: 900; color: #5b1f2a; line-height: 1; }
     #{{ $uid }} h2 { margin: 0; font-size: clamp(56px, 9vw, 130px); }
     #{{ $uid }} .lbc-grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; column-gap: 70px; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-    #{{ $uid }} .lbc-media { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: 0; height: 100vh; display: grid; place-items: center; }
-    #{{ $uid }} .lbc-frame { position: relative; width: 100%; max-width: 490px; height: min(76vh, 620px); border-radius: 36px; overflow: hidden; background: #f8e3bd; box-shadow: 0 30px 60px rgba(91,31,42,.22); }
+    #{{ $uid }} .lbc-media { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: var(--lbc-top, 90px); height: calc(100vh - var(--lbc-top, 90px)); display: grid; place-items: center; }
+    #{{ $uid }} .lbc-frame { position: relative; width: 100%; max-width: 490px; height: min(620px, calc(100vh - var(--lbc-top, 90px) - 48px)); border-radius: 36px; overflow: hidden; background: #f8e3bd; box-shadow: 0 30px 60px rgba(91,31,42,.22); }
     #{{ $uid }} .lbc-img { position: absolute; inset: 0; background: center / cover; clip-path: circle(0 at 0 100%); transition: clip-path 1.1s cubic-bezier(.7,0,.2,1); }
     #{{ $uid }} .lbc-img.is-active { clip-path: circle(150% at 0 100%); }
 
@@ -108,7 +108,7 @@
 
     @media (max-width: 900px) {
         #{{ $uid }} .lbc-grid { display: block; }
-        #{{ $uid }} .lbc-media { height: 52vh; background: var(--bg); z-index: 3; }
+        #{{ $uid }} .lbc-media { top: var(--lbc-top, 70px); height: 52vh; background: var(--bg); z-index: 3; }
         #{{ $uid }} .lbc-frame { height: 46vh; border-radius: 24px; }
         #{{ $uid }} .lbc-glass { width: 80px; left: -16px; bottom: 0; }
         #{{ $uid }} .lbc-block { min-height: 70vh; justify-content: flex-start; padding-top: 40px; }
