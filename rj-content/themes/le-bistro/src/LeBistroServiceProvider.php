@@ -20,6 +20,7 @@ class LeBistroServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__ . '/../views', 'le-bistro');
+        $this->loadRoutesFrom(__DIR__ . '/../routes/admin.php');
 
         $this->registerAdminMenu();
         $this->registerWidgets();
