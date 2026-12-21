@@ -154,18 +154,6 @@ class LeBistroStoryWidget extends BaseWidget
                 'label' => __('Attribution (Bottom)'),
                 'default' => 'THE OWNER, CAFÉ TROEBEL',
             ],
-            [
-                'name' => 'cta_text',
-                'type' => 'text',
-                'label' => __('CTA Button Text (Optional)'),
-                'default' => 'Play the bar',
-            ],
-            [
-                'name' => 'cta_url',
-                'type' => 'text',
-                'label' => __('CTA Button URL'),
-                'default' => '#',
-            ],
         ];
     }
 
