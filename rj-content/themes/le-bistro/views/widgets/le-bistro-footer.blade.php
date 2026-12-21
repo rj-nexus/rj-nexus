@@ -49,7 +49,7 @@
     $reviewLinks = [
         'tripadvisor' => ['Tripadvisor', trim((string) ($settings['tripadvisor'] ?? 'https://tripadvisor.com/lebistro')), $icons . 'tripadvisor.svg'],
         'google'      => ['Google Maps', trim((string) ($settings['google_reviews'] ?? 'https://google.com/maps/lebistro')), $icons . 'googlemaps.svg'],
-        // Yandex: rəsmi loqo faylını public/images/brands/ qovluğuna qoyun
+        // Yandex: rəsmi loqo public/images/brands/ qovluğunda olarsa istifadə edilir
         'yandex'      => ['Yandex Maps', trim((string) ($settings['yandex_reviews'] ?? 'https://yandex.ru/maps/lebistro')), asset('images/brands/yandex-maps.svg')],
     ];
 
@@ -117,7 +117,16 @@
                     @foreach($reviewLinks as $platform => [$name, $url, $icon])
                         @if($url !== '')
                             <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="rj-lb-review rj-lb-review-{{ $platform }}">
-                                <i style="--logo: url('{{ $icon }}')" aria-hidden="true"></i>{{ $name }}
+                                @if($platform !== 'yandex')
+                                    <i style="--logo: url('{{ $icon }}')" aria-hidden="true"></i>
+                                @elseif(is_file(public_path('images/brands/yandex-maps.svg')))
+                                    {{-- Rəsmi loqo faylı varsa, o göstərilir --}}
+                                    <img src="{{ $icon }}" alt="" width="20" height="20">
+                                @else
+                                    {{-- Ümumi xəritə ikonu (Yandex loqosu deyil) --}}
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg>
+                                @endif
+                                {{ $name }}
                             </a>
                         @endif
                     @endforeach
@@ -201,8 +210,6 @@
     #{{ $uid }} .rj-lb-social-link:hover { color: var(--rj-footer-bg, #2d2418); background: var(--rj-primary, #c9a961); border-color: var(--rj-primary, #c9a961); transform: translateY(-3px); }
     #{{ $uid }} .rj-lb-review { gap: 9px; padding: 0 16px; border-radius: 22px; font-size: 13px; font-weight: 600; text-decoration: none; }
     #{{ $uid }} .rj-lb-review i { width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
-    /* Yandex faylı öz rəngləri ilə göstərilir */
-    #{{ $uid }} .rj-lb-review-yandex i { background: var(--logo) center / contain no-repeat; -webkit-mask: none; mask: none; }
     #{{ $uid }} .rj-lb-review:hover { transform: translateY(-3px); }
     #{{ $uid }} .rj-lb-review-tripadvisor:hover { background: #34e0a1; color: #000; }
     #{{ $uid }} .rj-lb-review-google:hover { background: #1a73e8; color: #fff; }
