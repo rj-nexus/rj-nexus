@@ -16,22 +16,34 @@ class LeBistroServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__ . '/Migrations');
 
-        // Autoload mexanizmi: Models və Controllers üçün
-        $srcPath = __DIR__;
-        $namespacePrefix = 'LeBistro\\';
+        // Model fayllarını yüklə
+        $models = [
+            'LeBistroMenuCategory.php',
+            'LeBistroMenuCategoryTranslation.php',
+            'LeBistroMenuTag.php',
+            'LeBistroMenuTagTranslation.php',
+            'LeBistroMenuItem.php',
+            'LeBistroMenuItemTranslation.php',
+        ];
 
-        spl_autoload_register(function ($class) use ($namespacePrefix, $srcPath) {
-            if (!str_starts_with($class, $namespacePrefix)) {
-                return;
-            }
-
-            $relative = substr($class, strlen($namespacePrefix));
-            $file = $srcPath . '/' . str_replace('\\', '/', $relative) . '.php';
-
+        foreach ($models as $model) {
+            $file = __DIR__ . '/Models/' . $model;
             if (file_exists($file)) {
                 require_once $file;
             }
-        });
+        }
+
+        // Controller fayllarını yüklə
+        $controllers = [
+            'Admin/LeBistroMenuController.php',
+        ];
+
+        foreach ($controllers as $controller) {
+            $file = __DIR__ . '/Controllers/' . $controller;
+            if (file_exists($file)) {
+                require_once $file;
+            }
+        }
     }
 
     public function boot(): void
