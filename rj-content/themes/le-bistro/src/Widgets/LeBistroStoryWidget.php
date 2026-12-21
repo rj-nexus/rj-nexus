@@ -38,7 +38,7 @@ class LeBistroStoryWidget extends BaseWidget
                 'name' => 'location_text',
                 'type' => 'text',
                 'label' => __('Location Tag (Top)'),
-                'default' => '[ 12 RUE DE LA GASTRONOMIE · PARIS ]',
+                'default' => '[ PRINSENGRACHT 158 · JORDAAN ]',
             ],
             [
                 'name' => 'quote_open',
@@ -74,13 +74,13 @@ class LeBistroStoryWidget extends BaseWidget
                 'name' => 'phrase_2_image',
                 'type' => 'text',
                 'label' => __('Phrase 2 Inline Image URL (Optional)'),
-                'default' => '',
+                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819808/story1.webp',
             ],
             [
                 'name' => 'phrase_2_image_alt',
                 'type' => 'text',
                 'label' => __('Phrase 2 Image Alt Text'),
-                'default' => '',
+                'default' => 'Guests sharing a table',
             ],
             [
                 'name' => 'phrase_3_text',
@@ -92,19 +92,31 @@ class LeBistroStoryWidget extends BaseWidget
                 'name' => 'phrase_3_image',
                 'type' => 'text',
                 'label' => __('Phrase 3 Inline Image URL (Optional)'),
-                'default' => '',
+                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819810/story2.webp',
             ],
             [
                 'name' => 'phrase_3_image_alt',
                 'type' => 'text',
                 'label' => __('Phrase 3 Image Alt Text'),
-                'default' => '',
+                'default' => 'Friends laughing together',
             ],
             [
                 'name' => 'phrase_4_text',
                 'type' => 'text',
                 'label' => __('Phrase 4 Text'),
                 'default' => 'and every night ends with',
+            ],
+            [
+                'name' => 'phrase_4_image',
+                'type' => 'text',
+                'label' => __('Phrase 4 Inline Image URL (Optional)'),
+                'default' => '',
+            ],
+            [
+                'name' => 'phrase_4_image_alt',
+                'type' => 'text',
+                'label' => __('Phrase 4 Image Alt Text'),
+                'default' => '',
             ],
             [
                 'name' => 'phrase_5_text',
@@ -116,13 +128,13 @@ class LeBistroStoryWidget extends BaseWidget
                 'name' => 'phrase_5_image',
                 'type' => 'text',
                 'label' => __('Phrase 5 Inline Image URL (Optional)'),
-                'default' => '',
+                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819812/story3.webp',
             ],
             [
                 'name' => 'phrase_5_image_alt',
                 'type' => 'text',
                 'label' => __('Phrase 5 Image Alt Text'),
-                'default' => '',
+                'default' => 'A golden toast',
             ],
             [
                 'name' => 'phrase_6_text',
@@ -140,7 +152,7 @@ class LeBistroStoryWidget extends BaseWidget
                 'name' => 'attribution',
                 'type' => 'text',
                 'label' => __('Attribution (Bottom)'),
-                'default' => 'THE OWNER, LE BISTRO',
+                'default' => 'THE OWNER, CAFÉ TROEBEL',
             ],
             [
                 'name' => 'cta_text',

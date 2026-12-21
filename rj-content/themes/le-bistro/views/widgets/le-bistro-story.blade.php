@@ -1,10 +1,10 @@
 @php
     $uid = 'lbstory_' . substr(md5(uniqid('', true)), 0, 8);
 
-    $locationText = trim((string) ($settings['location_text'] ?? '[ 12 RUE DE LA GASTRONOMIE · PARIS ]'));
+    $locationText = trim((string) ($settings['location_text'] ?? '[ PRINSENGRACHT 158 · JORDAAN ]'));
     $quoteOpen = $settings['quote_open'] ?? '"';
     $quoteClose = $settings['quote_close'] ?? '"';
-    $attribution = trim((string) ($settings['attribution'] ?? 'THE OWNER, LE BISTRO'));
+    $attribution = trim((string) ($settings['attribution'] ?? 'THE OWNER, CAFÉ TROEBEL'));
     $ctaText = trim((string) ($settings['cta_text'] ?? ''));
     $ctaUrl = trim((string) ($settings['cta_url'] ?? '#'));
 
@@ -25,10 +25,10 @@
     if (empty($phrases)) {
         $phrases = [
             ['text' => 'We wanted a room that hums with life', 'image' => '', 'alt' => ''],
-            ['text' => 'where strangers end up sharing', 'image' => '', 'alt' => ''],
-            ['text' => 'a table', 'image' => '', 'alt' => ''],
+            ['text' => 'where strangers end up sharing', 'image' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819808/story1.webp', 'alt' => 'Guests sharing a table'],
+            ['text' => 'a table', 'image' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819810/story2.webp', 'alt' => 'Friends laughing together'],
             ['text' => 'and every night ends with', 'image' => '', 'alt' => ''],
-            ['text' => 'a toast', 'image' => '', 'alt' => ''],
+            ['text' => 'a toast', 'image' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819812/story3.webp', 'alt' => 'A golden toast'],
             ['text' => 'to whoever\'s still here.', 'image' => '', 'alt' => ''],
         ];
     }
@@ -46,12 +46,12 @@
         <div class="rj-lb-story-lines">
             @foreach($phrases as $idx => $phrase)
                 <div class="rj-lb-story-line" data-line="{{ $idx }}">
-                    <span class="rj-lb-story-text">{{ $phrase['text'] }}</span>
                     @if($phrase['image'])
                         <span class="rj-lb-story-inline-img">
                             <img src="{{ $phrase['image'] }}" alt="{{ $phrase['alt'] ?: $phrase['text'] }}">
                         </span>
                     @endif
+                    <span class="rj-lb-story-text">{{ $phrase['text'] }}</span>
                     @if($idx < count($phrases) - 1)
                         <span class="rj-lb-story-comma">,</span>
                     @else
@@ -93,8 +93,8 @@
             });
         }, {
             root: null,
-            rootMargin: '-20% 0px -20% 0px',
-            threshold: 0.3
+            rootMargin: '-15% 0px -15% 0px',
+            threshold: 0.2
         });
 
         lines.forEach(function (line) {
@@ -107,10 +107,9 @@
         #{{ $uid }}.rj-lb-story {
             position: relative;
             width: 100%;
-            min-height: 100vh;
             background: #3d2418;
             color: #f0c988;
-            padding: 120px 24px 100px;
+            padding: 72px 24px 64px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -119,66 +118,63 @@
         }
 
         #{{ $uid }} .rj-lb-story-location {
-            position: absolute;
-            top: 60px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 600;
             letter-spacing: 0.2em;
             text-transform: uppercase;
             color: rgba(240, 201, 136, 0.5);
             white-space: nowrap;
+            margin-bottom: 40px;
         }
 
         #{{ $uid }} .rj-lb-story-quote {
             position: relative;
-            max-width: 1100px;
+            max-width: 960px;
             width: 100%;
             text-align: center;
-            padding: 40px 0;
+            padding: 24px 0;
         }
 
         #{{ $uid }} .rj-lb-quote-mark {
             font-family: var(--rj-font-heading, 'Playfair Display', serif);
-            font-size: clamp(80px, 10vw, 140px);
+            font-size: clamp(56px, 7vw, 96px);
             line-height: 1;
             color: #f0c988;
-            opacity: 0.4;
+            opacity: 0.35;
         }
 
         #{{ $uid }} .rj-lb-quote-open {
             position: absolute;
-            top: -20px;
-            left: 20px;
+            top: -16px;
+            left: 16px;
         }
 
         #{{ $uid }} .rj-lb-quote-close {
             position: absolute;
-            bottom: -40px;
-            right: 20px;
+            bottom: -28px;
+            right: 16px;
         }
 
         #{{ $uid }} .rj-lb-story-lines {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            padding: 0 60px;
+            gap: 2px;
+            padding: 0 48px;
         }
 
         #{{ $uid }} .rj-lb-story-line {
             font-family: var(--rj-font-heading, 'Playfair Display', serif);
-            font-size: clamp(32px, 5.5vw, 72px);
+            font-size: clamp(26px, 4vw, 52px);
             font-weight: 400;
-            line-height: 1.15;
+            line-height: 1.2;
             letter-spacing: -0.01em;
-            color: rgba(240, 201, 136, 0.15);
-            transition: color 0.6s ease;
+            color: rgba(240, 201, 136, 0.12);
+            transition: color 0.5s ease;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
         }
 
         #{{ $uid }} .rj-lb-story-line.is-visible {
@@ -202,12 +198,12 @@
         }
 
         #{{ $uid }} .rj-lb-story-inline-img img {
-            width: clamp(60px, 6vw, 100px);
-            height: clamp(60px, 6vw, 100px);
+            width: clamp(48px, 5vw, 84px);
+            height: clamp(48px, 5vw, 84px);
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid rgba(240, 201, 136, 0.3);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(240, 201, 136, 0.3);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
             transition: transform 0.3s ease;
         }
 
@@ -216,8 +212,8 @@
         }
 
         #{{ $uid }} .rj-lb-story-attribution {
-            margin-top: 80px;
-            font-size: 12px;
+            margin-top: 48px;
+            font-size: 11px;
             font-weight: 600;
             letter-spacing: 0.2em;
             text-transform: uppercase;
@@ -225,13 +221,11 @@
         }
 
         #{{ $uid }} .rj-lb-story-cta {
-            position: absolute;
-            bottom: 40px;
-            right: 40px;
+            margin-top: 32px;
             display: inline-flex;
             align-items: center;
-            gap: 12px;
-            padding: 14px 28px;
+            gap: 10px;
+            padding: 12px 24px;
             background: transparent;
             border: 1.5px solid #f0c988;
             border-radius: 999px;
@@ -244,7 +238,7 @@
         }
 
         #{{ $uid }} .rj-lb-cta-dots {
-            font-size: 16px;
+            font-size: 14px;
             letter-spacing: 2px;
             opacity: 0.6;
         }
@@ -256,16 +250,16 @@
 
         @media (max-width: 768px) {
             #{{ $uid }}.rj-lb-story {
-                padding: 100px 20px 80px;
+                padding: 56px 20px 48px;
             }
 
             #{{ $uid }} .rj-lb-story-location {
-                top: 40px;
                 font-size: 10px;
+                margin-bottom: 32px;
             }
 
             #{{ $uid }} .rj-lb-story-lines {
-                padding: 0 20px;
+                padding: 0 16px;
             }
 
             #{{ $uid }} .rj-lb-quote-open {
@@ -275,18 +269,11 @@
 
             #{{ $uid }} .rj-lb-quote-close {
                 right: 0;
-                bottom: -20px;
-            }
-
-            #{{ $uid }} .rj-lb-story-cta {
-                position: relative;
-                bottom: auto;
-                right: auto;
-                margin-top: 40px;
+                bottom: -16px;
             }
 
             #{{ $uid }} .rj-lb-story-attribution {
-                margin-top: 40px;
+                margin-top: 32px;
             }
         }
 
