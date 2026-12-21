@@ -39,7 +39,8 @@ class LeBistroServiceProvider extends ServiceProvider
                 'icon_svg' => $this->iconSvg('utensils'),
                 'route' => 'admin.theme.le-bistro.menu',
                 'position' => 25,
-                'plugin' => 'le-bistro',
+                'plugin' => 'theme',
+                'group' => 'theme',
             ];
             return $existing;
         });
