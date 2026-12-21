@@ -16,34 +16,34 @@ class LeBistroServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__ . '/Migrations');
 
-        // Model fayllarını yüklə
-        $models = [
-            'LeBistroMenuCategory.php',
-            'LeBistroMenuCategoryTranslation.php',
-            'LeBistroMenuTag.php',
-            'LeBistroMenuTagTranslation.php',
-            'LeBistroMenuItem.php',
-            'LeBistroMenuItemTranslation.php',
-        ];
+        // ==========================================
+        // TEMA ÜÇÜN PSR-4 AUTOLOAD SİSTEMİ
+        // ==========================================
+        // Bu hissə "LeBistro\" namespace-ı ilə başlayan bütün class-ları
+        // avtomatik olaraq src/ qovluğundan tapıb yükləyir.
+        // Digər developerlər üçün nümunə: Hər tema öz namespace-ını 
+        // burada qeyd edərək autoload problemini həll edə bilər.
+        
+        $srcPath = __DIR__;
+        $namespacePrefix = 'LeBistro\\';
 
-        foreach ($models as $model) {
-            $file = __DIR__ . '/Models/' . $model;
+        spl_autoload_register(function ($class) use ($namespacePrefix, $srcPath) {
+            // Əgər class bizim namespace-a aid deyilsə, keç
+            if (strpos($class, $namespacePrefix) !== 0) {
+                return;
+            }
+
+            // Namespace-dan sonrakı hissəni al (məs: Models\LeBistroMenuCategory)
+            $relativeClass = substr($class, strlen($namespacePrefix));
+            
+            // Fayl yolunu qur (məs: /Models/LeBistroMenuCategory.php)
+            $file = $srcPath . '/' . str_replace('\\', '/', $relativeClass) . '.php';
+
+            // Fayl varsa, yüklə
             if (file_exists($file)) {
                 require_once $file;
             }
-        }
-
-        // Controller fayllarını yüklə
-        $controllers = [
-            'Admin/LeBistroMenuController.php',
-        ];
-
-        foreach ($controllers as $controller) {
-            $file = __DIR__ . '/Controllers/' . $controller;
-            if (file_exists($file)) {
-                require_once $file;
-            }
-        }
+        });
     }
 
     public function boot(): void
