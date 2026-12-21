@@ -34,7 +34,6 @@ class LeBistroMenuController extends Controller
 
         $file->move($path, $name);
 
-        // Delete old icon
         if ($currentIcon && File::exists(public_path($currentIcon))) {
             File::delete(public_path($currentIcon));
         }
@@ -64,6 +63,32 @@ class LeBistroMenuController extends Controller
         }
 
         return 'images/le-bistro/items/' . $name;
+    }
+
+    // ==========================================
+    // DASHBOARD
+    // ==========================================
+
+    public function menu()
+    {
+        $stats = [
+            'items' => LeBistroMenuItem::count(),
+            'categories' => LeBistroMenuCategory::count(),
+            'tags' => LeBistroMenuTag::count(),
+            'available' => LeBistroMenuItem::where('is_available', true)->count(),
+            'featured' => LeBistroMenuItem::where('is_featured', true)->count(),
+        ];
+
+        $recentItems = LeBistroMenuItem::with(['category', 'translations'])
+            ->orderByDesc('created_at')
+            ->take(5)
+            ->get();
+
+        $categories = LeBistroMenuCategory::with(['translations', 'items'])
+            ->orderBy('sort_order')
+            ->get();
+
+        return view('le-bistro::admin.menu.dashboard', compact('stats', 'recentItems', 'categories'));
     }
 
     // ==========================================
