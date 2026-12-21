@@ -18,32 +18,50 @@
         }
     }
 
-    if (empty($menuItems) && !empty($allMenus)) {
-        $firstMenu = reset($allMenus);
-        $menuItems = $firstMenu['items'] ?? [];
+    if (empty($menuItems)) {
+        $demoMenu = [
+            ['label' => __('Home'), 'url' => url('/')],
+            ['label' => __('About'), 'url' => url('/about')],
+            ['label' => __('Stay'), 'url' => url('/stay')],
+            ['label' => __('Menu'), 'url' => url('/menu')],
+            ['label' => __('Wine'), 'url' => url('/wine')],
+            ['label' => __('Events'), 'url' => url('/events')],
+            ['label' => __('Contact'), 'url' => url('/contact')],
+        ];
+        $menuItems = $demoMenu;
     }
 
     $logoImage = trim((string) ($settings['logo_image'] ?? ''));
     $defaultLogo = 'https://raw.githubusercontent.com/rj-nexus/le-bistro/refs/heads/main/assets/logo.png';
     $logoText = trim((string) ($settings['logo_text'] ?? 'Le Bistro'));
+    $tagline = trim((string) ($settings['tagline'] ?? __('Bon Appétit')));
 
     $contactTitle = $settings['contact_title'] ?? __('Contact');
-    $contactAddress = $settings['contact_address'] ?? '';
-    $contactPhone = $settings['contact_phone'] ?? '';
-    $contactEmail = $settings['contact_email'] ?? '';
+    $contactAddress = trim((string) ($settings['contact_address'] ?? ''));
+    if ($contactAddress === '') {
+        $contactAddress = "Le Bistro\n12 Rue de la Gastronomie\n75008 Paris\nFrance";
+    }
+    $contactPhone = trim((string) ($settings['contact_phone'] ?? ''));
+    if ($contactPhone === '') {
+        $contactPhone = '+33 1 42 65 89 00';
+    }
+    $contactEmail = trim((string) ($settings['contact_email'] ?? ''));
+    if ($contactEmail === '') {
+        $contactEmail = 'hello@lebistro.com';
+    }
 
     $socialLinks = [
-        'instagram' => trim((string) ($settings['instagram'] ?? '')),
-        'youtube'   => trim((string) ($settings['youtube'] ?? '')),
-        'facebook'  => trim((string) ($settings['facebook'] ?? '')),
-        'twitter'   => trim((string) ($settings['twitter'] ?? '')),
-        'email'     => trim((string) ($settings['email_link'] ?? '')),
+        'instagram' => trim((string) ($settings['instagram'] ?? 'https://instagram.com/lebistro')),
+        'youtube'   => trim((string) ($settings['youtube'] ?? 'https://youtube.com/@lebistro')),
+        'facebook'  => trim((string) ($settings['facebook'] ?? 'https://facebook.com/lebistro')),
+        'twitter'   => trim((string) ($settings['twitter'] ?? 'https://twitter.com/lebistro')),
+        'email'     => trim((string) ($settings['email_link'] ?? 'mailto:hello@lebistro.com')),
     ];
 
     $reviewLinks = [
-        'tripadvisor' => trim((string) ($settings['tripadvisor'] ?? '')),
-        'google'      => trim((string) ($settings['google_reviews'] ?? '')),
-        'yandex'      => trim((string) ($settings['yandex_reviews'] ?? '')),
+        'tripadvisor' => trim((string) ($settings['tripadvisor'] ?? 'https://tripadvisor.com/lebistro')),
+        'google'      => trim((string) ($settings['google_reviews'] ?? 'https://google.com/maps/lebistro')),
+        'yandex'      => trim((string) ($settings['yandex_reviews'] ?? 'https://yandex.ru/maps/lebistro')),
     ];
 
     $footerText = trim((string) ($settings['footer_text'] ?? ''));
@@ -68,19 +86,29 @@
         'google'    => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>',
         'yandex'    => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h2"/><path d="M12 2v20"/><path d="M17 2c-3 0-5 2-5 5s2 5 5 5"/></svg>',
     ];
+
+    $addressLines = array_filter(explode("\n", $contactAddress));
 @endphp
 
 <footer class="rj-lb-footer" id="{{ $uid }}">
+    <div class="rj-lb-footer-ornament" aria-hidden="true">
+        <span class="rj-lb-ornament-line"></span>
+        <span class="rj-lb-ornament-diamond">◆</span>
+        <span class="rj-lb-ornament-line"></span>
+    </div>
+
     <div class="rj-lb-footer-inner">
 
         <div class="rj-lb-footer-grid">
 
             {{-- Sol: Menyu --}}
             <div class="rj-lb-footer-col">
+                <h4 class="rj-lb-footer-col-title">{{ __('Explore') }}</h4>
                 <ul class="rj-lb-footer-menu">
                     @foreach($menuItems as $item)
                         <li>
                             <a href="{{ $item['url'] ?? '#' }}" target="{{ $item['target'] ?? '_self' }}">
+                                <span class="rj-lb-menu-bullet"></span>
                                 {{ $item['label'] ?? '' }}
                             </a>
                         </li>
@@ -97,6 +125,10 @@
                         <img src="{{ $defaultLogo }}" alt="{{ $logoText }}">
                     @endif
                 </a>
+
+                @if($tagline)
+                    <p class="rj-lb-footer-tagline">{{ $tagline }}</p>
+                @endif
 
                 <div class="rj-lb-footer-social">
                     @foreach($socialLinks as $platform => $url)
@@ -119,14 +151,18 @@
 
             {{-- Sağ: Contact --}}
             <div class="rj-lb-footer-col rj-lb-footer-contact">
-                <h3 class="rj-lb-footer-title">{{ $contactTitle }}</h3>
+                <h4 class="rj-lb-footer-col-title">{{ $contactTitle }}</h4>
                 <div class="rj-lb-footer-contact-info">
-                    @if($contactAddress)
-                        <p class="rj-lb-contact-item">{{ $contactAddress }}</p>
+                    @if(!empty($addressLines))
+                        <div class="rj-lb-contact-item rj-lb-contact-address">
+                            @foreach($addressLines as $line)
+                                <span>{{ $line }}</span>
+                            @endforeach
+                        </div>
                     @endif
                     @if($contactPhone)
                         <p class="rj-lb-contact-item">
-                            <a href="tel:{{ $contactPhone }}">{{ $contactPhone }}</a>
+                            <a href="tel:{{ preg_replace('/\s+/', '', $contactPhone) }}">{{ $contactPhone }}</a>
                         </p>
                     @endif
                     @if($contactEmail)
@@ -134,6 +170,11 @@
                             <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>
                         </p>
                     @endif
+                </div>
+
+                <div class="rj-lb-footer-hours">
+                    <span class="rj-lb-hours-label">{{ __('Open Hours') }}</span>
+                    <span class="rj-lb-hours-value">{{ __('Tue – Sun · 18:00 – 23:00') }}</span>
                 </div>
             </div>
 
@@ -161,17 +202,52 @@
         padding: 80px 0 40px;
         position: relative;
         overflow: hidden;
+        font-family: var(--rj-font-body, 'Inter', sans-serif);
+    }
+
+    #{{ $uid }}.rj-lb-footer::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+            radial-gradient(circle at 20% 30%, rgba(201, 169, 97, 0.04) 0%, transparent 40%),
+            radial-gradient(circle at 80% 70%, rgba(139, 38, 53, 0.05) 0%, transparent 40%);
+        pointer-events: none;
+    }
+
+    #{{ $uid }} .rj-lb-footer-ornament {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        margin-bottom: 56px;
+        position: relative;
+        z-index: 1;
+    }
+
+    #{{ $uid }} .rj-lb-ornament-line {
+        height: 1px;
+        width: 120px;
+        background: linear-gradient(90deg, transparent, rgba(201, 169, 97, 0.4), transparent);
+    }
+
+    #{{ $uid }} .rj-lb-ornament-diamond {
+        color: var(--rj-primary, #c9a961);
+        font-size: 10px;
+        opacity: 0.7;
     }
 
     #{{ $uid }} .rj-lb-footer-inner {
         max-width: var(--rj-container, 1200px);
         margin: 0 auto;
         padding: 0 24px;
+        position: relative;
+        z-index: 1;
     }
 
     #{{ $uid }} .rj-lb-footer-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-columns: 1fr 1.2fr 1fr;
         gap: 60px;
         align-items: start;
     }
@@ -190,44 +266,97 @@
         text-align: right;
     }
 
+    #{{ $uid }} .rj-lb-footer-col-title {
+        font-family: var(--rj-font-heading, 'Playfair Display', serif);
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--rj-primary, #c9a961);
+        margin: 0 0 28px;
+        opacity: 0.9;
+    }
+
+    #{{ $uid }} .rj-lb-footer-contact .rj-lb-footer-col-title {
+        font-size: 28px;
+        letter-spacing: -0.01em;
+        text-transform: none;
+        color: var(--rj-footer-text, #f5ede0);
+        opacity: 1;
+        margin-bottom: 24px;
+    }
+
     #{{ $uid }} .rj-lb-footer-menu {
         list-style: none;
         padding: 0;
         margin: 0;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 14px;
     }
 
     #{{ $uid }} .rj-lb-footer-menu a {
-        color: var(--rj-footer-text, #f5ede0);
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        color: rgba(245, 237, 224, 0.75);
         text-decoration: none;
         font-size: 16px;
         font-weight: 500;
-        transition: color 0.2s ease;
+        transition: color 0.25s ease, transform 0.25s ease;
     }
 
     #{{ $uid }} .rj-lb-footer-menu a:hover {
         color: var(--rj-primary, #c9a961);
+        transform: translateX(4px);
+    }
+
+    #{{ $uid }} .rj-lb-menu-bullet {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: rgba(201, 169, 97, 0.3);
+        flex-shrink: 0;
+        transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    #{{ $uid }} .rj-lb-footer-menu a:hover .rj-lb-menu-bullet {
+        background: var(--rj-primary, #c9a961);
+        transform: scale(1.4);
     }
 
     #{{ $uid }} .rj-lb-footer-logo {
         display: inline-block;
-        margin-bottom: 32px;
+        margin-bottom: 20px;
+        transition: transform 0.3s ease;
+    }
+
+    #{{ $uid }} .rj-lb-footer-logo:hover {
+        transform: scale(1.03);
     }
 
     #{{ $uid }} .rj-lb-footer-logo img {
-        height: 80px;
+        height: 110px;
         width: auto;
-        max-width: 200px;
+        max-width: 260px;
         object-fit: contain;
+        filter: brightness(0) invert(1);
+    }
+
+    #{{ $uid }} .rj-lb-footer-tagline {
+        font-family: var(--rj-font-heading, 'Playfair Display', serif);
+        font-size: 16px;
+        font-style: italic;
+        color: rgba(245, 237, 224, 0.6);
+        margin: 0 0 32px;
+        letter-spacing: 0.02em;
     }
 
     #{{ $uid }} .rj-lb-footer-social {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 24px;
+        gap: 8px;
         flex-wrap: wrap;
     }
 
@@ -235,53 +364,65 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 32px;
-        height: 32px;
-        color: var(--rj-footer-text, #f5ede0);
-        transition: color 0.2s ease, transform 0.2s ease;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        color: rgba(245, 237, 224, 0.7);
+        background: rgba(245, 237, 224, 0.05);
+        border: 1px solid rgba(245, 237, 224, 0.1);
+        transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
     }
 
     #{{ $uid }} .rj-lb-social-link svg {
-        width: 24px;
-        height: 24px;
+        width: 20px;
+        height: 20px;
     }
 
     #{{ $uid }} .rj-lb-social-link:hover {
-        color: var(--rj-primary, #c9a961);
-        transform: translateY(-2px);
+        color: var(--rj-footer-bg, #2d2418);
+        background: var(--rj-primary, #c9a961);
+        border-color: var(--rj-primary, #c9a961);
+        transform: translateY(-3px);
     }
 
     #{{ $uid }} .rj-lb-review-link {
-        opacity: 0.7;
+        width: 40px;
+        height: 40px;
+        opacity: 0.8;
+    }
+
+    #{{ $uid }} .rj-lb-review-link svg {
+        width: 18px;
+        height: 18px;
     }
 
     #{{ $uid }} .rj-lb-review-link:hover {
         opacity: 1;
-    }
-
-    #{{ $uid }} .rj-lb-footer-title {
-        font-family: var(--rj-font-heading, 'Playfair Display', serif);
-        font-size: 28px;
-        font-weight: 600;
-        color: var(--rj-footer-text, #f5ede0);
-        margin: 0 0 24px;
+        background: var(--rj-secondary, #8b2635);
+        border-color: var(--rj-secondary, #8b2635);
     }
 
     #{{ $uid }} .rj-lb-footer-contact-info {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 14px;
+        margin-bottom: 28px;
     }
 
     #{{ $uid }} .rj-lb-contact-item {
         margin: 0;
         font-size: 15px;
-        line-height: 1.6;
-        color: var(--rj-footer-text, #f5ede0);
+        line-height: 1.7;
+        color: rgba(245, 237, 224, 0.8);
+    }
+
+    #{{ $uid }} .rj-lb-contact-address {
+        display: flex;
+        flex-direction: column;
     }
 
     #{{ $uid }} .rj-lb-contact-item a {
-        color: var(--rj-footer-text, #f5ede0);
+        color: rgba(245, 237, 224, 0.8);
         text-decoration: none;
         transition: color 0.2s ease;
     }
@@ -290,20 +431,43 @@
         color: var(--rj-primary, #c9a961);
     }
 
+    #{{ $uid }} .rj-lb-footer-hours {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(245, 237, 224, 0.1);
+    }
+
+    #{{ $uid }} .rj-lb-hours-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--rj-primary, #c9a961);
+        opacity: 0.8;
+    }
+
+    #{{ $uid }} .rj-lb-hours-value {
+        font-size: 14px;
+        color: rgba(245, 237, 224, 0.7);
+    }
+
     #{{ $uid }} .rj-lb-footer-bottom {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 24px;
-        margin-top: 80px;
-        padding-top: 32px;
-        border-top: 1px solid rgba(245, 237, 224, 0.1);
+        margin-top: 72px;
+        padding-top: 28px;
+        border-top: 1px solid rgba(245, 237, 224, 0.08);
         flex-wrap: wrap;
     }
 
     #{{ $uid }} .rj-lb-footer-copyright {
-        font-size: 14px;
-        color: var(--rj-muted, #8b7355);
+        font-size: 13px;
+        color: rgba(245, 237, 224, 0.5);
+        letter-spacing: 0.02em;
     }
 
     #{{ $uid }} .rj-lb-footer-legal {
@@ -314,15 +478,30 @@
     }
 
     #{{ $uid }} .rj-lb-footer-legal a {
-        font-size: 14px;
-        color: var(--rj-muted, #8b7355);
-        text-decoration: underline;
-        text-underline-offset: 3px;
+        font-size: 13px;
+        color: rgba(245, 237, 224, 0.5);
+        text-decoration: none;
         transition: color 0.2s ease;
+        position: relative;
+    }
+
+    #{{ $uid }} .rj-lb-footer-legal a::after {
+        content: '';
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        width: 0;
+        height: 1px;
+        background: var(--rj-primary, #c9a961);
+        transition: width 0.25s ease;
     }
 
     #{{ $uid }} .rj-lb-footer-legal a:hover {
         color: var(--rj-footer-text, #f5ede0);
+    }
+
+    #{{ $uid }} .rj-lb-footer-legal a:hover::after {
+        width: 100%;
     }
 
     @media (max-width: 968px) {
@@ -340,6 +519,10 @@
             align-items: flex-start;
             gap: 16px;
         }
+
+        #{{ $uid }} .rj-lb-ornament-line {
+            width: 80px;
+        }
     }
 
     @media (max-width: 640px) {
@@ -352,15 +535,19 @@
         }
 
         #{{ $uid }} .rj-lb-footer-logo img {
-            height: 60px;
+            height: 80px;
         }
 
-        #{{ $uid }} .rj-lb-footer-title {
+        #{{ $uid }} .rj-lb-footer-contact .rj-lb-footer-col-title {
             font-size: 24px;
         }
 
         #{{ $uid }} .rj-lb-footer-bottom {
             margin-top: 48px;
+        }
+
+        #{{ $uid }} .rj-lb-footer-legal {
+            gap: 16px;
         }
     }
 </style>
