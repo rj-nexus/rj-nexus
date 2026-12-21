@@ -28,7 +28,7 @@ class LeBistroFilledHeroWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('A hero section where the headline text is filled with food images (background-clip effect), with subtitle and description below.');
+        return __('A hero where the headline text acts as a window to a single background image. Long words auto-fit and align left.');
     }
 
     public function schema(): array
@@ -37,27 +37,50 @@ class LeBistroFilledHeroWidget extends BaseWidget
             [
                 'name' => 'headline_text',
                 'type' => 'text',
-                'label' => __('Big Headline Text'),
-                'default' => 'HAVEN',
-                'help' => __('Each letter will be filled with an image. Use short words for best effect.'),
+                'label' => __('Headline Text'),
+                'default' => 'LE BISTRO',
+                'help' => __('The whole text becomes a window to the image. Try "LE BISTRO" or "MERCI BAKU".'),
             ],
             [
-                'name' => 'images',
-                'type' => 'textarea',
-                'label' => __('Letter Images (one URL per line)'),
-                'default' => '',
-                'help' => __('Images are distributed across letters in order, then repeated. If empty, a placeholder is used.'),
+                'name' => 'image_url',
+                'type' => 'text',
+                'label' => __('Background Image URL (shown inside the letters)'),
+                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797895518/herovariant2.webp',
+            ],
+            [
+                'name' => 'align',
+                'type' => 'select',
+                'label' => __('Headline Alignment'),
+                'default' => 'left',
+                'options' => [
+                    'left' => __('Left (best for long words)'),
+                    'center' => __('Center'),
+                ],
+            ],
+            [
+                'name' => 'auto_fit',
+                'type' => 'toggle',
+                'label' => __('Auto-fit to width'),
+                'default' => true,
+                'help' => __('Shrinks the font so the text never overflows the screen.'),
+            ],
+            [
+                'name' => 'font_size',
+                'type' => 'number',
+                'label' => __('Max Font Size (vw)'),
+                'default' => 16,
+                'help' => __('Upper limit. Auto-fit reduces this if the text is too long.'),
             ],
             [
                 'name' => 'background_color',
                 'type' => 'text',
-                'label' => __('Background Color'),
+                'label' => __('Section Background Color'),
                 'default' => '#f7f4ef',
             ],
             [
                 'name' => 'text_color',
                 'type' => 'text',
-                'label' => __('Text Color'),
+                'label' => __('Text Color (fallback if no image)'),
                 'default' => '#2d2418',
             ],
             [
@@ -83,13 +106,6 @@ class LeBistroFilledHeroWidget extends BaseWidget
                 'type' => 'text',
                 'label' => __('Welcome Line (italic)'),
                 'default' => 'Welcome to Haven!',
-            ],
-            [
-                'name' => 'font_size',
-                'type' => 'number',
-                'label' => __('Headline Font Size (vw)'),
-                'default' => 18,
-                'help' => __('Controls how big the filled letters are. 18 is a good default for short words.'),
             ],
         ];
     }
