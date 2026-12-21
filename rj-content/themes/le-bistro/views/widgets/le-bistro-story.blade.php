@@ -1,286 +1,105 @@
 @php
     $uid = 'lbstory_' . substr(md5(uniqid('', true)), 0, 8);
 
+    // Rəng təyin olunmayıbsa: fon #f0c988, yazı tünd qəhvəyi
+    $bg = trim((string) ($settings['bg_color'] ?? '')) ?: '#f0c988';
+    $color = trim((string) ($settings['text_color'] ?? '')) ?: '#3d2418';
+
     $locationText = trim((string) ($settings['location_text'] ?? '[ PRINSENGRACHT 158 · JORDAAN ]'));
-    $quoteOpen = $settings['quote_open'] ?? '"';
-    $quoteClose = $settings['quote_close'] ?? '"';
+    $quoteOpen = $settings['quote_open'] ?? '“';
+    $quoteClose = $settings['quote_close'] ?? '”';
     $attribution = trim((string) ($settings['attribution'] ?? 'THE OWNER, CAFÉ TROEBEL'));
     $ctaText = trim((string) ($settings['cta_text'] ?? ''));
     $ctaUrl = trim((string) ($settings['cta_url'] ?? '#'));
 
+    // Şəkil öz cümləsindən SONRA gəlir, "after" isə şəkildən sonrakı durğu işarəsidir
     $phrases = [];
     for ($i = 1; $i <= 6; $i++) {
         $text = trim((string) ($settings["phrase_{$i}_text"] ?? ''));
-        $image = trim((string) ($settings["phrase_{$i}_image"] ?? ''));
-        $alt = trim((string) ($settings["phrase_{$i}_image_alt"] ?? ''));
-        if ($text) {
+        if ($text !== '') {
             $phrases[] = [
-                'text' => $text,
-                'image' => $image,
-                'alt' => $alt,
+                'text'  => $text,
+                'image' => trim((string) ($settings["phrase_{$i}_image"] ?? '')),
+                'alt'   => trim((string) ($settings["phrase_{$i}_image_alt"] ?? '')),
+                'after' => trim((string) ($settings["phrase_{$i}_after"] ?? '')),
             ];
         }
     }
 
     if (empty($phrases)) {
+        $base = 'https://res.cloudinary.com/mgwzqwew/image/upload/';
         $phrases = [
-            ['text' => 'We wanted a room that hums with life', 'image' => '', 'alt' => ''],
-            ['text' => 'where strangers end up sharing', 'image' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819808/story1.webp', 'alt' => 'Guests sharing a table'],
-            ['text' => 'a table', 'image' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819810/story2.webp', 'alt' => 'Friends laughing together'],
-            ['text' => 'and every night ends with', 'image' => '', 'alt' => ''],
-            ['text' => 'a toast', 'image' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819812/story3.webp', 'alt' => 'A golden toast'],
-            ['text' => 'to whoever\'s still here.', 'image' => '', 'alt' => ''],
+            ['text' => 'We wanted a room that hums with life', 'image' => $base . 'v1797819808/story1.webp', 'alt' => 'Guests sharing a table', 'after' => ','],
+            ['text' => 'where strangers end up sharing a table', 'image' => $base . 'v1797819810/story2.webp', 'alt' => 'Friends laughing together', 'after' => ','],
+            ['text' => 'and every night ends with a toast', 'image' => $base . 'v1797819812/story3.webp', 'alt' => 'A golden toast', 'after' => ''],
+            ['text' => 'to whoever’s still here.', 'image' => '', 'alt' => '', 'after' => ''],
         ];
     }
+    $last = count($phrases) - 1;
 @endphp
 
-<section class="rj-lb-story" id="{{ $uid }}">
+<section class="rj-lb-story" id="{{ $uid }}" style="--bg: {{ $bg }}; --ink: {{ $color }};">
+    <div class="lbs-stage">
+        @if($locationText)<div class="lbs-small">{{ $locationText }}</div>@endif
 
-    @if($locationText)
-        <div class="rj-lb-story-location">{{ $locationText }}</div>
-    @endif
-
-    <div class="rj-lb-story-quote">
-        <span class="rj-lb-quote-mark rj-lb-quote-open">{{ $quoteOpen }}</span>
-
-        <div class="rj-lb-story-lines">
+        <p class="lbs-quote">
             @foreach($phrases as $idx => $phrase)
-                <div class="rj-lb-story-line" data-line="{{ $idx }}">
-                    @if($phrase['image'])
-                        <span class="rj-lb-story-inline-img">
-                            <img src="{{ $phrase['image'] }}" alt="{{ $phrase['alt'] ?: $phrase['text'] }}">
-                        </span>
-                    @endif
-                    <span class="rj-lb-story-text">{{ $phrase['text'] }}</span>
-                    @if($idx < count($phrases) - 1)
-                        <span class="rj-lb-story-comma">,</span>
-                    @else
-                        <span class="rj-lb-story-dot">.</span>
-                    @endif
-                </div>
+                @foreach(preg_split('/\s+/u', $phrase['text']) as $w => $word)
+                    <span class="lbs-token lbs-word">{{ $idx === 0 && $w === 0 ? $quoteOpen : '' }}{{ $word }}{{ $idx === $last && $loop->last ? $quoteClose : '' }}</span>
+                @endforeach
+                @if($phrase['image'])
+                    <span class="lbs-pic"><img class="lbs-token" src="{{ $phrase['image'] }}" alt="{{ $phrase['alt'] ?: $phrase['text'] }}">{{ $phrase['after'] }}</span>
+                @endif
             @endforeach
-        </div>
+        </p>
 
-        <span class="rj-lb-quote-mark rj-lb-quote-close">{{ $quoteClose }}</span>
+        @if($attribution)<div class="lbs-small">{{ $attribution }}</div>@endif
+        @if($ctaText && $ctaUrl)<a href="{{ $ctaUrl }}" class="lbs-cta">{{ $ctaText }}</a>@endif
     </div>
-
-    @if($attribution)
-        <div class="rj-lb-story-attribution">{{ $attribution }}</div>
-    @endif
-
-    @if($ctaText && $ctaUrl)
-        <a href="{{ $ctaUrl }}" class="rj-lb-story-cta">
-            <span class="rj-lb-cta-dots">···</span>
-            <span class="rj-lb-cta-text">{{ $ctaText }}</span>
-        </a>
-    @endif
-
-    <script>
-    (function () {
-        var root = document.getElementById(@js($uid));
-        if (!root) return;
-
-        var lines = root.querySelectorAll('.rj-lb-story-line');
-        if (!lines.length) return;
-
-        var observer = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                } else {
-                    entry.target.classList.remove('is-visible');
-                }
-            });
-        }, {
-            root: null,
-            rootMargin: '-15% 0px -15% 0px',
-            threshold: 0.2
-        });
-
-        lines.forEach(function (line) {
-            observer.observe(line);
-        });
-    })();
-    </script>
-
-    <style>
-        #{{ $uid }}.rj-lb-story {
-            position: relative;
-            width: 100%;
-            background: #3d2418;
-            color: #f0c988;
-            padding: 72px 24px 64px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        #{{ $uid }} .rj-lb-story-location {
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: rgba(240, 201, 136, 0.5);
-            white-space: nowrap;
-            margin-bottom: 40px;
-        }
-
-        #{{ $uid }} .rj-lb-story-quote {
-            position: relative;
-            max-width: 960px;
-            width: 100%;
-            text-align: center;
-            padding: 24px 0;
-        }
-
-        #{{ $uid }} .rj-lb-quote-mark {
-            font-family: var(--rj-font-heading, 'Playfair Display', serif);
-            font-size: clamp(56px, 7vw, 96px);
-            line-height: 1;
-            color: #f0c988;
-            opacity: 0.35;
-        }
-
-        #{{ $uid }} .rj-lb-quote-open {
-            position: absolute;
-            top: -16px;
-            left: 16px;
-        }
-
-        #{{ $uid }} .rj-lb-quote-close {
-            position: absolute;
-            bottom: -28px;
-            right: 16px;
-        }
-
-        #{{ $uid }} .rj-lb-story-lines {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            padding: 0 48px;
-        }
-
-        #{{ $uid }} .rj-lb-story-line {
-            font-family: var(--rj-font-heading, 'Playfair Display', serif);
-            font-size: clamp(26px, 4vw, 52px);
-            font-weight: 400;
-            line-height: 1.2;
-            letter-spacing: -0.01em;
-            color: rgba(240, 201, 136, 0.12);
-            transition: color 0.5s ease;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        #{{ $uid }} .rj-lb-story-line.is-visible {
-            color: #f0c988;
-        }
-
-        #{{ $uid }} .rj-lb-story-text {
-            display: inline-block;
-        }
-
-        #{{ $uid }} .rj-lb-story-comma,
-        #{{ $uid }} .rj-lb-story-dot {
-            color: #f0c988;
-            opacity: 0.6;
-        }
-
-        #{{ $uid }} .rj-lb-story-inline-img {
-            display: inline-flex;
-            align-items: center;
-            vertical-align: middle;
-        }
-
-        #{{ $uid }} .rj-lb-story-inline-img img {
-            width: clamp(48px, 5vw, 84px);
-            height: clamp(48px, 5vw, 84px);
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid rgba(240, 201, 136, 0.3);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-            transition: transform 0.3s ease;
-        }
-
-        #{{ $uid }} .rj-lb-story-inline-img img:hover {
-            transform: scale(1.08);
-        }
-
-        #{{ $uid }} .rj-lb-story-attribution {
-            margin-top: 48px;
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: rgba(240, 201, 136, 0.5);
-        }
-
-        #{{ $uid }} .rj-lb-story-cta {
-            margin-top: 32px;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 24px;
-            background: transparent;
-            border: 1.5px solid #f0c988;
-            border-radius: 999px;
-            color: #f0c988;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 0.05em;
-            transition: all 0.3s ease;
-        }
-
-        #{{ $uid }} .rj-lb-cta-dots {
-            font-size: 14px;
-            letter-spacing: 2px;
-            opacity: 0.6;
-        }
-
-        #{{ $uid }} .rj-lb-story-cta:hover {
-            background: #f0c988;
-            color: #3d2418;
-        }
-
-        @media (max-width: 768px) {
-            #{{ $uid }}.rj-lb-story {
-                padding: 56px 20px 48px;
-            }
-
-            #{{ $uid }} .rj-lb-story-location {
-                font-size: 10px;
-                margin-bottom: 32px;
-            }
-
-            #{{ $uid }} .rj-lb-story-lines {
-                padding: 0 16px;
-            }
-
-            #{{ $uid }} .rj-lb-quote-open {
-                left: 0;
-                top: 0;
-            }
-
-            #{{ $uid }} .rj-lb-quote-close {
-                right: 0;
-                bottom: -16px;
-            }
-
-            #{{ $uid }} .rj-lb-story-attribution {
-                margin-top: 32px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            #{{ $uid }} .rj-lb-story-line {
-                transition: none !important;
-            }
-        }
-    </style>
 </section>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap');
+
+    /* Bölmənin hündürlüyü scroll məsafəsini təyin edir */
+    #{{ $uid }} { position: relative; height: 280vh; background: var(--bg); color: var(--ink); }
+    #{{ $uid }} .lbs-stage { position: sticky; top: 0; height: 100vh; height: 100svh; box-sizing: border-box; padding: var(--lbs-top, 80px) 24px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; text-align: center; }
+    #{{ $uid }} .lbs-small { font-size: 12px; font-weight: 600; letter-spacing: .12em; opacity: .7; }
+    #{{ $uid }} .lbs-quote { margin: 0; max-width: 1600px; font-family: 'Instrument Serif', 'Playfair Display', serif; font-size: clamp(34px, min(6.4vw, 11vh), 116px); line-height: 1.05; letter-spacing: -.01em; }
+    #{{ $uid }} .lbs-word { opacity: .14; transition: opacity .35s; }
+    #{{ $uid }} .lbs-word.is-on { opacity: 1; }
+    #{{ $uid }} .lbs-pic { white-space: nowrap; }
+    #{{ $uid }} .lbs-pic img { display: inline-block; width: 2.3em; height: .9em; border-radius: 999px; object-fit: cover; vertical-align: -.08em; opacity: 0; transform: scale(.4); clip-path: inset(0 50% round 999px); transition: opacity .4s, transform .6s cubic-bezier(.2,1.4,.4,1), clip-path .6s; }
+    #{{ $uid }} .lbs-pic img.is-on { opacity: 1; transform: none; clip-path: inset(0 0 round 999px); }
+    #{{ $uid }} .lbs-cta { padding: 10px 24px; border: 1.5px solid currentColor; border-radius: 999px; color: inherit; text-decoration: none; font-size: 13px; font-weight: 600; }
+    #{{ $uid }} .lbs-cta:hover { background: var(--ink); color: var(--bg); }
+
+    @media (prefers-reduced-motion: reduce) {
+        #{{ $uid }} { height: auto; }
+        #{{ $uid }} .lbs-stage { position: relative; height: auto; }
+        #{{ $uid }} .lbs-token { opacity: 1 !important; transform: none !important; clip-path: none !important; transition: none !important; }
+    }
+</style>
+
+<script>
+(() => {
+    const root = document.getElementById(@js($uid));
+    if (!root) return;
+    const tokens = root.querySelectorAll('.lbs-token');
+    let ticking = false;
+
+    const update = () => {
+        ticking = false;
+        const box = root.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - window.innerHeight)));
+        // Sonda qısa fasilə qalır ki, tam sitat oxunsun
+        const shown = Math.round(Math.min(1, p / .88) * tokens.length);
+        tokens.forEach((t, i) => t.classList.toggle('is-on', i < shown));
+    };
+
+    const request = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    update();
+})();
+</script>
