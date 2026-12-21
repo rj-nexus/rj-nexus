@@ -12,21 +12,62 @@ use LeBistro\Widgets\LeBistroStoryWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
-    public function register(): void
-    {
-        $this->loadMigrationsFrom(__DIR__ . '/Migrations');
+public function register(): void
+{
+    $this->loadMigrationsFrom(__DIR__ . '/Migrations');
 
-        // Model fayllarını birbaşa yüklə
-        require_once __DIR__ . '/Models/LeBistroMenuCategory.php';
-        require_once __DIR__ . '/Models/LeBistroMenuCategoryTranslation.php';
-        require_once __DIR__ . '/Models/LeBistroMenuTag.php';
-        require_once __DIR__ . '/Models/LeBistroMenuTagTranslation.php';
-        require_once __DIR__ . '/Models/LeBistroMenuItem.php';
-        require_once __DIR__ . '/Models/LeBistroMenuItemTranslation.php';
-
-        // Controller fayllarını birbaşa yüklə
-        require_once __DIR__ . '/Controllers/Admin/LeBistroMenuController.php';
+    // DEBUG: Log yaz
+    if (function_exists('logger')) {
+        logger()->info('=== LeBistroServiceProvider register() START ===');
     }
+
+    // Model fayllarını birbaşa yüklə
+    $models = [
+        'LeBistroMenuCategory.php',
+        'LeBistroMenuCategoryTranslation.php',
+        'LeBistroMenuTag.php',
+        'LeBistroMenuTagTranslation.php',
+        'LeBistroMenuItem.php',
+        'LeBistroMenuItemTranslation.php',
+    ];
+
+    foreach ($models as $model) {
+        $file = __DIR__ . '/Models/' . $model;
+        if (file_exists($file)) {
+            require_once $file;
+            if (function_exists('logger')) {
+                logger()->info('✓ Loaded model: ' . $model);
+            }
+        } else {
+            if (function_exists('logger')) {
+                logger()->error('✗ Model file NOT FOUND: ' . $file);
+            }
+        }
+    }
+
+    // Controller fayllarını birbaşa yüklə
+    $controllers = [
+        'Admin/LeBistroMenuController.php',
+    ];
+
+    foreach ($controllers as $controller) {
+        $file = __DIR__ . '/Controllers/' . $controller;
+        if (file_exists($file)) {
+            require_once $file;
+            if (function_exists('logger')) {
+                logger()->info('✓ Loaded controller: ' . $controller);
+            }
+        } else {
+            if (function_exists('logger')) {
+                logger()->error('✗ Controller file NOT FOUND: ' . $file);
+            }
+        }
+    }
+
+    if (function_exists('logger')) {
+        logger()->info('=== LeBistroServiceProvider register() END ===');
+    }
+}
 
     public function boot(): void
     {
