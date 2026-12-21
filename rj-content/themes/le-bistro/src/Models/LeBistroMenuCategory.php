@@ -1,504 +1,53 @@
 <?php
 
-namespace LeBistro\Controllers\Admin;
+namespace LeBistro\Models;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
-use LeBistro\Models\LeBistroMenuCategory;
-use LeBistro\Models\LeBistroMenuItem;
-use LeBistro\Models\LeBistroMenuTag;
 
-class LeBistroMenuController extends Controller
+class LeBistroMenuCategory extends Model
 {
-    protected function getLocales(): array
+    protected $table = 'lb_menu_categories';
+
+    protected $fillable = ['slug', 'icon', 'icon_type', 'sort_order', 'is_active'];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'sort_order' => 'integer',
+    ];
+
+    public function translations()
     {
-        return function_exists('rj_frontend_locales') ? rj_frontend_locales() : [app()->getLocale()];
+        return $this->hasMany(LeBistroMenuCategoryTranslation::class, 'category_id');
     }
 
-    protected function handleIconUpload(Request $request, $currentIcon = null): ?string
+    public function items()
     {
-        if (!$request->hasFile('icon')) {
-            return $currentIcon;
-        }
-
-        $file = $request->file('icon');
-        $ext = $file->getClientOriginalExtension();
-        $name = 'icon_' . time() . '.' . $ext;
-        $path = public_path('images/le-bistro/icons');
-
-        if (!File::isDirectory($path)) {
-            File::makeDirectory($path, 0755, true);
-        }
-
-        $file->move($path, $name);
-
-        if ($currentIcon && File::exists(public_path($currentIcon))) {
-            File::delete(public_path($currentIcon));
-        }
-
-        return 'images/le-bistro/icons/' . $name;
+        return $this->hasMany(LeBistroMenuItem::class, 'category_id');
     }
 
-    protected function handleImageUpload(Request $request, $currentImage = null): ?string
+    public function name(?string $locale = null): string
     {
-        if (!$request->hasFile('image')) {
-            return $currentImage;
-        }
-
-        $file = $request->file('image');
-        $ext = $file->getClientOriginalExtension();
-        $name = 'item_' . time() . '.' . $ext;
-        $path = public_path('images/le-bistro/items');
-
-        if (!File::isDirectory($path)) {
-            File::makeDirectory($path, 0755, true);
-        }
-
-        $file->move($path, $name);
-
-        if ($currentImage && File::exists(public_path($currentImage))) {
-            File::delete(public_path($currentImage));
-        }
-
-        return 'images/le-bistro/items/' . $name;
+        $locale = $locale ?? app()->getLocale();
+        $t = $this->translations->firstWhere('locale', $locale);
+        return $t ? $t->name : ($this->translations->first()?->name ?? '');
     }
 
-    // ==========================================
-    // DASHBOARD
-    // ==========================================
-
-    public function menu()
+    public function description(?string $locale = null): string
     {
-        $stats = [
-            'items' => LeBistroMenuItem::count(),
-            'categories' => LeBistroMenuCategory::count(),
-            'tags' => LeBistroMenuTag::count(),
-            'available' => LeBistroMenuItem::where('is_available', true)->count(),
-            'featured' => LeBistroMenuItem::where('is_featured', true)->count(),
-        ];
-
-        $recentItems = LeBistroMenuItem::with(['category', 'translations'])
-            ->orderByDesc('created_at')
-            ->take(5)
-            ->get();
-
-        $categories = LeBistroMenuCategory::with(['translations', 'items'])
-            ->orderBy('sort_order')
-            ->get();
-
-        return view('le-bistro::admin.menu.dashboard', compact('stats', 'recentItems', 'categories'));
+        $locale = $locale ?? app()->getLocale();
+        $t = $this->translations->firstWhere('locale', $locale);
+        return $t?->description ?? '';
     }
 
-    // ==========================================
-    // MENU ITEMS
-    // ==========================================
-
-    public function indexItems()
+    public static function uniqueSlug(string $name, ?int $ignoreId = null): string
     {
-        $items = LeBistroMenuItem::with(['category', 'tags', 'translations'])
-            ->orderBy('sort_order')
-            ->orderByDesc('created_at')
-            ->get();
-        
-        $categories = LeBistroMenuCategory::orderBy('sort_order')->get();
-
-        return view('le-bistro::admin.menu.items.index', compact('items', 'categories'));
-    }
-
-    public function createItem()
-    {
-        $categories = LeBistroMenuCategory::where('is_active', true)->orderBy('sort_order')->get();
-        $tags = LeBistroMenuTag::where('is_active', true)->orderBy('created_at')->get();
-        $locales = $this->getLocales();
-
-        return view('le-bistro::admin.menu.items.create', compact('categories', 'tags', 'locales'));
-    }
-
-    public function storeItem(Request $request)
-    {
-        $locales = $this->getLocales();
-        $baseLocale = $locales[0];
-
-        $rules = [
-            'category_id' => 'nullable|exists:lb_menu_categories,id',
-            'price' => 'required|numeric|min:0',
-            'old_price' => 'nullable|numeric|min:0',
-            'calories' => 'nullable|integer|min:0',
-            'weight' => 'nullable|integer|min:0',
-            'ingredients' => 'nullable|string',
-            'allergens' => 'nullable|string',
-            'preparation' => 'nullable|string',
-            'is_available' => 'boolean',
-            'is_featured' => 'boolean',
-            'sort_order' => 'integer',
-            'tags' => 'nullable|array',
-            'tags.*' => 'exists:lb_menu_tags,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-        ];
-
-        foreach ($locales as $locale) {
-            $rules["translations.{$locale}.name"] = 'required|string|max:255';
-            $rules["translations.{$locale}.description"] = 'nullable|string';
+        $base = Str::slug($name);
+        $slug = $base;
+        $i = 1;
+        while (static::where('slug', $slug)->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base . '-' . $i++;
         }
-
-        $validated = $request->validate($rules);
-
-        $baseName = $validated['translations'][$baseLocale]['name'];
-        $slug = LeBistroMenuItem::uniqueSlug($baseName);
-
-        $item = LeBistroMenuItem::create([
-            'category_id' => $validated['category_id'] ?? null,
-            'slug' => $slug,
-            'price' => $validated['price'],
-            'old_price' => $validated['old_price'] ?? null,
-            'calories' => $validated['calories'] ?? null,
-            'weight' => $validated['weight'] ?? null,
-            'ingredients' => $validated['ingredients'] ?? null,
-            'allergens' => $validated['allergens'] ?? null,
-            'preparation' => $validated['preparation'] ?? null,
-            'is_available' => $request->boolean('is_available', true),
-            'is_featured' => $request->boolean('is_featured', false),
-            'sort_order' => $validated['sort_order'] ?? 0,
-            'image' => $this->handleImageUpload($request),
-        ]);
-
-        foreach ($locales as $locale) {
-            if (!empty($validated['translations'][$locale]['name'])) {
-                $item->translations()->create([
-                    'locale' => $locale,
-                    'name' => $validated['translations'][$locale]['name'],
-                    'description' => $validated['translations'][$locale]['description'] ?? null,
-                ]);
-            }
-        }
-
-        if (!empty($validated['tags'])) {
-            $item->tags()->sync($validated['tags']);
-        }
-
-        return redirect()->route('admin.le-bistro.menu.index')->with('success', __('Menu item created.'));
-    }
-
-    public function editItem(LeBistroMenuItem $item)
-    {
-        $item->load(['category', 'tags', 'translations']);
-        $categories = LeBistroMenuCategory::where('is_active', true)->orderBy('sort_order')->get();
-        $tags = LeBistroMenuTag::where('is_active', true)->orderBy('created_at')->get();
-        $locales = $this->getLocales();
-
-        return view('le-bistro::admin.menu.items.edit', compact('item', 'categories', 'tags', 'locales'));
-    }
-
-    public function updateItem(Request $request, LeBistroMenuItem $item)
-    {
-        $locales = $this->getLocales();
-        $baseLocale = $locales[0];
-
-        $rules = [
-            'category_id' => 'nullable|exists:lb_menu_categories,id',
-            'price' => 'required|numeric|min:0',
-            'old_price' => 'nullable|numeric|min:0',
-            'calories' => 'nullable|integer|min:0',
-            'weight' => 'nullable|integer|min:0',
-            'ingredients' => 'nullable|string',
-            'allergens' => 'nullable|string',
-            'preparation' => 'nullable|string',
-            'is_available' => 'boolean',
-            'is_featured' => 'boolean',
-            'sort_order' => 'integer',
-            'tags' => 'nullable|array',
-            'tags.*' => 'exists:lb_menu_tags,id',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-        ];
-
-        foreach ($locales as $locale) {
-            $rules["translations.{$locale}.name"] = 'required|string|max:255';
-            $rules["translations.{$locale}.description"] = 'nullable|string';
-        }
-
-        $validated = $request->validate($rules);
-
-        $baseName = $validated['translations'][$baseLocale]['name'];
-        $slug = LeBistroMenuItem::uniqueSlug($baseName, $item->id);
-
-        $item->update([
-            'category_id' => $validated['category_id'] ?? null,
-            'slug' => $slug,
-            'price' => $validated['price'],
-            'old_price' => $validated['old_price'] ?? null,
-            'calories' => $validated['calories'] ?? null,
-            'weight' => $validated['weight'] ?? null,
-            'ingredients' => $validated['ingredients'] ?? null,
-            'allergens' => $validated['allergens'] ?? null,
-            'preparation' => $validated['preparation'] ?? null,
-            'is_available' => $request->boolean('is_available', true),
-            'is_featured' => $request->boolean('is_featured', false),
-            'sort_order' => $validated['sort_order'] ?? 0,
-            'image' => $this->handleImageUpload($request, $item->image),
-        ]);
-
-        foreach ($locales as $locale) {
-            $item->translations()->updateOrCreate(
-                ['locale' => $locale],
-                [
-                    'name' => $validated['translations'][$locale]['name'],
-                    'description' => $validated['translations'][$locale]['description'] ?? null,
-                ]
-            );
-        }
-
-        $item->tags()->sync($validated['tags'] ?? []);
-
-        return redirect()->route('admin.le-bistro.menu.index')->with('success', __('Menu item updated.'));
-    }
-
-    public function destroyItem(LeBistroMenuItem $item)
-    {
-        if ($item->image && File::exists(public_path($item->image))) {
-            File::delete(public_path($item->image));
-        }
-        $item->delete();
-
-        return redirect()->route('admin.le-bistro.menu.index')->with('success', __('Menu item deleted.'));
-    }
-
-    // ==========================================
-    // CATEGORIES
-    // ==========================================
-
-    public function indexCategories()
-    {
-        $categories = LeBistroMenuCategory::with(['translations', 'items'])
-            ->orderBy('sort_order')
-            ->get();
-        
-        return view('le-bistro::admin.menu.categories.index', compact('categories'));
-    }
-
-    public function createCategory()
-    {
-        $locales = $this->getLocales();
-        return view('le-bistro::admin.menu.categories.create', compact('locales'));
-    }
-
-    public function storeCategory(Request $request)
-    {
-        $locales = $this->getLocales();
-        $baseLocale = $locales[0];
-
-        $rules = [
-            'icon' => 'nullable|image|mimes:svg,png,jpg,jpeg,webp|max:1024',
-            'icon_type' => 'in:svg,png,webp',
-            'sort_order' => 'integer',
-            'is_active' => 'boolean',
-        ];
-
-        foreach ($locales as $locale) {
-            $rules["translations.{$locale}.name"] = 'required|string|max:255';
-            $rules["translations.{$locale}.description"] = 'nullable|string';
-        }
-
-        $validated = $request->validate($rules);
-
-        $baseName = $validated['translations'][$baseLocale]['name'];
-        $slug = LeBistroMenuCategory::uniqueSlug($baseName);
-
-        $category = LeBistroMenuCategory::create([
-            'slug' => $slug,
-            'icon' => $this->handleIconUpload($request),
-            'icon_type' => $validated['icon_type'] ?? 'svg',
-            'sort_order' => $validated['sort_order'] ?? 0,
-            'is_active' => $request->boolean('is_active', true),
-        ]);
-
-        foreach ($locales as $locale) {
-            if (!empty($validated['translations'][$locale]['name'])) {
-                $category->translations()->create([
-                    'locale' => $locale,
-                    'name' => $validated['translations'][$locale]['name'],
-                    'description' => $validated['translations'][$locale]['description'] ?? null,
-                ]);
-            }
-        }
-
-        return redirect()->route('admin.le-bistro.categories.index')->with('success', __('Category created.'));
-    }
-
-    public function editCategory(LeBistroMenuCategory $category)
-    {
-        $category->load('translations');
-        $locales = $this->getLocales();
-        return view('le-bistro::admin.menu.categories.edit', compact('category', 'locales'));
-    }
-
-    public function updateCategory(Request $request, LeBistroMenuCategory $category)
-    {
-        $locales = $this->getLocales();
-        $baseLocale = $locales[0];
-
-        $rules = [
-            'icon' => 'nullable|image|mimes:svg,png,jpg,jpeg,webp|max:1024',
-            'icon_type' => 'in:svg,png,webp',
-            'sort_order' => 'integer',
-            'is_active' => 'boolean',
-        ];
-
-        foreach ($locales as $locale) {
-            $rules["translations.{$locale}.name"] = 'required|string|max:255';
-            $rules["translations.{$locale}.description"] = 'nullable|string';
-        }
-
-        $validated = $request->validate($rules);
-
-        $baseName = $validated['translations'][$baseLocale]['name'];
-        $slug = LeBistroMenuCategory::uniqueSlug($baseName, $category->id);
-
-        $category->update([
-            'slug' => $slug,
-            'icon' => $this->handleIconUpload($request, $category->icon),
-            'icon_type' => $validated['icon_type'] ?? 'svg',
-            'sort_order' => $validated['sort_order'] ?? 0,
-            'is_active' => $request->boolean('is_active', true),
-        ]);
-
-        foreach ($locales as $locale) {
-            $category->translations()->updateOrCreate(
-                ['locale' => $locale],
-                [
-                    'name' => $validated['translations'][$locale]['name'],
-                    'description' => $validated['translations'][$locale]['description'] ?? null,
-                ]
-            );
-        }
-
-        return redirect()->route('admin.le-bistro.categories.index')->with('success', __('Category updated.'));
-    }
-
-    public function destroyCategory(LeBistroMenuCategory $category)
-    {
-        if ($category->icon && File::exists(public_path($category->icon))) {
-            File::delete(public_path($category->icon));
-        }
-        $category->delete();
-
-        return redirect()->route('admin.le-bistro.categories.index')->with('success', __('Category deleted.'));
-    }
-
-    // ==========================================
-    // TAGS
-    // ==========================================
-
-    public function indexTags()
-    {
-        $tags = LeBistroMenuTag::with(['translations', 'items'])
-            ->orderByDesc('created_at')
-            ->get();
-        
-        return view('le-bistro::admin.menu.tags.index', compact('tags'));
-    }
-
-    public function createTag()
-    {
-        $locales = $this->getLocales();
-        return view('le-bistro::admin.menu.tags.create', compact('locales'));
-    }
-
-    public function storeTag(Request $request)
-    {
-        $locales = $this->getLocales();
-        $baseLocale = $locales[0];
-
-        $rules = [
-            'icon' => 'nullable|image|mimes:svg,png,jpg,jpeg,webp|max:1024',
-            'icon_type' => 'in:svg,png,webp',
-            'color' => 'required|string|max:7|regex:/^#[0-9a-fA-F]{6}$/',
-            'is_active' => 'boolean',
-        ];
-
-        foreach ($locales as $locale) {
-            $rules["translations.{$locale}.name"] = 'required|string|max:255';
-        }
-
-        $validated = $request->validate($rules);
-
-        $baseName = $validated['translations'][$baseLocale]['name'];
-        $slug = LeBistroMenuTag::uniqueSlug($baseName);
-
-        $tag = LeBistroMenuTag::create([
-            'slug' => $slug,
-            'icon' => $this->handleIconUpload($request),
-            'icon_type' => $validated['icon_type'] ?? 'svg',
-            'color' => $validated['color'],
-            'is_active' => $request->boolean('is_active', true),
-        ]);
-
-        foreach ($locales as $locale) {
-            if (!empty($validated['translations'][$locale]['name'])) {
-                $tag->translations()->create([
-                    'locale' => $locale,
-                    'name' => $validated['translations'][$locale]['name'],
-                ]);
-            }
-        }
-
-        return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag created.'));
-    }
-
-    public function editTag(LeBistroMenuTag $tag)
-    {
-        $tag->load('translations');
-        $locales = $this->getLocales();
-        return view('le-bistro::admin.menu.tags.edit', compact('tag', 'locales'));
-    }
-
-    public function updateTag(Request $request, LeBistroMenuTag $tag)
-    {
-        $locales = $this->getLocales();
-        $baseLocale = $locales[0];
-
-        $rules = [
-            'icon' => 'nullable|image|mimes:svg,png,jpg,jpeg,webp|max:1024',
-            'icon_type' => 'in:svg,png,webp',
-            'color' => 'required|string|max:7|regex:/^#[0-9a-fA-F]{6}$/',
-            'is_active' => 'boolean',
-        ];
-
-        foreach ($locales as $locale) {
-            $rules["translations.{$locale}.name"] = 'required|string|max:255';
-        }
-
-        $validated = $request->validate($rules);
-
-        $baseName = $validated['translations'][$baseLocale]['name'];
-        $slug = LeBistroMenuTag::uniqueSlug($baseName, $tag->id);
-
-        $tag->update([
-            'slug' => $slug,
-            'icon' => $this->handleIconUpload($request, $tag->icon),
-            'icon_type' => $validated['icon_type'] ?? 'svg',
-            'color' => $validated['color'],
-            'is_active' => $request->boolean('is_active', true),
-        ]);
-
-        foreach ($locales as $locale) {
-            $tag->translations()->updateOrCreate(
-                ['locale' => $locale],
-                ['name' => $validated['translations'][$locale]['name']]
-            );
-        }
-
-        return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag updated.'));
-    }
-
-    public function destroyTag(LeBistroMenuTag $tag)
-    {
-        if ($tag->icon && File::exists(public_path($tag->icon))) {
-            File::delete(public_path($tag->icon));
-        }
-        $tag->delete();
-
-        return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag deleted.'));
+        return $slug;
     }
 }
