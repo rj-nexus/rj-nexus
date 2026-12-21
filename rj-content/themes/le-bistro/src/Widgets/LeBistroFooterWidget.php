@@ -23,7 +23,7 @@ class LeBistroFooterWidget extends BaseWidget
 
     public function category(): string
     {
-        return 'footer';
+        return 'le-bistro';
     }
 
     public function description(): string

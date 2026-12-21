@@ -23,7 +23,7 @@ class LeBistroHeroWidget extends BaseWidget
 
     public function category(): string
     {
-        return 'hero';
+        return 'le-bistro';
     }
 
     public function description(): string

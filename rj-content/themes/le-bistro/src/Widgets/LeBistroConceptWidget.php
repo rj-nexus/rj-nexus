@@ -23,7 +23,7 @@ class LeBistroConceptWidget extends BaseWidget
 
     public function category(): string
     {
-        return 'content';
+    return 'le-bistro';
     }
 
     public function description(): string
