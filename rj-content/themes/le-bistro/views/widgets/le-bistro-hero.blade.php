@@ -9,14 +9,16 @@
         return \Illuminate\Support\Facades\Storage::url($media);
     };
 
-    $bgImage = $resolve($settings['bg_image_url'] ?? '', $settings['bg_image'] ?? '');
-    $overlayOpacity = max(0, min(100, (int) ($settings['overlay_opacity'] ?? 45)));
+    $overlayOpacity = max(0, min(100, (int) ($settings['overlay_opacity'] ?? 40)));
 
     $badgeText = trim((string) ($settings['badge_text'] ?? __('Est. 2026 · Paris')));
     $title = trim((string) ($settings['title'] ?? __('A Taste of France')));
     $subtitle = trim((string) ($settings['subtitle'] ?? __('Where every dish tells a story and every evening becomes a memory.')));
     $btnText = trim((string) ($settings['btn_text'] ?? __('Reserve a Table')));
     $btnUrl = trim((string) ($settings['btn_url'] ?? '#reservation'));
+
+    $hudLeft = $settings['hud_left'] ?? '[ 01 / 03 ]';
+    $hudRight = $settings['hud_right'] ?? '[ LE BISTRO ]';
 
     $images = [];
     for ($i = 1; $i <= 3; $i++) {
@@ -41,27 +43,41 @@
     }
 
     $splitTitle = preg_split('/\s+/u', $title);
+    $slideCount = count($images);
 @endphp
 
 <section class="rj-lb-hero" id="{{ $uid }}">
-    @if($bgImage)
-        <div class="rj-lb-hero-bg" style="background-image: url('{{ $bgImage }}');"></div>
-    @endif
+
+    {{-- Background Slides --}}
+    <div class="rj-lb-hero-bg">
+        @foreach($images as $idx => $img)
+            <div class="rj-lb-hero-slide {{ $idx === 0 ? 'is-active' : '' }}" data-slide="{{ $idx }}">
+                <div class="rj-lb-hero-slide-img" style="background-image: url('{{ $img['url'] }}');"></div>
+            </div>
+        @endforeach
+    </div>
+
     <div class="rj-lb-hero-overlay" style="opacity: {{ $overlayOpacity / 100 }};"></div>
     <div class="rj-lb-hero-vignette"></div>
 
-    <div class="rj-lb-hero-content">
-        @if($badgeText)
-            <div class="rj-lb-hero-badge">
-                <span class="rj-lb-badge-line"></span>
-                <span class="rj-lb-badge-text">{{ $badgeText }}</span>
-                <span class="rj-lb-badge-line"></span>
-            </div>
-        @endif
+    {{-- HUD --}}
+    <div class="rj-lb-hero-hud rj-lb-hl"><b></b>{{ $hudLeft }}</div>
+    <div class="rj-lb-hero-hud rj-lb-hr">{{ $hudRight }}<b></b></div>
 
+    {{-- Badge --}}
+    @if($badgeText)
+        <div class="rj-lb-hero-badge">
+            <span class="rj-lb-badge-line"></span>
+            <span class="rj-lb-badge-text">{{ $badgeText }}</span>
+            <span class="rj-lb-badge-line"></span>
+        </div>
+    @endif
+
+    {{-- Main Content --}}
+    <div class="rj-lb-hero-content">
         <h1 class="rj-lb-hero-title" id="{{ $uid }}_title">
-            @foreach($splitTitle as $word)
-                <span class="rj-lb-word" data-word>{{ $word }}</span>
+            @foreach($splitTitle as $idx => $word)
+                <span class="rj-lb-word" data-word data-index="{{ $idx }}">{{ $word }}</span>
             @endforeach
         </h1>
 
@@ -77,379 +93,436 @@
         @endif
     </div>
 
-    <div class="rj-lb-hero-images">
+    {{-- Slide Indicators --}}
+    <div class="rj-lb-hero-indicators">
         @foreach($images as $idx => $img)
-            <div class="rj-lb-hero-img-wrap rj-lb-img-{{ $img['position'] }}" data-img-index="{{ $idx }}">
-                <div class="rj-lb-hero-img" style="background-image: url('{{ $img['url'] }}');"></div>
-                @if($img['caption'])
-                    <div class="rj-lb-hero-caption">
-                        <span class="rj-lb-caption-line"></span>
-                        <span class="rj-lb-caption-text">{{ $img['caption'] }}</span>
-                        <span class="rj-lb-caption-line"></span>
-                    </div>
-                @endif
-            </div>
+            <button class="rj-lb-indicator {{ $idx === 0 ? 'is-active' : '' }}" data-slide="{{ $idx }}" aria-label="Slide {{ $idx + 1 }}">
+                <span class="rj-lb-indicator-line"></span>
+            </button>
         @endforeach
     </div>
 
-    <div class="rj-lb-hero-scroll-hint">
+    {{-- Scroll Hint --}}
+    <div class="rj-lb-hero-scroll">
         <span class="rj-lb-scroll-text">{{ __('Scroll to explore') }}</span>
         <svg class="rj-lb-scroll-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
     </div>
-</section>
 
-<style>
-    #{{ $uid }}.rj-lb-hero {
-        position: relative;
-        width: 100%;
-        min-height: 100vh;
-        overflow: hidden;
-        isolation: isolate;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        padding: 80px 24px 60px;
-        background: #1a1410;
-        color: #faf6f0;
-    }
+    <script>
+    (function () {
+        var root = document.getElementById(@js($uid));
+        if (!root) return;
 
-    #{{ $uid }} .rj-lb-hero-bg {
-        position: absolute;
-        inset: 0;
-        background-size: cover;
-        background-position: center;
-        z-index: 0;
-    }
+        var slides = root.querySelectorAll('.rj-lb-hero-slide');
+        var indicators = root.querySelectorAll('.rj-lb-indicator');
+        var words = root.querySelectorAll('.rj-lb-word');
+        var subtitle = document.getElementById(@js($uid) + '_subtitle');
+        var scrollHint = root.querySelector('.rj-lb-hero-scroll');
+        var currentSlide = 0;
+        var slideInterval = 5000;
 
-    #{{ $uid }} .rj-lb-hero-overlay {
-        position: absolute;
-        inset: 0;
-        background: #1a1410;
-        z-index: 1;
-    }
+        // Slide rotation
+        function goToSlide(idx) {
+            slides[currentSlide].classList.remove('is-active');
+            if (indicators[currentSlide]) indicators[currentSlide].classList.remove('is-active');
+            currentSlide = idx;
+            slides[currentSlide].classList.add('is-active');
+            if (indicators[currentSlide]) indicators[currentSlide].classList.add('is-active');
+        }
 
-    #{{ $uid }} .rj-lb-hero-vignette {
-        position: absolute;
-        inset: 0;
-        background: radial-gradient(ellipse at center, transparent 40%, rgba(26, 20, 16, 0.7) 100%);
-        z-index: 2;
-        pointer-events: none;
-    }
+        function nextSlide() {
+            goToSlide((currentSlide + 1) % slides.length);
+        }
 
-    #{{ $uid }} .rj-lb-hero-content {
-        position: relative;
-        z-index: 10;
-        text-align: center;
-        max-width: 900px;
-        margin: 0 auto 60px;
-    }
+        if (slides.length > 1) {
+            var autoSlide = setInterval(nextSlide, slideInterval);
+            indicators.forEach(function (ind) {
+                ind.addEventListener('click', function () {
+                    clearInterval(autoSlide);
+                    goToSlide(parseInt(this.dataset.slide));
+                    autoSlide = setInterval(nextSlide, slideInterval);
+                });
+            });
+        }
 
-    #{{ $uid }} .rj-lb-hero-badge {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 16px;
-        margin-bottom: 32px;
-    }
+        // Scroll fragmentation effect
+        var ticking = false;
 
-    #{{ $uid }} .rj-lb-badge-line {
-        width: 60px;
-        height: 1px;
-        background: linear-gradient(90deg, transparent, var(--rj-primary, #c9a961), transparent);
-    }
+        function updateScrollEffect() {
+            var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+            var heroHeight = root.offsetHeight;
+            var progress = Math.min(1, Math.max(0, scrollY / (heroHeight * 0.5)));
 
-    #{{ $uid }} .rj-lb-badge-text {
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--rj-primary, #c9a961);
-    }
+            words.forEach(function (word, idx) {
+                var delay = idx * 0.06;
+                var wordProgress = Math.max(0, Math.min(1, (progress - delay * 0.2) / 0.8));
 
-    #{{ $uid }} .rj-lb-hero-title {
-        margin: 0 0 24px;
-        font-family: var(--rj-font-heading, 'Playfair Display', serif);
-        font-size: clamp(42px, 6vw, 96px);
-        font-weight: 700;
-        line-height: 1.05;
-        letter-spacing: -0.02em;
-        color: #faf6f0;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.2em;
-    }
+                var translateY = -wordProgress * 180;
+                var rotate = wordProgress * (idx % 2 === 0 ? 25 : -25);
+                var opacity = 1 - wordProgress;
+                var blur = wordProgress * 12;
+                var scale = 1 + wordProgress * 0.3;
+                var skewX = wordProgress * (idx % 2 === 0 ? 15 : -15);
 
-    #{{ $uid }} .rj-lb-word {
-        display: inline-block;
-        transition: transform 0.1s ease-out, opacity 0.1s ease-out, filter 0.1s ease-out;
-        will-change: transform, opacity, filter;
-    }
+                word.style.transform = 'translateY(' + translateY + 'px) rotate(' + rotate + 'deg) scale(' + scale + ') skewX(' + skewX + 'deg)';
+                word.style.opacity = opacity;
+                word.style.filter = 'blur(' + blur + 'px)';
+            });
 
-    #{{ $uid }} .rj-lb-hero-subtitle {
-        margin: 0 0 40px;
-        font-size: clamp(16px, 1.5vw, 22px);
-        line-height: 1.6;
-        color: rgba(250, 246, 240, 0.75);
-        max-width: 600px;
-        margin-left: auto;
-        margin-right: auto;
-    }
+            if (subtitle) {
+                var subProgress = Math.min(1, progress * 1.3);
+                subtitle.style.transform = 'translateY(-' + (subProgress * 100) + 'px)';
+                subtitle.style.opacity = 1 - subProgress;
+                subtitle.style.filter = 'blur(' + (subProgress * 8) + 'px)';
+            }
 
-    #{{ $uid }} .rj-lb-hero-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        padding: 16px 36px;
-        background: var(--rj-primary, #c9a961);
-        color: #1a1410;
-        text-decoration: none;
-        font-size: 15px;
-        font-weight: 600;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        border-radius: 4px;
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-    }
+            if (scrollHint) {
+                scrollHint.style.opacity = Math.max(0, 0.7 - progress * 3);
+            }
 
-    #{{ $uid }} .rj-lb-hero-btn::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-        transform: translateX(-100%);
-        transition: transform 0.6s ease;
-    }
+            ticking = false;
+        }
 
-    #{{ $uid }} .rj-lb-hero-btn:hover::before {
-        transform: translateX(100%);
-    }
+        window.addEventListener('scroll', function () {
+            if (!ticking) {
+                requestAnimationFrame(updateScrollEffect);
+                ticking = true;
+            }
+        }, { passive: true });
 
-    #{{ $uid }} .rj-lb-hero-btn:hover {
-        background: var(--rj-secondary, #8b2635);
-        color: #faf6f0;
-        transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(201, 169, 97, 0.3);
-    }
+        updateScrollEffect();
+    })();
+    </script>
 
-    #{{ $uid }} .rj-lb-btn-arrow {
-        width: 18px;
-        height: 18px;
-        transition: transform 0.3s ease;
-    }
-
-    #{{ $uid }} .rj-lb-hero-btn:hover .rj-lb-btn-arrow {
-        transform: translate(3px, -3px);
-    }
-
-    #{{ $uid }} .rj-lb-hero-images {
-        position: relative;
-        z-index: 5;
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
-        max-width: 1200px;
-        width: 100%;
-        margin: 0 auto;
-    }
-
-    #{{ $uid }} .rj-lb-hero-img-wrap {
-        position: relative;
-        aspect-ratio: 3 / 4;
-        overflow: hidden;
-        border-radius: 8px;
-    }
-
-    #{{ $uid }} .rj-lb-hero-img {
-        position: absolute;
-        inset: 0;
-        background-size: cover;
-        background-position: center;
-        transition: transform 0.6s ease;
-    }
-
-    #{{ $uid }} .rj-lb-hero-img-wrap:hover .rj-lb-hero-img {
-        transform: scale(1.05);
-    }
-
-    #{{ $uid }} .rj-lb-hero-img-wrap::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(to top, rgba(26, 20, 16, 0.6) 0%, transparent 50%);
-        pointer-events: none;
-    }
-
-    #{{ $uid }} .rj-lb-hero-caption {
-        position: absolute;
-        bottom: 24px;
-        left: 24px;
-        right: 24px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        z-index: 2;
-    }
-
-    #{{ $uid }} .rj-lb-caption-line {
-        flex: 1;
-        height: 1px;
-        background: rgba(250, 246, 240, 0.4);
-    }
-
-    #{{ $uid }} .rj-lb-caption-text {
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: #faf6f0;
-        white-space: nowrap;
-    }
-
-    #{{ $uid }} .rj-lb-hero-scroll-hint {
-        position: absolute;
-        bottom: 32px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        z-index: 10;
-        opacity: 0.6;
-        animation: rjLbScrollBounce 2s ease-in-out infinite;
-    }
-
-    #{{ $uid }} .rj-lb-scroll-text {
-        font-size: 11px;
-        font-weight: 600;
-        letter-spacing: 0.15em;
-        text-transform: uppercase;
-        color: rgba(250, 246, 240, 0.7);
-    }
-
-    #{{ $uid }} .rj-lb-scroll-arrow {
-        width: 20px;
-        height: 20px;
-        color: rgba(250, 246, 240, 0.7);
-    }
-
-    @keyframes rjLbScrollBounce {
-        0%, 100% { transform: translateX(-50%) translateY(0); }
-        50% { transform: translateX(-50%) translateY(8px); }
-    }
-
-    @media (max-width: 968px) {
+    <style>
         #{{ $uid }}.rj-lb-hero {
-            padding: 60px 20px 40px;
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            min-height: 600px;
+            overflow: hidden;
+            isolation: isolate;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0 24px;
+            background: #0a0a0a;
+            color: #faf6f0;
         }
 
-        #{{ $uid }} .rj-lb-hero-images {
-            grid-template-columns: 1fr;
+        #{{ $uid }} .rj-lb-hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        #{{ $uid }} .rj-lb-hero-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.2s ease, visibility 1.2s ease;
+        }
+
+        #{{ $uid }} .rj-lb-hero-slide.is-active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #{{ $uid }} .rj-lb-hero-slide-img {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            transform: scale(1.05);
+            transition: transform 8s ease;
+        }
+
+        #{{ $uid }} .rj-lb-hero-slide.is-active .rj-lb-hero-slide-img {
+            transform: scale(1);
+        }
+
+        #{{ $uid }} .rj-lb-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: #0a0a0a;
+            z-index: 1;
+        }
+
+        #{{ $uid }} .rj-lb-hero-vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at center, transparent 30%, rgba(10, 10, 10, 0.8) 100%);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* HUD */
+        #{{ $uid }} .rj-lb-hero-hud {
+            position: absolute;
+            top: 24px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            letter-spacing: 0.1em;
+            color: rgba(250, 246, 240, 0.8);
+            text-transform: uppercase;
+        }
+
+        #{{ $uid }} .rj-lb-hl { left: 24px; }
+        #{{ $uid }} .rj-lb-hr { right: 24px; }
+        #{{ $uid }} .rj-lb-hero-hud b {
+            display: block;
+            width: 2px;
+            height: 24px;
+            background: var(--rj-primary, #c9a961);
+        }
+
+        /* Badge */
+        #{{ $uid }} .rj-lb-hero-badge {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
             gap: 16px;
-            max-width: 400px;
-        }
-
-        #{{ $uid }} .rj-lb-hero-img-wrap {
-            aspect-ratio: 4 / 3;
-        }
-
-        #{{ $uid }} .rj-lb-hero-content {
-            margin-bottom: 40px;
+            z-index: 10;
+            white-space: nowrap;
         }
 
         #{{ $uid }} .rj-lb-badge-line {
-            width: 40px;
+            width: 80px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--rj-primary, #c9a961), transparent);
         }
-    }
 
-    @media (max-width: 640px) {
+        #{{ $uid }} .rj-lb-badge-text {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--rj-primary, #c9a961);
+        }
+
+        /* Content */
+        #{{ $uid }} .rj-lb-hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
         #{{ $uid }} .rj-lb-hero-title {
-            font-size: clamp(32px, 8vw, 56px);
+            margin: 0 0 24px;
+            font-family: var(--rj-font-heading, 'Playfair Display', serif);
+            font-size: clamp(48px, 7vw, 110px);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            color: #faf6f0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.15em;
+        }
+
+        #{{ $uid }} .rj-lb-word {
+            display: inline-block;
+            transition: transform 0.08s ease-out, opacity 0.08s ease-out, filter 0.08s ease-out;
+            will-change: transform, opacity, filter;
+            text-shadow: 0 0 40px rgba(201, 169, 97, 0.3);
         }
 
         #{{ $uid }} .rj-lb-hero-subtitle {
-            font-size: 15px;
+            margin: 0 0 40px;
+            font-size: clamp(16px, 1.4vw, 22px);
+            line-height: 1.6;
+            color: rgba(250, 246, 240, 0.7);
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            transition: transform 0.1s ease-out, opacity 0.1s ease-out, filter 0.1s ease-out;
+            will-change: transform, opacity, filter;
         }
 
         #{{ $uid }} .rj-lb-hero-btn {
-            padding: 14px 28px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 36px;
+            background: var(--rj-primary, #c9a961);
+            color: #0a0a0a;
+            text-decoration: none;
             font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
 
-        #{{ $uid }} .rj-lb-hero-scroll-hint {
-            bottom: 20px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        #{{ $uid }} .rj-lb-word {
-            transition: none !important;
-        }
-
-        #{{ $uid }} .rj-lb-hero-scroll-hint {
-            animation: none;
-        }
-    }
-</style>
-
-<script>
-(function () {
-    var root = document.getElementById(@js($uid));
-    if (!root) return;
-
-    var words = root.querySelectorAll('.rj-lb-word');
-    var subtitle = document.getElementById(@js($uid) + '_subtitle');
-    var scrollHint = root.querySelector('.rj-lb-hero-scroll-hint');
-
-    if (!words.length) return;
-
-    var ticking = false;
-
-    function updateScrollEffect() {
-        var scrollY = window.pageYOffset || document.documentElement.scrollTop;
-        var heroHeight = root.offsetHeight;
-        var progress = Math.min(1, Math.max(0, scrollY / (heroHeight * 0.6)));
-
-        words.forEach(function (word, idx) {
-            var delay = idx * 0.08;
-            var wordProgress = Math.max(0, Math.min(1, (progress - delay * 0.3) / 0.7));
-
-            var translateY = -wordProgress * 120;
-            var rotate = (wordProgress * (idx % 2 === 0 ? 15 : -15));
-            var opacity = 1 - wordProgress;
-            var blur = wordProgress * 8;
-            var scale = 1 - wordProgress * 0.2;
-
-            word.style.transform = 'translateY(' + translateY + 'px) rotate(' + rotate + 'deg) scale(' + scale + ')';
-            word.style.opacity = opacity;
-            word.style.filter = 'blur(' + blur + 'px)';
-        });
-
-        if (subtitle) {
-            var subProgress = Math.min(1, progress * 1.5);
-            subtitle.style.transform = 'translateY(-' + (subProgress * 80) + 'px)';
-            subtitle.style.opacity = 1 - subProgress;
-            subtitle.style.filter = 'blur(' + (subProgress * 6) + 'px)';
+        #{{ $uid }} .rj-lb-hero-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
         }
 
-        if (scrollHint) {
-            scrollHint.style.opacity = Math.max(0, 0.6 - progress * 2);
+        #{{ $uid }} .rj-lb-hero-btn:hover::before {
+            transform: translateX(100%);
         }
 
-        ticking = false;
-    }
-
-    window.addEventListener('scroll', function () {
-        if (!ticking) {
-            requestAnimationFrame(updateScrollEffect);
-            ticking = true;
+        #{{ $uid }} .rj-lb-hero-btn:hover {
+            background: var(--rj-secondary, #8b2635);
+            color: #faf6f0;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(201, 169, 97, 0.4);
         }
-    }, { passive: true });
 
-    updateScrollEffect();
-})();
-</script>
+        #{{ $uid }} .rj-lb-btn-arrow {
+            width: 16px;
+            height: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        #{{ $uid }} .rj-lb-hero-btn:hover .rj-lb-btn-arrow {
+            transform: translate(3px, -3px);
+        }
+
+        /* Indicators */
+        #{{ $uid }} .rj-lb-hero-indicators {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        #{{ $uid }} .rj-lb-indicator {
+            background: none;
+            border: none;
+            padding: 8px 4px;
+            cursor: pointer;
+            opacity: 0.4;
+            transition: opacity 0.3s ease;
+        }
+
+        #{{ $uid }} .rj-lb-indicator.is-active {
+            opacity: 1;
+        }
+
+        #{{ $uid }} .rj-lb-indicator-line {
+            display: block;
+            width: 40px;
+            height: 2px;
+            background: var(--rj-primary, #c9a961);
+            transition: width 0.3s ease;
+        }
+
+        #{{ $uid }} .rj-lb-indicator:hover .rj-lb-indicator-line {
+            width: 60px;
+        }
+
+        /* Scroll Hint */
+        #{{ $uid }} .rj-lb-hero-scroll {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+            opacity: 0.7;
+            animation: rjLbScrollBounce 2s ease-in-out infinite;
+        }
+
+        #{{ $uid }} .rj-lb-scroll-text {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(250, 246, 240, 0.6);
+        }
+
+        #{{ $uid }} .rj-lb-scroll-arrow {
+            width: 18px;
+            height: 18px;
+            color: rgba(250, 246, 240, 0.6);
+        }
+
+        @keyframes rjLbScrollBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(6px); }
+        }
+
+        @media (max-width: 768px) {
+            #{{ $uid }}.rj-lb-hero {
+                padding: 0 20px;
+            }
+
+            #{{ $uid }} .rj-lb-hero-title {
+                font-size: clamp(36px, 10vw, 64px);
+            }
+
+            #{{ $uid }} .rj-lb-hero-subtitle {
+                font-size: 15px;
+            }
+
+            #{{ $uid }} .rj-lb-hero-btn {
+                padding: 14px 28px;
+                font-size: 12px;
+            }
+
+            #{{ $uid }} .rj-lb-hero-badge {
+                top: 70px;
+            }
+
+            #{{ $uid }} .rj-lb-badge-line {
+                width: 40px;
+            }
+
+            #{{ $uid }} .rj-lb-hero-hud {
+                font-size: 9px;
+            }
+
+            #{{ $uid }} .rj-lb-hl { left: 16px; }
+            #{{ $uid }} .rj-lb-hr { right: 16px; }
+
+            #{{ $uid }} .rj-lb-hero-indicators {
+                bottom: 70px;
+            }
+
+            #{{ $uid }} .rj-lb-indicator-line {
+                width: 24px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #{{ $uid }} .rj-lb-word,
+            #{{ $uid }} .rj-lb-hero-subtitle {
+                transition: none !important;
+            }
+
+            #{{ $uid }} .rj-lb-hero-scroll {
+                animation: none;
+            }
+
+            #{{ $uid }} .rj-lb-hero-slide-img {
+                transition: none;
+            }
+        }
+    </style>
+</section>
