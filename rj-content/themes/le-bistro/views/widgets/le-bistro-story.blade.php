@@ -9,8 +9,6 @@
     $quoteOpen = $settings['quote_open'] ?? '“';
     $quoteClose = $settings['quote_close'] ?? '”';
     $attribution = trim((string) ($settings['attribution'] ?? 'THE OWNER, CAFÉ TROEBEL'));
-    $ctaText = trim((string) ($settings['cta_text'] ?? ''));
-    $ctaUrl = trim((string) ($settings['cta_url'] ?? '#'));
 
     // Şəkil öz cümləsindən SONRA gəlir, "after" isə şəkildən sonrakı durğu işarəsidir
     $phrases = [];
@@ -54,7 +52,6 @@
         </p>
 
         @if($attribution)<div class="lbs-small">{{ $attribution }}</div>@endif
-        @if($ctaText && $ctaUrl)<a href="{{ $ctaUrl }}" class="lbs-cta">{{ $ctaText }}</a>@endif
     </div>
 </section>
 
@@ -71,8 +68,6 @@
     #{{ $uid }} .lbs-pic { white-space: nowrap; }
     #{{ $uid }} .lbs-pic img { display: inline-block; width: 2.3em; height: .9em; border-radius: 999px; object-fit: cover; vertical-align: -.08em; opacity: 0; transform: scale(.4); clip-path: inset(0 50% round 999px); transition: opacity .4s, transform .6s cubic-bezier(.2,1.4,.4,1), clip-path .6s; }
     #{{ $uid }} .lbs-pic img.is-on { opacity: 1; transform: none; clip-path: inset(0 0 round 999px); }
-    #{{ $uid }} .lbs-cta { padding: 10px 24px; border: 1.5px solid currentColor; border-radius: 999px; color: inherit; text-decoration: none; font-size: 13px; font-weight: 600; }
-    #{{ $uid }} .lbs-cta:hover { background: var(--ink); color: var(--bg); }
 
     @media (prefers-reduced-motion: reduce) {
         #{{ $uid }} { height: auto; }
