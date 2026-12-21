@@ -17,9 +17,6 @@
     $btnText = trim((string) ($settings['btn_text'] ?? __('Reserve a Table')));
     $btnUrl = trim((string) ($settings['btn_url'] ?? '#reservation'));
 
-    $hudLeft = $settings['hud_left'] ?? '[ 01 / 03 ]';
-    $hudRight = $settings['hud_right'] ?? '[ LE BISTRO ]';
-
     $images = [];
     for ($i = 1; $i <= 3; $i++) {
         $imgUrl = $resolve($settings["image_{$i}_url"] ?? '', '');
@@ -59,10 +56,6 @@
 
     <div class="rj-lb-hero-overlay" style="opacity: {{ $overlayOpacity / 100 }};"></div>
     <div class="rj-lb-hero-vignette"></div>
-
-    {{-- HUD --}}
-    <div class="rj-lb-hero-hud rj-lb-hl"><b></b>{{ $hudLeft }}</div>
-    <div class="rj-lb-hero-hud rj-lb-hr">{{ $hudRight }}<b></b></div>
 
     {{-- Badge --}}
     @if($badgeText)
@@ -121,7 +114,6 @@
         var currentSlide = 0;
         var slideInterval = 5000;
 
-        // Slide rotation
         function goToSlide(idx) {
             slides[currentSlide].classList.remove('is-active');
             if (indicators[currentSlide]) indicators[currentSlide].classList.remove('is-active');
@@ -145,7 +137,6 @@
             });
         }
 
-        // Scroll fragmentation effect
         var ticking = false;
 
         function updateScrollEffect() {
@@ -256,29 +247,6 @@
             background: radial-gradient(ellipse at center, transparent 30%, rgba(10, 10, 10, 0.8) 100%);
             z-index: 2;
             pointer-events: none;
-        }
-
-        /* HUD */
-        #{{ $uid }} .rj-lb-hero-hud {
-            position: absolute;
-            top: 24px;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font: 700 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            letter-spacing: 0.1em;
-            color: rgba(250, 246, 240, 0.8);
-            text-transform: uppercase;
-        }
-
-        #{{ $uid }} .rj-lb-hl { left: 24px; }
-        #{{ $uid }} .rj-lb-hr { right: 24px; }
-        #{{ $uid }} .rj-lb-hero-hud b {
-            display: block;
-            width: 2px;
-            height: 24px;
-            background: var(--rj-primary, #c9a961);
         }
 
         /* Badge */
@@ -493,13 +461,6 @@
             #{{ $uid }} .rj-lb-badge-line {
                 width: 40px;
             }
-
-            #{{ $uid }} .rj-lb-hero-hud {
-                font-size: 9px;
-            }
-
-            #{{ $uid }} .rj-lb-hl { left: 16px; }
-            #{{ $uid }} .rj-lb-hr { right: 16px; }
 
             #{{ $uid }} .rj-lb-hero-indicators {
                 bottom: 70px;
