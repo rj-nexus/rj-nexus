@@ -23,6 +23,7 @@ class LeBistroServiceProvider extends ServiceProvider
 
         $this->registerAdminMenu();
         $this->registerWidgets();
+        $this->maybeRunMigrations();
         $this->maybeSetupStarterContent();
     }
 
@@ -71,6 +72,43 @@ class LeBistroServiceProvider extends ServiceProvider
                 ];
                 return array_merge($existing, $widgets);
             });
+        }
+    }
+
+    protected function maybeRunMigrations(): void
+    {
+        if (!function_exists('rj_get_option') || !function_exists('rj_set_option')) {
+            return;
+        }
+
+        try {
+            $activeTheme = rj_get_option('active_theme', '');
+
+            if ($activeTheme !== 'le-bistro') {
+                return;
+            }
+
+            if (rj_get_option('le_bistro_migrations_run')) {
+                return;
+            }
+
+            $migrationPath = __DIR__ . '/Migrations';
+
+            if (!is_dir($migrationPath)) {
+                return;
+            }
+
+            \Illuminate\Support\Facades\Artisan::call('migrate', [
+                '--path' => 'rj-content/themes/le-bistro/src/Migrations',
+                '--realpath' => false,
+                '--force' => true,
+            ]);
+
+            rj_set_option('le_bistro_migrations_run', true);
+        } catch (\Throwable $e) {
+            if (function_exists('logger')) {
+                logger()->error('Le Bistro Migration Error: ' . $e->getMessage());
+            }
         }
     }
 
