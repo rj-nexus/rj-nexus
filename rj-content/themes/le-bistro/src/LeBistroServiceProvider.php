@@ -17,17 +17,30 @@ class LeBistroServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__ . '/Migrations');
 
         // Model fayllarını birbaşa yüklə
-        $modelsPath = __DIR__ . '/Models';
-        if (is_dir($modelsPath)) {
-            foreach (glob($modelsPath . '/*.php') as $file) {
+        $models = [
+            'LeBistroMenuCategory.php',
+            'LeBistroMenuCategoryTranslation.php',
+            'LeBistroMenuTag.php',
+            'LeBistroMenuTagTranslation.php',
+            'LeBistroMenuItem.php',
+            'LeBistroMenuItemTranslation.php',
+        ];
+
+        foreach ($models as $model) {
+            $file = __DIR__ . '/Models/' . $model;
+            if (file_exists($file)) {
                 require_once $file;
             }
         }
 
         // Controller fayllarını birbaşa yüklə
-        $controllersPath = __DIR__ . '/Controllers';
-        if (is_dir($controllersPath)) {
-            foreach (glob($controllersPath . '/**/*.php') as $file) {
+        $controllers = [
+            'Admin/LeBistroMenuController.php',
+        ];
+
+        foreach ($controllers as $controller) {
+            $file = __DIR__ . '/Controllers/' . $controller;
+            if (file_exists($file)) {
                 require_once $file;
             }
         }
