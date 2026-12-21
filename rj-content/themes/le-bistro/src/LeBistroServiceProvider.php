@@ -20,8 +20,40 @@ class LeBistroServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__ . '/../views', 'le-bistro');
 
+        $this->registerAdminMenu();
         $this->registerWidgets();
         $this->maybeSetupStarterContent();
+    }
+
+    protected function registerAdminMenu(): void
+    {
+        if (!function_exists('rj_add_filter')) {
+            return;
+        }
+
+        rj_add_filter('admin.menu', function ($existing) {
+            $existing[] = [
+                'id' => 'le-bistro',
+                'title' => 'Le Bistro',
+                'icon' => 'utensils',
+                'icon_svg' => $this->iconSvg('utensils'),
+                'route' => 'admin.theme.le-bistro.menu',
+                'position' => 25,
+                'plugin' => 'le-bistro',
+            ];
+            return $existing;
+        });
+
+        if (class_exists(\Illuminate\Support\Facades\Route::class)) {
+            \Illuminate\Support\Facades\Route::middleware(['web', 'auth', 'admin'])
+                ->prefix('admin/le-bistro')
+                ->name('admin.theme.le-bistro.')
+                ->group(function () {
+                    \Illuminate\Support\Facades\Route::get('/menu', function () {
+                        return view('le-bistro::admin.menu');
+                    })->name('menu');
+                });
+        }
     }
 
     protected function registerWidgets(): void
@@ -58,5 +90,18 @@ class LeBistroServiceProvider extends ServiceProvider
                 logger()->error('Le Bistro Starter Content Error: ' . $e->getMessage());
             }
         }
+    }
+
+    protected function iconSvg(string $name): string
+    {
+        $paths = [
+            'utensils' => '<path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 015 5v6c0 1.1-.9 2-2 2h-2zm0 0v7"/>',
+            'clipboard-list' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>',
+            'cog' => '<path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>',
+        ];
+
+        $path = $paths[$name] ?? $paths['cog'];
+
+        return '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">' . $path . '</svg>';
     }
 }
