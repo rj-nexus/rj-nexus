@@ -40,24 +40,13 @@ class LeBistroServiceProvider extends ServiceProvider
                 'title' => 'Le Bistro',
                 'icon' => 'utensils',
                 'icon_svg' => $this->iconSvg('utensils'),
-                'route' => 'admin.theme.le-bistro.menu',
+                'route' => 'admin.le-bistro.menu',
                 'position' => 25,
                 'plugin' => 'theme',
                 'group' => 'theme',
             ];
             return $existing;
         });
-
-        if (class_exists(\Illuminate\Support\Facades\Route::class)) {
-            \Illuminate\Support\Facades\Route::middleware(['web', 'auth', 'admin'])
-                ->prefix('admin/le-bistro')
-                ->name('admin.theme.le-bistro.')
-                ->group(function () {
-                    \Illuminate\Support\Facades\Route::get('/menu', function () {
-                        return view('le-bistro::admin.menu');
-                    })->name('menu');
-                });
-        }
     }
 
     protected function registerWidgets(): void
