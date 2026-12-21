@@ -647,6 +647,7 @@
             .rj-sh-q { position: relative; }
             .rj-sh-q .rj-dot { position: absolute; top: 6px; inset-inline-end: 18px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #ef4444; color: #fff; font-size: 10px; line-height: 16px; text-align: center; }
 
+            .rj-sh-div { height: 1px; margin: 12px 4px 4px; background: #eef2f7; }
             .rj-sh-sec { margin: 14px 4px 6px; color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
             .rj-sh-row {
                 display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 10px; border: 0; border-radius: 12px;
@@ -775,18 +776,28 @@
         $defaultPluginIcon = $ic($p('M4 6h16M4 12h16M4 18h7'));
         $resolveUrl = fn($i) => isset($i['route']) && Route::has($i['route']) ? route($i['route']) : ($i['url'] ?? '#');
 
-        $pluginNav = [];
+        $groupLabels = [
+            'theme'  => __('Themes'),
+            'plugin' => __('Plugins'),
+        ];
+        $groupedNav = ['theme' => [], 'plugin' => []];
+
         foreach ($pluginMenuRoots as $item) {
-            $itemChildren = array_filter($pluginMenuChildren, fn($c) => ($c['parent'] ?? '') === ($item['id'] ?? ''));
+            $group = $item['group'] ?? 'plugin';
+            if (!isset($groupedNav[$group])) {
+                $group = 'plugin';
+            }
+
             $children = [];
-            foreach ($itemChildren as $child) {
+            foreach (array_filter($pluginMenuChildren, fn($c) => ($c['parent'] ?? '') === ($item['id'] ?? '')) as $child) {
                 $children[] = [
                     'label' => $child['title'] ?? '',
                     'url' => $resolveUrl($child),
                     'route' => $child['route'] ?? null,
                 ];
             }
-            $pluginNav[] = [
+
+            $groupedNav[$group][] = [
                 'label' => $item['title'] ?? '',
                 'icon' => !empty($item['icon_svg']) ? $item['icon_svg'] : $defaultPluginIcon,
                 'url' => $resolveUrl($item),
@@ -794,6 +805,9 @@
                 'children' => $children,
             ];
         }
+
+        $themeNav = $groupedNav['theme'];
+        $pluginNav = $groupedNav['plugin'];
 
         $coreBottom = [
             [
@@ -882,7 +896,8 @@
 
         $navSections = [
             ['title' => null, 'items' => $coreTop],
-            ['title' => __('Plugins'), 'items' => $pluginNav],
+            ['title' => $groupLabels['theme'], 'items' => $themeNav],
+            ['title' => $groupLabels['plugin'], 'items' => $pluginNav],
             ['title' => null, 'items' => $coreBottom],
         ];
 
@@ -1378,6 +1393,7 @@
 
                     <template x-for="(sec, si) in mobSections" :key="si">
                         <div x-show="sec.items.length > 0">
+                            <div class="rj-sh-div" x-show="si > 0"></div>
                             <div class="rj-sh-sec" x-show="sec.title" x-text="sec.title"></div>
                             <template x-for="(it, ii) in sec.items" :key="si + '-' + ii">
                                 <div>

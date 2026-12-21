@@ -10,13 +10,20 @@
     </div>
 
     <nav class="rj-scrollbar flex-1 overflow-y-auto p-3 space-y-0.5 text-sm">
+        @php $rj_renderedSections = 0; @endphp
+
         @foreach ($navSections as $section)
             @if (!empty($section['items']))
+
                 @if ($section['title'])
-                    <div class="pt-3 mt-3 border-t border-white/5">
+                    {{-- Titled group (Themes / Plugins ...) --}}
+                    <div class="{{ $rj_renderedSections > 0 ? 'pt-3 mt-3 border-t border-white/5' : '' }}">
                         <div class="px-3 mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             {{ $section['title'] }}
                         </div>
+                @elseif ($rj_renderedSections > 0)
+                    {{-- Untitled section that follows another one: divider so it does not look like part of the previous group --}}
+                    <div class="pt-3 mt-3 border-t border-white/5" role="separator"></div>
                 @endif
 
                 @foreach ($section['items'] as $item)
@@ -42,7 +49,7 @@
                             $isParentActive = $rj_isPage;
                         }
                     @endphp
-                    
+
                     @if ($hasChildren)
                         @if ($isParentActive)
                             <div>
@@ -122,6 +129,8 @@
                 @if ($section['title'])
                     </div>
                 @endif
+
+                @php $rj_renderedSections++; @endphp
             @endif
         @endforeach
     </nav>
