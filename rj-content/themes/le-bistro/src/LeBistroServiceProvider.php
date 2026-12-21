@@ -16,34 +16,20 @@ class LeBistroServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__ . '/Migrations');
 
-        // Model fayllarını autoload et
+        // Model fayllarını birbaşa yüklə
         $modelsPath = __DIR__ . '/Models';
         if (is_dir($modelsPath)) {
-            spl_autoload_register(function ($class) use ($modelsPath) {
-                $prefix = 'LeBistro\\Models\\';
-                if (strpos($class, $prefix) === 0) {
-                    $relativeClass = substr($class, strlen($prefix));
-                    $file = $modelsPath . '/' . str_replace('\\', '/', $relativeClass) . '.php';
-                    if (file_exists($file)) {
-                        require $file;
-                    }
-                }
-            });
+            foreach (glob($modelsPath . '/*.php') as $file) {
+                require_once $file;
+            }
         }
 
-        // Controller fayllarını autoload et
+        // Controller fayllarını birbaşa yüklə
         $controllersPath = __DIR__ . '/Controllers';
         if (is_dir($controllersPath)) {
-            spl_autoload_register(function ($class) use ($controllersPath) {
-                $prefix = 'LeBistro\\Controllers\\';
-                if (strpos($class, $prefix) === 0) {
-                    $relativeClass = substr($class, strlen($prefix));
-                    $file = $controllersPath . '/' . str_replace('\\', '/', $relativeClass) . '.php';
-                    if (file_exists($file)) {
-                        require $file;
-                    }
-                }
-            });
+            foreach (glob($controllersPath . '/**/*.php') as $file) {
+                require_once $file;
+            }
         }
     }
 
