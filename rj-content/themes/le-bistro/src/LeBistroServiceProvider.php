@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use LeBistro\Services\LeBistroStarterContent;
 use LeBistro\Widgets\LeBistroHeaderWidget;
 use LeBistro\Widgets\LeBistroFooterWidget;
+use LeBistro\Widgets\LeBistroHeroWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
@@ -28,6 +29,7 @@ class LeBistroServiceProvider extends ServiceProvider
                 $widgets = [
                     new LeBistroHeaderWidget(),
                     new LeBistroFooterWidget(),
+                    new LeBistroHeroWidget(),
                 ];
                 return array_merge($existing, $widgets);
             });
