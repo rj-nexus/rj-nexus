@@ -102,11 +102,11 @@
     </div>
 
     {{-- Modal Form --}}
-    <div id="tagModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/50">
-        <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div class="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between">
-                <h3 id="modalTitle" class="text-lg font-semibold text-gray-900">{{ __('Create Tag') }}</h3>
-                <button type="button" onclick="closeModal()" class="text-gray-400 hover:text-gray-600 transition">
+    <div id="tagModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto transform transition-all">
+            <div class="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between z-10">
+                <h3 id="modalTitle" class="text-lg font-bold text-gray-900">{{ __('Create Tag') }}</h3>
+                <button type="button" onclick="closeModal()" class="text-gray-400 hover:text-gray-600 transition bg-gray-100 hover:bg-gray-200 rounded-full p-1">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -117,29 +117,33 @@
 
                 <div class="p-6 space-y-6">
                     
-                    {{-- Çoxdilli Tablar --}}
+                    {{-- Çoxdilli Tablar (Yeni Dizayn) --}}
                     <div>
-                        <div class="border-b border-gray-100 flex gap-1 pb-px" id="localeTabs">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('Translations') }}</label>
+                        <div class="flex flex-wrap gap-2 mb-4" id="localeTabs">
                             @foreach($locales as $index => $locale)
                                 <button type="button" onclick="switchLocaleTab('{{ $locale }}')"
-                                        class="px-4 py-2 border-b-2 text-sm font-medium transition {{ $index === 0 ? 'border-[#c9a961] text-[#c9a961] bg-[#c9a961]/5' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+                                        class="px-4 py-2 rounded-full text-sm font-medium transition border {{ $index === 0 ? 'bg-[#c9a961] text-white border-[#c9a961] shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-[#c9a961] hover:text-[#c9a961]' }}"
                                         data-locale="{{ $locale }}">
-                                    <span class="uppercase text-xs font-bold opacity-70">{{ $locale }}</span>
+                                    <span class="uppercase text-xs font-bold mr-1 opacity-80">{{ $locale }}</span>
                                 </button>
                             @endforeach
                         </div>
 
-                        <div class="pt-4 space-y-4">
+                        <div class="space-y-4 bg-gray-50 p-4 rounded-lg border border-gray-100">
                             @foreach($locales as $index => $locale)
                                 <div id="localeContent-{{ $locale }}" class="space-y-4 {{ $index === 0 ? '' : 'hidden' }}">
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1.5">
-                                            {{ __('Name') }} <span class="text-red-500">*</span>
+                                            {{ __('Tag Name') }} 
+                                            @if($index === 0) <span class="text-red-500">*</span> @endif
+                                            @if($index !== 0) <span class="text-xs text-gray-400 font-normal ml-1">({{ __('Leave empty to use base language') }})</span> @endif
                                         </label>
                                         <input type="text" 
                                                name="translations[{{ $locale }}][name]"
-                                               class="w-full rounded-lg border-gray-300 focus:border-[#c9a961] focus:ring-[#c9a961] text-base font-medium"
-                                               required>
+                                               class="w-full rounded-lg border-gray-300 focus:border-[#c9a961] focus:ring-[#c9a961] text-base font-medium bg-white"
+                                               {{ $index === 0 ? 'required' : '' }}
+                                               placeholder="{{ $index === 0 ? __('Enter name in') . ' ' . $locale : __('Optional') }}">
                                     </div>
                                 </div>
                             @endforeach
@@ -147,19 +151,19 @@
                     </div>
 
                     {{-- İkon və Rəng --}}
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Icon') }}</label>
                             <div class="space-y-3">
                                 <div id="iconPreview" class="hidden relative rounded-lg overflow-hidden border border-gray-200 aspect-square bg-gray-50 flex items-center justify-center">
                                     <img id="iconPreviewImg" src="" class="w-full h-full object-cover">
-                                    <button type="button" onclick="removeIcon()" class="absolute top-2 right-2 w-6 h-6 bg-red-600 text-white rounded-full flex items-center justify-center hover:bg-red-700 transition">
+                                    <button type="button" onclick="removeIcon()" class="absolute top-2 right-2 w-6 h-6 bg-red-600 text-white rounded-full flex items-center justify-center hover:bg-red-700 transition shadow-sm">
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                                     </button>
                                 </div>
-                                <div id="iconUpload" class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-[#c9a961] transition cursor-pointer" onclick="document.getElementById('iconInput').click()">
-                                    <svg class="w-8 h-8 mx-auto text-gray-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/></svg>
-                                    <p class="text-xs text-gray-500">{{ __('Upload') }}</p>
+                                <div id="iconUpload" class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[#c9a961] hover:bg-[#c9a961]/5 transition cursor-pointer" onclick="document.getElementById('iconInput').click()">
+                                    <svg class="w-8 h-8 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/></svg>
+                                    <p class="text-sm text-gray-500 font-medium">{{ __('Click to upload icon') }}</p>
                                 </div>
                                 <input type="file" id="iconInput" name="icon" class="hidden" accept="image/*" onchange="previewIcon(this)">
                             </div>
@@ -167,28 +171,33 @@
 
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Color') }}</label>
-                            <div class="flex items-center gap-3">
-                                <input type="color" id="colorPicker" name="color" value="#c9a961" class="w-16 h-12 rounded-lg border border-gray-300 cursor-pointer">
-                                <input type="text" id="colorText" value="#c9a961" readonly class="flex-1 rounded-lg border-gray-300 bg-gray-50 text-sm font-mono">
+                            <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                <input type="color" id="colorPicker" name="color" value="#c9a961" class="w-12 h-12 rounded-lg border-0 cursor-pointer bg-transparent">
+                                <input type="text" id="colorText" value="#c9a961" readonly class="flex-1 rounded-md border-gray-300 bg-white text-sm font-mono text-gray-600">
                             </div>
+                            <p class="text-xs text-gray-400 mt-2">{{ __('Used for the tag badge background.') }}</p>
                         </div>
                     </div>
 
                     {{-- Active Toggle --}}
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm font-medium text-gray-700">{{ __('Active') }}</span>
-                        <label class="flex items-center cursor-pointer">
+                    <div class="flex items-center justify-between bg-gray-50 p-4 rounded-lg border border-gray-100">
+                        <div>
+                            <span class="block text-sm font-medium text-gray-700">{{ __('Active') }}</span>
+                            <span class="text-xs text-gray-400">{{ __('Show this tag on the frontend') }}</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
                             <input type="hidden" name="is_active" value="0">
-                            <input type="checkbox" name="is_active" value="1" id="isActive" checked class="rounded border-gray-300 text-[#c9a961] focus:ring-[#c9a961] h-4 w-4">
+                            <input type="checkbox" name="is_active" value="1" id="isActive" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#c9a961]/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#c9a961]"></div>
                         </label>
                     </div>
                 </div>
 
-                <div class="sticky bottom-0 bg-gray-50 border-t border-gray-100 px-6 py-4 flex items-center justify-end gap-3">
-                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 transition">
+                <div class="sticky bottom-0 bg-gray-50 border-t border-gray-100 px-6 py-4 flex items-center justify-end gap-3 rounded-b-xl">
+                    <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-100 transition">
                         {{ __('Cancel') }}
                     </button>
-                    <button type="submit" class="px-6 py-2 rounded-lg text-white text-sm font-medium hover:opacity-90 transition shadow-sm flex items-center gap-2" style="background-color: #7c3aed;">
+                    <button type="submit" class="px-6 py-2.5 rounded-lg text-white text-sm font-semibold hover:opacity-90 transition shadow-md flex items-center gap-2" style="background-color: #7c3aed;">
                         <span id="submitText">{{ __('Create Tag') }}</span>
                     </button>
                 </div>
@@ -209,16 +218,13 @@ function openCreateModal() {
     document.getElementById('methodField').innerHTML = '';
     document.getElementById('tagForm').action = '{{ route('admin.le-bistro.tags.store') }}';
     
-    // Reset form
     document.getElementById('tagForm').reset();
     document.getElementById('colorPicker').value = '#c9a961';
     document.getElementById('colorText').value = '#c9a961';
     document.getElementById('isActive').checked = true;
     removeIcon();
     
-    // Reset locale tabs
     switchLocaleTab(currentLocale);
-    
     document.getElementById('tagModal').classList.remove('hidden');
 }
 
@@ -229,14 +235,10 @@ function openEditModal(tag) {
     document.getElementById('methodField').innerHTML = '<input type="hidden" name="_method" value="PUT">';
     document.getElementById('tagForm').action = '/admin/le-bistro/tags/' + tag.id;
     
-    // Fill color
     document.getElementById('colorPicker').value = tag.color || '#c9a961';
     document.getElementById('colorText').value = tag.color || '#c9a961';
-    
-    // Fill active
     document.getElementById('isActive').checked = tag.is_active;
     
-    // Fill icon
     if (tag.icon) {
         document.getElementById('iconPreviewImg').src = '{{ asset("") }}' + tag.icon;
         document.getElementById('iconPreview').classList.remove('hidden');
@@ -245,7 +247,6 @@ function openEditModal(tag) {
         removeIcon();
     }
     
-    // Fill translations
     @foreach($locales as $locale)
         const trans{{ $locale }} = tag.translations?.find(t => t.locale === '{{ $locale }}');
         const input{{ $locale }} = document.querySelector('input[name="translations[{{ $locale }}][name]"]');
@@ -254,9 +255,7 @@ function openEditModal(tag) {
         }
     @endforeach
     
-    // Reset locale tabs
     switchLocaleTab(currentLocale);
-    
     document.getElementById('tagModal').classList.remove('hidden');
 }
 
@@ -267,16 +266,14 @@ function closeModal() {
 function switchLocaleTab(locale) {
     currentLocale = locale;
     
-    // Update tabs
     document.querySelectorAll('#localeTabs button').forEach(btn => {
         if (btn.dataset.locale === locale) {
-            btn.className = 'px-4 py-2 border-b-2 text-sm font-medium transition border-[#c9a961] text-[#c9a961] bg-[#c9a961]/5';
+            btn.className = 'px-4 py-2 rounded-full text-sm font-medium transition border bg-[#c9a961] text-white border-[#c9a961] shadow-sm';
         } else {
-            btn.className = 'px-4 py-2 border-b-2 text-sm font-medium transition border-transparent text-gray-500 hover:text-gray-700';
+            btn.className = 'px-4 py-2 rounded-full text-sm font-medium transition border bg-white text-gray-600 border-gray-200 hover:border-[#c9a961] hover:text-[#c9a961]';
         }
     });
     
-    // Update content
     @foreach($locales as $locale)
         document.getElementById('localeContent-{{ $locale }}').classList.add('hidden');
     @endforeach
@@ -301,23 +298,16 @@ function removeIcon() {
     document.getElementById('iconInput').value = '';
 }
 
-// Color picker sync
 document.getElementById('colorPicker').addEventListener('input', function(e) {
     document.getElementById('colorText').value = e.target.value;
 });
 
-// Close modal on escape
 document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeModal();
-    }
+    if (e.key === 'Escape') closeModal();
 });
 
-// Close modal on backdrop click
 document.getElementById('tagModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeModal();
-    }
+    if (e.target === this) closeModal();
 });
 </script>
 @endsection
