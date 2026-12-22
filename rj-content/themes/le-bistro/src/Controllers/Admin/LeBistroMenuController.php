@@ -111,7 +111,6 @@ class LeBistroMenuController extends Controller
     public function storeItem(Request $request)
     {
         $locales = $this->getLocales();
-        $baseLocale = $locales[0];
 
         $rules = [
             'category_id' => 'nullable|exists:lb_menu_categories,id',
@@ -130,21 +129,29 @@ class LeBistroMenuController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ];
 
-        // Yalnız əsas dil məcburidir, digərləri nullable
+        // Bütün dillər ixtiyaridir (nullable)
         foreach ($locales as $locale) {
-            if ($locale === $baseLocale) {
-                $rules["translations.{$locale}.name"] = 'required|string|max:255';
-                $rules["translations.{$locale}.description"] = 'nullable|string';
-            } else {
-                $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
-                $rules["translations.{$locale}.description"] = 'nullable|string';
-            }
+            $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
+            $rules["translations.{$locale}.description"] = 'nullable|string';
         }
 
         $validated = $request->validate($rules);
 
-        $baseName = $validated['translations'][$baseLocale]['name'];
-        $baseDesc = $validated['translations'][$baseLocale]['description'] ?? null;
+        // Heç olmasa bir dildə ad tap
+        $baseName = null;
+        $baseDesc = null;
+        foreach ($locales as $locale) {
+            if (!empty($validated['translations'][$locale]['name'])) {
+                $baseName = $validated['translations'][$locale]['name'];
+                $baseDesc = $validated['translations'][$locale]['description'] ?? null;
+                break;
+            }
+        }
+
+        if (!$baseName) {
+            return back()->withErrors(['translations' => 'At least one language name is required.'])->withInput();
+        }
+
         $slug = LeBistroMenuItem::uniqueSlug($baseName);
 
         $item = LeBistroMenuItem::create([
@@ -164,16 +171,11 @@ class LeBistroMenuController extends Controller
         ]);
 
         foreach ($locales as $locale) {
-            // Boşdursa əsas dilin mətnini istifadə et
             $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) {
-                $name = $baseName;
-            }
+            if (empty($name)) $name = $baseName;
 
             $desc = $validated['translations'][$locale]['description'] ?? null;
-            if (empty($desc)) {
-                $desc = $baseDesc;
-            }
+            if (empty($desc)) $desc = $baseDesc;
 
             $item->translations()->create([
                 'locale' => $locale,
@@ -202,7 +204,6 @@ class LeBistroMenuController extends Controller
     public function updateItem(Request $request, LeBistroMenuItem $item)
     {
         $locales = $this->getLocales();
-        $baseLocale = $locales[0];
 
         $rules = [
             'category_id' => 'nullable|exists:lb_menu_categories,id',
@@ -222,19 +223,28 @@ class LeBistroMenuController extends Controller
         ];
 
         foreach ($locales as $locale) {
-            if ($locale === $baseLocale) {
-                $rules["translations.{$locale}.name"] = 'required|string|max:255';
-                $rules["translations.{$locale}.description"] = 'nullable|string';
-            } else {
-                $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
-                $rules["translations.{$locale}.description"] = 'nullable|string';
-            }
+            $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
+            $rules["translations.{$locale}.description"] = 'nullable|string';
         }
 
         $validated = $request->validate($rules);
 
-        $baseName = $validated['translations'][$baseLocale]['name'];
-        $baseDesc = $validated['translations'][$baseLocale]['description'] ?? null;
+        $baseName = null;
+        $baseDesc = null;
+        foreach ($locales as $locale) {
+            if (!empty($validated['translations'][$locale]['name'])) {
+                $baseName = $validated['translations'][$locale]['name'];
+                $baseDesc = $validated['translations'][$locale]['description'] ?? null;
+                break;
+            }
+        }
+
+        // Update zamanı heç nə yazılmayıbsa, köhnə adı saxla
+        if (!$baseName) {
+            $baseName = $item->name();
+            $baseDesc = $item->description();
+        }
+
         $slug = LeBistroMenuItem::uniqueSlug($baseName, $item->id);
 
         $item->update([
@@ -255,21 +265,14 @@ class LeBistroMenuController extends Controller
 
         foreach ($locales as $locale) {
             $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) {
-                $name = $baseName;
-            }
+            if (empty($name)) $name = $baseName;
 
             $desc = $validated['translations'][$locale]['description'] ?? null;
-            if (empty($desc)) {
-                $desc = $baseDesc;
-            }
+            if (empty($desc)) $desc = $baseDesc;
 
             $item->translations()->updateOrCreate(
                 ['locale' => $locale],
-                [
-                    'name' => $name,
-                    'description' => $desc,
-                ]
+                ['name' => $name, 'description' => $desc]
             );
         }
 
@@ -301,7 +304,6 @@ class LeBistroMenuController extends Controller
     public function storeCategory(Request $request)
     {
         $locales = $this->getLocales();
-        $baseLocale = $locales[0];
 
         $rules = [
             'icon' => 'nullable|image|mimes:svg,png,jpg,jpeg,webp|max:1024',
@@ -310,21 +312,27 @@ class LeBistroMenuController extends Controller
             'is_active' => 'boolean',
         ];
 
-        // Yalnız əsas dil məcburidir
         foreach ($locales as $locale) {
-            if ($locale === $baseLocale) {
-                $rules["translations.{$locale}.name"] = 'required|string|max:255';
-                $rules["translations.{$locale}.description"] = 'nullable|string';
-            } else {
-                $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
-                $rules["translations.{$locale}.description"] = 'nullable|string';
-            }
+            $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
+            $rules["translations.{$locale}.description"] = 'nullable|string';
         }
 
         $validated = $request->validate($rules);
 
-        $baseName = $validated['translations'][$baseLocale]['name'];
-        $baseDesc = $validated['translations'][$baseLocale]['description'] ?? null;
+        $baseName = null;
+        $baseDesc = null;
+        foreach ($locales as $locale) {
+            if (!empty($validated['translations'][$locale]['name'])) {
+                $baseName = $validated['translations'][$locale]['name'];
+                $baseDesc = $validated['translations'][$locale]['description'] ?? null;
+                break;
+            }
+        }
+
+        if (!$baseName) {
+            return back()->withErrors(['translations' => 'At least one language name is required.'])->withInput();
+        }
+
         $slug = LeBistroMenuCategory::uniqueSlug($baseName);
 
         $category = LeBistroMenuCategory::create([
@@ -337,14 +345,10 @@ class LeBistroMenuController extends Controller
 
         foreach ($locales as $locale) {
             $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) {
-                $name = $baseName;
-            }
+            if (empty($name)) $name = $baseName;
 
             $desc = $validated['translations'][$locale]['description'] ?? null;
-            if (empty($desc)) {
-                $desc = $baseDesc;
-            }
+            if (empty($desc)) $desc = $baseDesc;
 
             $category->translations()->create([
                 'locale' => $locale,
@@ -366,7 +370,6 @@ class LeBistroMenuController extends Controller
     public function updateCategory(Request $request, LeBistroMenuCategory $category)
     {
         $locales = $this->getLocales();
-        $baseLocale = $locales[0];
 
         $rules = [
             'icon' => 'nullable|image|mimes:svg,png,jpg,jpeg,webp|max:1024',
@@ -376,19 +379,27 @@ class LeBistroMenuController extends Controller
         ];
 
         foreach ($locales as $locale) {
-            if ($locale === $baseLocale) {
-                $rules["translations.{$locale}.name"] = 'required|string|max:255';
-                $rules["translations.{$locale}.description"] = 'nullable|string';
-            } else {
-                $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
-                $rules["translations.{$locale}.description"] = 'nullable|string';
-            }
+            $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
+            $rules["translations.{$locale}.description"] = 'nullable|string';
         }
 
         $validated = $request->validate($rules);
 
-        $baseName = $validated['translations'][$baseLocale]['name'];
-        $baseDesc = $validated['translations'][$baseLocale]['description'] ?? null;
+        $baseName = null;
+        $baseDesc = null;
+        foreach ($locales as $locale) {
+            if (!empty($validated['translations'][$locale]['name'])) {
+                $baseName = $validated['translations'][$locale]['name'];
+                $baseDesc = $validated['translations'][$locale]['description'] ?? null;
+                break;
+            }
+        }
+
+        if (!$baseName) {
+            $baseName = $category->name();
+            $baseDesc = $category->description();
+        }
+
         $slug = LeBistroMenuCategory::uniqueSlug($baseName, $category->id);
 
         $category->update([
@@ -401,21 +412,14 @@ class LeBistroMenuController extends Controller
 
         foreach ($locales as $locale) {
             $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) {
-                $name = $baseName;
-            }
+            if (empty($name)) $name = $baseName;
 
             $desc = $validated['translations'][$locale]['description'] ?? null;
-            if (empty($desc)) {
-                $desc = $baseDesc;
-            }
+            if (empty($desc)) $desc = $baseDesc;
 
             $category->translations()->updateOrCreate(
                 ['locale' => $locale],
-                [
-                    'name' => $name,
-                    'description' => $desc,
-                ]
+                ['name' => $name, 'description' => $desc]
             );
         }
 
@@ -450,7 +454,6 @@ class LeBistroMenuController extends Controller
     public function storeTag(Request $request)
     {
         $locales = $this->getLocales();
-        $baseLocale = $locales[0];
 
         $rules = [
             'icon' => 'nullable|image|mimes:svg,png,jpg,jpeg,webp|max:1024',
@@ -459,18 +462,24 @@ class LeBistroMenuController extends Controller
             'is_active' => 'boolean',
         ];
 
-        // Yalnız əsas dil məcburidir
         foreach ($locales as $locale) {
-            if ($locale === $baseLocale) {
-                $rules["translations.{$locale}.name"] = 'required|string|max:255';
-            } else {
-                $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
-            }
+            $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
         }
 
         $validated = $request->validate($rules);
 
-        $baseName = $validated['translations'][$baseLocale]['name'];
+        $baseName = null;
+        foreach ($locales as $locale) {
+            if (!empty($validated['translations'][$locale]['name'])) {
+                $baseName = $validated['translations'][$locale]['name'];
+                break;
+            }
+        }
+
+        if (!$baseName) {
+            return back()->withErrors(['translations' => 'At least one language name is required.'])->withInput();
+        }
+
         $slug = LeBistroMenuTag::uniqueSlug($baseName);
 
         $tag = LeBistroMenuTag::create([
@@ -483,9 +492,7 @@ class LeBistroMenuController extends Controller
 
         foreach ($locales as $locale) {
             $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) {
-                $name = $baseName;
-            }
+            if (empty($name)) $name = $baseName;
 
             $tag->translations()->create([
                 'locale' => $locale,
@@ -499,7 +506,6 @@ class LeBistroMenuController extends Controller
     public function updateTag(Request $request, LeBistroMenuTag $tag)
     {
         $locales = $this->getLocales();
-        $baseLocale = $locales[0];
 
         $rules = [
             'icon' => 'nullable|image|mimes:svg,png,jpg,jpeg,webp|max:1024',
@@ -509,16 +515,23 @@ class LeBistroMenuController extends Controller
         ];
 
         foreach ($locales as $locale) {
-            if ($locale === $baseLocale) {
-                $rules["translations.{$locale}.name"] = 'required|string|max:255';
-            } else {
-                $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
-            }
+            $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
         }
 
         $validated = $request->validate($rules);
 
-        $baseName = $validated['translations'][$baseLocale]['name'];
+        $baseName = null;
+        foreach ($locales as $locale) {
+            if (!empty($validated['translations'][$locale]['name'])) {
+                $baseName = $validated['translations'][$locale]['name'];
+                break;
+            }
+        }
+
+        if (!$baseName) {
+            $baseName = $tag->name();
+        }
+
         $slug = LeBistroMenuTag::uniqueSlug($baseName, $tag->id);
 
         $tag->update([
@@ -531,9 +544,7 @@ class LeBistroMenuController extends Controller
 
         foreach ($locales as $locale) {
             $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) {
-                $name = $baseName;
-            }
+            if (empty($name)) $name = $baseName;
 
             $tag->translations()->updateOrCreate(
                 ['locale' => $locale],
