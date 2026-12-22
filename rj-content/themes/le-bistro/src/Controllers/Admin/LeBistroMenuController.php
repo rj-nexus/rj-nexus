@@ -566,8 +566,12 @@ class LeBistroMenuController extends Controller
     // PUBLIC MENU (frontend)
     // ==========================================
 
-    public function publicMenu()
+    public function publicMenu($locale = null)
     {
+        if ($locale) {
+            app()->setLocale($locale);
+        }
+
         $categories = LeBistroMenuCategory::with([
                 'translations',
                 'items' => function ($q) {
@@ -584,8 +588,12 @@ class LeBistroMenuController extends Controller
         return view('le-bistro::public.menu', compact('categories'));
     }
 
-    public function publicMenuDetail(LeBistroMenuItem $item)
+    public function publicMenuDetail(LeBistroMenuItem $item, $locale = null)
     {
+        if ($locale) {
+            app()->setLocale($locale);
+        }
+
         abort_unless($item->is_available, 404);
 
         $item->load(['category.translations', 'tags.translations', 'translations']);
