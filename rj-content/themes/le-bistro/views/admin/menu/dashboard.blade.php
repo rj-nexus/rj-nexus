@@ -12,15 +12,15 @@
             <p class="text-sm text-gray-500 mt-1">{{ __('Manage your restaurant menu, categories, and tags.') }}</p>
         </div>
         <div class="flex items-center gap-3 flex-wrap">
-            <a href="{{ route('admin.le-bistro.menu.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#c9a961] text-white text-sm font-medium hover:bg-[#b89850] transition shadow-sm">
+            <a href="{{ route('admin.le-bistro.menu.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#c9a961] text-white text-sm font-semibold hover:bg-[#b89850] transition shadow-md border-2 border-[#c9a961]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                 {{ __('New Item') }}
             </a>
-            <a href="{{ route('admin.le-bistro.categories.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#8b2635] text-white text-sm font-medium hover:bg-[#7a212e] transition shadow-sm">
+            <a href="{{ route('admin.le-bistro.categories.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#8b2635] text-white text-sm font-semibold hover:bg-[#7a212e] transition shadow-md border-2 border-[#8b2635]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z"/></svg>
                 {{ __('New Category') }}
             </a>
-            <a href="{{ route('admin.le-bistro.tags.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-purple-600 text-white text-sm font-medium hover:bg-purple-700 transition shadow-sm">
+            <a href="{{ route('admin.le-bistro.tags.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-purple-600 text-white text-sm font-semibold hover:bg-purple-700 transition shadow-md border-2 border-purple-600">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
                 {{ __('New Tag') }}
             </a>
