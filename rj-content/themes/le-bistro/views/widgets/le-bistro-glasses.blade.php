@@ -115,8 +115,8 @@
 
 <style>
     #{{ $uid }}.cc {
-        --cc-w: clamp(170px, 22vw, 260px);
-        --cc-gap: clamp(16px, 3vw, 40px);
+        --cc-n: 3;                              /* images visible in one row */
+        --cc-gap: clamp(12px, 2vw, 32px);       /* total space between two images */
         padding: 28px 0 36px;
         background: var(--cc-bg);
         color: var(--cc-text);
@@ -134,30 +134,35 @@
         scroll-snap-type: x proximity;
         scrollbar-width: none;
         padding: 12px 0 8px;
-        -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-        mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+        container-type: inline-size;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 2.5%, #000 97.5%, transparent);
     }
     #{{ $uid }} .cc-viewport::-webkit-scrollbar { display: none; }
-    #{{ $uid }} .cc-track { display: flex; width: max-content; margin-inline: auto; padding-inline: var(--cc-gap); direction: ltr; }
+    #{{ $uid }} .cc-track { display: flex; width: max-content; margin-inline: auto; direction: ltr; }
     #{{ $uid }}.is-marquee .cc-viewport { overflow: hidden; }
-    #{{ $uid }}.is-marquee .cc-track { margin-inline: 0; padding-inline: 0; animation: cc-run-{{ $uid }} var(--cc-dur, 60s) linear infinite; }
+    #{{ $uid }}.is-marquee .cc-track { margin-inline: 0; animation: cc-run-{{ $uid }} var(--cc-dur, 60s) linear infinite; }
     #{{ $uid }}.is-marquee .cc-track:hover,
     #{{ $uid }}.is-marquee.is-paused .cc-track { animation-play-state: paused; }
     @keyframes cc-run-{{ $uid }} { to { transform: translateX(-50%); } }
+
+    @media (max-width: 899px) { #{{ $uid }}.cc { --cc-n: 2; } }
+    @media (max-width: 599px) { #{{ $uid }}.cc { --cc-n: 1.4; } }
 
     /* --on drives every transition: 0 = square photo, 1 = full vessel */
     #{{ $uid }} .cc-item {
         --on: 0;
         --dl: 0;
-        flex: 0 0 var(--cc-w);
-        width: var(--cc-w);
-        margin-inline-end: var(--cc-gap);
+        /* n images exactly fill the row (vw first, container width where supported) */
+        width: min(calc((100vw - var(--cc-n) * var(--cc-gap)) / var(--cc-n)), 560px);
+        width: min(calc((100cqw - var(--cc-n) * var(--cc-gap)) / var(--cc-n)), 560px);
+        flex: 0 0 auto;
+        margin-inline: calc(var(--cc-gap) / 2);
         scroll-snap-align: center;
         outline: 0;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
     }
-    #{{ $uid }}:not(.is-marquee) .cc-item:last-child { margin-inline-end: 0; }
     #{{ $uid }} .cc-item.is-open,
     #{{ $uid }} .cc-item:focus-visible { --on: 1; --dl: 1; }
     @media (hover: hover) {
