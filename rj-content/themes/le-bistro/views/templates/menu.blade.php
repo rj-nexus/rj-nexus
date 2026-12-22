@@ -330,14 +330,6 @@
     </style>
 @endpush
 
-@section('header')
-    @if(isset($header) && $header)
-        {!! rj_render_template($header) !!}
-    @else
-        @include('le-bistro::partials.header')
-    @endif
-@endsection
-
 @section('content')
     <main class="lb-menu-main">
 
@@ -359,6 +351,21 @@
         </section>
 
         {{-- MENU SECTIONS --}}
+        @php
+            $categories = \LeBistro\Models\LeBistroMenuCategory::with([
+                'translations',
+                'items' => function ($q) {
+                    $q->where('is_available', true)
+                      ->orderBy('sort_order')
+                      ->orderByDesc('created_at')
+                      ->with(['translations', 'tags.translations']);
+                },
+            ])
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+        @endphp
+
         @forelse($categories as $category)
             <section class="lb-menu-section">
                 <h2 class="lb-category-title">{{ $category->name() }}</h2>
@@ -434,11 +441,6 @@
                                 </div>
 
                                 <div class="lb-overlay-price">{{ number_format($item->price, 2) }}€</div>
-
-                                <a href="{{ route('le-bistro.menu.detail', ['locale' => app()->getLocale(), 'item' => $item]) }}" class="lb-overlay-link">
-                                    {{ __('View details') }}
-                                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
-                                </a>
                             </div>
                         </article>
                     @endforeach
@@ -453,12 +455,4 @@
         @endforelse
 
     </main>
-@endsection
-
-@section('footer')
-    @if(isset($footer) && $footer)
-        {!! rj_render_template($footer) !!}
-    @else
-        @include('le-bistro::partials.footer')
-    @endif
 @endsection
