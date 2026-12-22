@@ -59,7 +59,7 @@
 
         foreach (preg_split('//u', $word, -1, PREG_SPLIT_NO_EMPTY) as $ch) {
             $img = $slotImages[$li % count($slotImages)];
-            $wordHtml .= '<span class="rj-lb-letter" aria-hidden="true" style="background-image:url(\'' . $cssUrl($img) . '\');">' . e($ch) . '</span>';
+            $wordHtml .= '<span class="rj-lb-letter" aria-hidden="true" style="background-image:url(\'' . $cssUrl($img) . '\');--i:' . $li . ';">' . e($ch) . '</span>';
             $li++;
         }
 
@@ -73,6 +73,7 @@
     // Söz nə qədər uzun olsa da sığdırılır: ayar açıq şəkildə söndürülməyibsə həmişə aktivdir
     $autoFit = !array_key_exists('auto_fit', $settings) || !empty($settings['auto_fit']);
 
+    $step = round(min(0.09, 2 / max(1, $li)), 3);
     $guess = round(88 / max(1, $li * 0.72), 2);
 
     $bgColor = $settings['background_color'] ?? '#f7f4ef';
@@ -86,7 +87,7 @@
     $headlineStyle = 'font-size:min(' . $fontSize . 'vw,' . $guess . 'vw);text-align:' . $align . ';';
 @endphp
 
-<section class="rj-lb-filled" id="{{ $uid }}" style="background: {{ $bgColor }};">
+<section class="rj-lb-filled" id="{{ $uid }}" style="background: {{ $bgColor }}; --step: {{ $step }}s;">
 
     <svg class="rj-lb-filled-deco" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
         <path d="M60 40 C 180 20, 260 80, 380 60 S 560 20, 680 70 S 880 110, 1000 50 S 1140 30, 1180 80"
@@ -126,6 +127,20 @@
         var el = root.querySelector('.rj-lb-filled-headline');
         var line = root.querySelector('.rj-lb-line');
         if (!el || !line) return;
+
+        // Ekrana girəndə hərflərin animasiyası başlayır
+        root.classList.add('is-ready');
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                if (entries[0].isIntersecting) {
+                    root.classList.add('is-in');
+                    io.disconnect();
+                }
+            }, { threshold: 0.3 });
+            io.observe(root);
+        } else {
+            root.classList.add('is-in');
+        }
 
         var max = parseFloat(el.dataset.maxSize) || 16;
         var autoFit = el.dataset.autoFit === '1';
@@ -262,6 +277,22 @@
             color: transparent;
         }
 
+        /* Hərflər yavaş-yavaş gəlir (JS işləyəndə aktivləşir) */
+        #{{ $uid }}.is-ready .rj-lb-letter {
+            opacity: 0;
+            transform: translateY(-0.4em) scale(0.6);
+            filter: blur(6px);
+        }
+
+        #{{ $uid }}.is-in .rj-lb-letter {
+            animation: rjLbLetterIn 1s cubic-bezier(0.2, 1.3, 0.35, 1) both;
+            animation-delay: calc(var(--i) * var(--step) + 0.15s);
+        }
+
+        @keyframes rjLbLetterIn {
+            to { opacity: 1; transform: none; filter: blur(0); }
+        }
+
         #{{ $uid }} .rj-lb-filled-body {
             position: relative;
             z-index: 1;
@@ -311,6 +342,14 @@
                 grid-template-columns: 1fr;
                 gap: 20px;
                 padding-inline: 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #{{ $uid }}.is-ready .rj-lb-letter {
+                opacity: 1;
+                transform: none;
+                filter: none;
             }
         }
     </style>
