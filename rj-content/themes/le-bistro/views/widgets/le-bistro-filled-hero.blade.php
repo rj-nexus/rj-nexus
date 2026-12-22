@@ -52,22 +52,28 @@
 
     $cssUrl = fn ($u) => e(str_replace(["'", '"', '(', ')', ' '], ['%27', '%22', '%28', '%29', '%20'], $u));
 
-    $lettersHtml = '';
+    $wordsHtml = [];
     $li = 0;
-    foreach (preg_split('//u', $headline, -1, PREG_SPLIT_NO_EMPTY) as $ch) {
-        if ($ch === ' ') {
-            $lettersHtml .= '<span class="rj-lb-gap"></span>';
-            continue;
+    foreach (preg_split('/ /u', $headline, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+        $wordHtml = '';
+
+        foreach (preg_split('//u', $word, -1, PREG_SPLIT_NO_EMPTY) as $ch) {
+            $img = $slotImages[$li % count($slotImages)];
+            $wordHtml .= '<span class="rj-lb-letter" aria-hidden="true" style="background-image:url(\'' . $cssUrl($img) . '\');">' . e($ch) . '</span>';
+            $li++;
         }
 
-        $img = $slotImages[$li % count($slotImages)];
-        $lettersHtml .= '<span class="rj-lb-letter" aria-hidden="true" style="background-image:url(\'' . $cssUrl($img) . '\');">' . e($ch) . '</span>';
-        $li++;
+        $wordsHtml[] = '<span class="rj-lb-word">' . $wordHtml . '</span>';
     }
+    $lettersHtml = implode(' ', $wordsHtml);
 
     $align = in_array($settings['align'] ?? 'left', ['left', 'center'], true) ? ($settings['align'] ?? 'left') : 'left';
-    $autoFit = !empty($settings['auto_fit']);
     $fontSize = max(4, min(40, (float) ($settings['font_size'] ?? 16)));
+
+    // Söz nə qədər uzun olsa da sığdırılır: ayar açıq şəkildə söndürülməyibsə həmişə aktivdir
+    $autoFit = !array_key_exists('auto_fit', $settings) || !empty($settings['auto_fit']);
+
+    $guess = round(88 / max(1, $li * 0.72), 2);
 
     $bgColor = $settings['background_color'] ?? '#f7f4ef';
     $textColor = $settings['text_color'] ?? '#2d2418';
@@ -77,7 +83,7 @@
     $description = $rich($settings['description'] ?? '');
     $welcome = $rich($settings['welcome_text'] ?? '');
 
-    $headlineStyle = 'font-size:' . $fontSize . 'vw;text-align:' . $align . ';';
+    $headlineStyle = 'font-size:min(' . $fontSize . 'vw,' . $guess . 'vw);text-align:' . $align . ';';
 @endphp
 
 <section class="rj-lb-filled" id="{{ $uid }}" style="background: {{ $bgColor }};">
@@ -91,8 +97,8 @@
               fill="none" stroke="{{ $lineColor }}" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
     </svg>
 
-    <div class="rj-lb-filled-headline" style="{{ $headlineStyle }}" aria-label="{{ $headline }}"
-         data-max-size="{{ $fontSize }}" data-auto-fit="{{ $autoFit ? '1' : '0' }}">{!! $lettersHtml !!}</div>
+    <div class="rj-lb-filled-headline{{ $autoFit ? '' : ' is-wrap' }}" style="{{ $headlineStyle }}" aria-label="{{ $headline }}"
+         data-max-size="{{ $fontSize }}" data-auto-fit="{{ $autoFit ? '1' : '0' }}"><span class="rj-lb-line">{!! $lettersHtml !!}</span></div>
 
     @if($subtitle || $description || $welcome)
         <div class="rj-lb-filled-body">
@@ -118,33 +124,70 @@
         var root = document.getElementById(@js($uid));
         if (!root) return;
         var el = root.querySelector('.rj-lb-filled-headline');
-        if (!el) return;
+        var line = root.querySelector('.rj-lb-line');
+        if (!el || !line) return;
 
         var max = parseFloat(el.dataset.maxSize) || 16;
         var autoFit = el.dataset.autoFit === '1';
+        var lastWidth = 0;
+
+        // Verilən ölçüdə mətn eni və hündürlüyü ilə sığırmı?
+        function fits(size, maxH) {
+            el.style.fontSize = size + 'px';
+            return el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= maxH;
+        }
+
+        // Ən böyük sığan ölçünü ikili axtarışla tapır
+        function largest(maxPx, maxH) {
+            var lo = 6, hi = maxPx;
+            if (fits(hi, maxH)) return hi;
+            for (var i = 0; i < 14; i++) {
+                var mid = (lo + hi) / 2;
+                if (fits(mid, maxH)) lo = mid; else hi = mid;
+            }
+            return lo;
+        }
 
         function fit() {
+            var maxPx = max * window.innerWidth / 100;
+
             if (!autoFit) {
-                el.style.fontSize = max + 'vw';
+                el.style.fontSize = maxPx + 'px';
                 return;
             }
-            var limit = el.parentElement ? el.parentElement.clientWidth : window.innerWidth;
-            el.style.fontSize = max + 'vw';
-            if (el.scrollWidth <= limit) return;
-            var size = max;
-            while (size > 3 && el.scrollWidth > limit) {
-                size -= 0.25;
-                el.style.fontSize = size + 'vw';
+            if (!el.clientWidth) return;
+
+            var maxH = window.innerHeight * 0.7;
+
+            // 1) Əvvəlcə tək sətirdə sığdırmağa cəhd olunur
+            el.classList.remove('is-wrap');
+            var single = largest(maxPx, 1e9);
+
+            // 2) Tək sətirdə hərflər çox kiçilirsə, sözlər sətirlərə bölünür
+            if (single < maxPx * 0.55) {
+                el.classList.add('is-wrap');
+                var wrapped = largest(maxPx, maxH);
+                if (wrapped > single) {
+                    single = wrapped;
+                } else {
+                    el.classList.remove('is-wrap');
+                }
             }
+
+            el.style.fontSize = (Math.floor(single * 100) / 100) + 'px';
+            lastWidth = el.clientWidth;
         }
 
         fit();
 
-        var rt;
-        window.addEventListener('resize', function () {
-            clearTimeout(rt);
-            rt = setTimeout(fit, 150);
-        });
+        if (window.ResizeObserver) {
+            new ResizeObserver(function () {
+                if (el.clientWidth !== lastWidth) fit();
+            }).observe(el);
+        } else {
+            window.addEventListener('resize', fit);
+        }
+
         window.addEventListener('load', fit);
 
         if (document.fonts && document.fonts.ready) {
@@ -189,6 +232,25 @@
             color: {{ $textColor }};
         }
 
+        #{{ $uid }} .rj-lb-line {
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        #{{ $uid }} .rj-lb-filled-headline.is-wrap {
+            white-space: normal;
+        }
+
+        #{{ $uid }} .rj-lb-filled-headline.is-wrap .rj-lb-line {
+            display: inline;
+            white-space: normal;
+        }
+
+        #{{ $uid }} .rj-lb-word {
+            display: inline-block;
+            white-space: nowrap;
+        }
+
         #{{ $uid }} .rj-lb-letter {
             display: inline-block;
             background-size: cover;
@@ -198,11 +260,6 @@
             background-clip: text;
             -webkit-text-fill-color: transparent;
             color: transparent;
-        }
-
-        #{{ $uid }} .rj-lb-gap {
-            display: inline-block;
-            width: 0.28em;
         }
 
         #{{ $uid }} .rj-lb-filled-body {
