@@ -3,7 +3,7 @@
 @section('title', 'Le Bistro Menu')
 
 @section('content')
-<div class="space-y-6" x-data="{ activeTab: 'overview' }">
+<div class="space-y-6" x-data="{ activeTab: 'items' }">
 
     {{-- Header --}}
     <div class="flex items-center justify-between gap-4 flex-wrap">
@@ -12,10 +12,24 @@
             <p class="text-sm text-gray-500 mt-1">{{ __('Manage your restaurant menu, categories, and tags.') }}</p>
         </div>
         <div class="flex items-center gap-3 flex-wrap">
-            <a href="{{ route('admin.le-bistro.menu.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-[#c9a961] to-[#8b2635] text-white text-sm font-medium hover:opacity-90 transition shadow-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                {{ __('New Item') }}
-            </a>
+            <template x-if="activeTab === 'items'">
+                <a href="{{ route('admin.le-bistro.menu.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-[#c9a961] to-[#8b2635] text-white text-sm font-medium hover:opacity-90 transition shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    {{ __('New Item') }}
+                </a>
+            </template>
+            <template x-if="activeTab === 'categories'">
+                <a href="{{ route('admin.le-bistro.categories.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-[#c9a961] to-[#8b2635] text-white text-sm font-medium hover:opacity-90 transition shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    {{ __('New Category') }}
+                </a>
+            </template>
+            <template x-if="activeTab === 'tags'">
+                <a href="{{ route('admin.le-bistro.tags.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-[#c9a961] to-[#8b2635] text-white text-sm font-medium hover:opacity-90 transition shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    {{ __('New Tag') }}
+                </a>
+            </template>
         </div>
     </div>
 
@@ -72,76 +86,43 @@
         </div>
     </div>
 
-    {{-- Quick Actions --}}
-    <div class="bg-gradient-to-r from-[#c9a961]/5 to-[#8b2635]/5 rounded-lg border border-[#c9a961]/20 p-6">
-        <h3 class="text-sm font-semibold text-gray-900 mb-4">{{ __('Quick Actions') }}</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <a href="{{ route('admin.le-bistro.menu.create') }}" class="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-[#c9a961] hover:shadow-sm transition group">
-                <div class="w-10 h-10 rounded-lg bg-[#c9a961]/10 flex items-center justify-center group-hover:bg-[#c9a961]/20 transition">
-                    <svg class="w-5 h-5 text-[#c9a961]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                </div>
-                <div>
-                    <div class="text-sm font-medium text-gray-900">{{ __('Add Item') }}</div>
-                    <div class="text-xs text-gray-500">{{ __('New dish/drink') }}</div>
-                </div>
-            </a>
-
-            <a href="{{ route('admin.le-bistro.categories.create') }}" class="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-[#8b2635] hover:shadow-sm transition group">
-                <div class="w-10 h-10 rounded-lg bg-[#8b2635]/10 flex items-center justify-center group-hover:bg-[#8b2635]/20 transition">
-                    <svg class="w-5 h-5 text-[#8b2635]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z"/></svg>
-                </div>
-                <div>
-                    <div class="text-sm font-medium text-gray-900">{{ __('Add Category') }}</div>
-                    <div class="text-xs text-gray-500">{{ __('New group') }}</div>
-                </div>
-            </a>
-
-            <a href="{{ route('admin.le-bistro.tags.create') }}" class="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-purple-500 hover:shadow-sm transition group">
-                <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center group-hover:bg-purple-500/20 transition">
-                    <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
-                </div>
-                <div>
-                    <div class="text-sm font-medium text-gray-900">{{ __('Add Tag') }}</div>
-                    <div class="text-xs text-gray-500">{{ __('Halal, Spicy...') }}</div>
-                </div>
-            </a>
-
-            <a href="{{ route('admin.le-bistro.menu.index') }}" class="flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200 hover:border-green-500 hover:shadow-sm transition group">
-                <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center group-hover:bg-green-500/20 transition">
-                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
-                </div>
-                <div>
-                    <div class="text-sm font-medium text-gray-900">{{ __('View All') }}</div>
-                    <div class="text-xs text-gray-500">{{ __('All items') }}</div>
-                </div>
-            </a>
+    {{-- Tabs --}}
+    <div class="bg-white rounded-lg shadow-sm border border-gray-100">
+        <div class="border-b border-gray-100 px-6">
+            <nav class="flex gap-1 -mb-px">
+                <button type="button" @click="activeTab = 'items'"
+                        :class="activeTab === 'items' ? 'border-[#c9a961] text-[#c9a961]' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                        class="px-4 py-3 border-b-2 text-sm font-medium transition">
+                    {{ __('Menu Items') }}
+                </button>
+                <button type="button" @click="activeTab = 'categories'"
+                        :class="activeTab === 'categories' ? 'border-[#c9a961] text-[#c9a961]' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                        class="px-4 py-3 border-b-2 text-sm font-medium transition">
+                    {{ __('Categories') }}
+                </button>
+                <button type="button" @click="activeTab = 'tags'"
+                        :class="activeTab === 'tags' ? 'border-[#c9a961] text-[#c9a961]' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                        class="px-4 py-3 border-b-2 text-sm font-medium transition">
+                    {{ __('Tags') }}
+                </button>
+            </nav>
         </div>
-    </div>
 
-    {{-- Main Content Grid --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        {{-- Recent Items --}}
-        <div class="lg:col-span-2 bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                <h3 class="text-base font-semibold text-gray-900">{{ __('Recent Items') }}</h3>
-                <a href="{{ route('admin.le-bistro.menu.index') }}" class="text-xs text-[#c9a961] hover:text-[#8b2635] font-medium transition">
-                    {{ __('View All') }} →
-                </a>
-            </div>
-
+        {{-- Items Tab --}}
+        <div x-show="activeTab === 'items'" class="p-6">
             @if($recentItems->isEmpty())
-                <div class="p-12 text-center">
-                    <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
-                    <p class="text-sm text-gray-500">{{ __('No items yet. Create your first menu item!') }}</p>
-                    <a href="{{ route('admin.le-bistro.menu.create') }}" class="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg bg-[#c9a961] text-white text-sm font-medium hover:bg-[#b89850] transition">
+                <div class="text-center py-12">
+                    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                    <h3 class="text-lg font-medium text-gray-900 mb-1">{{ __('No menu items yet') }}</h3>
+                    <p class="text-gray-500 mb-6">{{ __('Get started by creating your first dish or drink.') }}</p>
+                    <a href="{{ route('admin.le-bistro.menu.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#c9a961] text-white text-sm font-medium hover:bg-[#b89850] transition">
                         {{ __('Create First Item') }}
                     </a>
                 </div>
             @else
-                <div class="divide-y divide-gray-100">
+                <div class="space-y-3">
                     @foreach($recentItems as $item)
-                        <div class="px-6 py-4 flex items-center gap-4 hover:bg-gray-50 transition group">
+                        <div class="flex items-center gap-4 p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition group">
                             @if($item->image)
                                 <img src="{{ asset($item->image) }}" alt="" class="w-14 h-14 rounded-lg object-cover border border-gray-200">
                             @else
@@ -184,51 +165,131 @@
                         </div>
                     @endforeach
                 </div>
+                <div class="mt-6 text-center">
+                    <a href="{{ route('admin.le-bistro.menu.index') }}" class="text-sm text-[#c9a961] hover:text-[#8b2635] font-medium transition">
+                        {{ __('View All Items') }} →
+                    </a>
+                </div>
             @endif
         </div>
 
-        {{-- Categories Overview --}}
-        <div class="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                <h3 class="text-base font-semibold text-gray-900">{{ __('Categories') }}</h3>
-                <a href="{{ route('admin.le-bistro.categories.index') }}" class="text-xs text-[#c9a961] hover:text-[#8b2635] font-medium transition">
-                    {{ __('Manage') }} →
-                </a>
-            </div>
-
+        {{-- Categories Tab --}}
+        <div x-show="activeTab === 'categories'" class="p-6">
             @if($categories->isEmpty())
-                <div class="p-8 text-center">
-                    <p class="text-sm text-gray-500 mb-3">{{ __('No categories yet') }}</p>
-                    <a href="{{ route('admin.le-bistro.categories.create') }}" class="text-xs text-[#c9a961] hover:underline font-medium">
-                        {{ __('Create first category') }}
+                <div class="text-center py-12">
+                    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
+                    <h3 class="text-lg font-medium text-gray-900 mb-1">{{ __('No categories yet') }}</h3>
+                    <p class="text-gray-500 mb-6">{{ __('Create your first category to organize menu items.') }}</p>
+                    <a href="{{ route('admin.le-bistro.categories.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#c9a961] text-white text-sm font-medium hover:bg-[#b89850] transition">
+                        {{ __('Create First Category') }}
                     </a>
                 </div>
             @else
-                <div class="divide-y divide-gray-100">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach($categories as $category)
-                        <div class="px-6 py-3 flex items-center gap-3 hover:bg-gray-50 transition">
-                            @if($category->icon)
-                                <img src="{{ asset($category->icon) }}" alt="" class="w-10 h-10 rounded-lg object-cover">
-                            @else
-                                <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/></svg>
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition group">
+                            <div class="flex items-start justify-between mb-3">
+                                @if($category->icon)
+                                    <img src="{{ asset($category->icon) }}" alt="" class="w-12 h-12 rounded-lg object-cover">
+                                @else
+                                    <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+                                    </div>
+                                @endif
+                                <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                                    <a href="{{ route('admin.le-bistro.categories.edit', $category) }}" class="p-1.5 text-gray-400 hover:text-[#c9a961] hover:bg-[#c9a961]/10 rounded-lg transition" title="{{ __('Edit') }}">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    </a>
                                 </div>
-                            @endif
-                            <div class="flex-1 min-w-0">
-                                <div class="text-sm font-medium text-gray-900 truncate">{{ $category->name() }}</div>
-                                <div class="text-xs text-gray-500">{{ $category->items->count() }} {{ __('items') }}</div>
                             </div>
-                            @if($category->is_active)
-                                <span class="w-2 h-2 rounded-full bg-green-500"></span>
-                            @else
-                                <span class="w-2 h-2 rounded-full bg-gray-300"></span>
+                            <h3 class="text-base font-semibold text-gray-900 mb-1">{{ $category->name() }}</h3>
+                            @if($category->description())
+                                <p class="text-sm text-gray-500 mb-3 line-clamp-2">{{ $category->description() }}</p>
                             @endif
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-500">
+                                    {{ $category->items->count() }} {{ __('items') }}
+                                </span>
+                                @if($category->is_active)
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-green-50 text-green-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> {{ __('Active') }}
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-50 text-gray-600">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> {{ __('Inactive') }}
+                                    </span>
+                                @endif
+                            </div>
                         </div>
                     @endforeach
+                </div>
+                <div class="mt-6 text-center">
+                    <a href="{{ route('admin.le-bistro.categories.index') }}" class="text-sm text-[#c9a961] hover:text-[#8b2635] font-medium transition">
+                        {{ __('Manage All Categories') }} →
+                    </a>
                 </div>
             @endif
         </div>
 
+        {{-- Tags Tab --}}
+        <div x-show="activeTab === 'tags'" class="p-6">
+            @if($tags->isEmpty())
+                <div class="text-center py-12">
+                    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
+                    <h3 class="text-lg font-medium text-gray-900 mb-1">{{ __('No tags yet') }}</h3>
+                    <p class="text-gray-500 mb-6">{{ __('Create tags to label your menu items.') }}</p>
+                    <a href="{{ route('admin.le-bistro.tags.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#c9a961] text-white text-sm font-medium hover:bg-[#b89850] transition">
+                        {{ __('Create First Tag') }}
+                    </a>
+                </div>
+            @else
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    @foreach($tags as $tag)
+                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition group">
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    @if($tag->icon)
+                                        <img src="{{ asset($tag->icon) }}" alt="" class="w-10 h-10 rounded-lg object-cover">
+                                    @else
+                                        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-lg" style="background-color: {{ $tag->color }}">
+                                            {{ strtoupper(substr($tag->name(), 0, 1)) }}
+                                        </div>
+                                    @endif
+                                    <div>
+                                        <h3 class="text-base font-semibold text-gray-900">{{ $tag->name() }}</h3>
+                                        <span class="text-xs text-gray-500">{{ $tag->slug }}</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
+                                    <a href="{{ route('admin.le-bistro.tags.edit', $tag) }}" class="p-1.5 text-gray-400 hover:text-[#c9a961] hover:bg-[#c9a961]/10 rounded-lg transition" title="{{ __('Edit') }}">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-500">
+                                    {{ $tag->items->count() }} {{ __('items') }}
+                                </span>
+                                @if($tag->is_active)
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded" style="background-color: {{ $tag->color }}20; color: {{ $tag->color }};">
+                                        <span class="w-1.5 h-1.5 rounded-full" style="background-color: {{ $tag->color }}"></span> {{ __('Active') }}
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-50 text-gray-600">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> {{ __('Inactive') }}
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="mt-6 text-center">
+                    <a href="{{ route('admin.le-bistro.tags.index') }}" class="text-sm text-[#c9a961] hover:text-[#8b2635] font-medium transition">
+                        {{ __('Manage All Tags') }} →
+                    </a>
+                </div>
+            @endif
+        </div>
     </div>
 
     {{-- Info Banner --}}
