@@ -25,14 +25,14 @@
     // Sonsuz sürüşmə üçün siyahı ən azı 10 kartı doldurur və iki dəfə təkrarlanır
     $list = [];
     if ($count > 0) {
-        while (count($list) < ($autoplay ? 10 : $count)) {
+        while (count($list) < ($autoplay ? 8 : $count)) {
             foreach ($images as $img) {
                 $list[] = $img;
             }
         }
     }
     $copies   = $autoplay ? 2 : 1;
-    $duration = max(12, round(count($list) * 235 / ($speed * 14)));
+    $duration = max(12, round(count($list) * 640 / ($speed * 20)));
 @endphp
 
 @if($count > 0)
@@ -106,16 +106,16 @@
 
         #{{ $uid }} .lbg-title { margin: 0 0 clamp(28px, 5vh, 52px); padding: 0 20px; font-family: var(--rj-font-heading, 'Playfair Display', serif); font-style: italic; font-weight: 700; font-size: clamp(20px, 2.4vw, 32px); }
 
-        #{{ $uid }} .lbg-viewport { overflow: hidden; padding: 24px 0 8px; }
-        #{{ $uid }}.is-slide .lbg-viewport { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+        #{{ $uid }} .lbg-viewport { overflow: hidden; padding: 28px 0 12px; }
+        #{{ $uid }}.is-slide .lbg-viewport { -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
 
         #{{ $uid }} .lbg-track { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; width: 100%; }
         #{{ $uid }}.is-slide .lbg-track { flex-wrap: nowrap; justify-content: flex-start; width: max-content; animation: lbgSlide var(--dur) linear infinite; }
         /* Üzərinə gələndə slayd dayanır ki, bardağı seçmək asan olsun */
         #{{ $uid }}.is-slide .lbg-track:hover { animation-play-state: paused; }
 
-        #{{ $uid }} .lbg-card { flex: 0 0 auto; margin: 0 clamp(14px, 2.2vw, 34px); width: clamp(120px, 15vw, 190px); cursor: pointer; transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
-        #{{ $uid }} .lbg-card:hover { transform: translateY(-10px); }
+        #{{ $uid }} .lbg-card { flex: 0 0 auto; margin: 0 clamp(8px, 0.75vw, 14px); width: clamp(260px, 31vw, 620px); cursor: pointer; transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
+        #{{ $uid }} .lbg-card:hover { transform: translateY(-14px); }
         #{{ $uid }} .lbg-svg { display: block; width: 100%; height: auto; overflow: visible; }
 
         /* Boş şüşə: ilkin vəziyyətdə şəkil bardağın dibində görünür, hover-də içinə dolur */
@@ -143,6 +143,10 @@
         /* Telefonda hover yoxdur: şəkil bardağın içində tam görünür */
         @media (hover: none) {
             #{{ $uid }} .lbg-img { transform: none; filter: none; }
+        }
+
+        @media (max-width: 640px) {
+            #{{ $uid }} .lbg-card { width: 74vw; }
         }
 
         @media (prefers-reduced-motion: reduce) {
