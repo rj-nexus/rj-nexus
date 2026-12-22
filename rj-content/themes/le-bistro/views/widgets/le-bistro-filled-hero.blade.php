@@ -6,12 +6,29 @@
         $headline = 'LE BISTRO';
     }
 
-    $imageUrl = trim((string) ($settings['image_url'] ?? ''));
-    $hasImage = $imageUrl !== '';
+    // 8 default Le Bistro photos — one is picked automatically per headline
+    $defaultImages = [
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897543/food6.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897543/food8.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897543/food7.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897544/food2.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897544/food4.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897544/food1.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897544/food3.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897544/food5.webp',
+    ];
 
-    $align      = in_array($settings['align'] ?? 'left', ['left', 'center'], true) ? ($settings['align'] ?? 'left') : 'left';
-    $autoFit    = !empty($settings['auto_fit']);
-    $fontSize   = max(4, min(40, (float) ($settings['font_size'] ?? 16)));
+    // If the user did not pick an image, choose one deterministically from the headline
+    $pickedImage = trim((string) ($settings['image'] ?? ''));
+    if ($pickedImage === '') {
+        $pickedImage = $defaultImages[crc32($headline) % count($defaultImages)];
+    }
+
+    $hasImage = $pickedImage !== '';
+
+    $align    = in_array($settings['align'] ?? 'left', ['left', 'center'], true) ? ($settings['align'] ?? 'left') : 'left';
+    $autoFit  = !empty($settings['auto_fit']);
+    $fontSize = max(4, min(40, (float) ($settings['font_size'] ?? 16)));
 
     $bgColor   = $settings['background_color'] ?? '#f7f4ef';
     $textColor = $settings['text_color'] ?? '#2d2418';
@@ -24,13 +41,13 @@
     $headlineClasses = 'rj-lb-filled-headline' . ($hasImage ? ' has-image' : '');
     $headlineStyle = 'font-size:' . $fontSize . 'vw;text-align:' . $align . ';';
     if ($hasImage) {
-        $headlineStyle .= "background-image:url('" . e($imageUrl) . "');";
+        $headlineStyle .= "background-image:url('" . e($pickedImage) . "');";
     }
 @endphp
 
 <section class="rj-lb-filled" id="{{ $uid }}" style="background: {{ $bgColor }};">
 
-    {{-- Dekorativ dalğalı xətt --}}
+    {{-- Decorative wavy lines --}}
     <svg class="rj-lb-filled-deco" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
         <path d="M60 40 C 180 20, 260 80, 380 60 S 560 20, 680 70 S 880 110, 1000 50 S 1140 30, 1180 80"
               fill="none" stroke="{{ $lineColor }}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
@@ -40,13 +57,13 @@
               fill="none" stroke="{{ $lineColor }}" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
     </svg>
 
-    {{-- Bütöv mətn — şəkil hərflərin içindən görünür --}}
+    {{-- Whole text is one window to the image --}}
     <div class="{{ $headlineClasses }}" style="{{ $headlineStyle }}"
          data-max-size="{{ $fontSize }}" data-auto-fit="{{ $autoFit ? '1' : '0' }}">
         {{ $headline }}
     </div>
 
-    {{-- Alt mətn bloku --}}
+    {{-- Body text block --}}
     @if($subtitle || $description || $welcome)
         <div class="rj-lb-filled-body">
             @if($subtitle)
@@ -82,11 +99,8 @@
                 return;
             }
             var limit = el.parentElement ? el.parentElement.clientWidth : window.innerWidth;
-            // ölçmə üçün müvəqqəti böyük veririk
             el.style.fontSize = max + 'vw';
-            var w = el.scrollWidth;
-            if (w <= limit || w === 0) return;
-            // sığana qədər azalt
+            if (el.scrollWidth <= limit) return;
             var size = max;
             while (size > 3 && el.scrollWidth > limit) {
                 size -= 0.25;
@@ -102,7 +116,6 @@
             rt = setTimeout(fit, 150);
         });
 
-        // şəkil yüklənəndə ölçü dəyişə bilər
         if (el.style.backgroundImage && el.style.backgroundImage !== 'none') {
             var img = new Image();
             img.onload = fit;
@@ -150,7 +163,7 @@
             color: {{ $textColor }};
         }
 
-        /* Şəkil olduqda mətn "pəncərə" olur, şəkil içəridən görünür */
+        /* When an image is present, the text becomes a window to it */
         #{{ $uid }} .rj-lb-filled-headline.has-image {
             -webkit-background-clip: text;
             background-clip: text;

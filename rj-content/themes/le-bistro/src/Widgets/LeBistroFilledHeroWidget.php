@@ -28,7 +28,7 @@ class LeBistroFilledHeroWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('A hero where the headline text acts as a window to a single background image. Long words auto-fit and align left.');
+        return __('Headline text acts as a window to one background image. Pick an image from the media library; if none is chosen, a random Le Bistro food photo is used.');
     }
 
     public function schema(): array
@@ -39,13 +39,14 @@ class LeBistroFilledHeroWidget extends BaseWidget
                 'type' => 'text',
                 'label' => __('Headline Text'),
                 'default' => 'LE BISTRO',
-                'help' => __('The whole text becomes a window to the image. Try "LE BISTRO" or "MERCI BAKU".'),
+                'help' => __('Try "LE BISTRO" or "MERCI BAKU". The whole text is one window to the image.'),
             ],
             [
-                'name' => 'image_url',
-                'type' => 'text',
-                'label' => __('Background Image URL (shown inside the letters)'),
-                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797895518/herovariant2.webp',
+                'name' => 'image',
+                'type' => 'media',
+                'label' => __('Background Image (inside the letters)'),
+                'default' => '',
+                'help' => __('Leave empty to use an automatic Le Bistro photo.'),
             ],
             [
                 'name' => 'align',
