@@ -1,9 +1,23 @@
 @php
     $isEdit = isset($category);
     $currentLocale = app()->getLocale();
+
+    // Validation error olan locale-i tap
+    $errorLocale = null;
+    foreach ($locales as $locale) {
+        if ($errors->has("translations.{$locale}.name")) {
+            $errorLocale = $locale;
+            break;
+        }
+    }
+    $activeLocale = $errorLocale ?? $currentLocale;
 @endphp
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6" x-data="{ activeTab: @js($currentLocale), iconPreview: @js($isEdit && $category->icon ? asset($category->icon) : '') }">
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6" x-data="{ 
+    activeTab: @js($activeLocale), 
+    iconPreview: @js($isEdit && $category->icon ? asset($category->icon) : ''),
+    submitting: false
+}">
     
     {{-- Sol Sütun: Əsas Məlumatlar --}}
     <div class="lg:col-span-2 space-y-6">
@@ -15,9 +29,12 @@
                     @foreach($locales as $locale)
                         <button type="button" role="tab" @click="activeTab = @js($locale)"
                                 :class="activeTab === @js($locale) ? 'border-[#c9a961] text-[#c9a961] bg-[#c9a961]/5' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
-                                class="px-4 py-2.5 border-b-2 text-sm font-medium transition flex items-center gap-2 whitespace-nowrap rounded-t-lg">
+                                class="px-4 py-2.5 border-b-2 text-sm font-medium transition flex items-center gap-2 whitespace-nowrap rounded-t-lg relative">
                             <span class="uppercase text-xs font-bold opacity-70">{{ $locale }}</span>
                             {{ rj_lang_name($locale) }}
+                            @if($errors->has("translations.{$locale}.name"))
+                                <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                            @endif
                         </button>
                     @endforeach
                 </nav>
@@ -33,17 +50,32 @@
                         @endphp
 
                         <div>
-                            <label for="name-{{ $locale }}" class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Name') }} <span class="text-red-500">*</span></label>
-                            <input type="text" id="name-{{ $locale }}" name="translations[{{ $locale }}][name]" value="{{ $oldName }}" required
-                                   class="w-full rounded-lg border-gray-300 focus:border-[#c9a961] focus:ring-[#c9a961] text-base font-medium">
-                            @error("translations.{$locale}.name") <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
+                            <label for="name-{{ $locale }}" class="block text-sm font-medium text-gray-700 mb-1.5">
+                                {{ __('Name') }} <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" 
+                                   id="name-{{ $locale }}" 
+                                   name="translations[{{ $locale }}][name]" 
+                                   value="{{ $oldName }}" 
+                                   required
+                                   class="w-full rounded-lg border-gray-300 focus:border-[#c9a961] focus:ring-[#c9a961] text-base font-medium @error("translations.{$locale}.name") border-red-500 @enderror">
+                            @error("translations.{$locale}.name") 
+                                <p class="mt-1 text-xs text-red-500 flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                                    {{ $message }}
+                                </p> 
+                            @enderror
                         </div>
 
                         <div>
                             <label for="desc-{{ $locale }}" class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Description') }}</label>
-                            <textarea id="desc-{{ $locale }}" name="translations[{{ $locale }}][description]" rows="4"
-                                      class="w-full rounded-lg border-gray-300 focus:border-[#c9a961] focus:ring-[#c9a961] text-sm">{{ $oldDesc }}</textarea>
-                            @error("translations.{$locale}.description") <p class="mt-1 text-xs text-red-500">{{ $message }}</p> @enderror
+                            <textarea id="desc-{{ $locale }}" 
+                                      name="translations[{{ $locale }}][description]" 
+                                      rows="4"
+                                      class="w-full rounded-lg border-gray-300 focus:border-[#c9a961] focus:ring-[#c9a961] text-sm @error("translations.{$locale}.description") border-red-500 @enderror">{{ $oldDesc }}</textarea>
+                            @error("translations.{$locale}.description") 
+                                <p class="mt-1 text-xs text-red-500">{{ $message }}</p> 
+                            @enderror
                         </div>
                     </div>
                 @endforeach
@@ -94,11 +126,18 @@
 
         {{-- Action Buttons --}}
         <div class="flex items-center justify-end gap-3 sticky bottom-4 bg-white/80 backdrop-blur p-3 rounded-lg border border-gray-200 shadow-lg">
-            <a href="{{ route('admin.le-bistro.categories.index') }}" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 transition">
+            <a href="{{ route('admin.le-bistro.menu') }}" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 transition">
                 {{ __('Cancel') }}
             </a>
-            <button type="submit" class="px-6 py-2 rounded-lg bg-gradient-to-r from-[#c9a961] to-[#8b2635] text-white text-sm font-medium hover:opacity-90 transition shadow-sm">
-                {{ $isEdit ? __('Update Category') : __('Create Category') }}
+            <button type="submit" 
+                    :disabled="submitting"
+                    class="px-6 py-2 rounded-lg bg-gradient-to-r from-[#c9a961] to-[#8b2635] text-white text-sm font-medium hover:opacity-90 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                    @click="submitting = true">
+                <svg x-show="submitting" x-cloak class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span x-text="submitting ? '{{ __('Saving...') }}' : '{{ $isEdit ? __('Update Category') : __('Create Category') }}'"></span>
             </button>
         </div>
 
