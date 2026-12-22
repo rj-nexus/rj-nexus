@@ -129,7 +129,6 @@ class LeBistroMenuController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ];
 
-        // Bütün dillər ixtiyaridir (nullable)
         foreach ($locales as $locale) {
             $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
             $rules["translations.{$locale}.description"] = 'nullable|string';
@@ -137,7 +136,6 @@ class LeBistroMenuController extends Controller
 
         $validated = $request->validate($rules);
 
-        // Heç olmasa bir dildə ad tap
         $baseName = null;
         $baseDesc = null;
         foreach ($locales as $locale) {
@@ -239,7 +237,6 @@ class LeBistroMenuController extends Controller
             }
         }
 
-        // Update zamanı heç nə yazılmayıbsa, köhnə adı saxla
         if (!$baseName) {
             $baseName = $item->name();
             $baseDesc = $item->description();
@@ -563,5 +560,44 @@ class LeBistroMenuController extends Controller
         $tag->delete();
 
         return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag deleted.'));
+    }
+
+    // ==========================================
+    // PUBLIC MENU (frontend)
+    // ==========================================
+
+    public function publicMenu()
+    {
+        $categories = LeBistroMenuCategory::with([
+                'translations',
+                'items' => function ($q) {
+                    $q->where('is_available', true)
+                      ->orderBy('sort_order')
+                      ->orderByDesc('created_at')
+                      ->with(['translations', 'tags.translations']);
+                },
+            ])
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+
+        return view('le-bistro::public.menu', compact('categories'));
+    }
+
+    public function publicMenuDetail(LeBistroMenuItem $item)
+    {
+        abort_unless($item->is_available, 404);
+
+        $item->load(['category.translations', 'tags.translations', 'translations']);
+
+        $relatedItems = LeBistroMenuItem::where('category_id', $item->category_id)
+            ->where('id', '!=', $item->id)
+            ->where('is_available', true)
+            ->with(['translations', 'tags.translations'])
+            ->orderBy('sort_order')
+            ->take(4)
+            ->get();
+
+        return view('le-bistro::public.menu-detail', compact('item', 'relatedItems'));
     }
 }
