@@ -28,7 +28,7 @@ class LeBistroHoursWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('A ghost headline with the opening hours in a large script font, a two-column story, and a typewriter reveal animation.');
+        return __('A ghost headline with the opening hours in a large script font, a rotating "Bon Appétit" seal, a two-column story and playful reveal animations.');
     }
 
     public function schema(): array
@@ -38,60 +38,60 @@ class LeBistroHoursWidget extends BaseWidget
                 'name' => 'ghost_title',
                 'type' => 'text',
                 'label' => __('Ghost Headline (big faded word)'),
-                'default' => 'BRUNCH',
+                'default' => 'DÎNER',
                 'help' => __('Shown huge and faded behind the hours. Keep it short.'),
             ],
             [
                 'name' => 'display_format',
                 'type' => 'select',
                 'label' => __('Hours Format to Display'),
-                'default' => '12',
+                'default' => '24',
                 'options' => [
-                    '12' => __('12-hour (9am – 2pm)'),
-                    '24' => __('24-hour (09:00 – 14:00)'),
+                    '12' => __('12-hour (6pm – 11pm)'),
+                    '24' => __('24-hour (18:00 – 23:00)'),
                 ],
             ],
             [
                 'name' => 'hours_12',
                 'type' => 'text',
                 'label' => __('Hours — 12-hour format'),
-                'default' => '9am – 2pm',
+                'default' => '6pm – 11pm',
             ],
             [
                 'name' => 'hours_24',
                 'type' => 'text',
                 'label' => __('Hours — 24-hour format'),
-                'default' => '09:00 – 14:00',
+                'default' => '18:00 – 23:00',
             ],
             [
                 'name' => 'left_heading',
                 'type' => 'text',
                 'label' => __('Left Column — Heading'),
-                'default' => 'Fresh and tasty recipes inspired by the Australian brunch scene',
+                'default' => 'Classic French recipes, cooked slowly and served with a little Parisian magic',
             ],
             [
                 'name' => 'right_text',
                 'type' => 'textarea',
                 'label' => __('Right Column — Text'),
-                'default' => "Aussie vibes in the heart of the city — brunch means colourful, generous and creative plates, prepared with local and seasonal ingredients.",
+                'default' => 'A corner of Paris in the heart of the city: bistro classics, a short seasonal menu and a wine list chosen by our sommelier, all served in a warm, candle-lit room.',
             ],
             [
                 'name' => 'right_highlight',
                 'type' => 'text',
                 'label' => __('Right Column — Italic Highlight'),
-                'default' => 'Every season brings its own brunch!',
+                'default' => 'Every season brings a new carte!',
             ],
             [
                 'name' => 'right_sub',
                 'type' => 'textarea',
                 'label' => __('Right Column — Sub Text'),
-                'default' => 'Three months to explore new sweet and savoury recipes imagined by our chef and her team.',
+                'default' => 'Three months to savour the dishes imagined by our chef and her team, from market-fresh starters to a perfect crème brûlée.',
             ],
             [
                 'name' => 'link_text',
                 'type' => 'text',
                 'label' => __('Link Label'),
-                'default' => 'The Aussie brunch',
+                'default' => 'Discover the menu',
             ],
             [
                 'name' => 'link_url',
@@ -103,32 +103,32 @@ class LeBistroHoursWidget extends BaseWidget
                 'name' => 'bg_color',
                 'type' => 'text',
                 'label' => __('Background Color'),
-                'default' => '#faf6f0',
+                'default' => '#f0c988',
             ],
             [
                 'name' => 'ghost_color',
                 'type' => 'text',
                 'label' => __('Ghost Headline Color'),
-                'default' => '#e8d5c4',
+                'default' => '#f8e3bd',
             ],
             [
                 'name' => 'script_color',
                 'type' => 'text',
                 'label' => __('Hours (Script) Color'),
-                'default' => '#b05c3a',
+                'default' => '#7a2e3a',
             ],
             [
                 'name' => 'text_color',
                 'type' => 'text',
                 'label' => __('Body Text Color'),
-                'default' => '#2d2418',
+                'default' => '#3d2418',
             ],
             [
                 'name' => 'animate',
                 'type' => 'toggle',
-                'label' => __('Typewriter Reveal Animation'),
+                'label' => __('Reveal Animation'),
                 'default' => true,
-                'help' => __('Text types itself in slowly when scrolled into view.'),
+                'help' => __('Letters and words appear one by one when scrolled into view. Looping effects always run.'),
             ],
         ];
     }
