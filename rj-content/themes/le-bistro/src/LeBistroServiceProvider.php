@@ -13,6 +13,7 @@ use LeBistro\Widgets\LeBistroFilledHeroWidget;
 use LeBistro\Widgets\LeBistroSeasonHeroWidget;
 use LeBistro\Widgets\LeBistroHoursWidget;
 use LeBistro\Widgets\LeBistroGlassesWidget;
+use LeBistro\Widgets\LeBistroStoryCardWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
@@ -79,6 +80,7 @@ class LeBistroServiceProvider extends ServiceProvider
                     new LeBistroSeasonHeroWidget(),
                     new LeBistroHoursWidget(),
                     new LeBistroGlassesWidget(),
+                    new LeBistroStoryCardWidget(),
                 ];
                 return array_merge($existing, $widgets);
             });
