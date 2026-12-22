@@ -28,7 +28,7 @@ class LeBistroHoursWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('A ghost headline with the opening hours in a large script font, a rotating "Bon Appétit" seal, a two-column story and playful reveal animations.');
+        return __('A ghost headline with the opening hours in a large script font, a rotating "Bon Appétit" seal, a two-column story and soft reveal animations.');
     }
 
     public function schema(): array
@@ -103,32 +103,32 @@ class LeBistroHoursWidget extends BaseWidget
                 'name' => 'bg_color',
                 'type' => 'text',
                 'label' => __('Background Color'),
-                'default' => '#f0c988',
+                'default' => '#faf6f0',
             ],
             [
                 'name' => 'ghost_color',
                 'type' => 'text',
                 'label' => __('Ghost Headline Color'),
-                'default' => '#f8e3bd',
+                'default' => '#e8d5c4',
             ],
             [
                 'name' => 'script_color',
                 'type' => 'text',
                 'label' => __('Hours (Script) Color'),
-                'default' => '#7a2e3a',
+                'default' => '#b05c3a',
             ],
             [
                 'name' => 'text_color',
                 'type' => 'text',
                 'label' => __('Body Text Color'),
-                'default' => '#3d2418',
+                'default' => '#2d2418',
             ],
             [
                 'name' => 'animate',
                 'type' => 'toggle',
                 'label' => __('Reveal Animation'),
                 'default' => true,
-                'help' => __('Letters and words appear one by one when scrolled into view. Looping effects always run.'),
+                'help' => __('Letters and words fade in softly when scrolled into view.'),
             ],
         ];
     }
