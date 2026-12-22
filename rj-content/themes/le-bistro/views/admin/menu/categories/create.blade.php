@@ -4,23 +4,45 @@
 
 @section('content')
 @php
+    $localeList = collect($locales)->values();
     $currentLocale = app()->getLocale();
+    $firstLocale = $localeList->first() ?? $currentLocale;
+    $requiredLocale = $localeList->contains($currentLocale) ? $currentLocale : $firstLocale;
+    $errorLocale = $localeList->first(fn ($l) => $errors->has("translations.{$l}.name") || $errors->has("translations.{$l}.description"));
+    $initialTab = $errorLocale ?? $requiredLocale;
 @endphp
 
-<div class="space-y-4 sm:space-y-6 pb-28 lg:pb-0" x-data="{
-    activeTab: @js($currentLocale),
-    iconPreview: '',
-    submitting: false
-}" @pageshow.window="submitting = false">
+<style>
+[x-cloak]{display:none!important}
+@keyframes cc-spin{to{transform:rotate(360deg)}}
+.cc-spin{animation:cc-spin .8s linear infinite}
+.cc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:8px;font-size:14px;font-weight:500;line-height:1;text-decoration:none;cursor:pointer;border:1px solid transparent;-webkit-tap-highlight-color:transparent}
+.cc-btn-cancel{background:#fff;border-color:#d1d5db;color:#374151}
+.cc-btn-save{background:linear-gradient(90deg,#c9a961,#8b2635);color:#fff}
+.cc-btn-save:disabled{opacity:.5;cursor:not-allowed}
+.cc-bar{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid #e5e7eb;box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.cc-bar .cc-btn{flex:1}
+.cc-top-save{flex-shrink:0;min-height:40px;padding:0 16px}
+@media (min-width:1024px){
+    .cc-bar{bottom:16px;border:1px solid #e5e7eb;border-radius:12px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+    .cc-bar .cc-btn{flex:none}
+    .cc-top-save{display:none}
+}
+</style>
+
+<div class="space-y-4 sm:space-y-6" x-data="categoryCreateForm(@js($initialTab), @js($requiredLocale))" @pageshow.window="submitting = false">
 
     <div class="flex items-center gap-2 sm:gap-3">
         <a href="{{ route('admin.le-bistro.menu') }}" class="flex-shrink-0 w-11 h-11 -ml-2 sm:ml-0 sm:w-auto sm:h-auto inline-flex items-center justify-center text-gray-400 hover:text-gray-600 transition" aria-label="{{ __('Back') }}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </a>
-        <div class="min-w-0">
+        <div class="min-w-0 flex-1">
             <h2 class="text-xl sm:text-2xl font-bold text-gray-900">{{ __('Create Category') }}</h2>
             <p class="text-sm text-gray-500 mt-1">{{ __('Add a new menu category.') }}</p>
         </div>
+        <button type="submit" form="category-form" class="cc-btn cc-btn-save cc-top-save" :disabled="submitting">
+            {{ __('Save') }}
+        </button>
     </div>
 
     @if ($errors->any())
@@ -33,7 +55,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('admin.le-bistro.categories.store') }}" enctype="multipart/form-data" @submit="submitting = true">
+    <form id="category-form" x-ref="form" method="POST" action="{{ route('admin.le-bistro.categories.store') }}" enctype="multipart/form-data" novalidate @submit="onSubmit($event)">
         @csrf
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -43,29 +65,33 @@
                 <div class="bg-white rounded-lg shadow-sm border border-gray-100">
                     <div class="border-b border-gray-100 px-3 sm:px-6 pt-3 sm:pt-4">
                         <nav class="flex gap-1 overflow-x-auto pb-px" style="-webkit-overflow-scrolling:touch; scrollbar-width:none;" role="tablist">
-                            @foreach($locales as $locale)
+                            @foreach($localeList as $locale)
                                 <button type="button" role="tab" @click="activeTab = @js($locale)"
                                         :class="activeTab === @js($locale) ? 'border-[#c9a961] text-[#c9a961] bg-[#c9a961]/5' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                                         class="flex-shrink-0 px-3 sm:px-4 py-3 sm:py-2.5 border-b-2 text-sm font-medium transition flex items-center gap-2 whitespace-nowrap rounded-t-lg">
                                     <span class="uppercase text-xs font-bold opacity-70">{{ $locale }}</span>
                                     {{ rj_lang_name($locale) }}
+                                    @if ($errors->has("translations.{$locale}.name") || $errors->has("translations.{$locale}.description"))
+                                        <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                    @endif
                                 </button>
                             @endforeach
                         </nav>
                     </div>
 
                     <div class="p-4 sm:p-6 space-y-5">
-                        @foreach($locales as $locale)
+                        @foreach($localeList as $locale)
                             <div x-show="activeTab === @js($locale)" x-cloak class="space-y-5">
                                 <div>
                                     <label for="name-{{ $locale }}" class="block text-sm font-medium text-gray-700 mb-1.5">
-                                        {{ __('Name') }} <span class="text-red-500">*</span>
+                                        {{ __('Name') }} @if ($locale === $requiredLocale)<span class="text-red-500">*</span>@endif
                                     </label>
                                     <input type="text"
                                            id="name-{{ $locale }}"
                                            name="translations[{{ $locale }}][name]"
                                            value="{{ old("translations.{$locale}.name") }}"
-                                           required
+                                           @if ($locale === $requiredLocale) data-required="1" @endif
+                                           data-locale="{{ $locale }}"
                                            class="w-full min-h-[44px] rounded-lg border-gray-300 focus:border-[#c9a961] focus:ring-[#c9a961] text-base font-medium @error("translations.{$locale}.name") border-red-500 @enderror">
                                     @error("translations.{$locale}.name")
                                         <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
@@ -125,25 +151,52 @@
                                class="rounded border-gray-300 text-[#c9a961] focus:ring-[#c9a961] h-6 w-6 sm:h-4 sm:w-4">
                     </label>
                 </div>
-
-                <div class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-end gap-3 bg-white/95 backdrop-blur px-4 pt-3 border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] lg:static lg:inset-auto lg:sticky lg:bottom-4 lg:p-3 lg:bg-white/80 lg:rounded-lg lg:border lg:shadow-lg"
-                     style="padding-bottom:max(0.75rem, env(safe-area-inset-bottom));">
-                    <a href="{{ route('admin.le-bistro.menu') }}" class="flex-1 lg:flex-none text-center px-4 py-3 lg:py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 active:bg-gray-100 transition">
-                        {{ __('Cancel') }}
-                    </a>
-                    <button type="submit"
-                            :disabled="submitting"
-                            class="flex-1 lg:flex-none justify-center px-6 py-3 lg:py-2 rounded-lg bg-gradient-to-r from-[#c9a961] to-[#8b2635] text-white text-sm font-medium hover:opacity-90 active:opacity-80 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
-                        <svg x-show="submitting" x-cloak class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                        <span x-text="submitting ? '{{ __('Creating...') }}' : '{{ __('Create Category') }}'"></span>
-                    </button>
-                </div>
-
             </div>
+        </div>
+
+        <div class="cc-bar">
+            <a href="{{ route('admin.le-bistro.menu') }}" class="cc-btn cc-btn-cancel">{{ __('Cancel') }}</a>
+            <button type="submit" class="cc-btn cc-btn-save" :disabled="submitting">
+                <svg x-show="submitting" x-cloak class="cc-spin" width="16" height="16" fill="none" viewBox="0 0 24 24">
+                    <circle opacity=".25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path opacity=".75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span x-text="submitting ? '{{ __('Creating...') }}' : '{{ __('Create Category') }}'"></span>
+            </button>
         </div>
     </form>
 </div>
+
+<script>
+function categoryCreateForm(initialTab, requiredLocale) {
+    return {
+        activeTab: initialTab,
+        iconPreview: '',
+        submitting: false,
+
+        onSubmit(e) {
+            if (this.submitting) {
+                e.preventDefault();
+                return;
+            }
+
+            const fields = this.$refs.form.querySelectorAll('[data-required]');
+
+            for (const el of fields) {
+                if (!el.value.trim()) {
+                    e.preventDefault();
+                    this.activeTab = el.dataset.locale;
+                    this.$nextTick(() => {
+                        el.focus();
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
+                    return;
+                }
+            }
+
+            this.submitting = true;
+        },
+    };
+}
+</script>
 @endsection
