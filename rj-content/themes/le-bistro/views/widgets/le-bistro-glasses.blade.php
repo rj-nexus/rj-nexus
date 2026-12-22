@@ -1,29 +1,51 @@
-{{--
-    Cup & Glass carousel
-
-    Usage:
-    @include('partials.cup-carousel', [
-        'title'     => null,                       // optional: if empty, NO title/space is rendered
-        'linkUrl'   => route('menu'),              // optional: "Discover the menu" link
-        'linkLabel' => __('Discover the menu'),
-        'items'     => [
-            ['image' => asset('img/pizza.jpg'), 'title' => 'Pizza',  'desc' => '12 €', 'type' => 'cup'],   // type: cup | glass (optional, alternates by default)
-            ['image' => asset('img/tots.jpg'),  'title' => 'Tots',   'desc' => '8 €'],
-        ],
-    ])
---}}
+{{-- le-bistro::widgets.le-bistro-glasses  (receives only $settings from LeBistroGlassesWidget) --}}
 @php
-    $items     = $items ?? [];
-    $title     = $title ?? null;
-    $linkUrl   = $linkUrl ?? null;
-    $linkLabel = $linkLabel ?? __('Discover the menu');
-    $uid       = 'cc-' . substr(md5(uniqid('', true)), 0, 8);
+    $fallback = [
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797908503/gallery4.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797908504/gallery3.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797908505/gallery2.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797908506/gallery1.webp',
+        'https://res.cloudinary.com/mgwzqwew/image/upload/v1797908507/gallery5.webp',
+    ];
+
+    // Collect image_1..image_5 (skip empty ones); fall back to demo images if none are set
+    $images = [];
+    foreach (range(1, 5) as $n) {
+        $url = trim((string) ($settings['image_' . $n] ?? ''));
+        if ($url !== '') {
+            $images[] = $url;
+        }
+    }
+    if (!$images) {
+        $images = $fallback;
+    }
+
+    $bool = function ($key, $default) use ($settings) {
+        return array_key_exists($key, $settings)
+            ? filter_var($settings[$key], FILTER_VALIDATE_BOOLEAN)
+            : $default;
+    };
+    $color = function ($key, $default) use ($settings) {
+        $v = trim((string) ($settings[$key] ?? ''));
+        return preg_match('/^#[0-9a-fA-F]{3,8}$/', $v) ? $v : $default;
+    };
+
+    $style      = ($settings['glass_style'] ?? 'coffee') === 'wine' ? 'wine' : 'coffee';
+    $showTitle  = $bool('title_enabled', false) && trim((string) ($settings['title_text'] ?? '')) !== '';
+    $title      = trim((string) ($settings['title_text'] ?? ''));
+    $autoplay   = $bool('autoplay', true);
+    $speed      = max(1, min(10, (float) ($settings['speed'] ?? 3)));
+    $bg         = $color('bg_color', '#faf6f0');
+    $line       = $color('line_color', '#2d2418');
+    $accent     = $color('accent_color', '#b05c3a');
+    $textColor  = $color('text_color', '#2d2418');
+    $uid        = 'lbg-' . substr(md5(uniqid('', true)), 0, 8);
 @endphp
 
-@if (count($items))
-<section id="{{ $uid }}" class="cc" aria-label="{{ $title ?: __('Menu highlights') }}">
+<section id="{{ $uid }}" class="cc" data-autoplay="{{ $autoplay ? 1 : 0 }}" data-speed="{{ $speed }}"
+         style="--cc-bg: {{ $bg }}; --cc-ink: {{ $line }}; --cc-accent: {{ $accent }}; --cc-text: {{ $textColor }};"
+         aria-label="{{ $showTitle ? $title : __('Gallery') }}">
 
-    {{-- Shared clip shapes for the vessels --}}
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
         <defs>
             <clipPath id="{{ $uid }}-cup"><path d="M34 76 C36 134 58 156 96 156 C134 156 156 134 158 76 Z"/></clipPath>
@@ -31,36 +53,23 @@
         </defs>
     </svg>
 
-    {{-- Toolbar is rendered ONLY when there is something to show (no reserved empty space) --}}
-    @if ($title || $linkUrl)
-        <div class="cc-bar">
-            @if ($title)
-                <h2 class="cc-title">{{ $title }}</h2>
-            @endif
-            @if ($linkUrl)
-                <a href="{{ $linkUrl }}" class="cc-link">
-                    <span>{{ $linkLabel }}</span>
-                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </a>
-            @endif
-        </div>
+    {{-- Title is rendered only when enabled: no reserved empty space --}}
+    @if ($showTitle)
+        <h2 class="cc-title">{{ $title }}</h2>
     @endif
 
     <div class="cc-viewport">
         <div class="cc-track">
-            @foreach ($items as $i => $item)
-                @php $type = $item['type'] ?? ($i % 2 ? 'glass' : 'cup'); @endphp
-                <article class="cc-item" tabindex="0" role="button" aria-label="{{ $item['title'] ?? '' }}">
+            @foreach ($images as $img)
+                <article class="cc-item" tabindex="0" role="button" aria-label="{{ __('Image') }} {{ $loop->iteration }}">
                     <div class="cc-stage">
-                        {{-- Default state: square photo --}}
-                        <img class="cc-photo" src="{{ $item['image'] }}" alt="{{ $item['title'] ?? '' }}" loading="lazy" draggable="false">
+                        <img class="cc-photo" src="{{ $img }}" alt="" loading="lazy" draggable="false">
 
-                        {{-- Hover state: the photo "pours" into the vessel --}}
                         <svg class="cc-vessel" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-                            @if ($type === 'glass')
+                            @if ($style === 'wine')
                                 <g clip-path="url(#{{ $uid }}-glass)">
                                     <g class="cc-fill" style="--cc-drop:60px">
-                                        <image href="{{ $item['image'] }}" x="60" y="62" width="80" height="58" preserveAspectRatio="xMidYMid slice"/>
+                                        <image href="{{ $img }}" x="60" y="62" width="80" height="58" preserveAspectRatio="xMidYMid slice"/>
                                     </g>
                                     <path d="M74 40 C72 70 78 92 88 104" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
                                 </g>
@@ -73,7 +82,7 @@
                                 <path class="cc-steam" d="M106 60 C100 50 112 44 106 34" fill="none"/>
                                 <g clip-path="url(#{{ $uid }}-cup)">
                                     <g class="cc-fill" style="--cc-drop:64px">
-                                        <image href="{{ $item['image'] }}" x="34" y="98" width="124" height="60" preserveAspectRatio="xMidYMid slice"/>
+                                        <image href="{{ $img }}" x="34" y="98" width="124" height="60" preserveAspectRatio="xMidYMid slice"/>
                                     </g>
                                     <path d="M48 96 C50 120 58 134 70 142" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
                                 </g>
@@ -84,13 +93,6 @@
                             @endif
                         </svg>
                     </div>
-
-                    @if (!empty($item['title']) || !empty($item['desc']))
-                        <div class="cc-cap">
-                            @if (!empty($item['title'])) <div class="cc-name">{{ $item['title'] }}</div> @endif
-                            @if (!empty($item['desc']))  <div class="cc-desc">{{ $item['desc'] }}</div> @endif
-                        </div>
-                    @endif
                 </article>
             @endforeach
         </div>
@@ -98,40 +100,23 @@
 </section>
 
 <style>
-    .cc {
-        --cc-bg: #faf6ef;
-        --cc-ink: #2a2218;
-        --cc-muted: #7a6c58;
-        --cc-tile: #f1e9db;
-        --cc-gold: #c8a65a;
+    #{{ $uid }}.cc {
+        --cc-tile: color-mix(in srgb, var(--cc-ink) 7%, var(--cc-bg));
         --cc-w: clamp(170px, 22vw, 260px);
         --cc-gap: clamp(16px, 3vw, 40px);
-        padding: 28px 0 40px;          /* compact: no reserved empty area */
+        padding: 28px 0 36px;
         background: var(--cc-bg);
-        color: var(--cc-ink);
+        color: var(--cc-text);
     }
-
-    /* Toolbar (only exists when title/link is given) */
-    .cc-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
+    #{{ $uid }} .cc-title {
+        margin: 0 0 20px;
         padding: 0 clamp(16px, 4vw, 64px);
-        margin-bottom: 20px;
+        text-align: center;
+        font: 700 clamp(22px, 3vw, 32px)/1.15 Georgia, 'Times New Roman', serif;
+        color: var(--cc-text);
     }
-    .cc-title { margin: 0; font: 700 clamp(22px, 3vw, 32px)/1.15 Georgia, 'Times New Roman', serif; }
-    .cc-link {
-        display: inline-flex; align-items: center; gap: 8px;
-        margin-inline-start: auto;
-        font: italic 700 15px/1 Georgia, 'Times New Roman', serif;
-        color: var(--cc-ink); text-decoration: none;
-    }
-    .cc-link svg { transition: transform .25s; }
-    .cc-link:hover svg { transform: translateX(4px); }
 
-    /* Viewport + marquee */
-    .cc-viewport {
+    #{{ $uid }} .cc-viewport {
         overflow-x: auto;
         scroll-snap-type: x proximity;
         scrollbar-width: none;
@@ -139,16 +124,15 @@
         -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
         mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
     }
-    .cc-viewport::-webkit-scrollbar { display: none; }
-    .cc-track { display: flex; width: max-content; direction: ltr; }
-    .cc.is-marquee .cc-viewport { overflow: hidden; }
-    .cc.is-marquee .cc-track { animation: cc-run var(--cc-dur, 60s) linear infinite; }
-    .cc.is-marquee .cc-track:hover,
-    .cc.is-marquee.is-paused .cc-track { animation-play-state: paused; }
-    @keyframes cc-run { to { transform: translateX(-50%); } }
+    #{{ $uid }} .cc-viewport::-webkit-scrollbar { display: none; }
+    #{{ $uid }} .cc-track { display: flex; width: max-content; margin-inline: auto; padding-inline: var(--cc-gap); direction: ltr; }
+    #{{ $uid }}.is-marquee .cc-viewport { overflow: hidden; }
+    #{{ $uid }}.is-marquee .cc-track { margin-inline: 0; padding-inline: 0; animation: cc-run-{{ $uid }} var(--cc-dur, 60s) linear infinite; }
+    #{{ $uid }}.is-marquee .cc-track:hover,
+    #{{ $uid }}.is-marquee.is-paused .cc-track { animation-play-state: paused; }
+    @keyframes cc-run-{{ $uid }} { to { transform: translateX(-50%); } }
 
-    /* Item: --on drives every transition (0 = photo, 1 = in the vessel) */
-    .cc-item {
+    #{{ $uid }} .cc-item {
         --on: 0;
         --dl: 0;
         flex: 0 0 var(--cc-w);
@@ -159,24 +143,24 @@
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
     }
-    .cc-item.is-open,
-    .cc-item:focus-visible { --on: 1; --dl: 1; }
+    #{{ $uid }}:not(.is-marquee) .cc-item:last-child { margin-inline-end: 0; }
+    #{{ $uid }} .cc-item.is-open,
+    #{{ $uid }} .cc-item:focus-visible { --on: 1; --dl: 1; }
     @media (hover: hover) {
-        .cc-item:hover { --on: 1; --dl: 1; }
+        #{{ $uid }} .cc-item:hover { --on: 1; --dl: 1; }
     }
 
-    /* Square tile */
-    .cc-stage {
+    #{{ $uid }} .cc-stage {
         position: relative;
         aspect-ratio: 1 / 1;
         overflow: hidden;
         border-radius: 20px;
         background: var(--cc-tile);
-        box-shadow: 0 0 0 1px rgba(200, 166, 90, calc(var(--on) * .7)), 0 10px 24px -16px rgba(42, 34, 24, .45);
+        box-shadow: 0 0 0 calc(var(--on) * 2px) color-mix(in srgb, var(--cc-accent) calc(var(--on) * 100%), transparent), 0 10px 24px -16px rgba(0, 0, 0, .45);
         transform: translateY(calc(var(--on) * -4px));
         transition: transform .35s ease, box-shadow .35s ease;
     }
-    .cc-photo {
+    #{{ $uid }} .cc-photo {
         position: absolute; inset: 0;
         width: 100%; height: 100%;
         object-fit: cover;
@@ -187,14 +171,13 @@
         user-select: none;
     }
 
-    /* Vessel */
-    .cc-vessel {
+    #{{ $uid }} .cc-vessel {
         position: absolute; inset: 0;
         width: 100%; height: 100%;
         opacity: var(--on);
         transition: opacity .25s ease calc(var(--dl) * .12s);
     }
-    .cc-line {
+    #{{ $uid }} .cc-line {
         fill: none;
         stroke: var(--cc-ink);
         stroke-width: 3.5;
@@ -204,23 +187,19 @@
         stroke-dashoffset: calc(1 - var(--on));
         transition: stroke-dashoffset .7s ease calc(var(--dl) * .15s);
     }
-    .cc-steam {
-        stroke: #b9a98f; stroke-width: 2.5; stroke-linecap: round;
+    #{{ $uid }} .cc-steam {
+        stroke: color-mix(in srgb, var(--cc-ink) 35%, var(--cc-bg));
+        stroke-width: 2.5; stroke-linecap: round;
         opacity: calc(var(--on) * .8);
         transition: opacity .5s ease calc(var(--dl) * .9s);
     }
-    .cc-fill {
+    #{{ $uid }} .cc-fill {
         transform: translateY(calc((1 - var(--on)) * var(--cc-drop, 60px)));
         transition: transform .9s cubic-bezier(.2, .8, .2, 1) calc(var(--dl) * .45s);
     }
 
-    /* Caption */
-    .cc-cap { margin-top: 12px; text-align: center; }
-    .cc-name { font: 700 17px/1.25 Georgia, 'Times New Roman', serif; }
-    .cc-desc { margin-top: 2px; font-size: 13px; color: var(--cc-muted); }
-
     @media (prefers-reduced-motion: reduce) {
-        .cc * { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
+        #{{ $uid }} * { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
     }
 </style>
 
@@ -233,6 +212,8 @@
     var originals = Array.prototype.slice.call(track.children);
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var canHover = window.matchMedia('(hover: hover)').matches;
+    var autoplay = root.getAttribute('data-autoplay') === '1';
+    var speed = parseFloat(root.getAttribute('data-speed')) || 3;   // seconds per image
 
     function setOpen(item) {
         var wasOpen = item.classList.contains('is-open');
@@ -241,7 +222,7 @@
         if (!wasOpen) item.classList.add('is-open');
     }
 
-    // Touch devices have no hover: tap toggles the vessel
+    // Touch devices have no hover: tap toggles the glass
     track.addEventListener('click', function (e) {
         if (canHover) return;
         var item = e.target.closest('.cc-item');
@@ -253,24 +234,25 @@
         if (item) { e.preventDefault(); setOpen(item); }
     });
 
-    if (reduce) return;   // plain swipe/scroll row, no auto-run
+    if (!autoplay || reduce) return;
 
-    // Endless marquee: fill at least one viewport, then duplicate the whole set once
     function clone(el) {
         var c = el.cloneNode(true);
         c.setAttribute('aria-hidden', 'true');
         c.tabIndex = -1;
         return c;
     }
+
+    // Fill at least one viewport, then duplicate the whole set once for a seamless loop
     var guard = 0;
     while (track.scrollWidth < root.clientWidth && guard++ < 20) {
         originals.forEach(function (el) { track.appendChild(clone(el)); });
     }
     Array.prototype.slice.call(track.children).forEach(function (el) { track.appendChild(clone(el)); });
 
-    var speed = 40; // px per second
-    track.style.setProperty('--cc-dur', Math.round(track.scrollWidth / 2 / speed) + 's');
+    var step = track.children[1].offsetLeft - track.children[0].offsetLeft;   // one image + gap
+    var pxPerSec = step / speed;
+    track.style.setProperty('--cc-dur', Math.round(track.scrollWidth / 2 / pxPerSec) + 's');
     root.classList.add('is-marquee');
 })();
 </script>
-@endif
