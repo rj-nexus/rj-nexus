@@ -87,37 +87,37 @@ class LeBistroFilledHeroWidget extends BaseWidget
                 'name' => 'background_color',
                 'type' => 'text',
                 'label' => __('Section Background Color'),
-                'default' => '#f7f4ef',
+                'default' => '#f0c988',
             ],
             [
                 'name' => 'text_color',
                 'type' => 'text',
                 'label' => __('Text Color (fallback if no image)'),
-                'default' => '#2d2418',
+                'default' => '#3d2418',
             ],
             [
                 'name' => 'line_color',
                 'type' => 'text',
                 'label' => __('Decorative Line Color'),
-                'default' => '#d9c9b8',
+                'default' => '#d9a766',
             ],
             [
                 'name' => 'subtitle',
                 'type' => 'text',
                 'label' => __('Subtitle (bold italic)'),
-                'default' => 'Australian Brunch & Coffee Shop in the heart of Annecy',
+                'default' => 'A French bistro in the heart of Paris, where every table tells a story',
             ],
             [
                 'name' => 'description',
                 'type' => 'textarea',
                 'label' => __('Description'),
-                'default' => "We believe coffee and food are more than simple pleasures: they're moments to connect, to travel differently, and to feel right at home.",
+                'default' => "We believe a table is more than a meal: it's a moment to gather, to savour slowly, and to feel at home, the French way.",
             ],
             [
                 'name' => 'welcome_text',
                 'type' => 'text',
                 'label' => __('Welcome Line (italic)'),
-                'default' => 'Welcome to Haven!',
+                'default' => 'Bienvenue au Bistro !',
             ],
         ]);
     }

@@ -76,9 +76,9 @@
     $step = round(min(0.09, 2 / max(1, $li)), 3);
     $guess = round(88 / max(1, $li * 0.72), 2);
 
-    $bgColor = $settings['background_color'] ?? '#f7f4ef';
-    $textColor = $settings['text_color'] ?? '#2d2418';
-    $lineColor = $settings['line_color'] ?? '#d9c9b8';
+    $bgColor = $settings['background_color'] ?? '#f0c988';
+    $textColor = $settings['text_color'] ?? '#3d2418';
+    $lineColor = $settings['line_color'] ?? '#d9a766';
 
     $subtitle = $rich($settings['subtitle'] ?? '');
     $description = $rich($settings['description'] ?? '');
