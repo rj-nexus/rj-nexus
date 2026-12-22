@@ -88,7 +88,11 @@ class LeBistroMenuController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        return view('le-bistro::admin.menu.dashboard', compact('stats', 'recentItems', 'categories'));
+        $tags = LeBistroMenuTag::with(['translations', 'items'])
+            ->orderByDesc('created_at')
+            ->get();
+
+        return view('le-bistro::admin.menu.dashboard', compact('stats', 'recentItems', 'categories', 'tags'));
     }
 
     // ==========================================
@@ -178,7 +182,7 @@ class LeBistroMenuController extends Controller
             $item->tags()->sync($validated['tags']);
         }
 
-        return redirect()->route('admin.le-bistro.menu.index')->with('success', __('Menu item created.'));
+        return redirect()->route('admin.le-bistro.menu')->with('success', __('Menu item created.'));
     }
 
     public function editItem(LeBistroMenuItem $item)
@@ -251,7 +255,7 @@ class LeBistroMenuController extends Controller
 
         $item->tags()->sync($validated['tags'] ?? []);
 
-        return redirect()->route('admin.le-bistro.menu.index')->with('success', __('Menu item updated.'));
+        return redirect()->route('admin.le-bistro.menu')->with('success', __('Menu item updated.'));
     }
 
     public function destroyItem(LeBistroMenuItem $item)
@@ -261,7 +265,7 @@ class LeBistroMenuController extends Controller
         }
         $item->delete();
 
-        return redirect()->route('admin.le-bistro.menu.index')->with('success', __('Menu item deleted.'));
+        return redirect()->route('admin.le-bistro.menu')->with('success', __('Menu item deleted.'));
     }
 
     // ==========================================
@@ -323,7 +327,7 @@ class LeBistroMenuController extends Controller
             }
         }
 
-        return redirect()->route('admin.le-bistro.categories.index')->with('success', __('Category created.'));
+        return redirect()->route('admin.le-bistro.menu')->with('success', __('Category created.'));
     }
 
     public function editCategory(LeBistroMenuCategory $category)
@@ -373,7 +377,7 @@ class LeBistroMenuController extends Controller
             );
         }
 
-        return redirect()->route('admin.le-bistro.categories.index')->with('success', __('Category updated.'));
+        return redirect()->route('admin.le-bistro.menu')->with('success', __('Category updated.'));
     }
 
     public function destroyCategory(LeBistroMenuCategory $category)
@@ -383,7 +387,7 @@ class LeBistroMenuController extends Controller
         }
         $category->delete();
 
-        return redirect()->route('admin.le-bistro.categories.index')->with('success', __('Category deleted.'));
+        return redirect()->route('admin.le-bistro.menu')->with('success', __('Category deleted.'));
     }
 
     // ==========================================
@@ -443,7 +447,7 @@ class LeBistroMenuController extends Controller
             }
         }
 
-        return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag created.'));
+        return redirect()->route('admin.le-bistro.menu')->with('success', __('Tag created.'));
     }
 
     public function editTag(LeBistroMenuTag $tag)
@@ -489,7 +493,7 @@ class LeBistroMenuController extends Controller
             );
         }
 
-        return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag updated.'));
+        return redirect()->route('admin.le-bistro.menu')->with('success', __('Tag updated.'));
     }
 
     public function destroyTag(LeBistroMenuTag $tag)
@@ -499,6 +503,6 @@ class LeBistroMenuController extends Controller
         }
         $tag->delete();
 
-        return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag deleted.'));
+        return redirect()->route('admin.le-bistro.menu')->with('success', __('Tag deleted.'));
     }
 }
