@@ -34,17 +34,17 @@ class LeBistroStoryCardWidget extends BaseWidget
     public function fullDefaults(): array
     {
         return [
-            'logo_image'       => '',
+            'logo_image'        => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797924032/logo_LA_B%C4%B0STRO.png',
             'background_sketch' => '',
-            'bg_color_top'     => '#faf6f0',
-            'bg_color_bottom'  => '#b05c3a',
-            'text_color'       => '#faf6f0',
-            'sketch_color'     => '#e8d5c4',
-            'left_heading'     => 'A warm place, a passionate team... a story to share in the heart of the city',
-            'right_text'       => "Le Bistro promises a French-inspired escape, between tradition and modernity, where passion and people are at the centre of everything. Let's share together a love for flavour and craftsmanship.",
-            'link_text'        => 'Bon appétit',
-            'link_url'         => '/menu',
-            'logo_size'        => 28,
+            'bg_color_top'      => '#faf6f0',
+            'bg_color_bottom'   => '#b05c3a',
+            'text_color'        => '#faf6f0',
+            'sketch_color'      => '#e8d5c4',
+            'left_heading'      => 'A warm place, a passionate team... a story to share in the heart of the city',
+            'right_text'        => "Le Bistro promises a French-inspired escape, between tradition and modernity, where passion and people are at the centre of everything. Let's share together a love for flavour and craftsmanship.",
+            'link_text'         => 'Bon appétit',
+            'link_url'          => '/menu',
+            'logo_size'         => 28,
         ];
     }
 
@@ -56,13 +56,13 @@ class LeBistroStoryCardWidget extends BaseWidget
                 'type' => 'media',
                 'label' => __('Background Sketch (city drawing)'),
                 'default' => '',
-                'help' => __('A line-art city or bistro sketch. Transparent PNG or SVG works best.'),
+                'help' => __('A line-art city or bistro sketch. Transparent PNG or SVG works best. If empty, a simple SVG fallback is shown.'),
             ],
             [
                 'name' => 'logo_image',
                 'type' => 'media',
                 'label' => __('Center Logo'),
-                'default' => '',
+                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797924032/logo_LA_B%C4%B0STRO.png',
                 'help' => __('Placed in the middle of the sketch area.'),
             ],
             [
