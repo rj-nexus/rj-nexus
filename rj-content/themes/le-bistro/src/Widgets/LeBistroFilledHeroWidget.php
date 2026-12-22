@@ -28,26 +28,37 @@ class LeBistroFilledHeroWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('Headline text acts as a window to one background image. Pick an image from the media library; if none is chosen, a random Le Bistro food photo is used.');
+        return __('Every letter of the headline is a window to its own image. Pick images from the media library; empty slots use the default Le Bistro food photos.');
     }
 
     public function schema(): array
     {
-        return [
+        $fields = [
             [
                 'name' => 'headline_text',
                 'type' => 'text',
                 'label' => __('Headline Text'),
                 'default' => 'LE BISTRO',
-                'help' => __('Try "LE BISTRO" or "MERCI BAKU". The whole text is one window to the image.'),
+                'help' => __('Try "LE BISTRO" or "MERCI BAKU". Every letter shows its own image.'),
             ],
-            [
-                'name' => 'image',
+        ];
+
+        for ($i = 1; $i <= 8; $i++) {
+            $field = [
+                'name' => 'letter_image_' . $i,
                 'type' => 'media',
-                'label' => __('Background Image (inside the letters)'),
+                'label' => __('Letter Image :n', ['n' => $i]),
                 'default' => '',
-                'help' => __('Leave empty to use an automatic Le Bistro photo.'),
-            ],
+            ];
+
+            if ($i === 1) {
+                $field['help'] = __('Letters use images 1-8 in order and then repeat. Empty slots use the default Le Bistro photos.');
+            }
+
+            $fields[] = $field;
+        }
+
+        return array_merge($fields, [
             [
                 'name' => 'align',
                 'type' => 'select',
@@ -108,7 +119,7 @@ class LeBistroFilledHeroWidget extends BaseWidget
                 'label' => __('Welcome Line (italic)'),
                 'default' => 'Welcome to Haven!',
             ],
-        ];
+        ]);
     }
 
     public function render(array $settings): string

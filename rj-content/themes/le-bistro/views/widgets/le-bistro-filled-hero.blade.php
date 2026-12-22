@@ -1,12 +1,36 @@
 @php
     $uid = 'lbfilled_' . substr(md5(uniqid('', true)), 0, 8);
 
-    $headline = trim((string) ($settings['headline_text'] ?? 'LE BISTRO'));
+    $plain = function ($v) {
+        $v = preg_replace('/<\/(p|h[1-6]|div|li)>|<br\s*\/?>/i', ' ', (string) $v);
+        $v = html_entity_decode(strip_tags($v), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace('/\s+/u', ' ', $v));
+    };
+
+    $rich = function ($v) {
+        $v = trim((string) $v);
+
+        if ($v === '') {
+            return '';
+        }
+
+        if (!preg_match('/<(p|h[1-6]|strong|em|u|s|a|ul|ol|li|br|span|div|b|i)(\s|>|\/)/i', $v)) {
+            return nl2br(e($v));
+        }
+
+        $v = strip_tags($v, '<strong><b><em><i><u><s><a><br><span><p><ul><ol><li>');
+        $v = preg_replace('/\son\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $v);
+        $v = preg_replace('/(href|src)\s*=\s*(["\']?)\s*javascript:[^"\'>\s]*\2/i', '$1="#"', $v);
+
+        return trim($v);
+    };
+
+    $headline = $plain($settings['headline_text'] ?? 'LE BISTRO');
     if ($headline === '') {
         $headline = 'LE BISTRO';
     }
 
-    // 8 default Le Bistro photos — one is picked automatically per headline
     $defaultImages = [
         'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897543/food6.webp',
         'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897543/food8.webp',
@@ -18,36 +42,46 @@
         'https://res.cloudinary.com/mgwzqwew/image/upload/v1797897544/food5.webp',
     ];
 
-    // If the user did not pick an image, choose one deterministically from the headline
-    $pickedImage = trim((string) ($settings['image'] ?? ''));
-    if ($pickedImage === '') {
-        $pickedImage = $defaultImages[crc32($headline) % count($defaultImages)];
+    $legacyImage = trim((string) ($settings['image'] ?? ''));
+
+    $slotImages = [];
+    foreach ($defaultImages as $k => $default) {
+        $picked = trim((string) ($settings['letter_image_' . ($k + 1)] ?? ''));
+        $slotImages[$k] = $picked !== '' ? $picked : ($legacyImage !== '' ? $legacyImage : $default);
     }
 
-    $hasImage = $pickedImage !== '';
+    $cssUrl = fn ($u) => e(str_replace(["'", '"', '(', ')', ' '], ['%27', '%22', '%28', '%29', '%20'], $u));
 
-    $align    = in_array($settings['align'] ?? 'left', ['left', 'center'], true) ? ($settings['align'] ?? 'left') : 'left';
-    $autoFit  = !empty($settings['auto_fit']);
+    $lettersHtml = '';
+    $li = 0;
+    foreach (preg_split('//u', $headline, -1, PREG_SPLIT_NO_EMPTY) as $ch) {
+        if ($ch === ' ') {
+            $lettersHtml .= '<span class="rj-lb-gap"></span>';
+            continue;
+        }
+
+        $img = $slotImages[$li % count($slotImages)];
+        $lettersHtml .= '<span class="rj-lb-letter" aria-hidden="true" style="background-image:url(\'' . $cssUrl($img) . '\');">' . e($ch) . '</span>';
+        $li++;
+    }
+
+    $align = in_array($settings['align'] ?? 'left', ['left', 'center'], true) ? ($settings['align'] ?? 'left') : 'left';
+    $autoFit = !empty($settings['auto_fit']);
     $fontSize = max(4, min(40, (float) ($settings['font_size'] ?? 16)));
 
-    $bgColor   = $settings['background_color'] ?? '#f7f4ef';
+    $bgColor = $settings['background_color'] ?? '#f7f4ef';
     $textColor = $settings['text_color'] ?? '#2d2418';
     $lineColor = $settings['line_color'] ?? '#d9c9b8';
 
-    $subtitle    = trim((string) ($settings['subtitle'] ?? ''));
-    $description = trim((string) ($settings['description'] ?? ''));
-    $welcome     = trim((string) ($settings['welcome_text'] ?? ''));
+    $subtitle = $rich($settings['subtitle'] ?? '');
+    $description = $rich($settings['description'] ?? '');
+    $welcome = $rich($settings['welcome_text'] ?? '');
 
-    $headlineClasses = 'rj-lb-filled-headline' . ($hasImage ? ' has-image' : '');
     $headlineStyle = 'font-size:' . $fontSize . 'vw;text-align:' . $align . ';';
-    if ($hasImage) {
-        $headlineStyle .= "background-image:url('" . e($pickedImage) . "');";
-    }
 @endphp
 
 <section class="rj-lb-filled" id="{{ $uid }}" style="background: {{ $bgColor }};">
 
-    {{-- Decorative wavy lines --}}
     <svg class="rj-lb-filled-deco" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
         <path d="M60 40 C 180 20, 260 80, 380 60 S 560 20, 680 70 S 880 110, 1000 50 S 1140 30, 1180 80"
               fill="none" stroke="{{ $lineColor }}" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
@@ -57,26 +91,22 @@
               fill="none" stroke="{{ $lineColor }}" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
     </svg>
 
-    {{-- Whole text is one window to the image --}}
-    <div class="{{ $headlineClasses }}" style="{{ $headlineStyle }}"
-         data-max-size="{{ $fontSize }}" data-auto-fit="{{ $autoFit ? '1' : '0' }}">
-        {{ $headline }}
-    </div>
+    <div class="rj-lb-filled-headline" style="{{ $headlineStyle }}" aria-label="{{ $headline }}"
+         data-max-size="{{ $fontSize }}" data-auto-fit="{{ $autoFit ? '1' : '0' }}">{!! $lettersHtml !!}</div>
 
-    {{-- Body text block --}}
     @if($subtitle || $description || $welcome)
         <div class="rj-lb-filled-body">
             @if($subtitle)
-                <div class="rj-lb-filled-subtitle">{{ $subtitle }}</div>
+                <div class="rj-lb-filled-subtitle">{!! $subtitle !!}</div>
             @endif
 
             @if($description || $welcome)
                 <div class="rj-lb-filled-text">
                     @if($description)
-                        <p>{{ $description }}</p>
+                        <div class="rj-lb-filled-p">{!! $description !!}</div>
                     @endif
                     @if($welcome)
-                        <p class="rj-lb-filled-welcome">{{ $welcome }}</p>
+                        <div class="rj-lb-filled-p rj-lb-filled-welcome">{!! $welcome !!}</div>
                     @endif
                 </div>
             @endif
@@ -115,11 +145,10 @@
             clearTimeout(rt);
             rt = setTimeout(fit, 150);
         });
+        window.addEventListener('load', fit);
 
-        if (el.style.backgroundImage && el.style.backgroundImage !== 'none') {
-            var img = new Image();
-            img.onload = fit;
-            img.src = el.style.backgroundImage.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fit);
         }
     })();
     </script>
@@ -157,18 +186,23 @@
             white-space: nowrap;
             overflow: visible;
             user-select: none;
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
             color: {{ $textColor }};
         }
 
-        /* When an image is present, the text becomes a window to it */
-        #{{ $uid }} .rj-lb-filled-headline.has-image {
+        #{{ $uid }} .rj-lb-letter {
+            display: inline-block;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
             color: transparent;
+        }
+
+        #{{ $uid }} .rj-lb-gap {
+            display: inline-block;
+            width: 0.28em;
         }
 
         #{{ $uid }} .rj-lb-filled-body {
@@ -200,8 +234,12 @@
             opacity: 0.85;
         }
 
-        #{{ $uid }} .rj-lb-filled-text p {
+        #{{ $uid }} .rj-lb-filled-p {
             margin: 0 0 12px;
+        }
+
+        #{{ $uid }} .rj-lb-filled-p p {
+            margin: 0 0 8px;
         }
 
         #{{ $uid }} .rj-lb-filled-welcome {
@@ -216,12 +254,6 @@
                 grid-template-columns: 1fr;
                 gap: 20px;
                 padding-inline: 0;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            #{{ $uid }} .rj-lb-filled-headline {
-                transition: none !important;
             }
         }
     </style>
