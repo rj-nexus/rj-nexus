@@ -38,59 +38,55 @@
     @if($decoration !== 'none')
         <div class="rj-lb-season-deco" aria-hidden="true">
             @if($decoration === 'croissant')
-                <svg class="rj-lb-croissant" viewBox="0 0 320 140" overflow="visible">
+                <svg class="rj-lb-croissant" viewBox="0 8 180 108" overflow="visible">
                     <defs>
                         <linearGradient id="{{ $uid }}_g" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0" stop-color="#f3c978"/><stop offset="1" stop-color="#c47a2e"/>
                         </linearGradient>
-                        <filter id="{{ $uid }}_smoke" x="-60%" y="-30%" width="220%" height="160%">
-                            <feGaussianBlur stdDeviation="2.4"/>
-                        </filter>
                     </defs>
-
-                    {{-- Kruasan --}}
-                    <g transform="translate(0 22) scale(.84)">
-                        <g class="rj-lb-croissant-body" fill="url(#{{ $uid }}_g)" stroke="#7a3f14" stroke-width="2.4" stroke-linejoin="round">
-                            <path d="M6 96C0 80 10 66 26 66c10 0 16 8 14 20-8 14-22 16-34 10Z"/>
-                            <path d="M174 96c6-16-4-30-20-30-10 0-16 8-14 20 8 14 22 16 34 10Z"/>
-                            <ellipse cx="42" cy="78" rx="20" ry="32" transform="rotate(-32 42 78)"/>
-                            <ellipse cx="138" cy="78" rx="20" ry="32" transform="rotate(32 138 78)"/>
-                            <ellipse cx="66" cy="62" rx="22" ry="38" transform="rotate(-14 66 62)"/>
-                            <ellipse cx="114" cy="62" rx="22" ry="38" transform="rotate(14 114 62)"/>
-                            <ellipse cx="90" cy="58" rx="24" ry="42"/>
-                            <g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round">
-                                <path d="M80 30c-4 14-4 30 0 46M64 40c-5 12-6 24-3 36M46 56c-6 8-9 18-8 28"/>
-                            </g>
+                    <g class="rj-lb-croissant-body" fill="url(#{{ $uid }}_g)" stroke="#7a3f14" stroke-width="2.4" stroke-linejoin="round">
+                        <path d="M6 96C0 80 10 66 26 66c10 0 16 8 14 20-8 14-22 16-34 10Z"/>
+                        <path d="M174 96c6-16-4-30-20-30-10 0-16 8-14 20 8 14 22 16 34 10Z"/>
+                        <ellipse cx="42" cy="78" rx="20" ry="32" transform="rotate(-32 42 78)"/>
+                        <ellipse cx="138" cy="78" rx="20" ry="32" transform="rotate(32 138 78)"/>
+                        <ellipse cx="66" cy="62" rx="22" ry="38" transform="rotate(-14 66 62)"/>
+                        <ellipse cx="114" cy="62" rx="22" ry="38" transform="rotate(14 114 62)"/>
+                        <ellipse cx="90" cy="58" rx="24" ry="42"/>
+                        <g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round">
+                            <path d="M80 30c-4 14-4 30 0 46M64 40c-5 12-6 24-3 36M46 56c-6 8-9 18-8 28"/>
                         </g>
                     </g>
-
-                    {{-- Qəhvə fincanı --}}
-                    <g class="rj-lb-coffee">
-                        <ellipse cx="255" cy="122" rx="54" ry="9" fill="#f7f1e8" stroke="#7a3f14" stroke-width="2"/>
-                        <path d="M296 76h8a13 13 0 010 26h-12" fill="none" stroke="#f7f1e8" stroke-width="5" stroke-linecap="round"/>
-                        <path d="M213 70h84c0 32-14 52-42 52s-42-20-42-52z" fill="#f7f1e8" stroke="#7a3f14" stroke-width="2.4" stroke-linejoin="round"/>
-                        <ellipse cx="255" cy="70" rx="42" ry="7" fill="#3b1c0b" stroke="#7a3f14" stroke-width="2"/>
-                        <ellipse cx="248" cy="69" rx="18" ry="2.4" fill="#8a5230" opacity=".7"/>
-                    </g>
-
-                    {{-- Qəhvənin buxarı --}}
-                    <g class="rj-lb-smoke" filter="url(#{{ $uid }}_smoke)">
-                        <path class="rj-lb-wisp" d="M236 62c-10-10 10-20 0-32s10-20 0-32"/>
-                        <path class="rj-lb-wisp" style="animation-delay:-1.1s" d="M255 62c10-10-10-22 0-34s-10-22 0-34"/>
-                        <path class="rj-lb-wisp" style="animation-delay:-2.2s" d="M274 62c-10-10 10-20 0-32s10-20 0-32"/>
-                        <path class="rj-lb-wisp rj-lb-wisp-b" style="animation-delay:-3.3s" d="M246 62c8-12-8-22 0-34s-8-20 0-30"/>
-                        <path class="rj-lb-wisp rj-lb-wisp-b" style="animation-delay:-4.1s" d="M266 62c-8-12 8-22 0-34s8-20 0-30"/>
-                    </g>
-
                     <g class="rj-lb-crumbs" fill="#e9b35f">
-                        <circle cx="60" cy="122" r="3"/><circle cx="92" cy="130" r="2.4" style="animation-delay:.7s"/>
-                        <circle cx="124" cy="124" r="3.2" style="animation-delay:1.4s"/>
+                        <circle cx="60" cy="112" r="3"/><circle cx="92" cy="118" r="2.4" style="animation-delay:.7s"/>
+                        <circle cx="124" cy="112" r="3.2" style="animation-delay:1.4s"/>
                     </g>
                 </svg>
+                <svg class="rj-lb-cup" viewBox="0 0 120 120" fill="none" stroke="{{ $accent }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <defs><filter id="{{ $uid }}_blur" x="-80%" y="-30%" width="260%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+                    <path d="M30 55h50v25a25 25 0 01-25 25h0a25 25 0 01-25-25V55z"/>
+                    <path d="M80 60h8a12 12 0 010 24h-8"/>
+                    <g filter="url(#{{ $uid }}_blur)" stroke-width="6" opacity=".45">
+                        <path class="rj-lb-puff" pathLength="100" d="M45 40c0-6 6-6 6-12s-6-6-6-12"/>
+                        <path class="rj-lb-puff" pathLength="100" style="animation-delay:-1.3s" d="M60 40c0-6 6-6 6-12s-6-6-6-12"/>
+                        <path class="rj-lb-puff" pathLength="100" style="animation-delay:-2.6s" d="M75 40c0-6 6-6 6-12s-6-6-6-12"/>
+                    </g>
+                    <path class="rj-lb-puff" pathLength="100" d="M45 40c0-6 6-6 6-12s-6-6-6-12"/>
+                    <path class="rj-lb-puff" pathLength="100" style="animation-delay:-1.3s" d="M60 40c0-6 6-6 6-12s-6-6-6-12"/>
+                    <path class="rj-lb-puff" pathLength="100" style="animation-delay:-2.6s" d="M75 40c0-6 6-6 6-12s-6-6-6-12"/>
+                </svg>
             @elseif($decoration === 'cup')
-                <svg viewBox="0 0 120 120" fill="none" stroke="{{ $accent }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M30 55h50v25a25 25 0 01-25 25h0a25 25 0 01-25-25V55z"/><path d="M80 60h8a12 12 0 010 24h-8"/>
-                    <path d="M45 40c0-6 6-6 6-12s-6-6-6-12"/><path d="M60 40c0-6 6-6 6-12s-6-6-6-12"/><path d="M75 40c0-6 6-6 6-12s-6-6-6-12"/>
+                <svg class="rj-lb-cup" viewBox="0 0 120 120" fill="none" stroke="{{ $accent }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <defs><filter id="{{ $uid }}_blur" x="-80%" y="-30%" width="260%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+                    <path d="M30 55h50v25a25 25 0 01-25 25h0a25 25 0 01-25-25V55z"/>
+                    <path d="M80 60h8a12 12 0 010 24h-8"/>
+                    <g filter="url(#{{ $uid }}_blur)" stroke-width="6" opacity=".45">
+                        <path class="rj-lb-puff" pathLength="100" d="M45 40c0-6 6-6 6-12s-6-6-6-12"/>
+                        <path class="rj-lb-puff" pathLength="100" style="animation-delay:-1.3s" d="M60 40c0-6 6-6 6-12s-6-6-6-12"/>
+                        <path class="rj-lb-puff" pathLength="100" style="animation-delay:-2.6s" d="M75 40c0-6 6-6 6-12s-6-6-6-12"/>
+                    </g>
+                    <path class="rj-lb-puff" pathLength="100" d="M45 40c0-6 6-6 6-12s-6-6-6-12"/>
+                    <path class="rj-lb-puff" pathLength="100" style="animation-delay:-1.3s" d="M60 40c0-6 6-6 6-12s-6-6-6-12"/>
+                    <path class="rj-lb-puff" pathLength="100" style="animation-delay:-2.6s" d="M75 40c0-6 6-6 6-12s-6-6-6-12"/>
                 </svg>
             @elseif($decoration === 'leaf')
                 <svg viewBox="0 0 120 120" fill="none" stroke="{{ $accent }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -160,15 +156,16 @@
         /* Dekorasiya */
         #{{ $uid }} .rj-lb-season-deco {
             position: absolute; z-index: 1; top: clamp(12px, 3vw, 36px); right: clamp(12px, 3vw, 40px);
-            width: clamp(190px, 26vw, 360px); aspect-ratio: 320 / 140; display: grid; place-items: center;
+            display: flex; align-items: flex-end; gap: clamp(6px, 1vw, 14px);
         }
-        #{{ $uid }} .rj-lb-season-deco svg { width: 100%; height: auto; overflow: visible; }
+        #{{ $uid }} .rj-lb-season-deco svg { overflow: visible; }
+        #{{ $uid }} .rj-lb-croissant { width: clamp(100px, 13vw, 190px); height: auto; }
+        #{{ $uid }} .rj-lb-cup { width: clamp(70px, 9vw, 130px); height: auto; opacity: .9; }
         #{{ $uid }} .rj-lb-croissant { filter: drop-shadow(0 14px 12px rgba(60,25,5,.35)); animation: lbsFloat 6s ease-in-out infinite; }
         #{{ $uid }}.is-ready .rj-lb-season-deco { opacity: 0; transform: translate(120px, -60px) rotate(40deg) scale(.5); }
         #{{ $uid }}.is-in .rj-lb-season-deco { opacity: 1; transform: none; transition: 1.4s cubic-bezier(.2,1.3,.35,1); }
-        #{{ $uid }} .rj-lb-wisp { fill: none; stroke: #fff; stroke-opacity: .8; stroke-width: 6; stroke-linecap: round; opacity: 0;
-            transform-box: fill-box; transform-origin: 50% 100%; animation: lbsRise 5s ease-out infinite; }
-        #{{ $uid }} .rj-lb-wisp-b { stroke-width: 4; animation-name: lbsRiseB; animation-duration: 6s; }
+        /* Fincanın buxarı: işıqlı zolaq dayanmadan yolla yuxarı qalxır */
+        #{{ $uid }} .rj-lb-puff { stroke-dasharray: 55 100; animation: lbsPuff 3.9s linear infinite; }
         #{{ $uid }} .rj-lb-crumbs circle { opacity: 0; animation: lbsCrumb 3s ease-in infinite; }
         #{{ $uid }} .rj-lb-croissant-body { transform-origin: 90px 100px; animation: lbsBreath 4s ease-in-out infinite; }
 
@@ -230,16 +227,11 @@
 
         @keyframes lbsFloat { 50% { transform: translateY(-12px) rotate(4deg); } }
         @keyframes lbsBreath { 50% { transform: scale(1.03); } }
-        @keyframes lbsRise {
-            0%   { opacity: 0; transform: translateY(14px) scale(.7, .5); }
-            20%  { opacity: .85; }
-            60%  { opacity: .45; transform: translateY(-14px) translateX(6px) scale(1.1, 1) rotate(4deg); }
-            100% { opacity: 0; transform: translateY(-42px) translateX(-8px) scale(1.7, 1.3) rotate(-8deg); }
-        }
-        @keyframes lbsRiseB {
-            0%   { opacity: 0; transform: translateY(12px) scale(.6, .5); }
-            25%  { opacity: .7; }
-            100% { opacity: 0; transform: translateY(-46px) translateX(10px) scale(1.9, 1.4) rotate(10deg); }
+        @keyframes lbsPuff {
+            0%   { stroke-dashoffset: 55; opacity: 0; transform: translate(0, 4px); }
+            15%  { opacity: 1; }
+            70%  { opacity: .8; }
+            100% { stroke-dashoffset: -100; opacity: 0; transform: translate(2px, -12px); }
         }
         @keyframes lbsCrumb { 0% { opacity: 0; transform: translateY(-8px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(34px) rotate(120deg); } }
         @keyframes lbsNudge { 50% { transform: translateX(11px); } }
