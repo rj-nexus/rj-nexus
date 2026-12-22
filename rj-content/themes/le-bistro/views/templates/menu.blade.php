@@ -27,7 +27,7 @@
 
         .lb-menu-hero {
             position: relative;
-            padding: clamp(60px, 10vh, 120px) clamp(20px, 5vw, 80px) clamp(40px, 6vh, 80px);
+            padding: clamp(44px, 8vh, 96px) clamp(20px, 5vw, 80px) clamp(12px, 2.5vh, 28px);
             text-align: center;
             overflow: hidden;
         }
@@ -135,7 +135,7 @@
             color: var(--lb-accent);
             position: relative;
             z-index: 2;
-            margin-bottom: clamp(32px, 6vh, 80px);
+            margin-bottom: clamp(18px, 3.5vh, 40px);
         }
 
         .lb-hero-intro {
@@ -168,11 +168,37 @@
         }
 
         .lb-menu-section {
-            padding: clamp(40px, 6vh, 80px) clamp(20px, 5vw, 80px);
+            padding: clamp(28px, 4.5vh, 56px) clamp(20px, 5vw, 80px);
             max-width: 1400px;
             margin: 0 auto;
             content-visibility: auto;
             contain-intrinsic-size: auto 900px;
+        }
+
+        .lb-menu-hero + .lb-menu-section {
+            padding-top: clamp(8px, 1.5vh, 20px);
+        }
+
+        @keyframes lb-up {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: none; }
+        }
+
+        .lb-ghost-title { animation: lb-up .6s cubic-bezier(.2, .7, .2, 1) both; }
+        .lb-script-subtitle { animation: lb-up .6s cubic-bezier(.2, .7, .2, 1) .08s both; }
+        .lb-hero-intro > * { animation: lb-up .6s cubic-bezier(.2, .7, .2, 1) both; }
+        .lb-hero-intro > *:nth-child(1) { animation-delay: .16s; }
+        .lb-hero-intro > *:nth-child(2) { animation-delay: .24s; }
+
+        .lb-anim .lb-reveal {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+
+        .lb-anim .lb-reveal.is-in {
+            opacity: 1;
+            transform: none;
+            transition: opacity .5s ease var(--d, 0ms), transform .5s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms);
         }
 
         .lb-category-title {
@@ -182,7 +208,7 @@
             color: var(--lb-ghost);
             text-transform: uppercase;
             letter-spacing: 0.02em;
-            margin-bottom: clamp(24px, 4vh, 48px);
+            margin-bottom: clamp(18px, 3vh, 32px);
             position: relative;
         }
 
@@ -642,6 +668,8 @@
 
         @media (prefers-reduced-motion: reduce) {
             .lb-cloche *, .lb-item-thumb, .lb-item-thumb img, .lb-pop { animation: none !important; transition: none !important; }
+            .lb-ghost-title, .lb-script-subtitle, .lb-hero-intro > * { animation: none !important; }
+            .lb-anim .lb-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
             .lb-cloche .lb-steam-p { opacity: .6; }
         }
     </style>
@@ -649,6 +677,7 @@
 
 @section('content')
     <main class="lb-menu-main" data-close="{{ __('Close') }}">
+        <script>document.currentScript.parentNode.classList.add('lb-anim');</script>
 
         <section class="lb-menu-hero">
             <div class="lb-cloche" aria-hidden="true">
@@ -726,7 +755,7 @@
             @php $categoryName = $category->name(); @endphp
 
             <section class="lb-menu-section">
-                <h2 class="lb-category-title">{{ $categoryName }}</h2>
+                <h2 class="lb-category-title lb-reveal">{{ $categoryName }}</h2>
 
                 <div class="lb-menu-grid">
                     @foreach($category->items as $item)
@@ -738,7 +767,7 @@
                             $allergens = $splitList($item->allergens);
                         @endphp
 
-                        <article class="lb-menu-item" data-item-id="{{ $item->id }}" tabindex="0" role="button" aria-haspopup="dialog">
+                        <article class="lb-menu-item lb-reveal" data-item-id="{{ $item->id }}" tabindex="0" role="button" aria-haspopup="dialog">
                             <div class="lb-item-thumb">
                                 @if($item->image)
                                     <img src="{{ asset($item->image) }}" alt="{{ $itemName }}" width="84" height="84" loading="lazy" decoding="async">
@@ -1003,6 +1032,42 @@
             lastW = window.innerWidth;
             if (cur) close(false);
         });
+
+        var revealEls = [].slice.call(main.querySelectorAll('.lb-reveal'));
+
+        function finish(el) {
+            el.classList.remove('lb-reveal', 'is-in');
+            el.style.removeProperty('--d');
+        }
+
+        function show(el, delay) {
+            el.style.setProperty('--d', delay + 'ms');
+            el.classList.add('is-in');
+
+            el.addEventListener('transitionend', function te(e) {
+                if (e.propertyName !== 'transform') return;
+                el.removeEventListener('transitionend', te);
+                finish(el);
+            });
+
+            setTimeout(function () { finish(el); }, delay + 900);
+        }
+
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                var n = 0;
+                entries.forEach(function (en) {
+                    if (!en.isIntersecting) return;
+                    io.unobserve(en.target);
+                    show(en.target, Math.min(n, 5) * 60);
+                    n++;
+                });
+            }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+
+            revealEls.forEach(function (el) { io.observe(el); });
+        } else {
+            revealEls.forEach(finish);
+        }
 
         var cloche = document.querySelector('.lb-cloche');
         if (cloche && 'IntersectionObserver' in window) {
