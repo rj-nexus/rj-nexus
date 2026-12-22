@@ -96,20 +96,8 @@ class LeBistroMenuController extends Controller
     }
 
     // ==========================================
-    // MENU ITEMS
+    // MENU ITEMS (Create / Edit)
     // ==========================================
-
-    public function indexItems()
-    {
-        $items = LeBistroMenuItem::with(['category', 'tags', 'translations'])
-            ->orderBy('sort_order')
-            ->orderByDesc('created_at')
-            ->get();
-        
-        $categories = LeBistroMenuCategory::orderBy('sort_order')->get();
-
-        return view('le-bistro::admin.menu.items.index', compact('items', 'categories'));
-    }
 
     public function createItem()
     {
@@ -269,17 +257,8 @@ class LeBistroMenuController extends Controller
     }
 
     // ==========================================
-    // CATEGORIES
+    // CATEGORIES (Create / Edit)
     // ==========================================
-
-    public function indexCategories()
-    {
-        $categories = LeBistroMenuCategory::with(['translations', 'items'])
-            ->orderBy('sort_order')
-            ->get();
-        
-        return view('le-bistro::admin.menu.categories.index', compact('categories'));
-    }
 
     public function createCategory()
     {
@@ -391,7 +370,7 @@ class LeBistroMenuController extends Controller
     }
 
     // ==========================================
-    // TAGS
+    // TAGS (Inline Index + Modal)
     // ==========================================
 
     public function indexTags()
@@ -400,13 +379,9 @@ class LeBistroMenuController extends Controller
             ->orderByDesc('created_at')
             ->get();
         
-        return view('le-bistro::admin.menu.tags.index', compact('tags'));
-    }
-
-    public function createTag()
-    {
         $locales = $this->getLocales();
-        return view('le-bistro::admin.menu.tags.create', compact('locales'));
+        
+        return view('le-bistro::admin.menu.tags.index', compact('tags', 'locales'));
     }
 
     public function storeTag(Request $request)
@@ -447,14 +422,7 @@ class LeBistroMenuController extends Controller
             }
         }
 
-        return redirect()->route('admin.le-bistro.menu')->with('success', __('Tag created.'));
-    }
-
-    public function editTag(LeBistroMenuTag $tag)
-    {
-        $tag->load('translations');
-        $locales = $this->getLocales();
-        return view('le-bistro::admin.menu.tags.edit', compact('tag', 'locales'));
+        return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag created.'));
     }
 
     public function updateTag(Request $request, LeBistroMenuTag $tag)
@@ -493,7 +461,7 @@ class LeBistroMenuController extends Controller
             );
         }
 
-        return redirect()->route('admin.le-bistro.menu')->with('success', __('Tag updated.'));
+        return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag updated.'));
     }
 
     public function destroyTag(LeBistroMenuTag $tag)
@@ -503,6 +471,6 @@ class LeBistroMenuController extends Controller
         }
         $tag->delete();
 
-        return redirect()->route('admin.le-bistro.menu')->with('success', __('Tag deleted.'));
+        return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag deleted.'));
     }
 }
