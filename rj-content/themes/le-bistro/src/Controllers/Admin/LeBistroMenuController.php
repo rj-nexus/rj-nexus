@@ -562,10 +562,6 @@ class LeBistroMenuController extends Controller
         return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag deleted.'));
     }
 
-    // ==========================================
-    // PUBLIC MENU (frontend)
-    // ==========================================
-
     public function publicMenu($locale = null)
     {
         if ($locale) {
@@ -585,7 +581,7 @@ class LeBistroMenuController extends Controller
             ->orderBy('sort_order')
             ->get();
 
-        return view('le-bistro::public.menu', compact('categories'));
+        return view('le-bistro::templates.menu', compact('categories'));
     }
 
     public function publicMenuDetail(LeBistroMenuItem $item, $locale = null)
