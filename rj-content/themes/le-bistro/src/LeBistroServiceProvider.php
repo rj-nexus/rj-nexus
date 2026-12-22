@@ -11,6 +11,7 @@ use LeBistro\Widgets\LeBistroConceptWidget;
 use LeBistro\Widgets\LeBistroStoryWidget;
 use LeBistro\Widgets\LeBistroFilledHeroWidget;
 
+
 class LeBistroServiceProvider extends ServiceProvider
 {
 public function register(): void
