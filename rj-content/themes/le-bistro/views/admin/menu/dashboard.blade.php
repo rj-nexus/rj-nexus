@@ -24,7 +24,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z"/></svg>
                 {{ __('Add Group') }}
             </a>
-            <a href="{{ route('admin.le-bistro.tags.create') }}"
+            <a href="{{ route('admin.le-bistro.tags.index') }}"
                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white text-sm font-semibold hover:opacity-90 transition shadow-md"
                style="background-color: #7c3aed;">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
@@ -166,8 +166,8 @@
                     @endforeach
                 </div>
                 <div class="mt-6 text-center">
-                    <a href="{{ route('admin.le-bistro.menu.index') }}" class="text-sm text-[#c9a961] hover:text-[#8b2635] font-medium transition">
-                        {{ __('View All Items') }} →
+                    <a href="{{ route('admin.le-bistro.menu.create') }}" class="text-sm text-[#c9a961] hover:text-[#8b2635] font-medium transition">
+                        {{ __('Add More Items') }} →
                     </a>
                 </div>
             @endif
@@ -224,8 +224,8 @@
                     @endforeach
                 </div>
                 <div class="mt-6 text-center">
-                    <a href="{{ route('admin.le-bistro.categories.index') }}" class="text-sm text-[#c9a961] hover:text-[#8b2635] font-medium transition">
-                        {{ __('Manage All Categories') }} →
+                    <a href="{{ route('admin.le-bistro.categories.create') }}" class="text-sm text-[#c9a961] hover:text-[#8b2635] font-medium transition">
+                        {{ __('Add More Categories') }} →
                     </a>
                 </div>
             @endif
@@ -238,7 +238,7 @@
                     <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
                     <h3 class="text-lg font-medium text-gray-900 mb-1">{{ __('No tags yet') }}</h3>
                     <p class="text-gray-500 mb-6">{{ __('Create tags to label your menu items.') }}</p>
-                    <a href="{{ route('admin.le-bistro.tags.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#c9a961] text-white text-sm font-medium hover:bg-[#b89850] transition">
+                    <a href="{{ route('admin.le-bistro.tags.index') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium hover:opacity-90 transition" style="background-color: #7c3aed;">
                         {{ __('Create First Tag') }}
                     </a>
                 </div>
@@ -260,11 +260,6 @@
                                         <span class="text-xs text-gray-500">{{ $tag->slug }}</span>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                                    <a href="{{ route('admin.le-bistro.tags.edit', $tag) }}" class="p-1.5 text-gray-400 hover:text-[#c9a961] hover:bg-[#c9a961]/10 rounded-lg transition" title="{{ __('Edit') }}">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                    </a>
-                                </div>
                             </div>
                             <div class="flex items-center justify-between text-xs">
                                 <span class="text-gray-500">
@@ -284,7 +279,7 @@
                     @endforeach
                 </div>
                 <div class="mt-6 text-center">
-                    <a href="{{ route('admin.le-bistro.tags.index') }}" class="text-sm text-[#c9a961] hover:text-[#8b2635] font-medium transition">
+                    <a href="{{ route('admin.le-bistro.tags.index') }}" class="text-sm text-[#7c3aed] hover:opacity-80 font-medium transition">
                         {{ __('Manage All Tags') }} →
                     </a>
                 </div>
@@ -306,7 +301,7 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                         {{ __('New Item') }}
                     </a>
-                    <a href="{{ route('admin.le-bistro.categories.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/20 text-white text-xs font-semibold hover:bg-white/30 transition">
+                    <a href="{{ route('admin.le-bistro.categories.create') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/20 text-white text-xs font-semibold hover:bg-white/30 transition">
                         {{ __('Manage Categories') }}
                     </a>
                     <a href="{{ route('admin.le-bistro.tags.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/20 text-white text-xs font-semibold hover:bg-white/30 transition">
