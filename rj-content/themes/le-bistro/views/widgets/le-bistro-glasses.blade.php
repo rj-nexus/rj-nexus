@@ -31,8 +31,8 @@
     };
 
     $style      = ($settings['glass_style'] ?? 'coffee') === 'wine' ? 'wine' : 'coffee';
-    $showTitle  = $bool('title_enabled', false) && trim((string) ($settings['title_text'] ?? '')) !== '';
     $title      = trim((string) ($settings['title_text'] ?? ''));
+    $showTitle  = $bool('title_enabled', false) && $title !== '';
     $autoplay   = $bool('autoplay', true);
     $speed      = max(1, min(10, (float) ($settings['speed'] ?? 3)));
     $bg         = $color('bg_color', '#faf6f0');
@@ -46,10 +46,15 @@
          style="--cc-bg: {{ $bg }}; --cc-ink: {{ $line }}; --cc-accent: {{ $accent }}; --cc-text: {{ $textColor }};"
          aria-label="{{ $showTitle ? $title : __('Gallery') }}">
 
+    {{-- Clip shapes = the inside of the vessel (bowl + liquid surface), so the photo fills it edge to edge --}}
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
         <defs>
-            <clipPath id="{{ $uid }}-cup"><path d="M34 76 C36 134 58 156 96 156 C134 156 156 134 158 76 Z"/></clipPath>
-            <clipPath id="{{ $uid }}-glass"><path d="M64 30 C60 84 72 116 100 118 C128 116 140 84 136 30 Z"/></clipPath>
+            <clipPath id="{{ $uid }}-cup">
+                <path d="M22 58 C24 118 52 150 92 150 C132 150 160 118 162 58 C162 51.92 130.66 47 92 47 C53.34 47 22 51.92 22 58 Z"/>
+            </clipPath>
+            <clipPath id="{{ $uid }}-glass">
+                <path d="M56 24 C50 86 68 122 100 124 C132 122 150 86 144 24 C144 20.13 124.3 17 100 17 C75.7 17 56 20.13 56 24 Z"/>
+            </clipPath>
         </defs>
     </svg>
 
@@ -63,33 +68,42 @@
             @foreach ($images as $img)
                 <article class="cc-item" tabindex="0" role="button" aria-label="{{ __('Image') }} {{ $loop->iteration }}">
                     <div class="cc-stage">
+                        {{-- Default: plain square photo --}}
                         <img class="cc-photo" src="{{ $img }}" alt="" loading="lazy" draggable="false">
 
+                        {{-- Hover: vessel is drawn, steams, then the photo settles in and fills it completely --}}
                         <svg class="cc-vessel" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
                             @if ($style === 'wine')
+                                <circle class="cc-spark" cx="28" cy="42" r="3.2"/>
+                                <circle class="cc-spark" cx="174" cy="62" r="2.6" style="--cc-s:.15s"/>
+                                <circle class="cc-spark" cx="168" cy="22" r="2" style="--cc-s:.3s"/>
+
                                 <g clip-path="url(#{{ $uid }}-glass)">
-                                    <g class="cc-fill" style="--cc-drop:60px">
-                                        <image href="{{ $img }}" x="60" y="62" width="80" height="58" preserveAspectRatio="xMidYMid slice"/>
+                                    <g class="cc-fill" style="--cc-drop:112px">
+                                        <image href="{{ $img }}" x="50" y="17" width="100" height="108" preserveAspectRatio="xMidYMid slice"/>
+                                        <path d="M68 36 C66 70 74 100 88 114" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>
                                     </g>
-                                    <path d="M74 40 C72 70 78 92 88 104" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
                                 </g>
-                                <path class="cc-line" pathLength="1" d="M64 30 C60 84 72 116 100 118 C128 116 140 84 136 30"/>
-                                <ellipse class="cc-line" pathLength="1" cx="100" cy="30" rx="36" ry="6"/>
-                                <path class="cc-line" pathLength="1" d="M100 118 L100 166"/>
-                                <ellipse class="cc-line" pathLength="1" cx="100" cy="172" rx="34" ry="6"/>
+                                <path class="cc-line" pathLength="1" d="M56 24 C50 86 68 122 100 124 C132 122 150 86 144 24"/>
+                                <ellipse class="cc-line" pathLength="1" cx="100" cy="24" rx="44" ry="7"/>
+                                <path class="cc-line" pathLength="1" d="M100 124 L100 168"/>
+                                <ellipse class="cc-line" pathLength="1" cx="100" cy="174" rx="40" ry="7"/>
                             @else
-                                <path class="cc-steam" d="M84 60 C78 50 90 44 84 34" fill="none"/>
-                                <path class="cc-steam" d="M106 60 C100 50 112 44 106 34" fill="none"/>
+                                <path class="cc-steam" d="M72 36 C64 26 80 20 72 8" fill="none"/>
+                                <path class="cc-steam" d="M92 34 C84 24 100 18 92 6" fill="none" style="--cc-s:.15s"/>
+                                <path class="cc-steam" d="M112 36 C104 26 120 20 112 8" fill="none" style="--cc-s:.3s"/>
+
                                 <g clip-path="url(#{{ $uid }}-cup)">
-                                    <g class="cc-fill" style="--cc-drop:64px">
-                                        <image href="{{ $img }}" x="34" y="98" width="124" height="60" preserveAspectRatio="xMidYMid slice"/>
+                                    <g class="cc-fill" style="--cc-drop:110px">
+                                        <image href="{{ $img }}" x="22" y="47" width="140" height="104" preserveAspectRatio="xMidYMid slice"/>
+                                        <path d="M36 72 C38 106 52 128 72 138" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>
                                     </g>
-                                    <path d="M48 96 C50 120 58 134 70 142" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
                                 </g>
-                                <path class="cc-line" pathLength="1" d="M34 76 C36 134 58 156 96 156 C134 156 156 134 158 76"/>
-                                <ellipse class="cc-line" pathLength="1" cx="96" cy="76" rx="62" ry="8"/>
-                                <path class="cc-line" pathLength="1" d="M156 90 C184 88 184 132 148 134"/>
-                                <ellipse class="cc-line" pathLength="1" cx="96" cy="167" rx="76" ry="8"/>
+                                <path class="cc-line" pathLength="1" d="M22 58 C24 118 52 150 92 150 C132 150 160 118 162 58"/>
+                                <ellipse class="cc-line" pathLength="1" cx="92" cy="58" rx="70" ry="11"/>
+                                <path class="cc-line" pathLength="1" d="M159 76 C192 70 192 124 146 126"/>
+                                <ellipse class="cc-line" pathLength="1" cx="92" cy="160" rx="80" ry="9"/>
+                                <path class="cc-line" pathLength="1" d="M30 166 C50 176 134 176 154 166"/>
                             @endif
                         </svg>
                     </div>
@@ -101,7 +115,6 @@
 
 <style>
     #{{ $uid }}.cc {
-        --cc-tile: color-mix(in srgb, var(--cc-ink) 7%, var(--cc-bg));
         --cc-w: clamp(170px, 22vw, 260px);
         --cc-gap: clamp(16px, 3vw, 40px);
         padding: 28px 0 36px;
@@ -120,7 +133,7 @@
         overflow-x: auto;
         scroll-snap-type: x proximity;
         scrollbar-width: none;
-        padding: 10px 0 6px;
+        padding: 12px 0 8px;
         -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
         mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
     }
@@ -132,6 +145,7 @@
     #{{ $uid }}.is-marquee.is-paused .cc-track { animation-play-state: paused; }
     @keyframes cc-run-{{ $uid }} { to { transform: translateX(-50%); } }
 
+    /* --on drives every transition: 0 = square photo, 1 = full vessel */
     #{{ $uid }} .cc-item {
         --on: 0;
         --dl: 0;
@@ -150,52 +164,59 @@
         #{{ $uid }} .cc-item:hover { --on: 1; --dl: 1; }
     }
 
+    /* No tile, no border, no ring: the vessel itself is the frame */
     #{{ $uid }} .cc-stage {
         position: relative;
         aspect-ratio: 1 / 1;
-        overflow: hidden;
-        border-radius: 20px;
-        background: var(--cc-tile);
-        box-shadow: 0 0 0 calc(var(--on) * 2px) color-mix(in srgb, var(--cc-accent) calc(var(--on) * 100%), transparent), 0 10px 24px -16px rgba(0, 0, 0, .45);
         transform: translateY(calc(var(--on) * -4px));
-        transition: transform .35s ease, box-shadow .35s ease;
+        transition: transform .35s ease;
     }
     #{{ $uid }} .cc-photo {
         position: absolute; inset: 0;
         width: 100%; height: 100%;
         object-fit: cover;
-        border-radius: 20px;
+        border-radius: 18px;
         opacity: calc(1 - var(--on));
-        transform: scale(calc(1 - var(--on) * .45)) translateY(calc(var(--on) * 16%));
-        transition: opacity .35s ease, transform .45s cubic-bezier(.4, 0, .2, 1);
+        transform: scale(calc(1 - var(--on) * .4)) translateY(calc(var(--on) * 14%));
+        transition: opacity .3s ease, transform .4s cubic-bezier(.4, 0, .2, 1);
         user-select: none;
     }
 
     #{{ $uid }} .cc-vessel {
         position: absolute; inset: 0;
         width: 100%; height: 100%;
+        overflow: visible;
         opacity: var(--on);
-        transition: opacity .25s ease calc(var(--dl) * .12s);
+        transition: opacity .2s ease calc(var(--dl) * .1s);
     }
     #{{ $uid }} .cc-line {
         fill: none;
         stroke: var(--cc-ink);
-        stroke-width: 3.5;
+        stroke-width: 4;
         stroke-linecap: round;
         stroke-linejoin: round;
         stroke-dasharray: 1.001;
         stroke-dashoffset: calc(1 - var(--on));
-        transition: stroke-dashoffset .7s ease calc(var(--dl) * .15s);
+        transition: stroke-dashoffset .7s ease calc(var(--dl) * .1s);
+    }
+    /* Photo "settles" into the vessel from below and fills it up to the rim */
+    #{{ $uid }} .cc-fill {
+        transform: translateY(calc((1 - var(--on)) * var(--cc-drop, 110px)));
+        transition: transform 1s cubic-bezier(.2, .8, .2, 1) calc(var(--dl) * .5s);
     }
     #{{ $uid }} .cc-steam {
-        stroke: color-mix(in srgb, var(--cc-ink) 35%, var(--cc-bg));
-        stroke-width: 2.5; stroke-linecap: round;
-        opacity: calc(var(--on) * .8);
-        transition: opacity .5s ease calc(var(--dl) * .9s);
+        stroke: color-mix(in srgb, var(--cc-accent) 70%, var(--cc-bg));
+        stroke-width: 3;
+        stroke-linecap: round;
+        opacity: calc(var(--on) * .85);
+        transform: translateY(calc((1 - var(--on)) * 10px));
+        transition: opacity .6s ease calc(var(--dl) * (.35s + var(--cc-s, 0s))), transform .8s ease calc(var(--dl) * (.35s + var(--cc-s, 0s)));
     }
-    #{{ $uid }} .cc-fill {
-        transform: translateY(calc((1 - var(--on)) * var(--cc-drop, 60px)));
-        transition: transform .9s cubic-bezier(.2, .8, .2, 1) calc(var(--dl) * .45s);
+    #{{ $uid }} .cc-spark {
+        fill: var(--cc-accent);
+        opacity: calc(var(--on) * .8);
+        transform: translateY(calc((1 - var(--on)) * 8px));
+        transition: opacity .5s ease calc(var(--dl) * (.5s + var(--cc-s, 0s))), transform .7s ease calc(var(--dl) * (.5s + var(--cc-s, 0s)));
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -222,7 +243,7 @@
         if (!wasOpen) item.classList.add('is-open');
     }
 
-    // Touch devices have no hover: tap toggles the glass
+    // Touch devices have no hover: tap toggles the vessel
     track.addEventListener('click', function (e) {
         if (canHover) return;
         var item = e.target.closest('.cc-item');
