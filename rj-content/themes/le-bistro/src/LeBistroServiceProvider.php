@@ -36,6 +36,7 @@ class LeBistroServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__ . '/../views', 'le-bistro');
         $this->loadRoutesFrom(__DIR__ . '/../routes/admin.php');
+        $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
 
         $this->registerAdminMenu();
         $this->registerWidgets();
