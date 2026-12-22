@@ -3,8 +3,9 @@
 
     $titleOn   = !empty($settings['title_enabled']);
     $titleText = trim((string) ($settings['title_text'] ?? ''));
-    $style     = ($settings['glass_style'] ?? 'coffee') === 'wine' ? 'wine' : 'coffee';
-    $autoplay  = !empty($settings['autoplay']);
+    $isWine    = ($settings['glass_style'] ?? 'coffee') === 'wine';
+    // Avtomatik slayd standart olaraq açıqdır; yalnız ayar açıq şəkildə söndürülübsə dayanır
+    $autoplay  = !array_key_exists('autoplay', $settings) || !empty($settings['autoplay']);
     $speed     = max(1, min(10, (int) ($settings['speed'] ?? 3)));
 
     $bg     = $settings['bg_color']     ?? '#faf6f0';
@@ -20,274 +21,134 @@
         }
     }
     $count = count($images);
+
+    // Sonsuz sürüşmə üçün siyahı ən azı 10 kartı doldurur və iki dəfə təkrarlanır
+    $list = [];
+    if ($count > 0) {
+        while (count($list) < ($autoplay ? 10 : $count)) {
+            foreach ($images as $img) {
+                $list[] = $img;
+            }
+        }
+    }
+    $copies   = $autoplay ? 2 : 1;
+    $duration = max(12, round(count($list) * 235 / ($speed * 14)));
 @endphp
 
 @if($count > 0)
-<section class="rj-lb-glasses" id="{{ $uid }}" style="background: {{ $bg }};">
+<section class="rj-lb-glasses{{ $autoplay ? ' is-slide' : '' }}" id="{{ $uid }}" style="background: {{ $bg }};">
+
+    {{-- Kəsmə formaları bir dəfə təyin olunur --}}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <clipPath id="{{ $uid }}_clip">
+                @if($isWine)
+                    <path d="M62 20H138C146 70 140 120 100 128C60 120 54 70 62 20Z"/>
+                @else
+                    <path d="M40 72H170C170 130 150 164 105 164C60 164 40 130 40 72Z"/>
+                @endif
+            </clipPath>
+        </defs>
+    </svg>
 
     @if($titleOn && $titleText !== '')
-        <div class="rj-lb-glasses-title" style="color: {{ $text }};">{{ $titleText }}</div>
+        <div class="lbg-title" style="color: {{ $text }};">{{ $titleText }}</div>
     @endif
 
-    <div class="rj-lb-glasses-row">
-        @foreach($images as $i => $img)
-            @php
-                $clipId = 'clip-' . $uid . '-' . $i;
-                $isWine = $style === 'wine';
-            @endphp
-
-            <figure class="rj-lb-glass-card" data-index="{{ $i }}" :class="active === {{ $i }} ? 'is-active' : ''">
-                <svg class="rj-lb-glass-svg" viewBox="0 0 200 210" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
+    <div class="lbg-viewport">
+        <div class="lbg-track" style="--dur: {{ $duration }}s;">
+            @for($copy = 0; $copy < $copies; $copy++)
+                @foreach($list as $img)
+                    <figure class="lbg-card" @if($copy > 0) aria-hidden="true" @endif>
                         @if($isWine)
-                            <clipPath id="{{ $clipId }}">
-                                <path d="M62 28 C62 96 138 96 138 28 Z"/>
-                            </clipPath>
+                            <svg class="lbg-svg" viewBox="0 0 200 250" fill="none">
+                                <path class="lbg-tint" d="M62 20H138C146 70 140 120 100 128C60 120 54 70 62 20Z"/>
+                                <g clip-path="url(#{{ $uid }}_clip)">
+                                    <image class="lbg-img" href="{{ $img }}" x="40" y="14" width="120" height="118" preserveAspectRatio="xMidYMid slice"/>
+                                </g>
+                                <g class="lbg-line">
+                                    <path d="M62 20H138C146 70 140 120 100 128C60 120 54 70 62 20Z"/>
+                                    <ellipse cx="100" cy="20" rx="38" ry="5"/>
+                                    <path d="M100 128V212"/>
+                                    <ellipse cx="100" cy="222" rx="36" ry="8"/>
+                                </g>
+                                <path class="lbg-glare" d="M71 34C69 64 73 92 87 110"/>
+                                <g class="lbg-bubbles" fill="{{ $accent }}">
+                                    <circle cx="86" cy="104" r="2.6"/><circle cx="104" cy="112" r="2"/><circle cx="116" cy="98" r="2.8"/>
+                                </g>
+                            </svg>
                         @else
-                            <clipPath id="{{ $clipId }}">
-                                <path d="M52 56 h96 l-8 62 a40 40 0 0 1 -80 0 z"/>
-                            </clipPath>
+                            <svg class="lbg-svg" viewBox="0 0 220 200" fill="none">
+                                <g class="lbg-steam" stroke="{{ $accent }}" stroke-width="2.4" stroke-linecap="round">
+                                    <path d="M84 52c-8-9 8-15 0-26"/><path d="M106 52c-8-9 8-15 0-26" style="animation-delay:.5s"/><path d="M128 52c-8-9 8-15 0-26" style="animation-delay:1s"/>
+                                </g>
+                                <path class="lbg-tint" d="M40 72H170C170 130 150 164 105 164C60 164 40 130 40 72Z"/>
+                                <g clip-path="url(#{{ $uid }}_clip)">
+                                    <image class="lbg-img" href="{{ $img }}" x="36" y="70" width="138" height="98" preserveAspectRatio="xMidYMid slice"/>
+                                </g>
+                                <g class="lbg-line">
+                                    <path d="M40 72H170C170 130 150 164 105 164C60 164 40 130 40 72Z"/>
+                                    <ellipse cx="105" cy="72" rx="65" ry="8"/>
+                                    <path d="M170 86H182C204 86 204 130 178 130H165"/>
+                                    <ellipse cx="105" cy="176" rx="76" ry="10"/>
+                                </g>
+                                <path class="lbg-glare" d="M54 88C54 112 62 134 76 148"/>
+                            </svg>
                         @endif
-                    </defs>
-
-                    {{-- Image inside the glass --}}
-                    <g clip-path="url(#{{ $clipId }})">
-                        <image href="{{ $img }}" x="0" y="0" width="200" height="210"
-                               preserveAspectRatio="xMidYMid slice" class="rj-lb-glass-img"/>
-                    </g>
-
-                    {{-- Glass outline --}}
-                    @if($isWine)
-                        <path d="M62 28 C62 96 138 96 138 28 Z" class="rj-lb-glass-outline"/>
-                        <path d="M62 28 h76" class="rj-lb-glass-outline"/>
-                        <path d="M100 92 v58" class="rj-lb-glass-outline"/>
-                        <path d="M72 158 a28 7 0 0 0 56 0" class="rj-lb-glass-outline"/>
-                        <path d="M72 158 h56" class="rj-lb-glass-outline"/>
-                    @else
-                        <path d="M52 56 h96 l-8 62 a40 40 0 0 1 -80 0 z" class="rj-lb-glass-outline"/>
-                        <path d="M52 56 h96" class="rj-lb-glass-outline"/>
-                        <path d="M148 72 a22 22 0 0 1 0 44" class="rj-lb-glass-outline"/>
-                        <path d="M66 152 a34 8 0 0 0 68 0" class="rj-lb-glass-outline"/>
-                    @endif
-
-                    {{-- Steam / sparkle on active --}}
-                    @if($isWine)
-                        <circle cx="86" cy="52" r="3" class="rj-lb-glass-spark"/>
-                        <circle cx="112" cy="66" r="2" class="rj-lb-glass-spark"/>
-                    @else
-                        <path d="M84 44 c0-8 6-8 6-16" class="rj-lb-glass-steam"/>
-                        <path d="M100 44 c0-8 6-8 6-16" class="rj-lb-glass-steam"/>
-                        <path d="M116 44 c0-8 6-8 6-16" class="rj-lb-glass-steam"/>
-                    @endif
-                </svg>
-            </figure>
-        @endforeach
-    </div>
-
-    {{-- Dots --}}
-    @if($count > 1)
-        <div class="rj-lb-glasses-dots">
-            @for($i = 0; $i < $count; $i++)
-                <button type="button" class="rj-lb-dot" :class="active === {{ $i }} ? 'is-on' : ''" @click="setActive({{ $i }})" aria-label="{{ __('Image') }} {{ $i + 1 }}"></button>
+                    </figure>
+                @endforeach
             @endfor
         </div>
-    @endif
-
-    @if($autoplay && $count > 1)
-    <script>
-    (function () {
-        var root = document.getElementById(@js($uid));
-        if (!root) return;
-
-        var total = {{ $count }};
-        var step = {{ $speed * 1000 }};
-        var idx = 0;
-        var timer = null;
-
-        function paint() {
-            root.querySelectorAll('.rj-lb-glass-card').forEach(function (c) {
-                c.classList.toggle('is-active', parseInt(c.dataset.index) === idx);
-            });
-            root.querySelectorAll('.rj-lb-dot').forEach(function (d, i) {
-                d.classList.toggle('is-on', i === idx);
-            });
-        }
-
-        function start() {
-            stop();
-            timer = setInterval(function () {
-                idx = (idx + 1) % total;
-                paint();
-            }, step);
-        }
-
-        function stop() {
-            if (timer) { clearInterval(timer); timer = null; }
-        }
-
-        paint();
-        start();
-
-        root.addEventListener('mouseenter', stop);
-        root.addEventListener('mouseleave', start);
-
-        root.querySelectorAll('.rj-lb-dot').forEach(function (d, i) {
-            d.addEventListener('click', function () {
-                idx = i;
-                paint();
-                start();
-            });
-        });
-
-        root.querySelectorAll('.rj-lb-glass-card').forEach(function (c) {
-            c.addEventListener('mouseenter', function () {
-                idx = parseInt(c.dataset.index);
-                paint();
-            });
-        });
-    })();
-    </script>
-    @endif
+    </div>
 
     <style>
-        #{{ $uid }}.rj-lb-glasses {
-            width: 100%;
-            padding: clamp(48px, 8vh, 96px) clamp(16px, 4vw, 48px);
-            text-align: center;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
+        #{{ $uid }}.rj-lb-glasses { width: 100%; padding: clamp(48px, 8vh, 96px) 0; text-align: center; box-sizing: border-box; overflow: hidden; }
 
-        #{{ $uid }} .rj-lb-glasses-title {
-            font-family: var(--rj-font-heading, 'Playfair Display', serif);
-            font-style: italic;
-            font-weight: 700;
-            font-size: clamp(20px, 2.4vw, 32px);
-            margin: 0 0 clamp(28px, 5vh, 52px);
-        }
+        #{{ $uid }} .lbg-title { margin: 0 0 clamp(28px, 5vh, 52px); padding: 0 20px; font-family: var(--rj-font-heading, 'Playfair Display', serif); font-style: italic; font-weight: 700; font-size: clamp(20px, 2.4vw, 32px); }
 
-        #{{ $uid }} .rj-lb-glasses-row {
-            display: flex;
-            justify-content: center;
-            align-items: flex-end;
-            gap: clamp(10px, 3vw, 44px);
-            flex-wrap: wrap;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+        #{{ $uid }} .lbg-viewport { overflow: hidden; padding: 24px 0 8px; }
+        #{{ $uid }}.is-slide .lbg-viewport { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 
-        #{{ $uid }} .rj-lb-glass-card {
-            margin: 0;
-            width: clamp(110px, 16vw, 200px);
-            cursor: pointer;
-            transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), opacity .4s ease;
-            opacity: .55;
-        }
+        #{{ $uid }} .lbg-track { display: flex; align-items: flex-end; justify-content: center; flex-wrap: wrap; width: 100%; }
+        #{{ $uid }}.is-slide .lbg-track { flex-wrap: nowrap; justify-content: flex-start; width: max-content; animation: lbgSlide var(--dur) linear infinite; }
+        /* Üzərinə gələndə slayd dayanır ki, bardağı seçmək asan olsun */
+        #{{ $uid }}.is-slide .lbg-track:hover { animation-play-state: paused; }
 
-        #{{ $uid }} .rj-lb-glass-card.is-active {
-            opacity: 1;
-            transform: translateY(-10px) scale(1.06);
-        }
+        #{{ $uid }} .lbg-card { flex: 0 0 auto; margin: 0 clamp(14px, 2.2vw, 34px); width: clamp(120px, 15vw, 190px); cursor: pointer; transition: transform .5s cubic-bezier(.3,1.4,.5,1); }
+        #{{ $uid }} .lbg-card:hover { transform: translateY(-10px); }
+        #{{ $uid }} .lbg-svg { display: block; width: 100%; height: auto; overflow: visible; }
 
-        #{{ $uid }} .rj-lb-glass-card:hover {
-            opacity: 1;
-            transform: translateY(-14px) scale(1.1);
-        }
+        /* Boş şüşə: ilkin vəziyyətdə şəkil bardağın dibində görünür, hover-də içinə dolur */
+        #{{ $uid }} .lbg-tint { fill: rgba(255,255,255,.55); }
+        #{{ $uid }} .lbg-img { transform: translateY({{ $isWine ? '52' : '44' }}px) scale(1.04); transition: transform 1s cubic-bezier(.3,1.1,.4,1); filter: saturate(.75); }
+        #{{ $uid }} .lbg-card:hover .lbg-img { transform: translateY(0) scale(1); filter: none; }
 
-        #{{ $uid }} .rj-lb-glass-svg {
-            width: 100%;
-            height: auto;
-            display: block;
-            overflow: visible;
-        }
+        #{{ $uid }} .lbg-line { stroke: {{ $line }}; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .4s; }
+        #{{ $uid }} .lbg-line ellipse { fill: none; }
+        #{{ $uid }} .lbg-card:hover .lbg-line { stroke: {{ $accent }}; }
+        #{{ $uid }} .lbg-glare { stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: .6; }
 
-        /* the photo inside the glass */
-        #{{ $uid }} .rj-lb-glass-img {
-            transition: transform .6s ease;
-            transform-origin: center;
-        }
-        #{{ $uid }} .rj-lb-glass-card:hover .rj-lb-glass-img,
-        #{{ $uid }} .rj-lb-glass-card.is-active .rj-lb-glass-img {
-            transform: scale(1.08);
-        }
+        /* Buxar və qabarcıqlar yalnız hover zamanı */
+        #{{ $uid }} .lbg-steam path { opacity: 0; }
+        #{{ $uid }} .lbg-card:hover .lbg-steam path { animation: lbgSteam 2.2s ease-in-out infinite; }
+        #{{ $uid }} .lbg-bubbles circle { opacity: 0; }
+        #{{ $uid }} .lbg-card:hover .lbg-bubbles circle { animation: lbgBubble 2s ease-in infinite; }
+        #{{ $uid }} .lbg-card:hover .lbg-bubbles circle:nth-child(2) { animation-delay: .6s; }
+        #{{ $uid }} .lbg-card:hover .lbg-bubbles circle:nth-child(3) { animation-delay: 1.2s; }
 
-        /* glass outline */
-        #{{ $uid }} .rj-lb-glass-outline {
-            stroke: {{ $line }};
-            stroke-width: 2.4;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            fill: none;
-            transition: stroke .4s ease;
-        }
-        #{{ $uid }} .rj-lb-glass-card.is-active .rj-lb-glass-outline,
-        #{{ $uid }} .rj-lb-glass-card:hover .rj-lb-glass-outline {
-            stroke: {{ $accent }};
-        }
+        @keyframes lbgSlide { to { transform: translateX(-50%); } }
+        @keyframes lbgSteam { 0% { opacity: 0; transform: translateY(8px); } 35% { opacity: .9; } 100% { opacity: 0; transform: translateY(-12px); } }
+        @keyframes lbgBubble { 0% { opacity: 0; transform: translateY(8px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-34px); } }
 
-        /* steam / sparkle appear only when active */
-        #{{ $uid }} .rj-lb-glass-steam,
-        #{{ $uid }} .rj-lb-glass-spark {
-            stroke: {{ $accent }};
-            stroke-width: 2;
-            stroke-linecap: round;
-            fill: none;
-            opacity: 0;
-            transition: opacity .5s ease;
-        }
-        #{{ $uid }} .rj-lb-glass-spark { fill: {{ $accent }}; stroke: none; }
-        #{{ $uid }} .rj-lb-glass-card.is-active .rj-lb-glass-steam,
-        #{{ $uid }} .rj-lb-glass-card:hover .rj-lb-glass-steam,
-        #{{ $uid }} .rj-lb-glass-card.is-active .rj-lb-glass-spark,
-        #{{ $uid }} .rj-lb-glass-card:hover .rj-lb-glass-spark {
-            opacity: .9;
-        }
-        #{{ $uid }} .rj-lb-glass-card.is-active .rj-lb-glass-steam,
-        #{{ $uid }} .rj-lb-glass-card:hover .rj-lb-glass-steam {
-            animation: rj-lb-steam 2.2s ease-in-out infinite;
-        }
-        #{{ $uid }} .rj-lb-glass-card.is-active .rj-lb-glass-steam:nth-child(2) { animation-delay: .4s; }
-        #{{ $uid }} .rj-lb-glass-card.is-active .rj-lb-glass-steam:nth-child(3) { animation-delay: .8s; }
-
-        @keyframes rj-lb-steam {
-            0%   { transform: translateY(0);   opacity: 0; }
-            30%  { opacity: .9; }
-            100% { transform: translateY(-10px); opacity: 0; }
-        }
-
-        /* dots */
-        #{{ $uid }} .rj-lb-glasses-dots {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: clamp(24px, 4vh, 40px);
-        }
-        #{{ $uid }} .rj-lb-dot {
-            width: 8px;
-            height: 8px;
-            padding: 0;
-            border-radius: 50%;
-            border: 1px solid {{ $line }};
-            background: transparent;
-            cursor: pointer;
-            transition: all .3s ease;
-        }
-        #{{ $uid }} .rj-lb-dot.is-on {
-            background: {{ $accent }};
-            border-color: {{ $accent }};
-            transform: scale(1.3);
-        }
-
-        @media (max-width: 640px) {
-            #{{ $uid }} .rj-lb-glasses-row { gap: 8px; }
-            #{{ $uid }} .rj-lb-glass-card { width: 28vw; }
+        /* Telefonda hover yoxdur: şəkil bardağın içində tam görünür */
+        @media (hover: none) {
+            #{{ $uid }} .lbg-img { transform: none; filter: none; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #{{ $uid }} .rj-lb-glass-card,
-            #{{ $uid }} .rj-lb-glass-img { transition: none; }
-            #{{ $uid }} .rj-lb-glass-card.is-active .rj-lb-glass-steam,
-            #{{ $uid }} .rj-lb-glass-card:hover .rj-lb-glass-steam { animation: none; opacity: .9; }
+            #{{ $uid }}.is-slide .lbg-track { animation: none; }
+            #{{ $uid }}.is-slide .lbg-viewport { overflow-x: auto; }
+            #{{ $uid }} * { transition: none !important; }
         }
     </style>
 </section>
