@@ -19,6 +19,9 @@
     $linkUrl   = trim((string) ($settings['link_url'] ?? ''));
     $bg        = $settings['bg_color'] ?? '#faf6f0';
 
+    // Aspect-i iki ədədə böl (iframe cover hesablaması üçün)
+    [$arw, $arh] = array_map('intval', explode('/', $aspect));
+
     // ---- Video mənbəyi: yüklənən fayl > link > yox ----
     $video = null;
     if ($videoFile !== '') {
@@ -40,7 +43,7 @@
 <section class="rj-lb-vh" id="{{ $uid }}" style="background-color: {{ $bg }}; --reveal: {{ $revealDur }}s;">
     <script>document.currentScript.parentNode.classList.add('anim');</script>
 
-    <div class="rj-lb-vh-card" style="aspect-ratio: {{ $aspect }}; border-radius: {{ $radius }}px;">
+    <div class="rj-lb-vh-card" style="aspect-ratio: {{ $aspect }}; border-radius: {{ $radius }}px; --arw: {{ $arw }}; --arh: {{ $arh }};">
 
         {{-- Poster (arxa plan + yüklənmə müddətində görünür) --}}
         <div class="rj-lb-vh-poster">
@@ -53,9 +56,9 @@
         @if($video)
             <div class="rj-lb-vh-video">
                 @if($video['type'] === 'video')
-                    <video class="rj-lb-vh-media" src="{{ $video['src'] }}" muted loop playsinline preload="auto" @if($poster !== '')poster="{{ $poster }}" @endif></video>
+                    <video class="rj-lb-vh-media rj-lb-vh-video-el" src="{{ $video['src'] }}" muted loop playsinline preload="auto" @if($poster !== '')poster="{{ $poster }}" @endif></video>
                 @else
-                    <iframe class="rj-lb-vh-media" src="{{ $video['src'] }}" title="video" loading="lazy"
+                    <iframe class="rj-lb-vh-media rj-lb-vh-iframe" src="{{ $video['src'] }}" title="video" loading="lazy"
                             allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
                 @endif
             </div>
@@ -89,7 +92,7 @@
         if (!root) return;
 
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var vid = root.querySelector('video.rj-lb-vh-media');
+        var vid = root.querySelector('video.rj-lb-vh-video-el');
 
         function reveal() {
             root.classList.add('is-revealed');
@@ -145,7 +148,8 @@
             object-fit: cover;
         }
 
-        #{{ $uid }} .rj-lb-vh-media {
+        /* ---- <video> tam örtür (object-fit cover) ---- */
+        #{{ $uid }} .rj-lb-vh-video-el {
             display: block;
             width: 100%;
             height: 100%;
@@ -153,14 +157,18 @@
             border: 0;
         }
 
-        /* Video iframe-ini tam örtmək üçün (aspect-dan asılı) */
-        #{{ $uid }} .rj-lb-vh-video iframe.rj-lb-vh-media {
+        /* ---- iframe cover: kartın nisbətindən asılı olaraq ölçülür ---- */
+        /* Video 16:9 fərz edilir; iframe-in öz nisbəti 16:9 saxlanılır,
+           ölçüsü elə hesablanır ki kartı tam örtün (kəsilməyə yol verilir). */
+        #{{ $uid }} .rj-lb-vh-iframe {
             position: absolute;
             top: 50%;
             left: 50%;
-            width: 100%;
-            height: 100%;
             transform: translate(-50%, -50%);
+            aspect-ratio: 16 / 9;
+            width: max(100%, calc(100% * (var(--arh) * 16) / (var(--arw) * 9)));
+            height: auto;
+            border: 0;
             pointer-events: none;
         }
 
