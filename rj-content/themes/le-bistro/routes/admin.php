@@ -44,11 +44,18 @@ Route::middleware(['web', 'auth', 'admin'])
         // GUESTS & COUNTRIES
         // ==========================================
         Route::get('/guests', [LeBistroGuestsController::class, 'index'])->name('guests.index');
+        Route::get('/countries', [LeBistroGuestsController::class, 'indexCountries'])->name('countries.index');
         
         // Guests CRUD
         Route::post('/guests', [LeBistroGuestsController::class, 'storeGuest'])->name('guests.store');
         Route::put('/guests/{guest}', [LeBistroGuestsController::class, 'updateGuest'])->name('guests.update');
         Route::delete('/guests/{guest}', [LeBistroGuestsController::class, 'destroyGuest'])->name('guests.destroy');
+        
+        // Guest Media CRUD
+        Route::post('/media', [LeBistroGuestsController::class, 'storeMedia'])->name('media.store');
+        Route::put('/media/{media}', [LeBistroGuestsController::class, 'updateMedia'])->name('media.update');
+        Route::delete('/media/{media}', [LeBistroGuestsController::class, 'destroyMedia'])->name('media.destroy');
+        Route::post('/media/reorder', [LeBistroGuestsController::class, 'reorderMedia'])->name('media.reorder');
         
         // Countries CRUD
         Route::post('/countries', [LeBistroGuestsController::class, 'storeCountry'])->name('countries.store');
