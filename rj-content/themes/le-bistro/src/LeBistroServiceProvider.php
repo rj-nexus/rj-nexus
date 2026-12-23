@@ -35,6 +35,7 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Models/LeBistroGuest.php';
         require_once __DIR__ . '/Models/LeBistroGuestTranslation.php';
         require_once __DIR__ . '/Models/LeBistroCountry.php';
+        require_once __DIR__ . '/Models/LeBistroGuestMedia.php';
 
         require_once __DIR__ . '/Controllers/Admin/LeBistroMenuController.php';
         require_once __DIR__ . '/Controllers/Admin/LeBistroGuestsController.php';
