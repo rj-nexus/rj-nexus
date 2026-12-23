@@ -41,6 +41,7 @@
     $ratio = max(1.0, min(3.0, (float) ($settings['scene_ratio'] ?? 1.75)));
     $start = max(30, min(90, (float) ($settings['card_start'] ?? 62))) / 100;
     $cardW = max(70, min(100, (float) ($settings['card_width'] ?? 92)));
+    $cardFull = filter_var($settings['card_full_width'] ?? true, FILTER_VALIDATE_BOOLEAN);
 
     $bgTop = $settings['bg_color_top'] ?? '#faf6f0';
     $bgBottom = $settings['bg_color_bottom'] ?? '#b05c3a';
@@ -151,7 +152,7 @@
     }
 @endphp
 
-<section class="rj-lb-storycard" id="{{ $uid }}" style="background-color: {{ $bgTop }}; --ratio: {{ $ratio }}; --start: {{ $start }}; --cardw: {{ $cardW }}%;">
+<section class="rj-lb-storycard{{ $cardFull ? ' is-full' : '' }}" id="{{ $uid }}" style="background-color: {{ $bgTop }}; --ratio: {{ $ratio }}; --start: {{ $start }}; --cardw: {{ $cardW }}%;">
     <script>document.currentScript.parentNode.classList.add('anim');</script>
 
     <div class="rj-lb-sc-stage">
@@ -273,10 +274,30 @@
         #{{ $uid }} .rj-lb-sc-card {
             position: relative;
             z-index: 1;
-            width: calc(100% + clamp(12px, 3vw, 40px) * 2);
-            margin: calc(-100% * (1 - var(--start)) / var(--ratio)) calc(-1 * clamp(12px, 3vw, 40px)) 0;
+            width: var(--cardw);
+            margin: calc(-100% * (1 - var(--start)) / var(--ratio)) auto 0;
             padding: calc(100% * (1 - var(--start)) / var(--ratio) + clamp(18px, 3vw, 44px)) clamp(20px, 5vw, 70px) clamp(28px, 4vw, 52px);
+            border-radius: 4px;
+        }
+
+        #{{ $uid }}.rj-lb-storycard.is-full {
+            padding-bottom: 0;
+        }
+
+        #{{ $uid }}.is-full .rj-lb-sc-card {
+            width: 100%;
             border-radius: 0;
+        }
+
+        #{{ $uid }}.is-full .rj-lb-sc-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -100vw;
+            right: -100vw;
+            background: inherit;
+            z-index: -1;
         }
 
         #{{ $uid }} .rj-lb-sc-body {
