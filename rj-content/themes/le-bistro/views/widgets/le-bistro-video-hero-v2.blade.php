@@ -56,29 +56,26 @@
     }
 @endphp
 
-<section class="rj-lb-vh2" id="{{ $uid }}" style="background-color: {{ $bg }}; --open: {{ $openDur }}s; --m-aspect: {{ $mAspect }};">
+<section class="rj-lb-vh2" id="{{ $uid }}" style="background-color: {{ $bg }}; --open: {{ $openDur }}s; --r: {{ $radius }}px; --m-aspect: {{ $mAspect }};">
     <script>document.currentScript.parentNode.classList.add('anim');</script>
 
-    <div class="rj-lb-vh2-card" style="aspect-ratio: {{ $aspect }}; border-radius: {{ $radius }}px;">
+    <div class="rj-lb-vh2-card" style="aspect-ratio: {{ $aspect }};">
 
-        <div class="rj-lb-vh2-poster">
+        {{-- Video səhifə yüklənən kimi çağırılır və kartın içində öz yerində hazır dayanır --}}
+        <div class="rj-lb-vh2-media">
             @if($poster !== '')
-                <img src="{{ $poster }}" alt="" loading="lazy" decoding="async">
+                <img class="rj-lb-vh2-poster" src="{{ $poster }}" alt="" decoding="async">
+            @endif
+
+            @if($video)
+                @if($video['type'] === 'video')
+                    <video class="rj-lb-vh2-video-el" src="{{ $video['src'] }}" muted loop playsinline autoplay disablepictureinpicture preload="auto" @if($poster !== '')poster="{{ $poster }}" @endif></video>
+                @else
+                    <iframe class="rj-lb-vh2-iframe" src="{{ $video['src'] }}" title="video"
+                            allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+                @endif
             @endif
         </div>
-
-        @if($video)
-            <div class="rj-lb-vh2-video">
-                <div class="rj-lb-vh2-zoom">
-                    @if($video['type'] === 'video')
-                        <video class="rj-lb-vh2-video-el" src="{{ $video['src'] }}" muted loop playsinline disablepictureinpicture preload="metadata" @if($poster !== '')poster="{{ $poster }}" @endif></video>
-                    @else
-                        <iframe class="rj-lb-vh2-iframe" src="{{ $video['src'] }}" title="video" loading="lazy"
-                                allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
-                    @endif
-                </div>
-            </div>
-        @endif
 
         <div class="rj-lb-vh2-overlay" style="opacity: {{ $overlay / 100 }};"></div>
 
@@ -102,10 +99,6 @@
                 </a>
             @endif
         </div>
-
-        @if($video)
-            <div class="rj-lb-vh2-load" aria-hidden="true"></div>
-        @endif
     </div>
 
     <script>
@@ -115,75 +108,26 @@
 
         var card = root.querySelector('.rj-lb-vh2-card');
         var vid = root.querySelector('video.rj-lb-vh2-video-el');
-        var frame = root.querySelector('iframe.rj-lb-vh2-iframe');
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var hasIO = 'IntersectionObserver' in window;
 
-        var entered = false, opened = false, ready = !(vid || frame), enterAt = 0;
-
+        // Video ekrandan çıxanda dayanır, qayıdanda davam edir
         function watchPlayback() {
-            if (!vid || !hasIO) return;
+            if (!vid || !('IntersectionObserver' in window)) return;
             new IntersectionObserver(function (e) {
                 if (e[0].isIntersecting) vid.play().catch(function () {});
                 else vid.pause();
             }, { threshold: 0.05 }).observe(card);
         }
 
-        function open() {
-            if (opened) return;
-            opened = true;
-            root.classList.add('is-open');
+        // Animasiya başlayanda video artıq yüklənir və oynayır
+        function enter() {
+            root.classList.add('is-in');
             if (vid) vid.play().catch(function () {});
             watchPlayback();
         }
 
-        function tryOpen() {
-            if (!entered || !ready || opened) return;
-            setTimeout(open, Math.max(0, 900 - (Date.now() - enterAt)));
-        }
-
-        function markReady() {
-            ready = true;
-            tryOpen();
-        }
-
-        function enter() {
-            if (entered) return;
-            entered = true;
-            enterAt = reduce ? 0 : Date.now();
-            root.classList.add('is-in');
-            setTimeout(markReady, 4000);
-            tryOpen();
-        }
-
-        if (vid) {
-            if (vid.readyState >= 3) {
-                ready = true;
-            } else {
-                vid.addEventListener('canplay', markReady, { once: true });
-                vid.addEventListener('error', markReady, { once: true });
-            }
-        }
-
-        if (frame) {
-            frame.addEventListener('load', markReady, { once: true });
-        }
-
-        if (reduce) ready = true;
-
-        if (!hasIO) {
+        if (!('IntersectionObserver' in window)) {
             enter();
             return;
-        }
-
-        if (vid) {
-            var pre = new IntersectionObserver(function (e) {
-                if (e[0].isIntersecting) {
-                    vid.preload = 'auto';
-                    pre.disconnect();
-                }
-            }, { rootMargin: '400px 0px' });
-            pre.observe(root);
         }
 
         var io = new IntersectionObserver(function (e) {
@@ -209,26 +153,21 @@
             max-width: 1400px;
             margin: 0 auto;
             overflow: hidden;
+            border-radius: var(--r);
             background: #2d2418;
             isolation: isolate;
             container-type: size;
         }
 
-        #{{ $uid }} .rj-lb-vh2-poster,
-        #{{ $uid }} .rj-lb-vh2-video,
-        #{{ $uid }} .rj-lb-vh2-zoom {
+        #{{ $uid }} .rj-lb-vh2-media {
             position: absolute;
             inset: 0;
         }
 
-        #{{ $uid }} .rj-lb-vh2-poster img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
+        #{{ $uid }} .rj-lb-vh2-poster,
         #{{ $uid }} .rj-lb-vh2-video-el {
+            position: absolute;
+            inset: 0;
             display: block;
             width: 100%;
             height: 100%;
@@ -317,108 +256,36 @@
             opacity: 1;
         }
 
-        #{{ $uid }} .rj-lb-vh2-load {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 3px;
-            overflow: hidden;
-            z-index: 3;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        #{{ $uid }} .rj-lb-vh2-load::after {
-            content: "";
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 35%;
-            background: rgba(255, 255, 255, .85);
-            border-radius: 3px;
-            transform: translateX(-100%);
-            animation: lbvh2-load 1.2s cubic-bezier(.4, 0, .2, 1) infinite;
-        }
-
-        #{{ $uid }}.anim.is-in .rj-lb-vh2-load {
-            opacity: 1;
-            transition: opacity .4s ease .3s;
-        }
-
-        #{{ $uid }}.anim.is-open .rj-lb-vh2-load {
-            opacity: 0;
-            transition: opacity .3s ease;
-        }
-
-        #{{ $uid }}.anim.is-open .rj-lb-vh2-load::after {
-            animation: none;
-        }
-
-        #{{ $uid }}.anim .rj-lb-vh2-poster::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .14) 50%, transparent 70%);
-            transform: translateX(-100%);
-            opacity: 0;
-        }
-
-        #{{ $uid }}.anim.is-in:not(.is-open) .rj-lb-vh2-poster::after {
-            opacity: 1;
-            animation: lbvh2-shimmer 1.8s ease-in-out infinite;
-        }
-
+        /* Açılış: bütün banner (video daxil) mərkəzdən kənarlara doğru böyüyür */
         #{{ $uid }}.anim .rj-lb-vh2-card {
-            opacity: 0;
-            transform: translateY(28px) scale(.985);
+            clip-path: inset(43% 43% 43% 43% round 60px);
         }
 
         #{{ $uid }}.anim.is-in .rj-lb-vh2-card {
-            opacity: 1;
+            clip-path: inset(0% 0% 0% 0% round var(--r));
+            transition: clip-path var(--open) cubic-bezier(.7, 0, .15, 1);
+        }
+
+        /* Video öz yerində durur, yalnız yüngülcə kiçilir */
+        #{{ $uid }}.anim .rj-lb-vh2-media {
+            transform: scale(1.18);
+        }
+
+        #{{ $uid }}.anim.is-in .rj-lb-vh2-media {
             transform: none;
-            transition: opacity .7s ease, transform .9s cubic-bezier(.2, .7, .2, 1);
+            transition: transform calc(var(--open) * 1.4) cubic-bezier(.2, .6, .2, 1);
         }
 
-        #{{ $uid }}.anim .rj-lb-vh2-poster img {
-            transform: scale(1.1);
-        }
-
-        #{{ $uid }}.anim.is-in .rj-lb-vh2-poster img {
-            transform: none;
-            transition: transform 6s cubic-bezier(.2, .6, .2, 1);
-        }
-
-        #{{ $uid }}.anim .rj-lb-vh2-video {
-            opacity: 0;
-            clip-path: inset(49% 46% 49% 46% round 20px);
-        }
-
-        #{{ $uid }}.anim.is-open .rj-lb-vh2-video {
-            opacity: 1;
-            clip-path: inset(0% 0% 0% 0% round 0px);
-            animation: lbvh2-window var(--open) cubic-bezier(.65, 0, .2, 1) both;
-        }
-
-        #{{ $uid }}.anim .rj-lb-vh2-zoom {
-            transform: scale(1.25);
-        }
-
-        #{{ $uid }}.anim.is-open .rj-lb-vh2-zoom {
-            transform: none;
-            transition: transform calc(var(--open) * 1.3) cubic-bezier(.2, .6, .2, 1);
-        }
-
+        /* Yazılar banner açılarkən növbə ilə gəlir */
         #{{ $uid }}.anim .rj-lb-vh2-badge {
             opacity: 0;
-            transform: translateY(10px) scale(.9);
+            transform: translateY(10px);
         }
 
         #{{ $uid }}.anim.is-in .rj-lb-vh2-badge {
             opacity: 1;
             transform: none;
-            transition: opacity .6s ease .2s, transform .6s cubic-bezier(.2, .7, .2, 1) .2s;
+            transition: opacity .6s ease calc(var(--open) * .5), transform .6s cubic-bezier(.2, .7, .2, 1) calc(var(--open) * .5);
         }
 
         #{{ $uid }}.anim .rj-lb-vh2-title .ln > span {
@@ -427,7 +294,7 @@
 
         #{{ $uid }}.anim.is-in .rj-lb-vh2-title .ln > span {
             transform: none;
-            transition: transform .9s cubic-bezier(.2, .7, .2, 1) calc(.35s + var(--i) * .12s);
+            transition: transform .9s cubic-bezier(.2, .7, .2, 1) calc(var(--open) * .5 + var(--i) * .12s);
         }
 
         #{{ $uid }}.anim .rj-lb-vh2-explore {
@@ -438,21 +305,7 @@
         #{{ $uid }}.anim.is-in .rj-lb-vh2-explore {
             opacity: .9;
             transform: none;
-            transition: opacity .6s ease .8s, transform .6s cubic-bezier(.2, .7, .2, 1) .8s, gap .25s ease;
-        }
-
-        @keyframes lbvh2-window {
-            0% { clip-path: inset(49% 46% 49% 46% round 20px); }
-            45% { clip-path: inset(46% 0% 46% 0% round 0px); }
-            100% { clip-path: inset(0% 0% 0% 0% round 0px); }
-        }
-
-        @keyframes lbvh2-shimmer {
-            to { transform: translateX(100%); }
-        }
-
-        @keyframes lbvh2-load {
-            to { transform: translateX(290%); }
+            transition: opacity .6s ease calc(var(--open) * .8), transform .6s cubic-bezier(.2, .7, .2, 1) calc(var(--open) * .8), gap .25s ease;
         }
 
         @media (max-width: 768px) {
@@ -460,29 +313,16 @@
             #{{ $uid }} .rj-lb-vh2-title { max-width: 100%; }
         }
 
-        @container rj (max-width: 768px) {
-            #{{ $uid }} .rj-lb-vh2-card { aspect-ratio: var(--m-aspect) !important; }
-            #{{ $uid }} .rj-lb-vh2-title { max-width: 100%; }
-        }
-
         @media (prefers-reduced-motion: reduce) {
             #{{ $uid }}.anim .rj-lb-vh2-card,
-            #{{ $uid }}.anim .rj-lb-vh2-poster img,
-            #{{ $uid }}.anim .rj-lb-vh2-video,
-            #{{ $uid }}.anim .rj-lb-vh2-zoom,
+            #{{ $uid }}.anim .rj-lb-vh2-media,
             #{{ $uid }}.anim .rj-lb-vh2-badge,
             #{{ $uid }}.anim .rj-lb-vh2-title .ln > span,
             #{{ $uid }}.anim .rj-lb-vh2-explore {
-                animation: none !important;
                 clip-path: none !important;
                 opacity: 1 !important;
                 transform: none !important;
                 transition: none !important;
-            }
-
-            #{{ $uid }} .rj-lb-vh2-load,
-            #{{ $uid }}.anim .rj-lb-vh2-poster::after {
-                display: none;
             }
         }
     </style>
