@@ -25,12 +25,15 @@
         'photo_raw' => $g->photo ?? '',
     ])) }},
     countries: {{ Js::from($countries) }},
-    gForm: { translations: [], country_id: '', sort_order: 0, is_active: true, photo: '' },
+    gForm: { translations: {}, country_id: '', sort_order: 0, is_active: true, photo: '' },
     mediaType: 'image',
     mediaSource: 'upload',
 
     initForm() {
-        this.gForm.translations = this.langs.map(l => ({ locale: l.code, name: '', role: '', quote: '', meta: '' }));
+        this.gForm.translations = {};
+        this.langs.forEach(l => {
+            this.gForm.translations[l.code] = { locale: l.code, name: '', role: '', quote: '', meta: '' };
+        });
     },
 
     newGuest() {
@@ -44,14 +47,15 @@
         const g = this.guests.find(x => x.id === id);
         if (!g) return;
         this.editingGuestId = id;
-        this.gForm.translations = this.langs.map(l => {
-            const t = g.translations.find(x => x.locale === l.code);
-            return {
+        this.gForm.translations = {};
+        this.langs.forEach(l => {
+            const t = g.translations.find(x => x.locale === l.code) || {};
+            this.gForm.translations[l.code] = {
                 locale: l.code,
-                name: t?.name || '',
-                role: t?.role || '',
-                quote: t?.quote || '',
-                meta: t?.meta || ''
+                name: t.name || '',
+                role: t.role || '',
+                quote: t.quote || '',
+                meta: t.meta || ''
             };
         });
         this.gForm.country_id = g.country_id || '';
@@ -72,10 +76,6 @@
     previewVideo(input) {
         if (!input.files || !input.files[0]) return;
         this.gForm.photo = URL.createObjectURL(input.files[0]);
-    },
-
-    currentLang() {
-        return this.gForm.translations.find(t => t.locale === this.activeLang);
     }
 }" x-init="initForm()">
 
@@ -174,7 +174,6 @@
                 @csrf
                 <template x-if="editingGuestId"><input type="hidden" name="_method" value="PUT"></template>
 
-                {{-- Dil tab-ları --}}
                 <div class="lb-gc-lang-tabs" x-show="langs.length > 1">
                     <template x-for="lang in langs" :key="lang.code">
                         <button type="button" @click="activeLang = lang.code"
@@ -183,36 +182,25 @@
                     </template>
                 </div>
 
-                {{-- Cari dil üçün input-lar --}}
-                <template x-for="trans in gForm.translations" :key="trans.locale">
-                    <div x-show="trans.locale === activeLang">
+                <template x-for="lang in langs" :key="lang.code">
+                    <div x-show="activeLang === lang.code">
                         <div class="lb-gc-field">
-                            <label>{{ __('Name') }} <b class="lb-gc-req">*</b> <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
-                            <input type="text" :name="'translations[' + trans.locale + '][name]'" x-model="trans.name" required>
+                            <label>{{ __('Name') }} <b class="lb-gc-req">*</b> <small class="lb-gc-lang-label" x-text="'(' + lang.code.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + lang.code + '][name]'" x-model="gForm.translations[lang.code].name" required>
+                            <input type="hidden" :name="'translations[' + lang.code + '][locale]'" :value="lang.code">
                         </div>
                         <div class="lb-gc-field">
-                            <label>{{ __('Role') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
-                            <input type="text" :name="'translations[' + trans.locale + '][role]'" x-model="trans.role" placeholder="{{ __('e.g. Regular since 2019') }}">
+                            <label>{{ __('Role') }} <small class="lb-gc-lang-label" x-text="'(' + lang.code.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + lang.code + '][role]'" x-model="gForm.translations[lang.code].role" placeholder="{{ __('e.g. Regular since 2019') }}">
                         </div>
                         <div class="lb-gc-field">
-                            <label>{{ __('Quote') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
-                            <textarea :name="'translations[' + trans.locale + '][quote]'" rows="3" x-model="trans.quote" placeholder="{{ __('Guest testimonial') }}"></textarea>
+                            <label>{{ __('Quote') }} <small class="lb-gc-lang-label" x-text="'(' + lang.code.toUpperCase() + ')'"></small></label>
+                            <textarea :name="'translations[' + lang.code + '][quote]'" rows="3" x-model="gForm.translations[lang.code].quote" placeholder="{{ __('Guest testimonial') }}"></textarea>
                         </div>
                         <div class="lb-gc-field">
-                            <label>{{ __('Meta') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
-                            <input type="text" :name="'translations[' + trans.locale + '][meta]'" x-model="trans.meta" placeholder="{{ __('e.g. ☕ Every Tuesday') }}">
+                            <label>{{ __('Meta') }} <small class="lb-gc-lang-label" x-text="'(' + lang.code.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + lang.code + '][meta]'" x-model="gForm.translations[lang.code].meta" placeholder="{{ __('e.g. ☕ Every Tuesday') }}">
                         </div>
-                    </div>
-                </template>
-
-                {{-- Hidden inputs for all languages --}}
-                <template x-for="trans in gForm.translations" :key="'h-' + trans.locale">
-                    <div style="display: none;">
-                        <input type="hidden" :name="'translations[' + trans.locale + '][locale]'" :value="trans.locale">
-                        <input type="hidden" :name="'translations[' + trans.locale + '][name]'" :value="trans.name">
-                        <input type="hidden" :name="'translations[' + trans.locale + '][role]'" :value="trans.role">
-                        <input type="hidden" :name="'translations[' + trans.locale + '][quote]'" :value="trans.quote">
-                        <input type="hidden" :name="'translations[' + trans.locale + '][meta]'" :value="trans.meta">
                     </div>
                 </template>
 

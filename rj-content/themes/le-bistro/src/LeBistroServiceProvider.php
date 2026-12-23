@@ -56,7 +56,6 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Widgets/LeBistroVideoHeroWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroVideoHeroV2Widget.php';
         require_once __DIR__ . '/Widgets/LeBistroGuestsWidget.php';
-        require_once __DIR__ . '/Widgets/LeBistroGuestsListWidget.php';
     }
 
     public function boot(): void
@@ -136,7 +135,6 @@ class LeBistroServiceProvider extends ServiceProvider
                 new LeBistroVideoHeroWidget(),
                 new LeBistroVideoHeroV2Widget(),
                 new LeBistroGuestsWidget(),
-                new LeBistroGuestsListWidget(),
             ];
             return array_merge($existing, $widgets);
         });
