@@ -12,10 +12,6 @@ use LeBistro\Models\LeBistroGuestTranslation;
 
 class LeBistroGuestsController extends Controller
 {
-    // ==========================================
-    // INDEX
-    // ==========================================
-
     public function index()
     {
         $guests = LeBistroGuest::with(['translations', 'country'])
@@ -41,10 +37,6 @@ class LeBistroGuestsController extends Controller
         return view('le-bistro::admin.countries.index', compact('countries'));
     }
 
-    // ==========================================
-    // GUESTS CRUD
-    // ==========================================
-
     public function storeGuest(Request $request)
     {
         $rules = [
@@ -65,10 +57,21 @@ class LeBistroGuestsController extends Controller
 
         $validated = $request->validate($rules);
 
-        // İlk tərcümənin adından slug yarat
-        $firstName = $validated['translations'][0]['name'] ?? '';
-        $slug = LeBistroGuest::uniqueSlug($firstName);
+        $baseTrans = reset($validated['translations']);
+        $processedTranslations = [];
 
+        foreach ($validated['translations'] as $trans) {
+            $processedTranslations[] = [
+                'locale' => $trans['locale'],
+                'name' => !empty($trans['name']) ? $trans['name'] : $baseTrans['name'],
+                'role' => !empty($trans['role']) ? $trans['role'] : ($baseTrans['role'] ?? null),
+                'quote' => !empty($trans['quote']) ? $trans['quote'] : ($baseTrans['quote'] ?? null),
+                'meta' => !empty($trans['meta']) ? $trans['meta'] : ($baseTrans['meta'] ?? null),
+            ];
+        }
+
+        $firstName = $baseTrans['name'];
+        $slug = LeBistroGuest::uniqueSlug($firstName);
         $mediaPath = $this->handleMediaUpload($request);
 
         $guest = LeBistroGuest::create([
@@ -79,15 +82,8 @@ class LeBistroGuestsController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        // Hər dil üçün tərcümə yarat
-        foreach ($validated['translations'] as $trans) {
-            $guest->translations()->create([
-                'locale' => $trans['locale'],
-                'name' => $trans['name'],
-                'role' => $trans['role'] ?? null,
-                'quote' => $trans['quote'] ?? null,
-                'meta' => $trans['meta'] ?? null,
-            ]);
+        foreach ($processedTranslations as $trans) {
+            $guest->translations()->create($trans);
         }
 
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest added.'));
@@ -113,9 +109,21 @@ class LeBistroGuestsController extends Controller
 
         $validated = $request->validate($rules);
 
-        $firstName = $validated['translations'][0]['name'] ?? '';
-        $slug = LeBistroGuest::uniqueSlug($firstName, $guest->id);
+        $baseTrans = reset($validated['translations']);
+        $processedTranslations = [];
 
+        foreach ($validated['translations'] as $trans) {
+            $processedTranslations[] = [
+                'locale' => $trans['locale'],
+                'name' => !empty($trans['name']) ? $trans['name'] : $baseTrans['name'],
+                'role' => !empty($trans['role']) ? $trans['role'] : ($baseTrans['role'] ?? null),
+                'quote' => !empty($trans['quote']) ? $trans['quote'] : ($baseTrans['quote'] ?? null),
+                'meta' => !empty($trans['meta']) ? $trans['meta'] : ($baseTrans['meta'] ?? null),
+            ];
+        }
+
+        $firstName = $baseTrans['name'];
+        $slug = LeBistroGuest::uniqueSlug($firstName, $guest->id);
         $mediaPath = $this->handleMediaUpload($request, $guest->photo);
 
         $guest->update([
@@ -126,17 +134,10 @@ class LeBistroGuestsController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        // Mövcud tərcümələri sil və yenidən yarat
         $guest->translations()->delete();
 
-        foreach ($validated['translations'] as $trans) {
-            $guest->translations()->create([
-                'locale' => $trans['locale'],
-                'name' => $trans['name'],
-                'role' => $trans['role'] ?? null,
-                'quote' => $trans['quote'] ?? null,
-                'meta' => $trans['meta'] ?? null,
-            ]);
+        foreach ($processedTranslations as $trans) {
+            $guest->translations()->create($trans);
         }
 
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest updated.'));
@@ -151,10 +152,6 @@ class LeBistroGuestsController extends Controller
 
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest deleted.'));
     }
-
-    // ==========================================
-    // COUNTRIES CRUD
-    // ==========================================
 
     public function storeCountry(Request $request)
     {
@@ -219,10 +216,6 @@ class LeBistroGuestsController extends Controller
 
         return redirect()->route('admin.le-bistro.countries.index')->with('success', __('Country deleted.'));
     }
-
-    // ==========================================
-    // HELPERS
-    // ==========================================
 
     protected function handleMediaUpload(Request $request, $currentMedia = null): ?string
     {
