@@ -26,7 +26,6 @@ class LeBistroServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom(__DIR__ . '/Migrations');
 
-        // Model fayllarını birbaşa yüklə
         require_once __DIR__ . '/Models/LeBistroMenuCategory.php';
         require_once __DIR__ . '/Models/LeBistroMenuCategoryTranslation.php';
         require_once __DIR__ . '/Models/LeBistroMenuTag.php';
@@ -37,11 +36,9 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Models/LeBistroGuestTranslation.php';
         require_once __DIR__ . '/Models/LeBistroCountry.php';
 
-        // Controller fayllarını birbaşa yüklə
         require_once __DIR__ . '/Controllers/Admin/LeBistroMenuController.php';
         require_once __DIR__ . '/Controllers/Admin/LeBistroGuestsController.php';
 
-        // Widget fayllarını birbaşa yüklə
         require_once __DIR__ . '/Widgets/LeBistroHeaderWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroFooterWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroFooterV2Widget.php';
@@ -56,6 +53,7 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Widgets/LeBistroVideoHeroWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroVideoHeroV2Widget.php';
         require_once __DIR__ . '/Widgets/LeBistroGuestsWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroGuestsListWidget.php';
     }
 
     public function boot(): void
@@ -135,6 +133,7 @@ class LeBistroServiceProvider extends ServiceProvider
                 new LeBistroVideoHeroWidget(),
                 new LeBistroVideoHeroV2Widget(),
                 new LeBistroGuestsWidget(),
+                new LeBistroGuestsListWidget(),
             ];
             return array_merge($existing, $widgets);
         });
