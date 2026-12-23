@@ -55,17 +55,6 @@
             "icon": "expand"
         }
     ],
-    "provides": {
-        "admin_menu": [
-            {
-                "id": "le-bistro",
-                "title": "Le Bistro",
-                "icon": "utensils",
-                "route": "admin.theme.le-bistro.menu",
-                "position": 25
-            }
-        ]
-    },
     "assets": {
         "css": [],
         "js": []
