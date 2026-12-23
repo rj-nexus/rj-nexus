@@ -16,6 +16,7 @@ use LeBistro\Widgets\LeBistroGlassesWidget;
 use LeBistro\Widgets\LeBistroStoryCardWidget;
 use LeBistro\Widgets\LeBistroFooterV2Widget;
 use LeBistro\Widgets\LeBistroVideoHeroWidget;
+use LeBistro\Widgets\LeBistroGuestsWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
@@ -85,6 +86,7 @@ class LeBistroServiceProvider extends ServiceProvider
                     new LeBistroStoryCardWidget(),
                     new LeBistroFooterV2Widget(),
                     new LeBistroVideoHeroWidget(),
+                    new LeBistroGuestsWidget(),
                 ];
                 return array_merge($existing, $widgets);
             });
