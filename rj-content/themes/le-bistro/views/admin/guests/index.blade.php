@@ -1,66 +1,72 @@
 @extends('admin.layouts.app')
 
-@section('title', __('Guests & Countries'))
+@section('title', __('Guests'))
 
 @section('content')
 @php
-    $guestsData = $guests->map(fn ($g) => [
-        'id' => $g->id,
-        'name' => $g->name(),
-        'role' => $g->role(),
-        'quote' => $g->quote(),
-        'meta' => $g->meta(),
-        'country_id' => $g->country_id ?? '',
-        'sort_order' => $g->sort_order,
-        'is_active' => (bool) $g->is_active,
-        'photo_raw' => $g->photo ?? '',
-        'photo' => $g->photo ? (str_starts_with($g->photo, 'http') ? $g->photo : asset($g->photo)) : '',
-    ])->values();
-
-    $countriesData = $countries->map(fn ($c) => [
-        'id' => $c->id,
-        'name' => $c->name,
-        'flag' => $c->flag ?? '',
-        'flag_img' => $c->flag && (str_starts_with($c->flag, 'images/') || str_starts_with($c->flag, 'http'))
-            ? (str_starts_with($c->flag, 'http') ? $c->flag : asset($c->flag))
-            : '',
-        'guests_count' => $c->guests->count(),
-        'sort_order' => $c->sort_order,
-        'is_active' => (bool) $c->is_active,
-    ])->values();
+    $activeLangs = function_exists('rj_languages') ? rj_languages() : [
+        ['code' => 'az', 'name' => 'Azərbaycan'],
+        ['code' => 'en', 'name' => 'English'],
+    ];
 @endphp
 
 <div class="lb-gc" x-data="{
     activeTab: 'guests',
     editingGuestId: null,
-    editingCountryId: null,
+    activeLang: '{{ $activeLangs[0]['code'] ?? 'az' }}',
+    langs: {{ Js::from($activeLangs) }},
+    guests: {{ Js::from($guests->map(fn($g) => [
+        'id' => $g->id,
+        'translations' => $g->translations->map(fn($t) => ['locale' => $t->locale, 'name' => $t->name, 'role' => $t->role, 'quote' => $t->quote, 'meta' => $t->meta])->values(),
+        'country_id' => $g->country_id,
+        'sort_order' => $g->sort_order,
+        'is_active' => (bool) $g->is_active,
+        'photo' => $g->photo ? (str_starts_with($g->photo, 'http') ? $g->photo : asset($g->photo)) : '',
+        'photo_raw' => $g->photo ?? '',
+    ])) }},
+    countries: {{ Js::from($countries) }},
+    gForm: { translations: [], country_id: '', sort_order: 0, is_active: true, photo: '' },
     mediaType: 'image',
     mediaSource: 'upload',
-    guests: {{ Js::from($guestsData) }},
-    countries: {{ Js::from($countriesData) }},
-    gForm: {
-        name: '{{ old('name') }}',
-        role: '{{ old('role') }}',
-        quote: '{{ old('quote') }}',
-        meta: '{{ old('meta') }}',
-        country_id: '{{ old('country_id') }}',
-        sort_order: {{ old('sort_order', 0) }},
-        is_active: {{ old('is_active', '1') == '1' ? 'true' : 'false' }},
-        photo: ''
-    },
-    cForm: {
-        name: '{{ old('name') }}',
-        flag_emoji: '{{ old('flag_emoji') }}',
-        flag_preview: '',
-        sort_order: {{ old('sort_order', 0) }},
-        is_active: {{ old('is_active', '1') == '1' ? 'true' : 'false' }}
+
+    initForm() {
+        this.gForm.translations = this.langs.map(l => ({ locale: l.code, name: '', role: '', quote: '', meta: '' }));
     },
 
-    previewImage(input, target) {
+    newGuest() {
+        this.editingGuestId = null;
+        this.mediaType = 'image';
+        this.mediaSource = 'upload';
+        this.initForm();
+    },
+
+    openGuest(id) {
+        const g = this.guests.find(x => x.id === id);
+        if (!g) return;
+        this.editingGuestId = id;
+        this.gForm.translations = this.langs.map(l => {
+            const t = g.translations.find(x => x.locale === l.code);
+            return {
+                locale: l.code,
+                name: t?.name || '',
+                role: t?.role || '',
+                quote: t?.quote || '',
+                meta: t?.meta || ''
+            };
+        });
+        this.gForm.country_id = g.country_id || '';
+        this.gForm.sort_order = g.sort_order;
+        this.gForm.is_active = g.is_active;
+        this.gForm.photo = g.photo;
+        this.mediaType = (g.photo_raw?.endsWith('.mp4') || g.photo_raw?.includes('youtube') || g.photo_raw?.includes('vimeo')) ? 'video' : 'image';
+        this.mediaSource = 'upload';
+    },
+
+    previewImage(input) {
         if (!input.files || !input.files[0]) return;
-        const reader = new FileReader();
-        reader.onload = e => { this[target].photo = e.target.result; };
-        reader.readAsDataURL(input.files[0]);
+        const r = new FileReader();
+        r.onload = e => { this.gForm.photo = e.target.result; };
+        r.readAsDataURL(input.files[0]);
     },
 
     previewVideo(input) {
@@ -68,53 +74,15 @@
         this.gForm.photo = URL.createObjectURL(input.files[0]);
     },
 
-    previewFlag(input) {
-        if (!input.files || !input.files[0]) return;
-        const reader = new FileReader();
-        reader.onload = e => { this.cForm.flag_preview = e.target.result; };
-        reader.readAsDataURL(input.files[0]);
-    },
-
-    newGuest() {
-        this.editingGuestId = null;
-        this.mediaType = 'image';
-        this.mediaSource = 'upload';
-        this.gForm = { name: '', role: '', quote: '', meta: '', country_id: '', sort_order: 0, is_active: true, photo: '' };
-    },
-    openGuest(id) {
-        const g = this.guests.find(x => x.id === id);
-        if (!g) return;
-        this.editingGuestId = id;
-        this.gForm = {
-            name: g.name, role: g.role, quote: g.quote, meta: g.meta,
-            country_id: g.country_id, sort_order: g.sort_order,
-            is_active: g.is_active, photo: g.photo
-        };
-        this.mediaType = (g.photo_raw.endsWith('.mp4') || g.photo_raw.includes('youtube') || g.photo_raw.includes('vimeo')) ? 'video' : 'image';
-        this.mediaSource = 'upload';
-    },
-    newCountry() {
-        this.editingCountryId = null;
-        this.cForm = { name: '', flag_emoji: '', flag_preview: '', sort_order: 0, is_active: true };
-    },
-    openCountry(id) {
-        const c = this.countries.find(x => x.id === id);
-        if (!c) return;
-        this.editingCountryId = id;
-        this.cForm = {
-            name: c.name,
-            flag_emoji: c.flag_img ? '' : c.flag,
-            flag_preview: c.flag_img,
-            sort_order: c.sort_order,
-            is_active: c.is_active
-        };
+    currentLang() {
+        return this.gForm.translations.find(t => t.locale === this.activeLang);
     }
-}">
+}" x-init="initForm()">
 
     <div class="lb-gc-header">
         <div>
-            <h2 class="lb-gc-h2">{{ __('Guests & Countries') }}</h2>
-            <p class="lb-gc-sub">{{ __('Manage testimonials and country list') }}</p>
+            <h2 class="lb-gc-h2">{{ __('Guests') }}</h2>
+            <p class="lb-gc-sub">{{ __('Manage testimonials') }}</p>
         </div>
     </div>
 
@@ -132,17 +100,7 @@
         </div>
     @endif
 
-    <div class="lb-gc-tabs">
-        <button type="button" @click="activeTab = 'guests'" :class="activeTab === 'guests' ? 'lb-gc-tab-active' : ''" class="lb-gc-tab">
-            {{ __('Guests') }} ({{ $guests->count() }})
-        </button>
-        <button type="button" @click="activeTab = 'countries'" :class="activeTab === 'countries' ? 'lb-gc-tab-active' : ''" class="lb-gc-tab">
-            {{ __('Countries') }} ({{ $countries->count() }})
-        </button>
-    </div>
-
-    {{-- ================= GUESTS ================= --}}
-    <div x-show="activeTab === 'guests'" class="lb-gc-grid">
+    <div class="lb-gc-grid">
 
         <div class="lb-gc-panel">
             <div class="lb-gc-panel-head">
@@ -216,22 +174,48 @@
                 @csrf
                 <template x-if="editingGuestId"><input type="hidden" name="_method" value="PUT"></template>
 
-                <div class="lb-gc-field">
-                    <label>{{ __('Name') }} <b class="lb-gc-req">*</b></label>
-                    <input type="text" name="name" x-model="gForm.name" required>
+                {{-- Dil tab-ları --}}
+                <div class="lb-gc-lang-tabs" x-show="langs.length > 1">
+                    <template x-for="lang in langs" :key="lang.code">
+                        <button type="button" @click="activeLang = lang.code"
+                                :class="activeLang === lang.code ? 'lb-gc-lang-active' : ''"
+                                class="lb-gc-lang-btn" x-text="lang.name"></button>
+                    </template>
                 </div>
-                <div class="lb-gc-field">
-                    <label>{{ __('Role') }}</label>
-                    <input type="text" name="role" x-model="gForm.role" placeholder="{{ __('e.g. Regular since 2019') }}">
-                </div>
-                <div class="lb-gc-field">
-                    <label>{{ __('Quote') }}</label>
-                    <textarea name="quote" rows="3" x-model="gForm.quote" placeholder="{{ __('Guest testimonial') }}"></textarea>
-                </div>
-                <div class="lb-gc-field">
-                    <label>{{ __('Meta') }}</label>
-                    <input type="text" name="meta" x-model="gForm.meta" placeholder="{{ __('e.g. ☕ Every Tuesday') }}">
-                </div>
+
+                {{-- Cari dil üçün input-lar --}}
+                <template x-for="trans in gForm.translations" :key="trans.locale">
+                    <div x-show="trans.locale === activeLang">
+                        <div class="lb-gc-field">
+                            <label>{{ __('Name') }} <b class="lb-gc-req">*</b> <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + trans.locale + '][name]'" x-model="trans.name" required>
+                        </div>
+                        <div class="lb-gc-field">
+                            <label>{{ __('Role') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + trans.locale + '][role]'" x-model="trans.role" placeholder="{{ __('e.g. Regular since 2019') }}">
+                        </div>
+                        <div class="lb-gc-field">
+                            <label>{{ __('Quote') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
+                            <textarea :name="'translations[' + trans.locale + '][quote]'" rows="3" x-model="trans.quote" placeholder="{{ __('Guest testimonial') }}"></textarea>
+                        </div>
+                        <div class="lb-gc-field">
+                            <label>{{ __('Meta') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + trans.locale + '][meta]'" x-model="trans.meta" placeholder="{{ __('e.g. ☕ Every Tuesday') }}">
+                        </div>
+                    </div>
+                </template>
+
+                {{-- Hidden inputs for all languages --}}
+                <template x-for="trans in gForm.translations" :key="'h-' + trans.locale">
+                    <div style="display: none;">
+                        <input type="hidden" :name="'translations[' + trans.locale + '][locale]'" :value="trans.locale">
+                        <input type="hidden" :name="'translations[' + trans.locale + '][name]'" :value="trans.name">
+                        <input type="hidden" :name="'translations[' + trans.locale + '][role]'" :value="trans.role">
+                        <input type="hidden" :name="'translations[' + trans.locale + '][quote]'" :value="trans.quote">
+                        <input type="hidden" :name="'translations[' + trans.locale + '][meta]'" :value="trans.meta">
+                    </div>
+                </template>
+
                 <div class="lb-gc-field">
                     <label>{{ __('Country') }}</label>
                     <select name="country_id" x-model="gForm.country_id">
@@ -259,20 +243,14 @@
 
                 <div class="lb-gc-media">
                     <label class="lb-gc-media-label">{{ __('Media') }}</label>
-
                     <div class="lb-gc-radio-row">
                         <label><input type="radio" name="media_type" value="image" x-model="mediaType"> {{ __('Image') }}</label>
                         <label><input type="radio" name="media_type" value="video" x-model="mediaType"> {{ __('Video') }}</label>
                     </div>
 
-                    {{-- Preview --}}
                     <div class="lb-gc-current" x-show="gForm.photo && mediaSource === 'upload'">
-                        <template x-if="mediaType === 'image'">
-                            <img :src="gForm.photo" alt="">
-                        </template>
-                        <template x-if="mediaType === 'video'">
-                            <video :src="gForm.photo" muted playsinline></video>
-                        </template>
+                        <template x-if="mediaType === 'image'"><img :src="gForm.photo" alt=""></template>
+                        <template x-if="mediaType === 'video'"><video :src="gForm.photo" muted playsinline></video></template>
                         <span class="lb-gc-current-hint">{{ __('Upload a new file to replace it') }}</span>
                     </div>
 
@@ -282,7 +260,7 @@
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                                 <span>{{ __('Click to upload image') }}</span>
                             </div>
-                            <input type="file" name="media_file" x-ref="gImage" class="lb-gc-hidden" accept="image/*" @change="previewImage($event.target, 'gForm')">
+                            <input type="file" name="media_file" x-ref="gImage" class="lb-gc-hidden" accept="image/*" @change="previewImage($event.target)">
                         </div>
                     </template>
 
@@ -323,108 +301,6 @@
         </div>
     </div>
 
-    {{-- ================= COUNTRIES ================= --}}
-    <div x-show="activeTab === 'countries'" class="lb-gc-grid">
-
-        <div class="lb-gc-panel">
-            <div class="lb-gc-panel-head">
-                <h3>{{ __('Countries List') }}</h3>
-                <button type="button" @click="newCountry()" class="lb-gc-btn lb-gc-btn-primary">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                    {{ __('Add Country') }}
-                </button>
-            </div>
-
-            <div class="lb-gc-list">
-                @forelse($countries as $country)
-                    <div class="lb-gc-item" :class="editingCountryId === {{ $country->id }} ? 'lb-gc-item-active' : ''" @click="openCountry({{ $country->id }})">
-                        <div class="lb-gc-thumb lb-gc-thumb-flag">
-                            @if($country->flag && (str_starts_with($country->flag, 'images/') || str_starts_with($country->flag, 'http')))
-                                <img src="{{ str_starts_with($country->flag, 'http') ? $country->flag : asset($country->flag) }}" alt="">
-                            @else
-                                <span>{{ $country->flag ?: '🌍' }}</span>
-                            @endif
-                        </div>
-                        <div class="lb-gc-info">
-                            <h4>{{ $country->name }}</h4>
-                            <p class="lb-gc-role">{{ $country->guests->count() }} {{ __('guests') }}</p>
-                        </div>
-                        <div class="lb-gc-item-actions" @click.stop>
-                            <form method="POST" action="{{ route('admin.le-bistro.countries.destroy', $country) }}" onsubmit="return confirm('{{ __('Delete this country? Guests will not be deleted.') }}')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="lb-gc-icon-btn lb-gc-icon-danger" title="{{ __('Delete') }}">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                @empty
-                    <div class="lb-gc-empty">{{ __('No countries yet. Add your first one!') }}</div>
-                @endforelse
-            </div>
-        </div>
-
-        <div class="lb-gc-panel lb-gc-form-panel">
-            <div class="lb-gc-form-head">
-                <h3 x-text="editingCountryId ? '{{ __('Edit Country') }}' : '{{ __('Add New Country') }}'"></h3>
-                <button type="button" @click="newCountry()" class="lb-gc-icon-btn" x-show="editingCountryId">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <form :action="editingCountryId ? '{{ url('admin/le-bistro/countries') }}/' + editingCountryId : '{{ url('admin/le-bistro/countries') }}'"
-                  method="POST" enctype="multipart/form-data" class="lb-gc-form">
-                @csrf
-                <template x-if="editingCountryId"><input type="hidden" name="_method" value="PUT"></template>
-
-                <div class="lb-gc-field">
-                    <label>{{ __('Country Name') }} <b class="lb-gc-req">*</b></label>
-                    <input type="text" name="name" x-model="cForm.name" required placeholder="{{ __('e.g. Azerbaijan, France, 日本') }}">
-                </div>
-
-                <div class="lb-gc-field-row">
-                    <div class="lb-gc-field">
-                        <label>{{ __('Flag Emoji') }}</label>
-                        <input type="text" name="flag_emoji" x-model="cForm.flag_emoji" placeholder="🇦🇿" maxlength="10">
-                        <small>{{ __('Paste an emoji or leave empty') }}</small>
-                    </div>
-                    <div class="lb-gc-field">
-                        <label>{{ __('Or Upload Flag Image') }}</label>
-                        <input type="file" name="flag_image" accept="image/*" class="lb-gc-file" @change="previewFlag($event.target)">
-                    </div>
-                </div>
-
-                {{-- Flag preview --}}
-                <div class="lb-gc-current" x-show="cForm.flag_preview">
-                    <img :src="cForm.flag_preview" alt="" style="width: 44px; height: 30px; object-fit: cover; border-radius: 4px;">
-                    <span class="lb-gc-current-hint">{{ __('Uploaded flag preview') }}</span>
-                </div>
-
-                <div class="lb-gc-field-row">
-                    <div class="lb-gc-field">
-                        <label>{{ __('Sort Order') }}</label>
-                        <input type="number" name="sort_order" x-model="cForm.sort_order">
-                    </div>
-                    <div class="lb-gc-field">
-                        <label>{{ __('Active') }}</label>
-                        <label class="lb-gc-toggle">
-                            <input type="hidden" name="is_active" value="0">
-                            <input type="checkbox" name="is_active" value="1" x-model="cForm.is_active">
-                            <span class="lb-gc-toggle-track"></span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="lb-gc-form-actions">
-                    <button type="button" @click="newCountry()" class="lb-gc-btn" x-show="editingCountryId">{{ __('Cancel') }}</button>
-                    <button type="submit" class="lb-gc-btn lb-gc-btn-primary">
-                        <span x-text="editingCountryId ? '{{ __('Update Country') }}' : '{{ __('Add Country') }}'"></span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
 </div>
 
 <style>
@@ -438,11 +314,6 @@
     .lb-gc-alert { display: flex; align-items: center; gap: 10px; background: #ecfdf5; border-left: 4px solid #10b981; color: #065f46; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 20px; font-size: 14px; }
     .lb-gc-alert svg { width: 18px; height: 18px; flex-shrink: 0; }
     .lb-gc-alert-error { background: #fef2f2; border-left-color: #ef4444; color: #991b1b; }
-
-    .lb-gc-tabs { display: flex; gap: 4px; border-bottom: 2px solid #e5e7eb; margin-bottom: 24px; }
-    .lb-gc-tab { padding: 12px 22px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -2px; font-size: 14px; font-weight: 600; color: #6b7280; cursor: pointer; transition: color .2s, border-color .2s; }
-    .lb-gc-tab:hover { color: #374151; }
-    .lb-gc-tab-active { color: #4f46e5; border-bottom-color: #4f46e5; }
 
     .lb-gc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; align-items: start; }
     @media (max-width: 1024px) { .lb-gc-grid { grid-template-columns: 1fr; } }
@@ -492,6 +363,7 @@
     .lb-gc-field label { font-size: 13px; font-weight: 600; color: #374151; }
     .lb-gc-field small { font-size: 11px; color: #9ca3af; }
     .lb-gc-req { color: #ef4444; }
+    .lb-gc-lang-label { font-weight: 400; color: #4f46e5; margin-left: 4px; }
 
     .lb-gc-field input[type="text"], .lb-gc-field input[type="number"], .lb-gc-field input[type="url"],
     .lb-gc-field textarea, .lb-gc-field select {
@@ -512,7 +384,11 @@
     .lb-gc-toggle-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .25s; }
     .lb-gc-toggle input:checked + .lb-gc-toggle-track { background: #4f46e5; }
     .lb-gc-toggle input:checked + .lb-gc-toggle-track::after { transform: translateX(20px); }
-    .lb-gc-toggle input:focus-visible + .lb-gc-toggle-track { box-shadow: 0 0 0 3px rgba(79, 70, 229, .25); }
+
+    .lb-gc-lang-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
+    .lb-gc-lang-btn { padding: 6px 14px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -10px; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; transition: all .2s; }
+    .lb-gc-lang-btn:hover { color: #374151; }
+    .lb-gc-lang-active { color: #4f46e5; border-bottom-color: #4f46e5; }
 
     .lb-gc-media { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .lb-gc-media-label { font-size: 13px; font-weight: 600; color: #374151; }
@@ -524,7 +400,6 @@
     .lb-gc-dropzone:hover { border-color: #4f46e5; color: #4f46e5; background: #eef2ff; }
     .lb-gc-dropzone svg { width: 26px; height: 26px; }
     .lb-gc-hidden { display: none; }
-    .lb-gc-file { font-size: 12px; }
 
     .lb-gc-current { display: flex; align-items: center; gap: 10px; padding: 8px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }
     .lb-gc-current img, .lb-gc-current video { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: #000; }
