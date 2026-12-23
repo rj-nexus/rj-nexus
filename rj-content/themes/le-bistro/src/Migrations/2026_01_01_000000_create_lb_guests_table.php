@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('slug')->unique();
             $table->string('photo')->nullable();
-            $table->string('country_code', 2)->nullable(); // 🆕 Ölkə kodu (AZ, FR, US...)
+            $table->foreignId('country_id')->nullable()->constrained('lb_countries')->nullOnDelete();
             $table->integer('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
