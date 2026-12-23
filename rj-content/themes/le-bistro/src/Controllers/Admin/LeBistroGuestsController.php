@@ -89,6 +89,20 @@ class LeBistroGuestsController extends Controller
             ]);
         }
 
+        $mediaJson = $request->input('media_json', '[]');
+        $mediaItems = json_decode($mediaJson, true) ?? [];
+
+        foreach ($mediaItems as $index => $item) {
+            if (isset($item['type']) && isset($item['url'])) {
+                LeBistroGuestMedia::create([
+                    'guest_id' => $guest->id,
+                    'type' => $item['type'],
+                    'url' => $item['url'],
+                    'sort_order' => $index,
+                ]);
+            }
+        }
+
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest added.'));
     }
 
@@ -137,6 +151,22 @@ class LeBistroGuestsController extends Controller
             ]);
         }
 
+        $guest->media()->delete();
+
+        $mediaJson = $request->input('media_json', '[]');
+        $mediaItems = json_decode($mediaJson, true) ?? [];
+
+        foreach ($mediaItems as $index => $item) {
+            if (isset($item['type']) && isset($item['url'])) {
+                LeBistroGuestMedia::create([
+                    'guest_id' => $guest->id,
+                    'type' => $item['type'],
+                    'url' => $item['url'],
+                    'sort_order' => $index,
+                ]);
+            }
+        }
+
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest updated.'));
     }
 
@@ -145,6 +175,7 @@ class LeBistroGuestsController extends Controller
         if ($guest->photo && !$this->isExternalUrl($guest->photo) && File::exists(public_path($guest->photo))) {
             File::delete(public_path($guest->photo));
         }
+        $guest->media()->delete();
         $guest->delete();
 
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest deleted.'));
