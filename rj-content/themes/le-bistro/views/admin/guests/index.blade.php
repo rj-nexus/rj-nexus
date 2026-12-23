@@ -418,6 +418,8 @@
                     </div>
                 </div>
 
+                <input type="hidden" name="media_json" :value="JSON.stringify(mediaList)">
+
                 <div class="lb-gc-form-actions">
                     <button type="button" @click="newGuest()" class="lb-gc-btn" x-show="editingGuestId">{{ __('Cancel') }}</button>
                     <button type="submit" class="lb-gc-btn lb-gc-btn-primary">
