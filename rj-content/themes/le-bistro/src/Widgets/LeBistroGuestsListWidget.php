@@ -103,7 +103,7 @@ class LeBistroGuestsListWidget extends BaseWidget
         $sortBy = $settings['sort_by'] ?? 'sort_order';
         $displayLang = $settings['display_language'] ?? 'auto';
 
-        $query = LeBistroGuest::with(['translations', 'country'])
+        $query = LeBistroGuest::with(['translations', 'country', 'media'])
             ->where('is_active', true);
 
         if ($sortBy === 'random') {
@@ -114,7 +114,6 @@ class LeBistroGuestsListWidget extends BaseWidget
             $query->orderBy('sort_order', 'asc');
         }
 
-        // Əgər count 9999-dursa, limit tətbiq etmirik (unlimited)
         if ($count < 9999) {
             $query->limit($count);
         }
