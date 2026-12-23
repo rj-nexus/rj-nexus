@@ -34,11 +34,27 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Models/LeBistroMenuItemTranslation.php';
         require_once __DIR__ . '/Models/LeBistroGuest.php';
         require_once __DIR__ . '/Models/LeBistroGuestTranslation.php';
-        require_once __DIR__ . '/Models/LeBistroCountry.php'; // 🆕
+        require_once __DIR__ . '/Models/LeBistroCountry.php';
 
         // Controller fayllarını birbaşa yüklə
         require_once __DIR__ . '/Controllers/Admin/LeBistroMenuController.php';
         require_once __DIR__ . '/Controllers/Admin/LeBistroGuestsController.php';
+
+        // Widget fayllarını birbaşa yüklə
+        require_once __DIR__ . '/Widgets/LeBistroHeaderWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroFooterWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroFooterV2Widget.php';
+        require_once __DIR__ . '/Widgets/LeBistroHeroWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroConceptWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroStoryWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroFilledHeroWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroSeasonHeroWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroHoursWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroGlassesWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroStoryCardWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroVideoHeroWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroVideoHeroV2Widget.php';
+        require_once __DIR__ . '/Widgets/LeBistroGuestsWidget.php';
     }
 
     public function boot(): void
@@ -98,27 +114,29 @@ class LeBistroServiceProvider extends ServiceProvider
 
     protected function registerWidgets(): void
     {
-        if (function_exists('rj_add_filter')) {
-            rj_add_filter('builder.widgets', function ($existing) {
-                $widgets = [
-                    new LeBistroHeaderWidget(),
-                    new LeBistroFooterWidget(),
-                    new LeBistroFooterV2Widget(),
-                    new LeBistroHeroWidget(),
-                    new LeBistroConceptWidget(),
-                    new LeBistroStoryWidget(),
-                    new LeBistroFilledHeroWidget(),
-                    new LeBistroSeasonHeroWidget(),
-                    new LeBistroHoursWidget(),
-                    new LeBistroGlassesWidget(),
-                    new LeBistroStoryCardWidget(),
-                    new LeBistroVideoHeroWidget(),
-                    new LeBistroVideoHeroV2Widget(),
-                    new LeBistroGuestsWidget(),
-                ];
-                return array_merge($existing, $widgets);
-            });
+        if (!function_exists('rj_add_filter')) {
+            return;
         }
+
+        rj_add_filter('builder.widgets', function ($existing) {
+            $widgets = [
+                new LeBistroHeaderWidget(),
+                new LeBistroFooterWidget(),
+                new LeBistroFooterV2Widget(),
+                new LeBistroHeroWidget(),
+                new LeBistroConceptWidget(),
+                new LeBistroStoryWidget(),
+                new LeBistroFilledHeroWidget(),
+                new LeBistroSeasonHeroWidget(),
+                new LeBistroHoursWidget(),
+                new LeBistroGlassesWidget(),
+                new LeBistroStoryCardWidget(),
+                new LeBistroVideoHeroWidget(),
+                new LeBistroVideoHeroV2Widget(),
+                new LeBistroGuestsWidget(),
+            ];
+            return array_merge($existing, $widgets);
+        });
     }
 
     protected function maybeRunMigrations(): void
@@ -140,7 +158,6 @@ class LeBistroServiceProvider extends ServiceProvider
                 return;
             }
 
-            // Laravel özü pending migration-ları tapıb işlədir, təkrar işlətmir
             \Illuminate\Support\Facades\Artisan::call('migrate', [
                 '--path' => 'rj-content/themes/le-bistro/src/Migrations',
                 '--realpath' => false,
