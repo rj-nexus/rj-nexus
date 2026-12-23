@@ -12,6 +12,7 @@ class LeBistroGuest extends Model
     protected $fillable = [
         'slug',
         'photo',
+        'country_id',
         'sort_order',
         'is_active',
     ];
@@ -19,11 +20,17 @@ class LeBistroGuest extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'sort_order' => 'integer',
+        'country_id' => 'integer',
     ];
 
     public function translations()
     {
         return $this->hasMany(LeBistroGuestTranslation::class, 'guest_id');
+    }
+
+    public function country()
+    {
+        return $this->belongsTo(LeBistroCountry::class, 'country_id');
     }
 
     public function name(string $locale = null)
