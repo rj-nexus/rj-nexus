@@ -81,7 +81,7 @@ class LeBistroGuestsListWidget extends BaseWidget
         $languageOptions = ['auto' => __('Auto (Current Language)')] + $languageOptions;
 
         return [
-            ['name' => 'display_count', 'type' => 'range', 'label' => __('Number of Guests to Display'), 'default' => 8, 'min' => 1, 'max' => 24, 'step' => 1],
+            ['name' => 'display_count', 'type' => 'range', 'label' => __('Number of Guests to Display'), 'default' => 8, 'min' => 1, 'max' => 9999, 'step' => 1, 'help' => __('Set to 9999 to show all guests.')],
             ['name' => 'sort_by', 'type' => 'select', 'label' => __('Sort By'), 'default' => 'sort_order', 'options' => ['sort_order' => __('Sort Order'), 'created_at' => __('Newest First'), 'random' => __('Random')]],
             ['name' => 'display_language', 'type' => 'select', 'label' => __('Display Language'), 'default' => 'auto', 'options' => $languageOptions],
             ['name' => 'columns', 'type' => 'range', 'label' => __('Columns (desktop)'), 'default' => 4, 'min' => 2, 'max' => 6, 'step' => 1],
@@ -99,7 +99,7 @@ class LeBistroGuestsListWidget extends BaseWidget
 
     public function render(array $settings): string
     {
-        $count = max(1, min(24, (int) ($settings['display_count'] ?? 8)));
+        $count = max(1, (int) ($settings['display_count'] ?? 8));
         $sortBy = $settings['sort_by'] ?? 'sort_order';
         $displayLang = $settings['display_language'] ?? 'auto';
 
@@ -114,7 +114,12 @@ class LeBistroGuestsListWidget extends BaseWidget
             $query->orderBy('sort_order', 'asc');
         }
 
-        $guests = $query->limit($count)->get();
+        // Əgər count 9999-dursa, limit tətbiq etmirik (unlimited)
+        if ($count < 9999) {
+            $query->limit($count);
+        }
+
+        $guests = $query->get();
 
         if ($displayLang !== 'auto') {
             $guests->each(function ($guest) use ($displayLang) {
