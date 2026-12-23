@@ -34,6 +34,7 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Models/LeBistroMenuItemTranslation.php';
         require_once __DIR__ . '/Models/LeBistroGuest.php';
         require_once __DIR__ . '/Models/LeBistroGuestTranslation.php';
+        require_once __DIR__ . '/Models/LeBistroCountry.php'; // 🆕
 
         // Controller fayllarını birbaşa yüklə
         require_once __DIR__ . '/Controllers/Admin/LeBistroMenuController.php';
@@ -133,23 +134,18 @@ class LeBistroServiceProvider extends ServiceProvider
                 return;
             }
 
-            if (rj_get_option('le_bistro_migrations_run')) {
-                return;
-            }
-
             $migrationPath = __DIR__ . '/Migrations';
 
             if (!is_dir($migrationPath)) {
                 return;
             }
 
+            // Laravel özü pending migration-ları tapıb işlədir, təkrar işlətmir
             \Illuminate\Support\Facades\Artisan::call('migrate', [
                 '--path' => 'rj-content/themes/le-bistro/src/Migrations',
                 '--realpath' => false,
                 '--force' => true,
             ]);
-
-            rj_set_option('le_bistro_migrations_run', true);
         } catch (\Throwable $e) {
             if (function_exists('logger')) {
                 logger()->error('Le Bistro Migration Error: ' . $e->getMessage());
