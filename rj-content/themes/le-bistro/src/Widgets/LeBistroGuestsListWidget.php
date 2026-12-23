@@ -29,7 +29,7 @@ class LeBistroGuestsListWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('Interactive guest cards pulled from the Guests database — muted video autoplay, hover overlay, full-screen modal on click.');
+        return __('Guest cards pulled from the Guests database: photo with the country flag in a corner, colored hover overlay and a modal with full details on click.');
     }
 
     public function fullDefaults(): array
@@ -38,18 +38,21 @@ class LeBistroGuestsListWidget extends BaseWidget
             'display_count' => 6,
             'sort_by' => 'sort_order',
             'display_language' => 'auto',
+            'layout_style' => 'card',
+            'flag_position' => 'tl',
+            'flag_size' => 100,
             'bg_color' => '#faf6f0',
             'text_color' => '#2d2418',
             'accent_color' => '#b05c3a',
+            'overlay_color' => '#b05c3a',
             'card_bg' => '#ffffff',
         ];
     }
 
     public function schema(): array
     {
-        // Aktiv dilləri çək
         $locales = [];
-        
+
         if (function_exists('rj_languages')) {
             $locales = rj_languages();
         } elseif (config('app.locales')) {
@@ -59,8 +62,7 @@ class LeBistroGuestsListWidget extends BaseWidget
         } else {
             $locales = ['az', 'en'];
         }
-        
-        // $locales formatını normallaşdır
+
         $languageOptions = [];
         if (is_array($locales) && !empty($locales)) {
             if (is_string(reset($locales))) {
@@ -69,20 +71,24 @@ class LeBistroGuestsListWidget extends BaseWidget
                 $languageOptions = collect($locales)->pluck('name', 'code')->toArray();
             }
         }
-        
+
         if (empty($languageOptions)) {
             $languageOptions = ['az' => 'Azərbaycan', 'en' => 'English'];
         }
-        
+
         $languageOptions = ['auto' => __('Auto (Current Language)')] + $languageOptions;
 
         return [
             ['name' => 'display_count', 'type' => 'range', 'label' => __('Number of Guests to Display'), 'default' => 6, 'min' => 1, 'max' => 24, 'step' => 1],
-            ['name' => 'sort_by', 'type' => 'select', 'label' => __('Sort By'), 'default' => 'sort_order', 'options' => ['sort_order' => 'Sort Order', 'created_at' => 'Newest First', 'random' => 'Random']],
+            ['name' => 'sort_by', 'type' => 'select', 'label' => __('Sort By'), 'default' => 'sort_order', 'options' => ['sort_order' => __('Sort Order'), 'created_at' => __('Newest First'), 'random' => __('Random')]],
             ['name' => 'display_language', 'type' => 'select', 'label' => __('Display Language'), 'default' => 'auto', 'options' => $languageOptions],
+            ['name' => 'layout_style', 'type' => 'select', 'label' => __('Card Style'), 'default' => 'card', 'options' => ['card' => __('Classic (name below photo)'), 'poster' => __('Poster (name over photo)')]],
+            ['name' => 'flag_position', 'type' => 'select', 'label' => __('Flag Position'), 'default' => 'tl', 'options' => ['tl' => __('Top left'), 'tr' => __('Top right'), 'bl' => __('Bottom left'), 'br' => __('Bottom right')]],
+            ['name' => 'flag_size', 'type' => 'range', 'label' => __('Flag Size (%)'), 'default' => 100, 'min' => 30, 'max' => 100, 'step' => 5],
             ['name' => 'bg_color', 'type' => 'text', 'label' => __('Background Color'), 'default' => '#faf6f0'],
             ['name' => 'text_color', 'type' => 'text', 'label' => __('Text Color'), 'default' => '#2d2418'],
             ['name' => 'accent_color', 'type' => 'text', 'label' => __('Accent Color'), 'default' => '#b05c3a'],
+            ['name' => 'overlay_color', 'type' => 'text', 'label' => __('Hover Color'), 'default' => '#b05c3a'],
             ['name' => 'card_bg', 'type' => 'text', 'label' => __('Card Background'), 'default' => '#ffffff'],
         ];
     }
@@ -106,7 +112,6 @@ class LeBistroGuestsListWidget extends BaseWidget
 
         $guests = $query->limit($count)->get();
 
-        // Dil seçimi
         if ($displayLang !== 'auto') {
             $guests->each(function ($guest) use ($displayLang) {
                 $guest->setDisplayLocale($displayLang);

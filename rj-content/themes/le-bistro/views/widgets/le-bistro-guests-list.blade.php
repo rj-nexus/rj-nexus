@@ -1,463 +1,816 @@
 @php
-    $uid = 'lbglist_' . substr(md5(uniqid('', true)), 0, 8);
+    $uid = 'lbgl_' . substr(md5(uniqid('', true)), 0, 8);
+
     $bg = $settings['bg_color'] ?? '#faf6f0';
     $text = $settings['text_color'] ?? '#2d2418';
     $accent = $settings['accent_color'] ?? '#b05c3a';
     $cardBg = $settings['card_bg'] ?? '#ffffff';
+    $ov = trim((string) ($settings['overlay_color'] ?? '')) ?: $accent;
+
+    $layout = ($settings['layout_style'] ?? 'card') === 'poster' ? 'poster' : 'card';
+    $posIn = $settings['flag_position'] ?? 'tl';
+    $pos = in_array($posIn, ['tl', 'tr', 'bl', 'br'], true) ? $posIn : 'tl';
+    $fs = max(30, min(100, (int) ($settings['flag_size'] ?? 100)));
+    $rot = ['tl' => 0, 'tr' => 90, 'br' => 180, 'bl' => 270][$pos];
+
+    $unsafe = fn ($u) => (bool) preg_match('#^\s*(javascript|data|vbscript):#i', (string) $u);
+
+    $flagUrl = function ($f) use ($unsafe) {
+        $f = trim((string) $f);
+
+        if ($f === '' || $unsafe($f) || !preg_match('#\.(png|webp|jpe?g|gif|svg|avif)(\?.*)?$#i', $f)) {
+            return '';
+        }
+
+        return preg_match('#^(https?:)?//#i', $f) ? $f : asset(ltrim($f, '/'));
+    };
+
+    $vars = '--bg: ' . $bg . '; --tx: ' . $text . '; --ac: ' . $accent . '; --cb: ' . $cardBg . '; --ov: ' . $ov . '; --fs: ' . $fs . '%; --rot: ' . $rot . 'deg;';
 @endphp
 
-<section class="rj-lb-guests-list" id="{{ $uid }}" style="background-color: {{ $bg }}; color: {{ $text }};">
+<section class="rj-lb-gl is-{{ $layout }}" id="{{ $uid }}" data-pos="{{ $pos }}" style="{{ $vars }} background-color: {{ $bg }}; color: {{ $text }};">
+    <script>document.currentScript.parentNode.classList.add('anim');</script>
 
-    <div class="rj-lb-guests-list-grid">
+    <div class="rj-lb-gl-grid">
         @foreach($guests as $guest)
             @php
-                $isVideo = $guest->photo && (str_ends_with($guest->photo, '.mp4') || str_contains($guest->photo, 'youtube') || str_contains($guest->photo, 'vimeo'));
-                $mediaUrl = $guest->photo ? (str_starts_with($guest->photo, 'http') ? $guest->photo : asset($guest->photo)) : '';
-                $countryFlag = $guest->country ? ($guest->country->flag ?: '🌍') : '🌍';
-                $countryName = $guest->country ? $guest->country->name : '';
+                $name = (string) $guest->name();
+                $role = (string) $guest->role();
+                $quote = (string) $guest->quote();
+                $meta = (string) $guest->meta();
+
+                $photo = trim((string) $guest->photo);
+                $kind = 'none';
+                $mediaUrl = '';
+                $embed = '';
+                $thumb = '';
+
+                if ($photo !== '' && !$unsafe($photo)) {
+                    $mediaUrl = preg_match('#^(https?:)?//#i', $photo) ? $photo : asset(ltrim($photo, '/'));
+
+                    if (preg_match('#(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_\-]{11})#i', $photo, $m)) {
+                        $kind = 'embed';
+                        $embed = 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+                        $thumb = 'https://i.ytimg.com/vi/' . $m[1] . '/hqdefault.jpg';
+                    } elseif (preg_match('#vimeo\.com/(?:.*?/)?(\d+)#i', $photo, $m)) {
+                        $kind = 'embed';
+                        $embed = 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1&title=0&byline=0&portrait=0';
+                    } elseif (preg_match('#\.(mp4|webm|ogg|mov)(\?|$)#i', $photo)) {
+                        $kind = 'video';
+                    } else {
+                        $kind = 'image';
+                    }
+                }
+
+                $country = $guest->country;
+                $countryName = $country ? trim((string) $country->name) : '';
+                $flagRaw = $country ? trim((string) $country->flag) : '';
+                $flagImg = $flagUrl($flagRaw);
+                $flagEmoji = ($flagImg === '' && $flagRaw !== '' && mb_strlen($flagRaw) <= 8) ? $flagRaw : '';
+
+                $label = trim($name . ($countryName !== '' ? ' — ' . $countryName : ''));
             @endphp
 
-            <div class="rj-lb-guests-list-card"
-                 data-name="{{ $guest->name() }}"
-                 data-role="{{ $guest->role() }}"
-                 data-quote="{{ $guest->quote() }}"
-                 data-meta="{{ $guest->meta() }}"
-                 data-media="{{ $mediaUrl }}"
-                 data-is-video="{{ $isVideo ? '1' : '0' }}"
-                 data-country-flag="{{ $countryFlag }}"
-                 data-country-name="{{ $countryName }}">
+            <article class="rj-lb-gl-card rj-lb-gl-rv" tabindex="0" role="button" aria-haspopup="dialog" aria-label="{{ $label }}"
+                     data-name="{{ $name }}"
+                     data-role="{{ $role }}"
+                     data-quote="{{ $quote }}"
+                     data-meta="{{ $meta }}"
+                     data-kind="{{ $kind }}"
+                     data-media="{{ $mediaUrl }}"
+                     data-embed="{{ $embed }}"
+                     data-flag="{{ $flagImg }}"
+                     data-emoji="{{ $flagEmoji }}"
+                     data-country="{{ $countryName }}">
 
-                <div class="rj-lb-guests-list-media">
-                    @if($isVideo && $mediaUrl)
-                        @if(str_contains($mediaUrl, 'youtube'))
-                            @php $ytId = preg_match('#(?:youtube\.com/watch\?v=|youtu\.be/)([A-Za-z0-9_\-]{11})#', $mediaUrl, $m) ? $m[1] : ''; @endphp
-                            @if($ytId)
-                                <iframe src="https://www.youtube-nocookie.com/embed/{{ $ytId }}?autoplay=0&mute=1&loop=1&playlist={{ $ytId }}&controls=0&modestbranding=1&rel=0"
-                                        frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-                            @endif
-                        @elseif(str_contains($mediaUrl, 'vimeo'))
-                            @php $vimeoId = preg_match('#vimeo\.com/.*?(\d+)#', $mediaUrl, $m) ? $m[1] : ''; @endphp
-                            @if($vimeoId)
-                                <iframe src="https://player.vimeo.com/video/{{ $vimeoId }}?autoplay=0&muted=1&loop=1&background=1&title=0&byline=0&portrait=0"
-                                        frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
-                            @endif
-                        @else
-                            <video src="{{ $mediaUrl }}" muted loop playsinline preload="metadata"></video>
-                        @endif
-                    @elseif($mediaUrl)
-                        <img src="{{ $mediaUrl }}" alt="{{ $guest->name() }}" loading="lazy">
+                <div class="rj-lb-gl-media">
+                    @if($kind === 'image')
+                        <img src="{{ $mediaUrl }}" alt="" loading="lazy" decoding="async">
+                    @elseif($kind === 'video')
+                        <video src="{{ $mediaUrl }}#t=0.1" muted loop playsinline preload="metadata"></video>
+                    @elseif($kind === 'embed' && $thumb !== '')
+                        <img src="{{ $thumb }}" alt="" loading="lazy" decoding="async">
                     @else
-                        <div class="rj-lb-guests-list-placeholder">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                        <div class="rj-lb-gl-ph">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                        </div>
+                    @endif
+
+                    @if($kind === 'video' || $kind === 'embed')
+                        <span class="rj-lb-gl-play" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z"/></svg>
+                        </span>
+                    @endif
+
+                    @if($flagImg !== '')
+                        <span class="rj-lb-gl-flag" aria-hidden="true"><img src="{{ $flagImg }}" alt="" loading="lazy" decoding="async"></span>
+                    @elseif($flagEmoji !== '')
+                        <span class="rj-lb-gl-emoji" aria-hidden="true">{{ $flagEmoji }}</span>
+                    @endif
+
+                    @if($quote !== '' || $meta !== '' || $countryName !== '')
+                        <div class="rj-lb-gl-overlay">
+                            @if($countryName !== '')
+                                <span class="rj-lb-gl-ovc">{{ $countryName }}</span>
+                            @endif
+                            @if($quote !== '')
+                                <p class="rj-lb-gl-quote">“{{ $quote }}”</p>
+                            @endif
+                            @if($meta !== '')
+                                <p class="rj-lb-gl-meta">{{ $meta }}</p>
+                            @endif
                         </div>
                     @endif
                 </div>
 
-                <div class="rj-lb-guests-list-overlay">
-                    @if($guest->quote())
-                        <p class="rj-lb-guests-list-quote">"{{ $guest->quote() }}"</p>
-                    @endif
-                    @if($guest->meta())
-                        <p class="rj-lb-guests-list-meta">{{ $guest->meta() }}</p>
+                <div class="rj-lb-gl-info">
+                    <h4 class="rj-lb-gl-name"><span>{{ $name }}</span></h4>
+                    @if($role !== '')
+                        <p class="rj-lb-gl-role">{{ $role }}</p>
                     @endif
                 </div>
-
-                <div class="rj-lb-guests-list-info">
-                    <div class="rj-lb-guests-list-country">
-                        <span class="rj-lb-guests-list-flag">{{ $countryFlag }}</span>
-                        <span class="rj-lb-guests-list-country-name">{{ $countryName }}</span>
-                    </div>
-                    <h4 class="rj-lb-guests-list-name">{{ $guest->name() }}</h4>
-                    @if($guest->role())
-                        <p class="rj-lb-guests-list-role">{{ $guest->role() }}</p>
-                    @endif
-                </div>
-            </div>
+            </article>
         @endforeach
     </div>
 
-    <div class="rj-lb-guests-list-modal" id="{{ $uid }}-modal">
-        <div class="rj-lb-guests-list-modal-content">
-            <button class="rj-lb-guests-list-modal-close" aria-label="Close">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    <div class="rj-lb-gl-modal" id="{{ $uid }}-modal" data-for="{{ $uid }}" data-pos="{{ $pos }}" style="{{ $vars }}" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="rj-lb-gl-mbox">
+            <button type="button" class="rj-lb-gl-mclose" aria-label="{{ __('Close') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
-            <div class="rj-lb-guests-list-modal-media"></div>
-            <div class="rj-lb-guests-list-modal-details">
-                <div class="rj-lb-guests-list-modal-country">
-                    <span class="rj-lb-guests-list-modal-flag"></span>
-                    <span class="rj-lb-guests-list-modal-country-name"></span>
-                </div>
-                <h3 class="rj-lb-guests-list-modal-name"></h3>
-                <p class="rj-lb-guests-list-modal-role"></p>
-                <p class="rj-lb-guests-list-modal-quote"></p>
-                <p class="rj-lb-guests-list-modal-meta"></p>
+
+            <div class="rj-lb-gl-mhead">
+                <div class="rj-lb-gl-mmedia"></div>
+                <div class="rj-lb-gl-mflag"></div>
+            </div>
+
+            <div class="rj-lb-gl-mdetails">
+                <div class="rj-lb-gl-mcountry"><span class="e"></span><span class="n"></span></div>
+                <h3 class="rj-lb-gl-mname"></h3>
+                <p class="rj-lb-gl-mrole"></p>
+                <p class="rj-lb-gl-mquote"></p>
+                <p class="rj-lb-gl-mmeta"></p>
             </div>
         </div>
     </div>
 
     <script>
     (function () {
-        const uid = @js($uid);
-        const section = document.getElementById(uid);
-        if (!section) return;
+        var uid = @js($uid);
+        var root = document.getElementById(uid);
+        if (!root) return;
 
-        const modal = document.getElementById(uid + '-modal');
-        const modalMedia = modal.querySelector('.rj-lb-guests-list-modal-media');
-        const modalDetails = modal.querySelector('.rj-lb-guests-list-modal-details');
+        var modal = document.getElementById(uid + '-modal');
+        if (!modal) return;
 
-        section.querySelectorAll('video').forEach(video => {
-            video.addEventListener('mouseenter', () => { video.muted = false; });
-            video.addEventListener('mouseleave', () => { video.muted = true; });
+        [].slice.call(document.querySelectorAll('body > .rj-lb-gl-modal')).forEach(function (m) {
+            if (m !== modal && !document.getElementById(m.getAttribute('data-for'))) m.remove();
         });
+        document.body.appendChild(modal);
 
-        section.querySelectorAll('.rj-lb-guests-list-card').forEach(card => {
-            card.addEventListener('click', () => {
-                const name = card.dataset.name;
-                const role = card.dataset.role;
-                const quote = card.dataset.quote;
-                const meta = card.dataset.meta;
-                const media = card.dataset.media;
-                const isVideo = card.dataset.isVideo === '1';
-                const flag = card.dataset.countryFlag;
-                const countryName = card.dataset.countryName;
+        var PH = '<div class="rj-lb-gl-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg></div>';
 
-                if (isVideo && media) {
-                    if (media.includes('youtube')) {
-                        const ytId = media.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_\-]{11})/)?.[1];
-                        if (ytId) {
-                            modalMedia.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&mute=0&loop=1&playlist=${ytId}&controls=1&modestbranding=1&rel=0" frameborder="0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
-                        }
-                    } else if (media.includes('vimeo')) {
-                        const vimeoId = media.match(/vimeo\.com\/.*?(\d+)/)?.[1];
-                        if (vimeoId) {
-                            modalMedia.innerHTML = `<iframe src="https://player.vimeo.com/video/${vimeoId}?autoplay=1&muted=0&loop=1&title=1&byline=1&portrait=1" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-                        }
-                    } else {
-                        modalMedia.innerHTML = `<video src="${media}" autoplay controls loop></video>`;
-                    }
-                } else if (media) {
-                    modalMedia.innerHTML = `<img src="${media}" alt="${name}">`;
-                } else {
-                    modalMedia.innerHTML = '<div class="rj-lb-guests-list-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg></div>';
+        var mMedia = modal.querySelector('.rj-lb-gl-mmedia');
+        var mFlag = modal.querySelector('.rj-lb-gl-mflag');
+        var closeBtn = modal.querySelector('.rj-lb-gl-mclose');
+        var cards = [].slice.call(root.querySelectorAll('.rj-lb-gl-card'));
+        var hoverOK = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        var lastFocus = null, prevOverflow = '';
+
+        function node(tag) { return document.createElement(tag); }
+
+        function setText(sel, v) {
+            var n = modal.querySelector(sel);
+            n.textContent = v || '';
+            n.style.display = v ? '' : 'none';
+        }
+
+        function openModal(card) {
+            var d = card.dataset;
+
+            mMedia.textContent = '';
+            mFlag.textContent = '';
+
+            if (d.kind === 'image') {
+                var im = node('img');
+                im.src = d.media;
+                im.alt = d.name || '';
+                mMedia.appendChild(im);
+            } else if (d.kind === 'video') {
+                var vd = node('video');
+                vd.src = d.media;
+                vd.controls = true;
+                vd.autoplay = true;
+                vd.loop = true;
+                vd.playsInline = true;
+                mMedia.appendChild(vd);
+            } else if (d.kind === 'embed' && d.embed) {
+                var fr = node('iframe');
+                fr.src = d.embed;
+                fr.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+                fr.allowFullscreen = true;
+                fr.setAttribute('title', d.name || '');
+                mMedia.appendChild(fr);
+            } else {
+                mMedia.innerHTML = PH;
+            }
+
+            if (d.flag) {
+                var fi = node('img');
+                fi.src = d.flag;
+                fi.alt = '';
+                mFlag.appendChild(fi);
+            }
+
+            modal.querySelector('.rj-lb-gl-mcountry .e').textContent = d.emoji || '';
+            modal.querySelector('.rj-lb-gl-mcountry .n').textContent = d.country || '';
+            modal.querySelector('.rj-lb-gl-mcountry').style.display = (d.emoji || d.country) ? '' : 'none';
+            setText('.rj-lb-gl-mname', d.name);
+            setText('.rj-lb-gl-mrole', d.role);
+            setText('.rj-lb-gl-mquote', d.quote ? '“' + d.quote + '”' : '');
+            setText('.rj-lb-gl-mmeta', d.meta);
+            modal.setAttribute('aria-label', d.name || '');
+
+            lastFocus = card;
+            prevOverflow = document.documentElement.style.overflow;
+            document.documentElement.style.overflow = 'hidden';
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            closeBtn.focus({ preventScroll: true });
+        }
+
+        function closeModal() {
+            if (!modal.classList.contains('is-open')) return;
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            mMedia.textContent = '';
+            document.documentElement.style.overflow = prevOverflow;
+            if (lastFocus) lastFocus.focus({ preventScroll: true });
+        }
+
+        cards.forEach(function (card) {
+            var v = card.querySelector('video');
+
+            if (v && hoverOK) {
+                card.addEventListener('mouseenter', function () { v.play().catch(function () {}); });
+                card.addEventListener('mouseleave', function () {
+                    v.pause();
+                    v.currentTime = 0.1;
+                });
+            }
+
+            card.addEventListener('click', function () { openModal(card); });
+            card.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openModal(card);
                 }
-
-                modalDetails.querySelector('.rj-lb-guests-list-modal-flag').textContent = flag;
-                modalDetails.querySelector('.rj-lb-guests-list-modal-country-name').textContent = countryName;
-                modalDetails.querySelector('.rj-lb-guests-list-modal-name').textContent = name;
-                modalDetails.querySelector('.rj-lb-guests-list-modal-role').textContent = role;
-                modalDetails.querySelector('.rj-lb-guests-list-modal-quote').textContent = quote ? `"${quote}"` : '';
-                modalDetails.querySelector('.rj-lb-guests-list-modal-meta').textContent = meta || '';
-
-                modal.classList.add('rj-lb-guests-list-modal-active');
-                document.body.style.overflow = 'hidden';
             });
         });
 
-        modal.querySelector('.rj-lb-guests-list-modal-close').addEventListener('click', () => {
-            modal.classList.remove('rj-lb-guests-list-modal-active');
-            modalMedia.innerHTML = '';
-            document.body.style.overflow = '';
+        closeBtn.addEventListener('click', closeModal);
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeModal();
         });
 
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                modal.classList.remove('rj-lb-guests-list-modal-active');
-                modalMedia.innerHTML = '';
-                document.body.style.overflow = '';
-            }
-        });
+        var revealEls = [].slice.call(root.querySelectorAll('.rj-lb-gl-rv'));
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal.classList.contains('rj-lb-guests-list-modal-active')) {
-                modal.classList.remove('rj-lb-guests-list-modal-active');
-                modalMedia.innerHTML = '';
-                document.body.style.overflow = '';
-            }
-        });
+        function finish(el) {
+            el.classList.remove('rj-lb-gl-rv', 'is-in');
+            el.style.removeProperty('--d');
+        }
+
+        function show(el, delay) {
+            el.style.setProperty('--d', delay + 'ms');
+            el.classList.add('is-in');
+
+            el.addEventListener('transitionend', function te(e) {
+                if (e.propertyName !== 'transform') return;
+                el.removeEventListener('transitionend', te);
+                finish(el);
+            });
+
+            setTimeout(function () { finish(el); }, delay + 1000);
+        }
+
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                var n = 0;
+                entries.forEach(function (en) {
+                    if (!en.isIntersecting) return;
+                    io.unobserve(en.target);
+                    show(en.target, Math.min(n, 6) * 70);
+                    n++;
+                });
+            }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+
+            revealEls.forEach(function (el) { io.observe(el); });
+        } else {
+            revealEls.forEach(finish);
+        }
     })();
     </script>
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@400;500;600&display=swap');
-
-        #{{ $uid }}.rj-lb-guests-list {
+        #{{ $uid }}.rj-lb-gl {
             width: 100%;
-            padding: clamp(40px, 6vw, 80px) clamp(16px, 4vw, 48px);
+            padding: clamp(32px, 5vw, 72px) clamp(14px, 4vw, 48px);
             box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
+            font-family: var(--rj-font-body, 'Inter', sans-serif);
         }
 
-        #{{ $uid }} .rj-lb-guests-list-grid {
+        #{{ $uid }} .rj-lb-gl-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: clamp(16px, 2vw, 24px);
+            grid-template-columns: repeat(auto-fit, minmax(240px, 320px));
+            justify-content: center;
+            gap: clamp(14px, 2vw, 26px);
             max-width: 1400px;
             margin: 0 auto;
         }
 
-        #{{ $uid }} .rj-lb-guests-list-card {
+        #{{ $uid }} .rj-lb-gl-card {
             position: relative;
-            background: {{ $cardBg }};
-            border-radius: 12px;
+            background: var(--cb);
+            border-radius: 16px;
             overflow: hidden;
             cursor: pointer;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            outline: none;
+            box-shadow: 0 6px 18px rgba(45, 36, 24, 0.10);
+            transition: transform 0.35s cubic-bezier(.2, .7, .2, 1), box-shadow 0.35s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        #{{ $uid }} .rj-lb-guests-list-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+        #{{ $uid }} .rj-lb-gl-card:focus-visible {
+            box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ac);
         }
 
-        #{{ $uid }} .rj-lb-guests-list-media {
+        #{{ $uid }} .rj-lb-gl-media {
             position: relative;
             width: 100%;
             aspect-ratio: 1 / 1;
-            background: #f3f4f6;
+            background: color-mix(in srgb, var(--ac) 12%, var(--cb));
             overflow: hidden;
         }
 
-        #{{ $uid }} .rj-lb-guests-list-media img,
-        #{{ $uid }} .rj-lb-guests-list-media video,
-        #{{ $uid }} .rj-lb-guests-list-media iframe {
+        #{{ $uid }} .rj-lb-gl-media img,
+        #{{ $uid }} .rj-lb-gl-media video {
+            display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: block;
+            transition: transform 0.7s cubic-bezier(.2, .7, .2, 1);
         }
 
-        #{{ $uid }} .rj-lb-guests-list-placeholder {
+        #{{ $uid }} .rj-lb-gl-ph {
             width: 100%;
             height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #9ca3af;
+            color: var(--ac);
+            opacity: .55;
         }
 
-        #{{ $uid }} .rj-lb-guests-list-placeholder svg {
-            width: 48px;
-            height: 48px;
+        #{{ $uid }} .rj-lb-gl-ph svg {
+            width: 52px;
+            height: 52px;
         }
 
-        #{{ $uid }} .rj-lb-guests-list-overlay {
+        #{{ $uid }} .rj-lb-gl-play {
             position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.6) 60%, transparent 100%);
-            padding: 60px 16px 16px;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.3s ease, transform 0.3s ease;
-            pointer-events: none;
-        }
-
-        #{{ $uid }} .rj-lb-guests-list-card:hover .rj-lb-guests-list-overlay {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        #{{ $uid }} .rj-lb-guests-list-quote {
-            font-family: 'Playfair Display', serif;
-            font-style: italic;
-            font-size: 14px;
-            line-height: 1.5;
-            color: #fff;
-            margin: 0 0 8px;
-        }
-
-        #{{ $uid }} .rj-lb-guests-list-meta {
-            font-size: 12px;
-            color: rgba(255, 255, 255, 0.8);
-            margin: 0;
-        }
-
-        #{{ $uid }} .rj-lb-guests-list-info {
-            padding: 12px 16px 16px;
-        }
-
-        #{{ $uid }} .rj-lb-guests-list-country {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 6px;
-        }
-
-        #{{ $uid }} .rj-lb-guests-list-flag {
-            font-size: 16px;
-        }
-
-        #{{ $uid }} .rj-lb-guests-list-country-name {
-            font-size: 11px;
-            color: #6b7280;
-            font-weight: 500;
-        }
-
-        #{{ $uid }} .rj-lb-guests-list-name {
-            font-family: 'Playfair Display', serif;
-            font-size: 16px;
-            font-weight: 700;
-            color: {{ $text }};
-            margin: 0 0 4px;
-        }
-
-        #{{ $uid }} .rj-lb-guests-list-role {
-            font-size: 12px;
-            color: #6b7280;
-            margin: 0;
-        }
-
-        #{{ $uid }}-modal.rj-lb-guests-list-modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 9999;
+            top: 50%;
+            left: 50%;
+            z-index: 3;
+            width: 54px;
+            height: 54px;
+            margin: -27px 0 0 -27px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            background: rgba(250, 246, 240, 0.92);
+            color: var(--ac);
+            transition: opacity .3s ease, transform .3s ease;
+            pointer-events: none;
+        }
+
+        #{{ $uid }} .rj-lb-gl-play svg {
+            width: 22px;
+            height: 22px;
+            margin-left: 3px;
+        }
+
+        #{{ $uid }} .rj-lb-gl-flag {
+            position: absolute;
+            z-index: 3;
+            width: var(--fs);
+            aspect-ratio: 1 / 1;
+            pointer-events: none;
+            transition: transform 0.5s cubic-bezier(.2, .7, .2, 1);
+        }
+
+        #{{ $uid }} .rj-lb-gl-flag img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform: rotate(var(--rot));
+            transition: none;
+        }
+
+        #{{ $uid }}[data-pos="tl"] .rj-lb-gl-flag { top: 0; left: 0; transform-origin: 0 0; }
+        #{{ $uid }}[data-pos="tr"] .rj-lb-gl-flag { top: 0; right: 0; transform-origin: 100% 0; }
+        #{{ $uid }}[data-pos="bl"] .rj-lb-gl-flag { bottom: 0; left: 0; transform-origin: 0 100%; }
+        #{{ $uid }}[data-pos="br"] .rj-lb-gl-flag { bottom: 0; right: 0; transform-origin: 100% 100%; }
+
+        #{{ $uid }} .rj-lb-gl-emoji {
+            position: absolute;
+            z-index: 3;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 4px 10px rgba(45, 36, 24, 0.18);
+            pointer-events: none;
+        }
+
+        #{{ $uid }}[data-pos="tl"] .rj-lb-gl-emoji { top: 10px; left: 10px; }
+        #{{ $uid }}[data-pos="tr"] .rj-lb-gl-emoji { top: 10px; right: 10px; }
+        #{{ $uid }}[data-pos="bl"] .rj-lb-gl-emoji { bottom: 10px; left: 10px; }
+        #{{ $uid }}[data-pos="br"] .rj-lb-gl-emoji { bottom: 10px; right: 10px; }
+
+        #{{ $uid }} .rj-lb-gl-overlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 2;
+            padding: 72px 16px 16px;
+            color: #fff;
+            background: linear-gradient(to top, var(--ov), transparent);
+            background: linear-gradient(to top, var(--ov) 0%, color-mix(in srgb, var(--ov) 80%, transparent) 55%, transparent 100%);
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.35s ease, transform 0.4s cubic-bezier(.2, .7, .2, 1);
+            pointer-events: none;
+        }
+
+        #{{ $uid }} .rj-lb-gl-ovc {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            opacity: 0.85;
+        }
+
+        #{{ $uid }} .rj-lb-gl-quote {
+            margin: 0 0 6px;
+            font-family: var(--rj-font-heading, 'Playfair Display', serif);
+            font-style: italic;
+            font-size: 14.5px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        #{{ $uid }} .rj-lb-gl-meta {
+            margin: 0;
+            font-size: 12px;
+            opacity: 0.85;
+        }
+
+        #{{ $uid }} .rj-lb-gl-info {
+            padding: 14px 16px 18px;
+        }
+
+        #{{ $uid }} .rj-lb-gl-name {
+            margin: 0 0 4px;
+            font-family: var(--rj-font-heading, 'Playfair Display', serif);
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--tx);
+        }
+
+        #{{ $uid }} .rj-lb-gl-name span {
+            background-image: linear-gradient(var(--ac), var(--ac));
+            background-repeat: no-repeat;
+            background-position: 0 100%;
+            background-size: 0 2px;
+            padding-bottom: 2px;
+            transition: background-size 0.4s ease;
+        }
+
+        #{{ $uid }} .rj-lb-gl-role {
+            margin: 0;
+            font-size: 12.5px;
+            opacity: 0.65;
+        }
+
+        #{{ $uid }}.is-poster .rj-lb-gl-media {
+            aspect-ratio: 4 / 5;
+        }
+
+        #{{ $uid }}.is-poster .rj-lb-gl-info {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 4;
+            padding: 56px 16px 16px;
+            color: #fff;
+            background: linear-gradient(to top, var(--ac), transparent);
+            background: linear-gradient(to top, color-mix(in srgb, var(--ac) 92%, transparent), transparent);
+            pointer-events: none;
+        }
+
+        #{{ $uid }}.is-poster .rj-lb-gl-name { color: #fff; }
+
+        #{{ $uid }}.is-poster .rj-lb-gl-name span {
+            background-image: linear-gradient(#fff, #fff);
+        }
+
+        #{{ $uid }}.is-poster .rj-lb-gl-overlay {
+            top: 0;
+            padding: 24px 20px 96px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: var(--ov);
+            background: color-mix(in srgb, var(--ov) 88%, transparent);
+        }
+
+        #{{ $uid }}.is-poster .rj-lb-gl-quote { -webkit-line-clamp: 5; }
+
+        #{{ $uid }} .rj-lb-gl-card:focus-visible .rj-lb-gl-overlay {
+            opacity: 1;
+            transform: none;
+        }
+
+        @media (hover: hover) {
+            #{{ $uid }} .rj-lb-gl-card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 16px 34px rgba(45, 36, 24, 0.18);
+            }
+
+            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-overlay {
+                opacity: 1;
+                transform: none;
+            }
+
+            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-media img,
+            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-media video {
+                transform: scale(1.06);
+            }
+
+            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-flag {
+                transform: scale(1.1);
+            }
+
+            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-play {
+                opacity: 0;
+                transform: scale(.7);
+            }
+
+            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-name span {
+                background-size: 100% 2px;
+            }
+        }
+
+        #{{ $uid }}.anim .rj-lb-gl-rv {
+            opacity: 0;
+            transform: translateY(16px) scale(.98);
+        }
+
+        #{{ $uid }}.anim .rj-lb-gl-rv.is-in {
+            opacity: 1;
+            transform: none;
+            transition: opacity .5s ease var(--d, 0ms), transform .55s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms);
+        }
+
+        #{{ $uid }}-modal.rj-lb-gl-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 99990;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+            background: rgba(45, 36, 24, 0.78);
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.3s ease, visibility 0.3s ease;
         }
 
-        #{{ $uid }}-modal.rj-lb-guests-list-modal-active {
+        #{{ $uid }}-modal.is-open {
             opacity: 1;
             visibility: visible;
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-content {
-            background: #fff;
-            border-radius: 16px;
-            max-width: 900px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
+        #{{ $uid }}-modal .rj-lb-gl-mbox {
             position: relative;
-            transform: scale(0.9);
-            transition: transform 0.3s ease;
+            width: 100%;
+            max-width: 880px;
+            max-height: 92vh;
+            max-height: 92dvh;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: var(--cb);
+            color: var(--tx);
+            border-radius: 18px;
+            font-family: var(--rj-font-body, 'Inter', sans-serif);
+            transform: translateY(18px) scale(.97);
+            transition: transform 0.35s cubic-bezier(.2, .7, .2, 1);
         }
 
-        #{{ $uid }}-modal.rj-lb-guests-list-modal-active .rj-lb-guests-list-modal-content {
-            transform: scale(1);
+        #{{ $uid }}-modal.is-open .rj-lb-gl-mbox {
+            transform: none;
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-close {
+        #{{ $uid }}-modal .rj-lb-gl-mclose {
             position: absolute;
-            top: 16px;
-            right: 16px;
-            width: 36px;
-            height: 36px;
-            border: none;
-            background: rgba(0, 0, 0, 0.7);
-            color: #fff;
+            top: 12px;
+            right: 12px;
+            z-index: 6;
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: 0;
             border-radius: 50%;
-            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 10;
-            transition: background 0.2s ease;
+            background: rgba(250, 246, 240, 0.94);
+            color: var(--tx);
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-close:hover {
-            background: rgba(0, 0, 0, 0.9);
+        #{{ $uid }}-modal .rj-lb-gl-mclose:hover {
+            background: #fff;
+            transform: rotate(90deg);
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-close svg {
+        #{{ $uid }}-modal .rj-lb-gl-mclose svg {
             width: 20px;
             height: 20px;
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-media {
-            width: 100%;
-            aspect-ratio: 16 / 9;
-            background: #000;
-            border-radius: 16px 16px 0 0;
+        #{{ $uid }}-modal .rj-lb-gl-mhead {
+            position: relative;
+            border-radius: 18px 18px 0 0;
             overflow: hidden;
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-media img,
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-media video,
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-media iframe {
+        #{{ $uid }}-modal .rj-lb-gl-mmedia {
+            aspect-ratio: 16 / 9;
+            background: #2d2418;
+        }
+
+        #{{ $uid }}-modal .rj-lb-gl-mmedia img,
+        #{{ $uid }}-modal .rj-lb-gl-mmedia video,
+        #{{ $uid }}-modal .rj-lb-gl-mmedia iframe {
+            display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
+            border: 0;
+        }
+
+        #{{ $uid }}-modal .rj-lb-gl-ph {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #faf6f0;
+            opacity: .5;
+        }
+
+        #{{ $uid }}-modal .rj-lb-gl-ph svg {
+            width: 56px;
+            height: 56px;
+        }
+
+        #{{ $uid }}-modal .rj-lb-gl-mflag {
+            position: absolute;
+            z-index: 3;
+            height: calc(var(--fs) * .7);
+            aspect-ratio: 1 / 1;
+            pointer-events: none;
+        }
+
+        #{{ $uid }}-modal .rj-lb-gl-mflag img {
             display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform: rotate(var(--rot));
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-details {
-            padding: 24px 32px 32px;
+        #{{ $uid }}-modal[data-pos="tl"] .rj-lb-gl-mflag { top: 0; left: 0; }
+        #{{ $uid }}-modal[data-pos="tr"] .rj-lb-gl-mflag { top: 0; right: 0; }
+        #{{ $uid }}-modal[data-pos="bl"] .rj-lb-gl-mflag { bottom: 0; left: 0; }
+        #{{ $uid }}-modal[data-pos="br"] .rj-lb-gl-mflag { bottom: 0; right: 0; }
+
+        #{{ $uid }}-modal .rj-lb-gl-mdetails {
+            padding: 22px 30px 30px;
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-country {
+        #{{ $uid }}-modal .rj-lb-gl-mcountry {
             display: flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--ac);
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-flag {
-            font-size: 24px;
+        #{{ $uid }}-modal .rj-lb-gl-mcountry .e {
+            font-size: 20px;
+            letter-spacing: 0;
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-country-name {
-            font-size: 13px;
-            color: #6b7280;
-            font-weight: 500;
-        }
-
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-name {
-            font-family: 'Playfair Display', serif;
-            font-size: 28px;
+        #{{ $uid }}-modal .rj-lb-gl-mname {
+            margin: 0 0 6px;
+            font-family: var(--rj-font-heading, 'Playfair Display', serif);
+            font-size: clamp(24px, 3vw, 32px);
             font-weight: 700;
-            color: #1f2937;
-            margin: 0 0 8px;
+            line-height: 1.2;
+            color: var(--tx);
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-role {
-            font-size: 14px;
-            color: #6b7280;
+        #{{ $uid }}-modal .rj-lb-gl-mrole {
             margin: 0 0 16px;
+            font-size: 14px;
+            opacity: 0.65;
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-quote {
-            font-family: 'Playfair Display', serif;
+        #{{ $uid }}-modal .rj-lb-gl-mquote {
+            margin: 0 0 12px;
+            padding-left: 14px;
+            border-left: 3px solid var(--ac);
+            font-family: var(--rj-font-heading, 'Playfair Display', serif);
             font-style: italic;
             font-size: 18px;
             line-height: 1.6;
-            color: #374151;
-            margin: 0 0 12px;
         }
 
-        #{{ $uid }}-modal .rj-lb-guests-list-modal-meta {
-            font-size: 14px;
-            color: #6b7280;
+        #{{ $uid }}-modal .rj-lb-gl-mmeta {
             margin: 0;
+            font-size: 14px;
+            opacity: 0.7;
         }
 
-        @media (max-width: 768px) {
-            #{{ $uid }} .rj-lb-guests-list-grid {
-                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        @media (max-width: 560px) {
+            #{{ $uid }} .rj-lb-gl-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
             }
-            #{{ $uid }}-modal .rj-lb-guests-list-modal-content {
-                max-height: 95vh;
-            }
-            #{{ $uid }}-modal .rj-lb-guests-list-modal-details {
-                padding: 20px 24px 24px;
-            }
-            #{{ $uid }}-modal .rj-lb-guests-list-modal-name {
-                font-size: 24px;
-            }
+
+            #{{ $uid }} .rj-lb-gl-info { padding: 10px 12px 14px; }
+            #{{ $uid }} .rj-lb-gl-name { font-size: 15px; }
+            #{{ $uid }} .rj-lb-gl-role { font-size: 11.5px; }
+            #{{ $uid }}.is-poster .rj-lb-gl-info { padding: 40px 12px 12px; }
+            #{{ $uid }} .rj-lb-gl-play { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+            #{{ $uid }}-modal { align-items: flex-end; padding: 0; }
+            #{{ $uid }}-modal .rj-lb-gl-mbox { max-width: 100%; border-radius: 20px 20px 0 0; }
+            #{{ $uid }}-modal .rj-lb-gl-mhead { border-radius: 20px 20px 0 0; }
+            #{{ $uid }}-modal .rj-lb-gl-mdetails { padding: 18px 20px 26px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #{{ $uid }} .rj-lb-guests-list-card,
-            #{{ $uid }} .rj-lb-guests-list-overlay,
-            #{{ $uid }}-modal .rj-lb-guests-list-modal-content {
+            #{{ $uid }} .rj-lb-gl-card,
+            #{{ $uid }} .rj-lb-gl-media img,
+            #{{ $uid }} .rj-lb-gl-media video,
+            #{{ $uid }} .rj-lb-gl-flag,
+            #{{ $uid }} .rj-lb-gl-overlay,
+            #{{ $uid }} .rj-lb-gl-name span,
+            #{{ $uid }}-modal,
+            #{{ $uid }}-modal .rj-lb-gl-mbox {
                 transition: none !important;
+            }
+
+            #{{ $uid }}.anim .rj-lb-gl-rv {
+                opacity: 1 !important;
+                transform: none !important;
             }
         }
     </style>
