@@ -51,8 +51,28 @@
     cForm: {
         name: '{{ old('name') }}',
         flag_emoji: '{{ old('flag_emoji') }}',
+        flag_preview: '',
         sort_order: {{ old('sort_order', 0) }},
         is_active: {{ old('is_active', '1') == '1' ? 'true' : 'false' }}
+    },
+
+    previewImage(input, target) {
+        if (!input.files || !input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = e => { this[target].photo = e.target.result; };
+        reader.readAsDataURL(input.files[0]);
+    },
+
+    previewVideo(input) {
+        if (!input.files || !input.files[0]) return;
+        this.gForm.photo = URL.createObjectURL(input.files[0]);
+    },
+
+    previewFlag(input) {
+        if (!input.files || !input.files[0]) return;
+        const reader = new FileReader();
+        reader.onload = e => { this.cForm.flag_preview = e.target.result; };
+        reader.readAsDataURL(input.files[0]);
     },
 
     newGuest() {
@@ -75,7 +95,7 @@
     },
     newCountry() {
         this.editingCountryId = null;
-        this.cForm = { name: '', flag_emoji: '', sort_order: 0, is_active: true };
+        this.cForm = { name: '', flag_emoji: '', flag_preview: '', sort_order: 0, is_active: true };
     },
     openCountry(id) {
         const c = this.countries.find(x => x.id === id);
@@ -84,6 +104,7 @@
         this.cForm = {
             name: c.name,
             flag_emoji: c.flag_img ? '' : c.flag,
+            flag_preview: c.flag_img,
             sort_order: c.sort_order,
             is_active: c.is_active
         };
@@ -244,12 +265,13 @@
                         <label><input type="radio" name="media_type" value="video" x-model="mediaType"> {{ __('Video') }}</label>
                     </div>
 
+                    {{-- Preview --}}
                     <div class="lb-gc-current" x-show="gForm.photo && mediaSource === 'upload'">
                         <template x-if="mediaType === 'image'">
                             <img :src="gForm.photo" alt="">
                         </template>
                         <template x-if="mediaType === 'video'">
-                            <span class="lb-gc-current-video">{{ __('Current video set') }}</span>
+                            <video :src="gForm.photo" muted playsinline></video>
                         </template>
                         <span class="lb-gc-current-hint">{{ __('Upload a new file to replace it') }}</span>
                     </div>
@@ -260,7 +282,7 @@
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                                 <span>{{ __('Click to upload image') }}</span>
                             </div>
-                            <input type="file" name="media_file" x-ref="gImage" class="lb-gc-hidden" accept="image/*">
+                            <input type="file" name="media_file" x-ref="gImage" class="lb-gc-hidden" accept="image/*" @change="previewImage($event.target, 'gForm')">
                         </div>
                     </template>
 
@@ -278,7 +300,7 @@
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                                         <span>{{ __('Click to upload video') }}</span>
                                     </div>
-                                    <input type="file" name="media_file" x-ref="gVideo" class="lb-gc-hidden" accept="video/*">
+                                    <input type="file" name="media_file" x-ref="gVideo" class="lb-gc-hidden" accept="video/*" @change="previewVideo($event.target)">
                                 </div>
                             </template>
                             <template x-if="mediaSource !== 'upload'">
@@ -368,8 +390,14 @@
                     </div>
                     <div class="lb-gc-field">
                         <label>{{ __('Or Upload Flag Image') }}</label>
-                        <input type="file" name="flag_image" accept="image/*" class="lb-gc-file">
+                        <input type="file" name="flag_image" accept="image/*" class="lb-gc-file" @change="previewFlag($event.target)">
                     </div>
+                </div>
+
+                {{-- Flag preview --}}
+                <div class="lb-gc-current" x-show="cForm.flag_preview">
+                    <img :src="cForm.flag_preview" alt="" style="width: 44px; height: 30px; object-fit: cover; border-radius: 4px;">
+                    <span class="lb-gc-current-hint">{{ __('Uploaded flag preview') }}</span>
                 </div>
 
                 <div class="lb-gc-field-row">
@@ -400,7 +428,6 @@
 </div>
 
 <style>
-    /* Tam izolyasiya — admin-in Tailwind/peer siniflərindən asılı deyil */
     .lb-gc { padding: 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1f2937; }
     .lb-gc *, .lb-gc *::before, .lb-gc *::after { box-sizing: border-box; }
 
@@ -479,7 +506,6 @@
     .lb-gc-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 640px) { .lb-gc-field-row { grid-template-columns: 1fr; } }
 
-    /* Toggle — öz CSS, Tailwind peer lazım deyil */
     .lb-gc-toggle { position: relative; display: inline-flex; cursor: pointer; align-self: flex-start; }
     .lb-gc-toggle input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
     .lb-gc-toggle-track { position: relative; width: 44px; height: 24px; background: #d1d5db; border-radius: 99px; transition: background .25s; }
@@ -501,9 +527,8 @@
     .lb-gc-file { font-size: 12px; }
 
     .lb-gc-current { display: flex; align-items: center; gap: 10px; padding: 8px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }
-    .lb-gc-current img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
+    .lb-gc-current img, .lb-gc-current video { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: #000; }
     .lb-gc-current-hint { font-size: 11px; color: #9ca3af; }
-    .lb-gc-current-video { font-size: 12px; color: #4f46e5; font-weight: 600; }
 
     .lb-gc-form-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
     .lb-gc-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; }
