@@ -31,6 +31,16 @@ class LeBistroGuestsController extends Controller
         return view('le-bistro::admin.guests.index', compact('guests', 'countries'));
     }
 
+    public function indexCountries()
+    {
+        $countries = LeBistroCountry::with('guests')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return view('le-bistro::admin.countries.index', compact('countries'));
+    }
+
     // ==========================================
     // GUESTS CRUD
     // ==========================================
@@ -38,10 +48,12 @@ class LeBistroGuestsController extends Controller
     public function storeGuest(Request $request)
     {
         $rules = [
-            'name' => 'required|string|max:255',
-            'role' => 'nullable|string|max:255',
-            'quote' => 'nullable|string',
-            'meta' => 'nullable|string|max:255',
+            'translations' => 'required|array|min:1',
+            'translations.*.locale' => 'required|string|max:10',
+            'translations.*.name' => 'required|string|max:255',
+            'translations.*.role' => 'nullable|string|max:255',
+            'translations.*.quote' => 'nullable|string',
+            'translations.*.meta' => 'nullable|string|max:255',
             'country_id' => 'nullable|exists:lb_countries,id',
             'media_type' => 'in:image,video',
             'media_source' => 'in:upload,youtube,vimeo,direct',
@@ -52,7 +64,10 @@ class LeBistroGuestsController extends Controller
         ];
 
         $validated = $request->validate($rules);
-        $slug = LeBistroGuest::uniqueSlug($validated['name']);
+
+        // İlk tərcümənin adından slug yarat
+        $firstName = $validated['translations'][0]['name'] ?? '';
+        $slug = LeBistroGuest::uniqueSlug($firstName);
 
         $mediaPath = $this->handleMediaUpload($request);
 
@@ -64,13 +79,16 @@ class LeBistroGuestsController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        $guest->translations()->create([
-            'locale' => app()->getLocale(),
-            'name' => $validated['name'],
-            'role' => $validated['role'] ?? null,
-            'quote' => $validated['quote'] ?? null,
-            'meta' => $validated['meta'] ?? null,
-        ]);
+        // Hər dil üçün tərcümə yarat
+        foreach ($validated['translations'] as $trans) {
+            $guest->translations()->create([
+                'locale' => $trans['locale'],
+                'name' => $trans['name'],
+                'role' => $trans['role'] ?? null,
+                'quote' => $trans['quote'] ?? null,
+                'meta' => $trans['meta'] ?? null,
+            ]);
+        }
 
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest added.'));
     }
@@ -78,10 +96,12 @@ class LeBistroGuestsController extends Controller
     public function updateGuest(Request $request, LeBistroGuest $guest)
     {
         $rules = [
-            'name' => 'required|string|max:255',
-            'role' => 'nullable|string|max:255',
-            'quote' => 'nullable|string',
-            'meta' => 'nullable|string|max:255',
+            'translations' => 'required|array|min:1',
+            'translations.*.locale' => 'required|string|max:10',
+            'translations.*.name' => 'required|string|max:255',
+            'translations.*.role' => 'nullable|string|max:255',
+            'translations.*.quote' => 'nullable|string',
+            'translations.*.meta' => 'nullable|string|max:255',
             'country_id' => 'nullable|exists:lb_countries,id',
             'media_type' => 'in:image,video',
             'media_source' => 'in:upload,youtube,vimeo,direct',
@@ -92,7 +112,9 @@ class LeBistroGuestsController extends Controller
         ];
 
         $validated = $request->validate($rules);
-        $slug = LeBistroGuest::uniqueSlug($validated['name'], $guest->id);
+
+        $firstName = $validated['translations'][0]['name'] ?? '';
+        $slug = LeBistroGuest::uniqueSlug($firstName, $guest->id);
 
         $mediaPath = $this->handleMediaUpload($request, $guest->photo);
 
@@ -104,16 +126,18 @@ class LeBistroGuestsController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        $locale = app()->getLocale();
-        $guest->translations()->updateOrCreate(
-            ['locale' => $locale],
-            [
-                'name' => $validated['name'],
-                'role' => $validated['role'] ?? null,
-                'quote' => $validated['quote'] ?? null,
-                'meta' => $validated['meta'] ?? null,
-            ]
-        );
+        // Mövcud tərcümələri sil və yenidən yarat
+        $guest->translations()->delete();
+
+        foreach ($validated['translations'] as $trans) {
+            $guest->translations()->create([
+                'locale' => $trans['locale'],
+                'name' => $trans['name'],
+                'role' => $trans['role'] ?? null,
+                'quote' => $trans['quote'] ?? null,
+                'meta' => $trans['meta'] ?? null,
+            ]);
+        }
 
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest updated.'));
     }
@@ -156,7 +180,7 @@ class LeBistroGuestsController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Country added.'));
+        return redirect()->route('admin.le-bistro.countries.index')->with('success', __('Country added.'));
     }
 
     public function updateCountry(Request $request, LeBistroCountry $country)
@@ -183,7 +207,7 @@ class LeBistroGuestsController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Country updated.'));
+        return redirect()->route('admin.le-bistro.countries.index')->with('success', __('Country updated.'));
     }
 
     public function destroyCountry(LeBistroCountry $country)
@@ -193,7 +217,7 @@ class LeBistroGuestsController extends Controller
         }
         $country->delete();
 
-        return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Country deleted.'));
+        return redirect()->route('admin.le-bistro.countries.index')->with('success', __('Country deleted.'));
     }
 
     // ==========================================
