@@ -185,7 +185,7 @@
                     <div x-show="activeLang === lang">
                         <div class="rj-guest-admin-field">
                             <label>{{ __('Name') }} <b class="rj-guest-admin-req">*</b> <small class="rj-guest-admin-lang-label" x-text="'(' + lang.toUpperCase() + ')'"></small></label>
-                            <input type="text" :name="'translations[' + lang + '][name]'" x-model="gForm.translations[lang].name" required>
+                            <input type="text" :name="'translations[' + lang + '][name]'" x-model="gForm.translations[lang].name">
                             <input type="hidden" :name="'translations[' + lang + '][locale]'" :value="lang">
                         </div>
                         <div class="rj-guest-admin-field">
