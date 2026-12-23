@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use LeBistro\Services\LeBistroStarterContent;
 use LeBistro\Widgets\LeBistroHeaderWidget;
 use LeBistro\Widgets\LeBistroFooterWidget;
+use LeBistro\Widgets\LeBistroFooterV2Widget;
 use LeBistro\Widgets\LeBistroHeroWidget;
 use LeBistro\Widgets\LeBistroConceptWidget;
 use LeBistro\Widgets\LeBistroStoryWidget;
@@ -14,10 +15,9 @@ use LeBistro\Widgets\LeBistroSeasonHeroWidget;
 use LeBistro\Widgets\LeBistroHoursWidget;
 use LeBistro\Widgets\LeBistroGlassesWidget;
 use LeBistro\Widgets\LeBistroStoryCardWidget;
-use LeBistro\Widgets\LeBistroFooterV2Widget;
 use LeBistro\Widgets\LeBistroVideoHeroWidget;
-use LeBistro\Widgets\LeBistroGuestsWidget;
 use LeBistro\Widgets\LeBistroVideoHeroV2Widget;
+use LeBistro\Widgets\LeBistroGuestsWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
@@ -32,9 +32,12 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Models/LeBistroMenuTagTranslation.php';
         require_once __DIR__ . '/Models/LeBistroMenuItem.php';
         require_once __DIR__ . '/Models/LeBistroMenuItemTranslation.php';
+        require_once __DIR__ . '/Models/LeBistroGuest.php';
+        require_once __DIR__ . '/Models/LeBistroGuestTranslation.php';
 
         // Controller fayllarını birbaşa yüklə
         require_once __DIR__ . '/Controllers/Admin/LeBistroMenuController.php';
+        require_once __DIR__ . '/Controllers/Admin/LeBistroGuestsController.php';
     }
 
     public function boot(): void
@@ -44,6 +47,7 @@ class LeBistroServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
 
         $this->registerAdminMenu();
+        $this->registerAdminGuestsMenu();
         $this->registerWidgets();
         $this->maybeRunMigrations();
         $this->maybeSetupStarterContent();
@@ -70,6 +74,27 @@ class LeBistroServiceProvider extends ServiceProvider
         });
     }
 
+    protected function registerAdminGuestsMenu(): void
+    {
+        if (!function_exists('rj_add_filter')) {
+            return;
+        }
+
+        rj_add_filter('admin.menu', function ($existing) {
+            $existing[] = [
+                'id' => 'le-bistro-guests',
+                'title' => 'Guests',
+                'icon' => 'users',
+                'icon_svg' => $this->iconSvg('users'),
+                'route' => 'admin.le-bistro.guests.index',
+                'position' => 30,
+                'plugin' => 'theme',
+                'group' => 'theme',
+            ];
+            return $existing;
+        });
+    }
+
     protected function registerWidgets(): void
     {
         if (function_exists('rj_add_filter')) {
@@ -77,6 +102,7 @@ class LeBistroServiceProvider extends ServiceProvider
                 $widgets = [
                     new LeBistroHeaderWidget(),
                     new LeBistroFooterWidget(),
+                    new LeBistroFooterV2Widget(),
                     new LeBistroHeroWidget(),
                     new LeBistroConceptWidget(),
                     new LeBistroStoryWidget(),
@@ -85,10 +111,9 @@ class LeBistroServiceProvider extends ServiceProvider
                     new LeBistroHoursWidget(),
                     new LeBistroGlassesWidget(),
                     new LeBistroStoryCardWidget(),
-                    new LeBistroFooterV2Widget(),
                     new LeBistroVideoHeroWidget(),
-                    new LeBistroGuestsWidget(),
                     new LeBistroVideoHeroV2Widget(),
+                    new LeBistroGuestsWidget(),
                 ];
                 return array_merge($existing, $widgets);
             });
@@ -157,6 +182,7 @@ class LeBistroServiceProvider extends ServiceProvider
         $paths = [
             'utensils' => '<path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 015 5v6c0 1.1-.9 2-2 2h-2zm0 0v7"/>',
             'clipboard-list' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>',
+            'users' => '<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3"/>',
             'cog' => '<path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>',
         ];
 
