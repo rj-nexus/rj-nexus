@@ -142,7 +142,7 @@ class LeBistroServiceProvider extends ServiceProvider
 
     protected function maybeRunMigrations(): void
     {
-        if (!function_exists('rj_get_option') || !function_exists('rj_set_option')) {
+        if (!function_exists('rj_get_option')) {
             return;
         }
 
@@ -160,8 +160,6 @@ class LeBistroServiceProvider extends ServiceProvider
             }
 
             \Illuminate\Support\Facades\Artisan::call('migrate', [
-                '--path' => 'rj-content/themes/le-bistro/src/Migrations',
-                '--realpath' => false,
                 '--force' => true,
             ]);
         } catch (\Throwable $e) {
