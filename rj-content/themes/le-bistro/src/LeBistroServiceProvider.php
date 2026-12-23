@@ -1,163 +1,275 @@
-<?php
+@php
+    $uid = 'lbvh_' . substr(md5(uniqid('', true)), 0, 8);
 
-namespace LeBistro;
+    $badge   = trim((string) ($settings['badge_text'] ?? ''));
+    $title   = trim((string) ($settings['title'] ?? ''));
+    $titleHtml = nl2br(e($title));
 
-use Illuminate\Support\ServiceProvider;
-use LeBistro\Services\LeBistroStarterContent;
-use LeBistro\Widgets\LeBistroHeaderWidget;
-use LeBistro\Widgets\LeBistroFooterWidget;
-use LeBistro\Widgets\LeBistroHeroWidget;
-use LeBistro\Widgets\LeBistroConceptWidget;
-use LeBistro\Widgets\LeBistroStoryWidget;
-use LeBistro\Widgets\LeBistroFilledHeroWidget;
-use LeBistro\Widgets\LeBistroSeasonHeroWidget;
-use LeBistro\Widgets\LeBistroHoursWidget;
-use LeBistro\Widgets\LeBistroGlassesWidget;
-use LeBistro\Widgets\LeBistroStoryCardWidget;
-use LeBistro\Widgets\LeBistroFooterV2Widget;
-use LeBistro\Widgets\LeBistroVideoHeroWidget;
+    $videoFile = trim((string) ($settings['video_file'] ?? ''));
+    $videoUrl  = trim((string) ($settings['video_url'] ?? ''));
+    $poster    = trim((string) ($settings['poster_image'] ?? ''));
 
-class LeBistroServiceProvider extends ServiceProvider
-{
-    public function register(): void
-    {
-        $this->loadMigrationsFrom(__DIR__ . '/Migrations');
+    $overlay   = max(0, min(80, (float) ($settings['overlay_opacity'] ?? 35)));
+    $textClr   = $settings['text_color']       ?? '#ffffff';
+    $badgeBg   = $settings['badge_bg']         ?? '#f0e4c8';
+    $badgeClr  = $settings['badge_text_color'] ?? '#2d2418';
+    $aspect    = preg_match('#^\d+/\d+$#', (string) ($settings['aspect_ratio'] ?? '')) ? $settings['aspect_ratio'] : '21/9';
+    $radius    = max(0, min(80, (int) ($settings['radius'] ?? 24)));
+    $revealDur = max(0.4, min(4, (float) ($settings['reveal_duration'] ?? 1.4)));
+    $linkUrl   = trim((string) ($settings['link_url'] ?? ''));
+    $bg        = $settings['bg_color'] ?? '#faf6f0';
 
-        // Model fayllarını birbaşa yüklə
-        require_once __DIR__ . '/Models/LeBistroMenuCategory.php';
-        require_once __DIR__ . '/Models/LeBistroMenuCategoryTranslation.php';
-        require_once __DIR__ . '/Models/LeBistroMenuTag.php';
-        require_once __DIR__ . '/Models/LeBistroMenuTagTranslation.php';
-        require_once __DIR__ . '/Models/LeBistroMenuItem.php';
-        require_once __DIR__ . '/Models/LeBistroMenuItemTranslation.php';
+    // Aspect-i iki ədədə böl (iframe cover hesablaması üçün)
+    [$arw, $arh] = array_map('intval', explode('/', $aspect));
 
-        // Controller fayllarını birbaşa yüklə
-        require_once __DIR__ . '/Controllers/Admin/LeBistroMenuController.php';
+    // ---- Video mənbəyi: yüklənən fayl > link > yox ----
+    $video = null;
+    if ($videoFile !== '') {
+        $video = ['type' => 'video', 'src' => $videoFile];
+    } elseif ($videoUrl !== '') {
+        if (preg_match('#vimeo\.com/.*?(\d+)#i', $videoUrl, $m)) {
+            $video = ['type' => 'iframe', 'src' => 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1&muted=1&loop=1&background=1&title=0&byline=0&portrait=0'];
+        } elseif (preg_match('#(?:youtube\.com/watch\?v=|youtu\.be/)([A-Za-z0-9_\-]{11})#i', $videoUrl, $m)) {
+            $id = $m[1];
+            $video = ['type' => 'iframe', 'src' => 'https://www.youtube.com/embed/' . $id . '?autoplay=1&mute=1&loop=1&playlist=' . $id . '&controls=0&modestbranding=1&rel=0'];
+        } elseif (preg_match('#\.(mp4|webm|ogg)(\?|$)#i', $videoUrl)) {
+            $video = ['type' => 'video', 'src' => $videoUrl];
+        } else {
+            $video = ['type' => 'iframe', 'src' => $videoUrl];
+        }
     }
+@endphp
 
-    public function boot(): void
-    {
-        $this->loadViewsFrom(__DIR__ . '/../views', 'le-bistro');
-        $this->loadRoutesFrom(__DIR__ . '/../routes/admin.php');
-        $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
+<section class="rj-lb-vh" id="{{ $uid }}" style="background-color: {{ $bg }}; --reveal: {{ $revealDur }}s;">
+    <script>document.currentScript.parentNode.classList.add('anim');</script>
 
-        $this->registerAdminMenu();
-        $this->registerWidgets();
-        $this->maybeRunMigrations();
-        $this->maybeSetupStarterContent();
-    }
+    <div class="rj-lb-vh-card" style="aspect-ratio: {{ $aspect }}; border-radius: {{ $radius }}px; --arw: {{ $arw }}; --arh: {{ $arh }};">
 
-    protected function registerAdminMenu(): void
-    {
-        if (!function_exists('rj_add_filter')) {
+        {{-- Poster (arxa plan + yüklənmə müddətində görünür) --}}
+        <div class="rj-lb-vh-poster">
+            @if($poster !== '')
+                <img src="{{ $poster }}" alt="" loading="lazy" decoding="async">
+            @endif
+        </div>
+
+        {{-- Video (ortadan açılan reveal) --}}
+        @if($video)
+            <div class="rj-lb-vh-video">
+                @if($video['type'] === 'video')
+                    <video class="rj-lb-vh-media rj-lb-vh-video-el" src="{{ $video['src'] }}" muted loop playsinline preload="auto" @if($poster !== '')poster="{{ $poster }}" @endif></video>
+                @else
+                    <iframe class="rj-lb-vh-media rj-lb-vh-iframe" src="{{ $video['src'] }}" title="video" loading="lazy"
+                            allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+                @endif
+            </div>
+        @endif
+
+        {{-- Qaranlıq overlay --}}
+        <div class="rj-lb-vh-overlay" style="opacity: {{ $overlay / 100 }};"></div>
+
+        {{-- Məzmun --}}
+        <div class="rj-lb-vh-content">
+            @if($badge !== '')
+                <span class="rj-lb-vh-badge" style="background-color: {{ $badgeBg }}; color: {{ $badgeClr }};">{{ $badge }}</span>
+            @endif
+
+            @if($titleHtml !== '')
+                <h2 class="rj-lb-vh-title" style="color: {{ $textClr }};">{!! $titleHtml !!}</h2>
+            @endif
+
+            @if($linkUrl !== '')
+                <a href="{{ $linkUrl }}" class="rj-lb-vh-explore" style="color: {{ $textClr }};">
+                    {{ __('Explore') }}
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+            @endif
+        </div>
+    </div>
+
+    <script>
+    (function () {
+        var root = document.getElementById(@js($uid));
+        if (!root) return;
+
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var vid = root.querySelector('video.rj-lb-vh-video-el');
+
+        function reveal() {
+            root.classList.add('is-revealed');
+            if (vid) { vid.play().catch(function () {}); }
+        }
+
+        if (reduce || !('IntersectionObserver' in window)) {
+            reveal();
             return;
         }
 
-        rj_add_filter('admin.menu', function ($existing) {
-            $existing[] = [
-                'id' => 'le-bistro',
-                'title' => 'Le Bistro',
-                'icon' => 'utensils',
-                'icon_svg' => $this->iconSvg('utensils'),
-                'route' => 'admin.le-bistro.menu',
-                'position' => 25,
-                'plugin' => 'theme',
-                'group' => 'theme',
-            ];
-            return $existing;
-        });
-    }
+        var io = new IntersectionObserver(function (e) {
+            if (e[0].isIntersecting) {
+                reveal();
+                io.disconnect();
+            }
+        }, { threshold: 0.3 });
 
-    protected function registerWidgets(): void
-    {
-        if (function_exists('rj_add_filter')) {
-            rj_add_filter('builder.widgets', function ($existing) {
-                $widgets = [
-                    new LeBistroHeaderWidget(),
-                    new LeBistroFooterWidget(),
-                    new LeBistroHeroWidget(),
-                    new LeBistroConceptWidget(),
-                    new LeBistroStoryWidget(),
-                    new LeBistroFilledHeroWidget(),
-                    new LeBistroSeasonHeroWidget(),
-                    new LeBistroHoursWidget(),
-                    new LeBistroGlassesWidget(),
-                    new LeBistroStoryCardWidget(),
-                    new LeBistroFooterV2Widget(),
-                    new LeBistroVideoHeroWidget(),
-                ];
-                return array_merge($existing, $widgets);
-            });
-        }
-    }
+        io.observe(root);
+        setTimeout(reveal, 5000); // təhlükəsizlik: heç görünməsə belə açılsın
+    })();
+    </script>
 
-    protected function maybeRunMigrations(): void
-    {
-        if (!function_exists('rj_get_option') || !function_exists('rj_set_option')) {
-            return;
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@500;600&display=swap');
+
+        #{{ $uid }}.rj-lb-vh {
+            width: 100%;
+            padding: clamp(16px, 3vw, 40px) clamp(12px, 3vw, 40px);
+            box-sizing: border-box;
         }
 
-        try {
-            $activeTheme = rj_get_option('active_theme', '');
-
-            if ($activeTheme !== 'le-bistro') {
-                return;
-            }
-
-            if (rj_get_option('le_bistro_migrations_run')) {
-                return;
-            }
-
-            $migrationPath = __DIR__ . '/Migrations';
-
-            if (!is_dir($migrationPath)) {
-                return;
-            }
-
-            \Illuminate\Support\Facades\Artisan::call('migrate', [
-                '--path' => 'rj-content/themes/le-bistro/src/Migrations',
-                '--realpath' => false,
-                '--force' => true,
-            ]);
-
-            rj_set_option('le_bistro_migrations_run', true);
-        } catch (\Throwable $e) {
-            if (function_exists('logger')) {
-                logger()->error('Le Bistro Migration Error: ' . $e->getMessage());
-            }
-        }
-    }
-
-    protected function maybeSetupStarterContent(): void
-    {
-        if (!function_exists('rj_get_option') || !function_exists('rj_set_option')) {
-            return;
+        #{{ $uid }} .rj-lb-vh-card {
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            overflow: hidden;
+            background: #2d2418;
+            isolation: isolate;
         }
 
-        try {
-            $activeTheme = rj_get_option('active_theme', '');
+        #{{ $uid }} .rj-lb-vh-poster,
+        #{{ $uid }} .rj-lb-vh-video {
+            position: absolute;
+            inset: 0;
+        }
 
-            if ($activeTheme === 'le-bistro' && !rj_get_option('le_bistro_starter_content_imported')) {
-                LeBistroStarterContent::run();
-                rj_set_option('le_bistro_starter_content_imported', true);
-            }
-        } catch (\Throwable $e) {
-            if (function_exists('logger')) {
-                logger()->error('Le Bistro Starter Content Error: ' . $e->getMessage());
+        #{{ $uid }} .rj-lb-vh-poster img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ---- <video> tam örtür (object-fit cover) ---- */
+        #{{ $uid }} .rj-lb-vh-video-el {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border: 0;
+        }
+
+        /* ---- iframe cover: kartın nisbətindən asılı olaraq ölçülür ---- */
+        /* Video 16:9 fərz edilir; iframe-in öz nisbəti 16:9 saxlanılır,
+           ölçüsü elə hesablanır ki kartı tam örtün (kəsilməyə yol verilir). */
+        #{{ $uid }} .rj-lb-vh-iframe {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            aspect-ratio: 16 / 9;
+            width: max(100%, calc(100% * (var(--arh) * 16) / (var(--arw) * 9)));
+            height: auto;
+            border: 0;
+            pointer-events: none;
+        }
+
+        /* ---- Ortadan açılan reveal ---- */
+        #{{ $uid }}.anim .rj-lb-vh-video {
+            clip-path: circle(0% at 50% 50%);
+        }
+        #{{ $uid }}.anim.is-revealed .rj-lb-vh-video {
+            clip-path: circle(150% at 50% 50%);
+            transition: clip-path var(--reveal) cubic-bezier(.45, 0, .2, 1);
+        }
+
+        #{{ $uid }} .rj-lb-vh-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(20, 14, 8, .15) 0%, rgba(20, 14, 8, .25) 45%, rgba(20, 14, 8, .75) 100%);
+            pointer-events: none;
+        }
+
+        #{{ $uid }} .rj-lb-vh-content {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: clamp(20px, 4vw, 48px);
+            z-index: 2;
+        }
+
+        #{{ $uid }} .rj-lb-vh-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 999px;
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(11px, 1vw, 13px);
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        #{{ $uid }} .rj-lb-vh-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: clamp(40px, 7vw, 110px);
+            line-height: 0.95;
+            letter-spacing: -0.01em;
+            margin: 0;
+            max-width: 14ch;
+            text-shadow: 0 2px 24px rgba(0, 0, 0, .25);
+        }
+
+        #{{ $uid }} .rj-lb-vh-explore {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            text-decoration: none;
+            opacity: 0.9;
+            transition: gap 0.25s ease, opacity 0.2s ease;
+        }
+        #{{ $uid }} .rj-lb-vh-explore:hover { gap: 14px; opacity: 1; }
+
+        /* Məzmunun yavaş gəlişi */
+        #{{ $uid }}.anim .rj-lb-vh-badge,
+        #{{ $uid }}.anim .rj-lb-vh-title,
+        #{{ $uid }}.anim .rj-lb-vh-explore {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+        #{{ $uid }}.anim.is-revealed .rj-lb-vh-badge {
+            opacity: 1; transform: none;
+            transition: opacity .6s ease .3s, transform .6s cubic-bezier(.2,.7,.2,1) .3s;
+        }
+        #{{ $uid }}.anim.is-revealed .rj-lb-vh-title {
+            opacity: 1; transform: none;
+            transition: opacity .7s ease .45s, transform .7s cubic-bezier(.2,.7,.2,1) .45s;
+        }
+        #{{ $uid }}.anim.is-revealed .rj-lb-vh-explore {
+            opacity: .9; transform: none;
+            transition: opacity .6s ease .6s, transform .6s cubic-bezier(.2,.7,.2,1) .6s, gap .25s ease;
+        }
+
+        @media (max-width: 768px) {
+            #{{ $uid }} .rj-lb-vh-title { max-width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #{{ $uid }}.anim .rj-lb-vh-video,
+            #{{ $uid }}.anim .rj-lb-vh-badge,
+            #{{ $uid }}.anim .rj-lb-vh-title,
+            #{{ $uid }}.anim .rj-lb-vh-explore {
+                clip-path: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
             }
         }
-    }
-
-    protected function iconSvg(string $name): string
-    {
-        $paths = [
-            'utensils' => '<path stroke-linecap="round" stroke-linejoin="round" d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 002-2V2M7 2v20M21 15V2a5 5 0 015 5v6c0 1.1-.9 2-2 2h-2zm0 0v7"/>',
-            'clipboard-list' => '<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>',
-            'cog' => '<path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>',
-        ];
-
-        $path = $paths[$name] ?? $paths['cog'];
-
-        return '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">' . $path . '</svg>';
-    }
-}
+    </style>
+</section>
