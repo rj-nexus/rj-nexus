@@ -35,8 +35,6 @@
     newMediaUrl: '',
     dragIndex: null,
     showAddCountry: false,
-    newCountryName: '',
-    newCountryFlag: '🌍',
 
     initForm() {
         this.gForm.translations = this.langs.map(l => ({ locale: l.code, name: '', role: '', quote: '', meta: '' }));
@@ -277,7 +275,7 @@
                                 <option value="">{{ __('-- Select Country --') }}</option>
                                 <template x-for="country in countries" :key="country.id">
                                     <option :value="country.id">
-                                        <span x-text="country.flag ? country.flag : '🌍'"></span>
+                                        <span x-text="country.flag ? '🖼' : '🌍'"></span>
                                         <span x-text="country.name"></span>
                                     </option>
                                 </template>
@@ -441,16 +439,17 @@
     <div x-show="showAddCountry" class="lb-gc-modal-overlay" x-transition style="display: none;">
         <div class="lb-gc-modal" @click.away="showAddCountry = false">
             <h4>{{ __('Add New Country') }}</h4>
-            <form action="{{ route('admin.le-bistro.countries.store') }}" method="POST">
+            <form action="{{ route('admin.le-bistro.countries.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="lb-gc-field">
                     <label>{{ __('Country Name') }}</label>
-                    <input type="text" name="name" x-model="newCountryName" required>
+                    <input type="text" name="name" required>
                 </div>
                 <div class="lb-gc-field">
-                    <label>{{ __('Flag Emoji') }}</label>
-                    <input type="text" name="flag_emoji" x-model="newCountryFlag" maxlength="10">
+                    <label>{{ __('Flag Image') }}</label>
+                    <input type="file" name="flag_image" accept="image/png, image/jpeg, image/webp, image/svg+xml" required>
                 </div>
+                <input type="hidden" name="is_active" value="1">
                 <div class="lb-gc-form-actions">
                     <button type="button" @click="showAddCountry = false" class="lb-gc-btn">{{ __('Cancel') }}</button>
                     <button type="submit" class="lb-gc-btn lb-gc-btn-primary">{{ __('Save Country') }}</button>
