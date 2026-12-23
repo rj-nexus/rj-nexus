@@ -53,6 +53,52 @@
         return preg_match('#^(https?:)?//#i', $f) ? $f : asset(ltrim($f, '/'));
     };
 
+    // Turns a raw path / URL into a story item: k = image|video|embed, u = url, e = embed url, t = thumbnail.
+    $classify = function ($raw) use ($unsafe) {
+        $raw = trim((string) $raw);
+
+        if ($raw === '' || $unsafe($raw)) {
+            return null;
+        }
+
+        $url = preg_match('#^(https?:)?//#i', $raw) ? $raw : asset(ltrim($raw, '/'));
+        $it = ['k' => 'image', 'u' => $url, 'e' => '', 't' => ''];
+
+        if (preg_match('#(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_\-]{11})#i', $raw, $m)) {
+            $it['k'] = 'embed';
+            $it['e'] = 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+            $it['t'] = 'https://i.ytimg.com/vi/' . $m[1] . '/hqdefault.jpg';
+        } elseif (preg_match('#vimeo\.com/(?:.*?/)?(\d+)#i', $raw, $m)) {
+            $it['k'] = 'embed';
+            $it['e'] = 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1&title=0&byline=0&portrait=0';
+        } elseif (preg_match('#\.(mp4|webm|ogg|mov)(\?|$)#i', $raw)) {
+            $it['k'] = 'video';
+        }
+
+        return $it;
+    };
+
+    // Reads the file path from a media record (model, array or plain string).
+    $pickSrc = function ($m) {
+        if (is_string($m)) {
+            return $m;
+        }
+
+        if (is_array($m)) {
+            $m = (object) $m;
+        }
+
+        foreach (['url', 'path', 'file_path', 'file', 'src', 'media', 'image', 'photo'] as $f) {
+            $v = $m->{$f} ?? null;
+
+            if (is_string($v) && trim($v) !== '') {
+                return $v;
+            }
+        }
+
+        return '';
+    };
+
     $vars = '--bg: ' . $bg . '; --tx: ' . $text . '; --ac: ' . $accent . '; --cb: ' . $cardBg . '; --ov: ' . $ov
         . '; --cols: ' . $cols . '; --cols-t: ' . $colsT . '; --cols-m: ' . $colsM . '; --gap: ' . $gap . 'px; --ar: ' . $ar
         . '; --fp: ' . $fp . 'px;';
@@ -74,28 +120,37 @@
                     $quote = (string) $guest->quote();
                     $meta = (string) $guest->meta();
 
-                    $photo = trim((string) $guest->photo);
-                    $kind = 'none';
-                    $mediaUrl = '';
-                    $embed = '';
-                    $thumb = '';
+                    // Story items = cover photo first, then every media record of the guest (real count, no fake bars).
+                    $rawMedia = $guest->relationLoaded('media') ? collect($guest->media) : collect();
+                    $rawMedia = $rawMedia
+                        ->sortBy(fn ($m) => (int) (is_object($m) ? ($m->sort_order ?? $m->position ?? $m->order ?? 0) : 0))
+                        ->values();
 
-                    if ($photo !== '' && !$unsafe($photo)) {
-                        $mediaUrl = preg_match('#^(https?:)?//#i', $photo) ? $photo : asset(ltrim($photo, '/'));
+                    $items = [];
+                    $seen = [];
+                    $push = function ($src) use (&$items, &$seen, $classify) {
+                        $it = $classify($src);
 
-                        if (preg_match('#(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_\-]{11})#i', $photo, $m)) {
-                            $kind = 'embed';
-                            $embed = 'https://www.youtube-nocookie.com/embed/' . $m[1] . '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-                            $thumb = 'https://i.ytimg.com/vi/' . $m[1] . '/hqdefault.jpg';
-                        } elseif (preg_match('#vimeo\.com/(?:.*?/)?(\d+)#i', $photo, $m)) {
-                            $kind = 'embed';
-                            $embed = 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1&title=0&byline=0&portrait=0';
-                        } elseif (preg_match('#\.(mp4|webm|ogg|mov)(\?|$)#i', $photo)) {
-                            $kind = 'video';
-                        } else {
-                            $kind = 'image';
+                        if ($it && !isset($seen[$it['u']])) {
+                            $seen[$it['u']] = true;
+                            $items[] = $it;
                         }
+                    };
+
+                    $push($guest->photo);
+
+                    foreach ($rawMedia as $m) {
+                        if (is_object($m) && isset($m->is_active) && !$m->is_active) {
+                            continue;
+                        }
+
+                        $push($pickSrc($m));
                     }
+
+                    $items = array_slice($items, 0, 12);
+                    $total = count($items);
+                    $firstKind = $total ? $items[0]['k'] : 'none';
+                    $itemsJson = json_encode($items, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
                     $country = $guest->country;
                     $countryName = $country ? trim((string) $country->name) : '';
@@ -112,33 +167,58 @@
                          data-role="{{ $role }}"
                          data-quote="{{ $quote }}"
                          data-meta="{{ $meta }}"
-                         data-kind="{{ $kind }}"
-                         data-media="{{ $mediaUrl }}"
-                         data-embed="{{ $embed }}"
+                         data-items="{{ $itemsJson }}"
                          data-flag="{{ $flagImg }}"
                          data-emoji="{{ $flagEmoji }}"
                          data-country="{{ $countryName }}">
 
                     <div class="rj-lb-gl-media">
-                        @if($kind === 'image')
-                            <img src="{{ $mediaUrl }}" alt="" loading="lazy" decoding="async">
-                        @elseif($kind === 'video')
-                            <video src="{{ $mediaUrl }}#t=0.1" muted loop playsinline preload="metadata"></video>
-                        @elseif($kind === 'embed' && $thumb !== '')
-                            <img src="{{ $thumb }}" alt="" loading="lazy" decoding="async">
-                        @else
-                            <div class="rj-lb-gl-ph">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                        @forelse($items as $i => $it)
+                            <div class="rj-lb-gl-slide {{ $i === 0 ? 'is-on' : '' }}">
+                                @if($it['k'] === 'image')
+                                    @if($i === 0)
+                                        <img src="{{ $it['u'] }}" alt="" loading="lazy" decoding="async">
+                                    @else
+                                        <img data-src="{{ $it['u'] }}" alt="" decoding="async">
+                                    @endif
+                                @elseif($it['k'] === 'video')
+                                    @if($i === 0)
+                                        <video src="{{ $it['u'] }}#t=0.1" muted loop playsinline preload="metadata"></video>
+                                    @else
+                                        <video data-src="{{ $it['u'] }}#t=0.1" muted loop playsinline preload="metadata"></video>
+                                    @endif
+                                @elseif($it['t'] !== '')
+                                    @if($i === 0)
+                                        <img src="{{ $it['t'] }}" alt="" loading="lazy" decoding="async">
+                                    @else
+                                        <img data-src="{{ $it['t'] }}" alt="" decoding="async">
+                                    @endif
+                                @else
+                                    <div class="rj-lb-gl-ph">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                                    </div>
+                                @endif
                             </div>
-                        @endif
+                        @empty
+                            <div class="rj-lb-gl-slide is-on">
+                                <div class="rj-lb-gl-ph">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                                </div>
+                            </div>
+                        @endforelse
                     </div>
 
                     <span class="rj-lb-gl-scrim" aria-hidden="true"></span>
                     <span class="rj-lb-gl-tint" aria-hidden="true"></span>
 
-                    <span class="rj-lb-gl-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                    {{-- Real story bars: exactly one segment per photo / video of this guest --}}
+                    @if($total > 0)
+                        <span class="rj-lb-gl-bars" aria-hidden="true">
+                            @for($b = 0; $b < $total; $b++)<i></i>@endfor
+                        </span>
+                    @endif
 
-                    @if($kind === 'video' || $kind === 'embed')
+                    @if($firstKind === 'video' || $firstKind === 'embed')
                         <span class="rj-lb-gl-play" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z"/></svg>
                         </span>
@@ -185,6 +265,21 @@
 
             <div class="rj-lb-gl-mhead">
                 <div class="rj-lb-gl-mmedia"></div>
+                <div class="rj-lb-gl-mshade"></div>
+                <div class="rj-lb-gl-mbars"></div>
+
+                <button type="button" class="rj-lb-gl-mnav is-prev" aria-label="{{ __('Previous') }}" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button type="button" class="rj-lb-gl-mnav is-next" aria-label="{{ __('Next') }}" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </button>
+
+                <button type="button" class="rj-lb-gl-mmute" aria-label="{{ __('Sound') }}" hidden>
+                    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+                    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+                </button>
+
                 <div class="rj-lb-gl-mflag"></div>
             </div>
 
@@ -214,11 +309,20 @@
 
         var PH = '<div class="rj-lb-gl-ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg></div>';
 
+        var IMG_MS = 5000;      // how long a photo stays in the story viewer
+        var PREVIEW_MS = 2400;  // how long each item shows while hovering a card
+
+        var mHead = modal.querySelector('.rj-lb-gl-mhead');
         var mMedia = modal.querySelector('.rj-lb-gl-mmedia');
+        var mBars = modal.querySelector('.rj-lb-gl-mbars');
         var mFlag = modal.querySelector('.rj-lb-gl-mflag');
+        var btnPrev = modal.querySelector('.rj-lb-gl-mnav.is-prev');
+        var btnNext = modal.querySelector('.rj-lb-gl-mnav.is-next');
+        var btnMute = modal.querySelector('.rj-lb-gl-mmute');
         var closeBtn = modal.querySelector('.rj-lb-gl-mclose');
         var cards = [].slice.call(root.querySelectorAll('.rj-lb-gl-card'));
         var hoverOK = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var lastFocus = null, prevOverflow = '';
 
         function node(tag) { return document.createElement(tag); }
@@ -229,36 +333,241 @@
             n.style.display = v ? '' : 'none';
         }
 
+        function parseItems(card) {
+            try {
+                var a = JSON.parse(card.dataset.items || '[]');
+                return Array.isArray(a) ? a : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        /* ================= Story viewer (modal) ================= */
+        var items = [], idx = 0, raf = 0, startTs = 0, elapsed = 0, curDur = IMG_MS;
+        var paused = false, vEl = null, muted = false, timed = false;
+        var holdTimer = 0, holdOn = false, suppressClick = false;
+        var barEls = [];
+
+        function buildBars() {
+            mBars.textContent = '';
+            barEls = [];
+            items.forEach(function () {
+                var i = node('i'), b = node('b');
+                i.appendChild(b);
+                mBars.appendChild(i);
+                barEls.push(b);
+            });
+        }
+
+        function paintBars(cur) {
+            barEls.forEach(function (b, k) {
+                b.style.transform = 'scaleX(' + (k < idx ? 1 : (k === idx ? cur : 0)) + ')';
+            });
+        }
+
+        function stopTimer() {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+            timed = false;
+        }
+
+        function tick(ts) {
+            raf = requestAnimationFrame(tick);
+
+            if (paused) {
+                startTs = ts - elapsed;
+                return;
+            }
+
+            var p;
+            var it = items[idx];
+
+            if (it && it.k === 'video' && vEl) {
+                p = (isFinite(vEl.duration) && vEl.duration > 0) ? vEl.currentTime / vEl.duration : 0;
+            } else {
+                elapsed = ts - startTs;
+                p = elapsed / curDur;
+            }
+
+            p = Math.max(0, Math.min(1, p));
+            paintBars(p);
+
+            if (p >= 1) {
+                stopTimer();
+                if (idx < items.length - 1) show(idx + 1);
+            }
+        }
+
+        function startTimer() {
+            stopTimer();
+            if (reduceMotion) { paintBars(1); return; }
+            elapsed = 0;
+            startTs = performance.now();
+            timed = true;
+            raf = requestAnimationFrame(tick);
+        }
+
+        function syncNav() {
+            var many = items.length > 1;
+            btnPrev.hidden = !many || idx === 0;
+            btnNext.hidden = !many || idx === items.length - 1;
+            mHead.classList.toggle('is-single', !many);
+            mBars.style.display = items.length ? '' : 'none';
+        }
+
+        function setMuteIcon() {
+            btnMute.classList.toggle('is-muted', muted);
+        }
+
+        function show(i) {
+            stopTimer();
+            idx = Math.max(0, Math.min(items.length - 1, i));
+            paused = false;
+            vEl = null;
+            mMedia.textContent = '';
+
+            var it = items[idx];
+
+            if (!it) {
+                mMedia.innerHTML = PH;
+                mHead.classList.remove('is-embed');
+                btnMute.hidden = true;
+                syncNav();
+                return;
+            }
+
+            mHead.classList.toggle('is-embed', it.k === 'embed');
+            btnMute.hidden = it.k !== 'video';
+            paintBars(0);
+            syncNav();
+
+            var single = items.length === 1;
+
+            if (it.k === 'image') {
+                var im = node('img');
+                im.alt = '';
+                im.decoding = 'async';
+                var go = function () {
+                    if (single) paintBars(1); else { curDur = IMG_MS; startTimer(); }
+                };
+                im.onload = go;
+                im.onerror = go;
+                im.src = it.u;
+                mMedia.appendChild(im);
+            } else if (it.k === 'video') {
+                var vd = node('video');
+                vd.src = it.u;
+                vd.playsInline = true;
+                vd.loop = single;
+                vd.muted = muted;
+                vd.setAttribute('playsinline', '');
+                mMedia.appendChild(vd);
+                vEl = vd;
+                setMuteIcon();
+
+                var pr = vd.play();
+                if (pr && pr.catch) {
+                    pr.catch(function () {
+                        vd.muted = true;
+                        muted = true;
+                        setMuteIcon();
+                        vd.play().catch(function () {});
+                    });
+                }
+
+                if (single) paintBars(1); else startTimer();
+            } else if (it.k === 'embed' && it.e) {
+                var fr = node('iframe');
+                fr.src = it.e;
+                fr.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+                fr.allowFullscreen = true;
+                fr.setAttribute('title', (items.length ? (modal.getAttribute('aria-label') || '') : ''));
+                mMedia.appendChild(fr);
+                // Embedded players can't report progress, so the bar stays full and the viewer taps to continue.
+                paintBars(1);
+            } else {
+                mMedia.innerHTML = PH;
+                paintBars(1);
+            }
+
+            // Warm up the next photo so the story advances without a blank frame.
+            var nx = items[idx + 1];
+            if (nx && (nx.k === 'image' || nx.t)) {
+                var pre = new Image();
+                pre.src = nx.k === 'image' ? nx.u : nx.t;
+            }
+        }
+
+        function next() { if (idx < items.length - 1) show(idx + 1); }
+        function prev() { if (idx > 0) show(idx - 1); }
+
+        function hold(on) {
+            paused = on;
+            if (vEl) {
+                if (on) vEl.pause(); else vEl.play().catch(function () {});
+            }
+        }
+
+        function bindZone(btn, action) {
+            btn.addEventListener('pointerdown', function () {
+                suppressClick = false;
+                clearTimeout(holdTimer);
+                holdTimer = setTimeout(function () {
+                    holdOn = true;
+                    suppressClick = true;
+                    hold(true);
+                }, 220);
+            });
+
+            var release = function () {
+                clearTimeout(holdTimer);
+                if (holdOn) {
+                    holdOn = false;
+                    hold(false);
+                }
+            };
+
+            btn.addEventListener('pointerup', release);
+            btn.addEventListener('pointerleave', release);
+            btn.addEventListener('pointercancel', release);
+
+            btn.addEventListener('click', function () {
+                if (suppressClick) { suppressClick = false; return; }
+                action();
+            });
+        }
+
+        bindZone(btnPrev, prev);
+        bindZone(btnNext, next);
+
+        btnMute.addEventListener('click', function (e) {
+            e.stopPropagation();
+            muted = !muted;
+            if (vEl) vEl.muted = muted;
+            setMuteIcon();
+        });
+
+        var touchX = null;
+        mHead.addEventListener('touchstart', function (e) {
+            touchX = e.touches.length === 1 ? e.touches[0].clientX : null;
+        }, { passive: true });
+        mHead.addEventListener('touchend', function (e) {
+            if (touchX === null) return;
+            var dx = e.changedTouches[0].clientX - touchX;
+            touchX = null;
+            if (Math.abs(dx) < 50) return;
+            if (dx < 0) next(); else prev();
+        }, { passive: true });
+
         function openModal(card) {
             var d = card.dataset;
 
-            mMedia.textContent = '';
+            items = parseItems(card);
+            idx = 0;
             mFlag.textContent = '';
             mFlag.classList.remove('is-emoji');
 
-            if (d.kind === 'image') {
-                var im = node('img');
-                im.src = d.media;
-                im.alt = d.name || '';
-                mMedia.appendChild(im);
-            } else if (d.kind === 'video') {
-                var vd = node('video');
-                vd.src = d.media;
-                vd.controls = true;
-                vd.autoplay = true;
-                vd.loop = true;
-                vd.playsInline = true;
-                mMedia.appendChild(vd);
-            } else if (d.kind === 'embed' && d.embed) {
-                var fr = node('iframe');
-                fr.src = d.embed;
-                fr.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-                fr.allowFullscreen = true;
-                fr.setAttribute('title', d.name || '');
-                mMedia.appendChild(fr);
-            } else {
-                mMedia.innerHTML = PH;
-            }
+            buildBars();
 
             if (d.flag) {
                 var fi = node('img');
@@ -284,11 +593,18 @@
             document.documentElement.style.overflow = 'hidden';
             modal.classList.add('is-open');
             modal.setAttribute('aria-hidden', 'false');
+
+            show(0);
             closeBtn.focus({ preventScroll: true });
         }
 
         function closeModal() {
             if (!modal.classList.contains('is-open')) return;
+            stopTimer();
+            clearTimeout(holdTimer);
+            holdOn = false;
+            if (vEl) vEl.pause();
+            vEl = null;
             modal.classList.remove('is-open');
             modal.setAttribute('aria-hidden', 'true');
             mMedia.textContent = '';
@@ -296,16 +612,88 @@
             if (lastFocus) lastFocus.focus({ preventScroll: true });
         }
 
-        cards.forEach(function (card) {
-            var v = card.querySelector('video');
+        /* ================= Card hover preview (real items) ================= */
+        function loadLazy(slide) {
+            var m = slide.querySelector('[data-src]');
+            if (m) {
+                m.src = m.getAttribute('data-src');
+                m.removeAttribute('data-src');
+            }
+        }
 
-            if (v && hoverOK) {
-                card.addEventListener('mouseenter', function () { v.play().catch(function () {}); });
-                card.addEventListener('mouseleave', function () {
-                    v.pause();
-                    v.currentTime = 0.1;
+        cards.forEach(function (card) {
+            var slides = [].slice.call(card.querySelectorAll('.rj-lb-gl-slide'));
+            var bars = [].slice.call(card.querySelectorAll('.rj-lb-gl-bars i'));
+            var n = slides.length;
+            var cur = 0, timer = 0, loaded = false;
+
+            card.style.setProperty('--dur', PREVIEW_MS + 'ms');
+
+            function setSlide(i, animate) {
+                cur = i;
+
+                slides.forEach(function (sl, k) {
+                    var on = k === i;
+                    sl.classList.toggle('is-on', on);
+
+                    var v = sl.querySelector('video');
+                    if (v) {
+                        if (on) { v.play().catch(function () {}); }
+                        else { v.pause(); }
+                    }
+                });
+
+                bars.forEach(function (b, k) {
+                    b.classList.toggle('is-done', animate && k < i);
+                    b.classList.toggle('is-cur', animate && k === i);
                 });
             }
+
+            function advance() {
+                setSlide((cur + 1) % n, true);
+                timer = setTimeout(advance, PREVIEW_MS);
+            }
+
+            function startHover() {
+                if (!hoverOK) return;
+
+                if (n > 1 && !reduceMotion) {
+                    if (!loaded) {
+                        loaded = true;
+                        slides.forEach(loadLazy);
+                    }
+                    clearTimeout(timer);
+                    setSlide(0, true);
+                    timer = setTimeout(advance, PREVIEW_MS);
+                } else {
+                    var v = card.querySelector('.rj-lb-gl-slide.is-on video');
+                    if (v) v.play().catch(function () {});
+                }
+            }
+
+            function endHover() {
+                clearTimeout(timer);
+
+                if (n > 1) {
+                    setSlide(0, false);
+                    slides.forEach(function (sl) {
+                        var v = sl.querySelector('video');
+                        if (v) {
+                            v.pause();
+                            try { v.currentTime = 0.1; } catch (e) {}
+                        }
+                    });
+                } else {
+                    var v = card.querySelector('video');
+                    if (v) {
+                        v.pause();
+                        try { v.currentTime = 0.1; } catch (e) {}
+                    }
+                }
+            }
+
+            card.addEventListener('mouseenter', startHover);
+            card.addEventListener('mouseleave', endHover);
 
             card.addEventListener('click', function () { openModal(card); });
             card.addEventListener('keydown', function (e) {
@@ -321,7 +709,11 @@
             if (e.target === modal) closeModal();
         });
         document.addEventListener('keydown', function (e) {
+            if (!modal.classList.contains('is-open')) return;
+
             if (e.key === 'Escape') closeModal();
+            else if (e.key === 'ArrowRight') next();
+            else if (e.key === 'ArrowLeft') prev();
         });
 
         var revealEls = [].slice.call(root.querySelectorAll('.rj-lb-gl-rv'));
@@ -331,7 +723,7 @@
             el.style.removeProperty('--d');
         }
 
-        function show(el, delay) {
+        function showEl(el, delay) {
             el.style.setProperty('--d', delay + 'ms');
             el.classList.add('is-in');
 
@@ -350,7 +742,7 @@
                 entries.forEach(function (en) {
                     if (!en.isIntersecting) return;
                     io.unobserve(en.target);
-                    show(en.target, Math.min(n, 6) * 70);
+                    showEl(en.target, Math.min(n, 6) * 70);
                     n++;
                 });
             }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
@@ -417,8 +809,19 @@
             background: color-mix(in srgb, var(--ac) 10%, var(--cb));
         }
 
-        #{{ $uid }} .rj-lb-gl-media img,
-        #{{ $uid }} .rj-lb-gl-media video {
+        #{{ $uid }} .rj-lb-gl-slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #{{ $uid }} .rj-lb-gl-slide.is-on {
+            opacity: 1;
+        }
+
+        #{{ $uid }} .rj-lb-gl-slide img,
+        #{{ $uid }} .rj-lb-gl-slide video {
             display: block;
             width: 100%;
             height: 100%;
@@ -465,7 +868,7 @@
             transition: opacity 0.45s ease;
         }
 
-        /* Story progress bars */
+        /* Story progress bars: one segment per real item */
         #{{ $uid }} .rj-lb-gl-bars {
             position: absolute;
             top: 10px;
@@ -499,9 +902,16 @@
             transform: scaleX(1);
         }
 
-        @keyframes {{ $uid }}-b1 { 0% { transform: scaleX(0); } 33% { transform: scaleX(1); } 100% { transform: scaleX(1); } }
-        @keyframes {{ $uid }}-b2 { 0%, 33% { transform: scaleX(0); } 66% { transform: scaleX(1); } 100% { transform: scaleX(1); } }
-        @keyframes {{ $uid }}-b3 { 0%, 66% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+        #{{ $uid }} .rj-lb-gl-bars i.is-done::after {
+            transform: scaleX(1);
+        }
+
+        #{{ $uid }} .rj-lb-gl-bars i.is-cur::after {
+            transform: scaleX(0);
+            animation: {{ $uid }}-fill var(--dur, 2.4s) linear forwards;
+        }
+
+        @keyframes {{ $uid }}-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
         /* Play badge for video / embed */
         #{{ $uid }} .rj-lb-gl-play {
@@ -674,13 +1084,9 @@
             #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-more > div { opacity: 1; transform: none; }
             #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-role { color: rgba(255, 255, 255, .85); }
             #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-name span { background-size: 100% 2px; }
-            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-media img,
-            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-media video { transform: scale(1.06); }
+            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-slide.is-on img,
+            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-slide.is-on video { transform: scale(1.06); }
             #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-play { opacity: 0; transform: scale(.7); }
-
-            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-bars i:nth-child(1)::after { animation: {{ $uid }}-b1 7s linear infinite; }
-            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-bars i:nth-child(2)::after { animation: {{ $uid }}-b2 7s linear infinite; }
-            #{{ $uid }} .rj-lb-gl-card:hover .rj-lb-gl-bars i:nth-child(3)::after { animation: {{ $uid }}-b3 7s linear infinite; }
         }
 
         /* Scroll reveal */
@@ -695,7 +1101,7 @@
             transition: opacity .5s ease var(--d, 0ms), transform .55s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms);
         }
 
-        /* ===== Modal ===== */
+        /* ===== Modal (story viewer) ===== */
         #{{ $uid }}-modal.rj-lb-gl-modal {
             position: fixed;
             inset: 0;
@@ -745,7 +1151,7 @@
             position: absolute;
             top: 12px;
             right: 12px;
-            z-index: 6;
+            z-index: 8;
             width: 40px;
             height: 40px;
             padding: 0;
@@ -775,6 +1181,8 @@
             position: relative;
             overflow: hidden;
             background: #0a0805;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         #{{ $uid }}-modal .rj-lb-gl-mmedia {
@@ -794,6 +1202,112 @@
             border: 0;
         }
 
+        #{{ $uid }}-modal .rj-lb-gl-mshade {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 92px;
+            z-index: 4;
+            background: linear-gradient(to bottom, rgba(10, 8, 5, 0.6), rgba(10, 8, 5, 0));
+            pointer-events: none;
+        }
+
+        /* Real progress bars (one per item) */
+        #{{ $uid }}-modal .rj-lb-gl-mbars {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            z-index: 5;
+            display: flex;
+            gap: 4px;
+            pointer-events: none;
+        }
+
+        #{{ $uid }}-modal .rj-lb-gl-mbars i {
+            flex: 1;
+            height: 3px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.35);
+            overflow: hidden;
+        }
+
+        #{{ $uid }}-modal .rj-lb-gl-mbars i b {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: var(--ac);
+            transform: scaleX(0);
+            transform-origin: 0 50%;
+        }
+
+        /* Tap zones: left = previous, right = next (also act as arrow buttons on desktop) */
+        #{{ $uid }}-modal .rj-lb-gl-mnav {
+            position: absolute;
+            top: 30px;
+            bottom: 0;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            margin: 0;
+            padding: 0 12px;
+            border: 0;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #{{ $uid }}-modal .rj-lb-gl-mnav[hidden] { display: none; }
+
+        #{{ $uid }}-modal .rj-lb-gl-mnav.is-prev { left: 0; width: 35%; justify-content: flex-start; }
+        #{{ $uid }}-modal .rj-lb-gl-mnav.is-next { right: 0; width: 65%; justify-content: flex-end; }
+
+        #{{ $uid }}-modal .rj-lb-gl-mhead.is-embed .rj-lb-gl-mnav { width: 18%; bottom: 76px; }
+
+        #{{ $uid }}-modal .rj-lb-gl-mnav svg {
+            width: 34px;
+            height: 34px;
+            padding: 7px;
+            box-sizing: border-box;
+            border-radius: 50%;
+            background: rgba(10, 8, 5, 0.55);
+            border: 1px solid color-mix(in srgb, var(--ac) 60%, transparent);
+            opacity: 0;
+            transition: opacity .2s ease;
+        }
+
+        @media (hover: hover) {
+            #{{ $uid }}-modal .rj-lb-gl-mnav:hover svg { opacity: 1; }
+        }
+
+        #{{ $uid }}-modal .rj-lb-gl-mnav:focus-visible svg { opacity: 1; }
+
+        #{{ $uid }}-modal .rj-lb-gl-mmute {
+            position: absolute;
+            left: 12px;
+            bottom: 12px;
+            z-index: 7;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border: 1px solid color-mix(in srgb, var(--ac) 60%, transparent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(10, 8, 5, 0.6);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        #{{ $uid }}-modal .rj-lb-gl-mmute[hidden] { display: none; }
+        #{{ $uid }}-modal .rj-lb-gl-mmute svg { width: 18px; height: 18px; }
+        #{{ $uid }}-modal .rj-lb-gl-mmute .off { display: none; }
+        #{{ $uid }}-modal .rj-lb-gl-mmute.is-muted .on { display: none; }
+        #{{ $uid }}-modal .rj-lb-gl-mmute.is-muted .off { display: block; }
+
         #{{ $uid }}-modal .rj-lb-gl-ph {
             width: 100%;
             height: 100%;
@@ -811,8 +1325,8 @@
 
         #{{ $uid }}-modal .rj-lb-gl-mflag {
             position: absolute;
-            top: 16px;
-            z-index: 3;
+            top: 28px;
+            z-index: 5;
             width: calc(var(--fp) * 1.2);
             height: calc(var(--fp) * 1.2);
             border-radius: 50%;
@@ -931,6 +1445,8 @@
                 max-height: 58dvh;
             }
 
+            /* keep the progress bars clear of the close button */
+            #{{ $uid }}-modal .rj-lb-gl-mbars { right: 64px; }
             #{{ $uid }}-modal[data-pos="tr"] .rj-lb-gl-mflag { right: 64px; }
 
             #{{ $uid }}-modal .rj-lb-gl-mdetails { padding: 22px 22px 30px; }
@@ -954,8 +1470,9 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #{{ $uid }} .rj-lb-gl-media img,
-            #{{ $uid }} .rj-lb-gl-media video,
+            #{{ $uid }} .rj-lb-gl-slide,
+            #{{ $uid }} .rj-lb-gl-slide img,
+            #{{ $uid }} .rj-lb-gl-slide video,
             #{{ $uid }} .rj-lb-gl-flag,
             #{{ $uid }} .rj-lb-gl-tint,
             #{{ $uid }} .rj-lb-gl-more,
