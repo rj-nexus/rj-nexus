@@ -4,16 +4,13 @@
 
 @section('content')
 @php
-    $activeLangs = function_exists('rj_languages') ? rj_languages() : [
-        ['code' => 'az', 'name' => 'Azərbaycan'],
-        ['code' => 'en', 'name' => 'English'],
-    ];
+    $activeLangs = rj_frontend_locales();
 @endphp
 
 <div class="lb-gc" x-data="{
     activeTab: 'guests',
     editingGuestId: null,
-    activeLang: '{{ $activeLangs[0]['code'] ?? 'az' }}',
+    activeLang: '{{ $activeLangs[0] ?? 'az' }}',
     langs: {{ Js::from($activeLangs) }},
     guests: {{ Js::from($guests->map(fn($g) => [
         'id' => $g->id,
@@ -32,7 +29,7 @@
     initForm() {
         this.gForm.translations = {};
         this.langs.forEach(l => {
-            this.gForm.translations[l.code] = { locale: l.code, name: '', role: '', quote: '', meta: '' };
+            this.gForm.translations[l] = { locale: l, name: '', role: '', quote: '', meta: '' };
         });
     },
 
@@ -49,9 +46,9 @@
         this.editingGuestId = id;
         this.gForm.translations = {};
         this.langs.forEach(l => {
-            const t = g.translations.find(x => x.locale === l.code) || {};
-            this.gForm.translations[l.code] = {
-                locale: l.code,
+            const t = g.translations.find(x => x.locale === l) || {};
+            this.gForm.translations[l] = {
+                locale: l,
                 name: t.name || '',
                 role: t.role || '',
                 quote: t.quote || '',
@@ -175,31 +172,31 @@
                 <template x-if="editingGuestId"><input type="hidden" name="_method" value="PUT"></template>
 
                 <div class="lb-gc-lang-tabs" x-show="langs.length > 1">
-                    <template x-for="lang in langs" :key="lang.code">
-                        <button type="button" @click="activeLang = lang.code"
-                                :class="activeLang === lang.code ? 'lb-gc-lang-active' : ''"
-                                class="lb-gc-lang-btn" x-text="lang.name"></button>
+                    <template x-for="lang in langs" :key="lang">
+                        <button type="button" @click="activeLang = lang"
+                                :class="activeLang === lang ? 'lb-gc-lang-active' : ''"
+                                class="lb-gc-lang-btn" x-text="{{ 'rj_lang_name(lang)' }}"></button>
                     </template>
                 </div>
 
-                <template x-for="lang in langs" :key="lang.code">
-                    <div x-show="activeLang === lang.code">
+                <template x-for="lang in langs" :key="lang">
+                    <div x-show="activeLang === lang">
                         <div class="lb-gc-field">
-                            <label>{{ __('Name') }} <b class="lb-gc-req">*</b> <small class="lb-gc-lang-label" x-text="'(' + lang.code.toUpperCase() + ')'"></small></label>
-                            <input type="text" :name="'translations[' + lang.code + '][name]'" x-model="gForm.translations[lang.code].name" required>
-                            <input type="hidden" :name="'translations[' + lang.code + '][locale]'" :value="lang.code">
+                            <label>{{ __('Name') }} <b class="lb-gc-req">*</b> <small class="lb-gc-lang-label" x-text="'(' + lang.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + lang + '][name]'" x-model="gForm.translations[lang].name" required>
+                            <input type="hidden" :name="'translations[' + lang + '][locale]'" :value="lang">
                         </div>
                         <div class="lb-gc-field">
-                            <label>{{ __('Role') }} <small class="lb-gc-lang-label" x-text="'(' + lang.code.toUpperCase() + ')'"></small></label>
-                            <input type="text" :name="'translations[' + lang.code + '][role]'" x-model="gForm.translations[lang.code].role" placeholder="{{ __('e.g. Regular since 2019') }}">
+                            <label>{{ __('Role') }} <small class="lb-gc-lang-label" x-text="'(' + lang.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + lang + '][role]'" x-model="gForm.translations[lang].role" placeholder="{{ __('e.g. Regular since 2019') }}">
                         </div>
                         <div class="lb-gc-field">
-                            <label>{{ __('Quote') }} <small class="lb-gc-lang-label" x-text="'(' + lang.code.toUpperCase() + ')'"></small></label>
-                            <textarea :name="'translations[' + lang.code + '][quote]'" rows="3" x-model="gForm.translations[lang.code].quote" placeholder="{{ __('Guest testimonial') }}"></textarea>
+                            <label>{{ __('Quote') }} <small class="lb-gc-lang-label" x-text="'(' + lang.toUpperCase() + ')'"></small></label>
+                            <textarea :name="'translations[' + lang + '][quote]'" rows="3" x-model="gForm.translations[lang].quote" placeholder="{{ __('Guest testimonial') }}"></textarea>
                         </div>
                         <div class="lb-gc-field">
-                            <label>{{ __('Meta') }} <small class="lb-gc-lang-label" x-text="'(' + lang.code.toUpperCase() + ')'"></small></label>
-                            <input type="text" :name="'translations[' + lang.code + '][meta]'" x-model="gForm.translations[lang.code].meta" placeholder="{{ __('e.g. ☕ Every Tuesday') }}">
+                            <label>{{ __('Meta') }} <small class="lb-gc-lang-label" x-text="'(' + lang.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + lang + '][meta]'" x-model="gForm.translations[lang].meta" placeholder="{{ __('e.g. ☕ Every Tuesday') }}">
                         </div>
                     </div>
                 </template>
