@@ -147,7 +147,7 @@ class LeBistroServiceProvider extends ServiceProvider
         }
 
         try {
-            $activeTheme = rj_get_option('active_theme', '');
+            $activeTheme = rj_get_option('frontend_theme', '') ?: rj_get_option('active_theme', '');
 
             if ($activeTheme !== 'le-bistro') {
                 return;
@@ -178,7 +178,7 @@ class LeBistroServiceProvider extends ServiceProvider
         }
 
         try {
-            $activeTheme = rj_get_option('active_theme', '');
+            $activeTheme = rj_get_option('frontend_theme', '') ?: rj_get_option('active_theme', '');
 
             if ($activeTheme === 'le-bistro' && !rj_get_option('le_bistro_starter_content_imported')) {
                 LeBistroStarterContent::run();
