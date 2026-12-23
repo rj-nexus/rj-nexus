@@ -40,6 +40,11 @@ class LeBistroGuest extends Model
         return $this->belongsTo(LeBistroCountry::class, 'country_id');
     }
 
+    public function media()
+    {
+        return $this->hasMany(LeBistroGuestMedia::class, 'guest_id')->orderBy('sort_order');
+    }
+
     public function name(string $locale = null)
     {
         $locale = $locale ?? $this->displayLocale ?? app()->getLocale();
