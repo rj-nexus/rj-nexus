@@ -34,6 +34,9 @@
     newMediaType: 'image',
     newMediaUrl: '',
     dragIndex: null,
+    showAddCountry: false,
+    newCountryName: '',
+    newCountryFlag: '🌍',
 
     initForm() {
         this.gForm.translations = this.langs.map(l => ({ locale: l.code, name: '', role: '', quote: '', meta: '' }));
@@ -123,10 +126,6 @@
     dragEnd() {
         this.dragIndex = null;
         this.mediaList.forEach((m, i) => m.sort_order = i);
-    },
-
-    currentLang() {
-        return this.gForm.translations.find(t => t.locale === this.activeLang);
     }
 }" x-init="initForm()">
 
@@ -159,7 +158,6 @@
     @endif
 
     <div class="lb-gc-grid">
-
         <div class="lb-gc-panel">
             <div class="lb-gc-panel-head">
                 <h3>{{ __('Guests List') }}</h3>
@@ -273,12 +271,22 @@
 
                 <div class="lb-gc-field">
                     <label>{{ __('Country') }}</label>
-                    <select name="country_id" x-model="gForm.country_id">
-                        <option value="">{{ __('-- Select Country --') }}</option>
-                        @foreach($countries as $country)
-                            <option value="{{ $country->id }}">{{ $country->flag_img ? '🖼' : ($country->flag ?: '🌍') }} {{ $country->name }}</option>
-                        @endforeach
-                    </select>
+                    <div class="lb-gc-field-row" style="align-items: flex-end;">
+                        <div style="flex: 1;">
+                            <select name="country_id" x-model="gForm.country_id">
+                                <option value="">{{ __('-- Select Country --') }}</option>
+                                <template x-for="country in countries" :key="country.id">
+                                    <option :value="country.id">
+                                        <span x-text="country.flag ? country.flag : '🌍'"></span>
+                                        <span x-text="country.name"></span>
+                                    </option>
+                                </template>
+                            </select>
+                        </div>
+                        <button type="button" @click="showAddCountry = true" class="lb-gc-btn lb-gc-btn-secondary" style="height: 38px; margin-bottom: 1px;" title="{{ __('Add New Country') }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="lb-gc-field-row">
@@ -430,38 +438,51 @@
         </div>
     </div>
 
+    <div x-show="showAddCountry" class="lb-gc-modal-overlay" x-transition style="display: none;">
+        <div class="lb-gc-modal" @click.away="showAddCountry = false">
+            <h4>{{ __('Add New Country') }}</h4>
+            <form action="{{ route('admin.le-bistro.countries.store') }}" method="POST">
+                @csrf
+                <div class="lb-gc-field">
+                    <label>{{ __('Country Name') }}</label>
+                    <input type="text" name="name" x-model="newCountryName" required>
+                </div>
+                <div class="lb-gc-field">
+                    <label>{{ __('Flag Emoji') }}</label>
+                    <input type="text" name="flag_emoji" x-model="newCountryFlag" maxlength="10">
+                </div>
+                <div class="lb-gc-form-actions">
+                    <button type="button" @click="showAddCountry = false" class="lb-gc-btn">{{ __('Cancel') }}</button>
+                    <button type="submit" class="lb-gc-btn lb-gc-btn-primary">{{ __('Save Country') }}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 </div>
 
 <style>
     .lb-gc { padding: 24px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1f2937; }
     .lb-gc *, .lb-gc *::before, .lb-gc *::after { box-sizing: border-box; }
-
     .lb-gc-h2 { font-size: 22px; font-weight: 700; margin: 0; }
     .lb-gc-sub { font-size: 13px; color: #6b7280; margin: 4px 0 0; }
     .lb-gc-header { margin-bottom: 20px; }
-
     .lb-gc-alert { display: flex; align-items: center; gap: 10px; background: #ecfdf5; border-left: 4px solid #10b981; color: #065f46; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 20px; font-size: 14px; }
     .lb-gc-alert svg { width: 18px; height: 18px; flex-shrink: 0; }
     .lb-gc-alert-error { background: #fef2f2; border-left-color: #ef4444; color: #991b1b; }
-
     .lb-gc-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; align-items: start; }
     @media (max-width: 1024px) { .lb-gc-grid { grid-template-columns: 1fr; } }
-
     .lb-gc-panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
     .lb-gc-form-panel { padding: 24px; }
     .lb-gc-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .lb-gc-panel-head h3 { font-size: 15px; font-weight: 700; margin: 0; }
-
     .lb-gc-list { display: flex; flex-direction: column; gap: 10px; max-height: 640px; overflow-y: auto; }
-
     .lb-gc-item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer; transition: border-color .2s, background .2s; }
     .lb-gc-item:hover { border-color: #a5b4fc; background: #eef2ff; }
     .lb-gc-item-active { border-color: #4f46e5 !important; background: #eef2ff !important; }
-
     .lb-gc-thumb { width: 48px; height: 48px; border-radius: 10px; background: #f3f4f6; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #9ca3af; }
     .lb-gc-thumb svg { width: 22px; height: 22px; }
     .lb-gc-thumb img { width: 100%; height: 100%; object-fit: cover; }
-
     .lb-gc-info { flex: 1; min-width: 0; }
     .lb-gc-info h4 { font-size: 14px; font-weight: 600; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lb-gc-name-row { display: flex; align-items: center; gap: 8px; }
@@ -469,29 +490,23 @@
     .lb-gc-country { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #9ca3af; margin-top: 4px; }
     .lb-gc-flag-emoji { font-size: 14px; }
     .lb-gc-flag-img { width: 16px; height: 12px; object-fit: cover; border-radius: 2px; }
-
     .lb-gc-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; flex-shrink: 0; }
     .lb-gc-badge-on { background: #ecfdf5; color: #047857; }
     .lb-gc-badge-off { background: #f3f4f6; color: #6b7280; }
-
     .lb-gc-item-actions { display: flex; gap: 4px; }
     .lb-gc-icon-btn { width: 32px; height: 32px; border: none; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #9ca3af; transition: all .2s; }
     .lb-gc-icon-btn svg { width: 16px; height: 16px; }
     .lb-gc-icon-btn:hover { background: #f3f4f6; color: #374151; }
     .lb-gc-icon-danger:hover { background: #fef2f2; color: #ef4444; }
-
     .lb-gc-empty { text-align: center; color: #9ca3af; font-size: 13px; padding: 32px 12px; }
-
     .lb-gc-form-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #e5e7eb; }
     .lb-gc-form-head h3 { font-size: 16px; font-weight: 700; margin: 0; }
-
     .lb-gc-form { display: flex; flex-direction: column; gap: 14px; }
     .lb-gc-field { display: flex; flex-direction: column; gap: 5px; }
     .lb-gc-field label { font-size: 13px; font-weight: 600; color: #374151; }
     .lb-gc-field small { font-size: 11px; color: #9ca3af; }
     .lb-gc-req { color: #ef4444; }
     .lb-gc-lang-label { font-weight: 400; color: #4f46e5; margin-left: 4px; }
-
     .lb-gc-field input[type="text"], .lb-gc-field input[type="number"], .lb-gc-field input[type="url"],
     .lb-gc-field textarea, .lb-gc-field select {
         width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px;
@@ -504,34 +519,28 @@
     .lb-gc-field textarea { resize: vertical; }
     .lb-gc-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 640px) { .lb-gc-field-row { grid-template-columns: 1fr; } }
-
     .lb-gc-toggle { position: relative; display: inline-flex; cursor: pointer; align-self: flex-start; }
     .lb-gc-toggle input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
     .lb-gc-toggle-track { position: relative; width: 44px; height: 24px; background: #d1d5db; border-radius: 99px; transition: background .25s; }
     .lb-gc-toggle-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .25s; }
     .lb-gc-toggle input:checked + .lb-gc-toggle-track { background: #4f46e5; }
     .lb-gc-toggle input:checked + .lb-gc-toggle-track::after { transform: translateX(20px); }
-
     .lb-gc-lang-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
     .lb-gc-lang-btn { padding: 6px 14px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -10px; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; transition: all .2s; }
     .lb-gc-lang-btn:hover { color: #374151; }
     .lb-gc-lang-active { color: #4f46e5; border-bottom-color: #4f46e5; }
-
     .lb-gc-media { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .lb-gc-media-label { font-size: 13px; font-weight: 600; color: #374151; }
     .lb-gc-radio-row { display: flex; flex-wrap: wrap; gap: 14px; }
     .lb-gc-radio-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #374151; cursor: pointer; }
     .lb-gc-radio-row input[type="radio"] { width: 15px; height: 15px; accent-color: #4f46e5; }
-
     .lb-gc-dropzone { border: 2px dashed #d1d5db; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; color: #9ca3af; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all .2s; background: #fff; }
     .lb-gc-dropzone:hover { border-color: #4f46e5; color: #4f46e5; background: #eef2ff; }
     .lb-gc-dropzone svg { width: 26px; height: 26px; }
     .lb-gc-hidden { display: none; }
-
     .lb-gc-current { display: flex; align-items: center; gap: 10px; padding: 8px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }
     .lb-gc-current img, .lb-gc-current video { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: #000; }
     .lb-gc-current-hint { font-size: 11px; color: #9ca3af; }
-
     .lb-gc-form-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
     .lb-gc-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; }
     .lb-gc-btn:hover { background: #f9fafb; }
@@ -540,7 +549,6 @@
     .lb-gc-btn-primary:hover { background: #4338ca; }
     .lb-gc-btn-secondary { background: #f9fafb; border-color: #d1d5db; }
     .lb-gc-btn-secondary:hover { background: #f3f4f6; }
-
     .lb-gc-gallery { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
     .lb-gc-gallery-head { display: flex; align-items: center; justify-content: space-between; }
     .lb-gc-gallery-label { font-size: 13px; font-weight: 600; color: #374151; }
@@ -562,7 +570,9 @@
     .lb-gc-gallery-remove svg { width: 12px; height: 12px; }
     .lb-gc-gallery-empty { width: 100%; text-align: center; color: #9ca3af; font-size: 12px; padding: 16px; border: 1px dashed #d1d5db; border-radius: 8px; background: #fff; }
     .lb-gc-gallery-add { margin-top: 12px; padding: 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; }
-
+    .lb-gc-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
+    .lb-gc-modal { background: #fff; padding: 24px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+    .lb-gc-modal h4 { font-size: 16px; font-weight: 700; margin: 0 0 16px 0; }
     @media (max-width: 640px) { .lb-gc { padding: 14px; } }
 </style>
 @endsection
