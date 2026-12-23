@@ -23,6 +23,14 @@ class LeBistroGuest extends Model
         'country_id' => 'integer',
     ];
 
+    protected ?string $displayLocale = null;
+
+    public function setDisplayLocale(?string $locale): self
+    {
+        $this->displayLocale = $locale;
+        return $this;
+    }
+
     public function translations()
     {
         return $this->hasMany(LeBistroGuestTranslation::class, 'guest_id');
@@ -33,28 +41,28 @@ class LeBistroGuest extends Model
         return $this->belongsTo(LeBistroCountry::class, 'country_id');
     }
 
-    public function name(string $locale = null)
+    public function name(?string $locale = null): string
     {
-        $locale = $locale ?? app()->getLocale();
-        return $this->translations->firstWhere('locale', $locale)?->name ?? $this->translations->first()?->name ?? '';
+        $target = $locale ?? $this->displayLocale ?? app()->getLocale();
+        return $this->translations->firstWhere('locale', $target)?->name ?? $this->translations->first()?->name ?? '';
     }
 
-    public function role(string $locale = null)
+    public function role(?string $locale = null): string
     {
-        $locale = $locale ?? app()->getLocale();
-        return $this->translations->firstWhere('locale', $locale)?->role ?? $this->translations->first()?->role ?? '';
+        $target = $locale ?? $this->displayLocale ?? app()->getLocale();
+        return $this->translations->firstWhere('locale', $target)?->role ?? $this->translations->first()?->role ?? '';
     }
 
-    public function quote(string $locale = null)
+    public function quote(?string $locale = null): string
     {
-        $locale = $locale ?? app()->getLocale();
-        return $this->translations->firstWhere('locale', $locale)?->quote ?? $this->translations->first()?->quote ?? '';
+        $target = $locale ?? $this->displayLocale ?? app()->getLocale();
+        return $this->translations->firstWhere('locale', $target)?->quote ?? $this->translations->first()?->quote ?? '';
     }
 
-    public function meta(string $locale = null)
+    public function meta(?string $locale = null): string
     {
-        $locale = $locale ?? app()->getLocale();
-        return $this->translations->firstWhere('locale', $locale)?->meta ?? $this->translations->first()?->meta ?? '';
+        $target = $locale ?? $this->displayLocale ?? app()->getLocale();
+        return $this->translations->firstWhere('locale', $target)?->meta ?? $this->translations->first()?->meta ?? '';
     }
 
     public static function uniqueSlug(string $name, ?int $excludeId = null): string
