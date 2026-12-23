@@ -18,6 +18,7 @@ use LeBistro\Widgets\LeBistroStoryCardWidget;
 use LeBistro\Widgets\LeBistroVideoHeroWidget;
 use LeBistro\Widgets\LeBistroVideoHeroV2Widget;
 use LeBistro\Widgets\LeBistroGuestsWidget;
+use LeBistro\Widgets\LeBistroGuestsListWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
