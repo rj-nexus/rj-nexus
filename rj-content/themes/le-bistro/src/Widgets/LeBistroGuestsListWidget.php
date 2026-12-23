@@ -29,23 +29,25 @@ class LeBistroGuestsListWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('Guest cards pulled from the Guests database: photo with the country flag in a corner, colored hover overlay and a modal with full details on click.');
+        return __('Instagram-style guest grid with story-sized cards: photo, name and role over the image, a small country flag and the quote revealed on hover, and a modal with full details on click.');
     }
 
     public function fullDefaults(): array
     {
         return [
-            'display_count' => 6,
+            'display_count' => 8,
             'sort_by' => 'sort_order',
             'display_language' => 'auto',
-            'layout_style' => 'card',
-            'flag_position' => 'tl',
-            'flag_size' => 100,
-            'bg_color' => '#faf6f0',
-            'text_color' => '#2d2418',
-            'accent_color' => '#b05c3a',
-            'overlay_color' => '#b05c3a',
-            'card_bg' => '#ffffff',
+            'columns' => 4,
+            'gap' => 2,
+            'aspect' => 'story',
+            'flag_position' => 'tr',
+            'flag_size' => 50,
+            'bg_color' => '#0f0d0a',
+            'text_color' => '#f5efe3',
+            'accent_color' => '#c9a961',
+            'overlay_color' => '#c9a961',
+            'card_bg' => '#1a1611',
         ];
     }
 
@@ -79,23 +81,25 @@ class LeBistroGuestsListWidget extends BaseWidget
         $languageOptions = ['auto' => __('Auto (Current Language)')] + $languageOptions;
 
         return [
-            ['name' => 'display_count', 'type' => 'range', 'label' => __('Number of Guests to Display'), 'default' => 6, 'min' => 1, 'max' => 24, 'step' => 1],
+            ['name' => 'display_count', 'type' => 'range', 'label' => __('Number of Guests to Display'), 'default' => 8, 'min' => 1, 'max' => 24, 'step' => 1],
             ['name' => 'sort_by', 'type' => 'select', 'label' => __('Sort By'), 'default' => 'sort_order', 'options' => ['sort_order' => __('Sort Order'), 'created_at' => __('Newest First'), 'random' => __('Random')]],
             ['name' => 'display_language', 'type' => 'select', 'label' => __('Display Language'), 'default' => 'auto', 'options' => $languageOptions],
-            ['name' => 'layout_style', 'type' => 'select', 'label' => __('Card Style'), 'default' => 'card', 'options' => ['card' => __('Classic (name below photo)'), 'poster' => __('Poster (name over photo)')]],
-            ['name' => 'flag_position', 'type' => 'select', 'label' => __('Flag Position'), 'default' => 'tl', 'options' => ['tl' => __('Top left'), 'tr' => __('Top right'), 'bl' => __('Bottom left'), 'br' => __('Bottom right')]],
-            ['name' => 'flag_size', 'type' => 'range', 'label' => __('Flag Size (%)'), 'default' => 100, 'min' => 30, 'max' => 100, 'step' => 5],
-            ['name' => 'bg_color', 'type' => 'text', 'label' => __('Background Color'), 'default' => '#faf6f0'],
-            ['name' => 'text_color', 'type' => 'text', 'label' => __('Text Color'), 'default' => '#2d2418'],
-            ['name' => 'accent_color', 'type' => 'text', 'label' => __('Accent Color'), 'default' => '#b05c3a'],
-            ['name' => 'overlay_color', 'type' => 'text', 'label' => __('Hover Color'), 'default' => '#b05c3a'],
-            ['name' => 'card_bg', 'type' => 'text', 'label' => __('Card Background'), 'default' => '#ffffff'],
+            ['name' => 'columns', 'type' => 'range', 'label' => __('Columns (desktop)'), 'default' => 4, 'min' => 2, 'max' => 6, 'step' => 1],
+            ['name' => 'gap', 'type' => 'range', 'label' => __('Gap Between Photos (px)'), 'default' => 2, 'min' => 0, 'max' => 12, 'step' => 1],
+            ['name' => 'aspect', 'type' => 'select', 'label' => __('Card Shape'), 'default' => 'story', 'options' => ['story' => __('Story (9:16)'), 'portrait' => __('Portrait (4:5)'), 'square' => __('Square (1:1)')]],
+            ['name' => 'flag_position', 'type' => 'select', 'label' => __('Flag Position'), 'default' => 'tr', 'options' => ['tl' => __('Top left'), 'tr' => __('Top right')]],
+            ['name' => 'flag_size', 'type' => 'range', 'label' => __('Flag Size (%)'), 'default' => 50, 'min' => 30, 'max' => 100, 'step' => 5],
+            ['name' => 'bg_color', 'type' => 'text', 'label' => __('Background Color'), 'default' => '#0f0d0a'],
+            ['name' => 'text_color', 'type' => 'text', 'label' => __('Text Color'), 'default' => '#f5efe3'],
+            ['name' => 'accent_color', 'type' => 'text', 'label' => __('Accent Color'), 'default' => '#c9a961'],
+            ['name' => 'overlay_color', 'type' => 'text', 'label' => __('Hover Color'), 'default' => '#c9a961'],
+            ['name' => 'card_bg', 'type' => 'text', 'label' => __('Card Background'), 'default' => '#1a1611'],
         ];
     }
 
     public function render(array $settings): string
     {
-        $count = max(1, min(24, (int) ($settings['display_count'] ?? 6)));
+        $count = max(1, min(24, (int) ($settings['display_count'] ?? 8)));
         $sortBy = $settings['sort_by'] ?? 'sort_order';
         $displayLang = $settings['display_language'] ?? 'auto';
 
