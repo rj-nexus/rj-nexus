@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('lb_countries', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('flag', 20)->nullable();
+            $table->text('flag')->nullable(); // 🆕 Dəyişdi: string(20) -> text (URL və ya fayl yolu üçün)
             $table->integer('sort_order')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
