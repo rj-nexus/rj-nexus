@@ -42,36 +42,45 @@ class LeBistroGuestsController extends Controller
         $rules = [
             'translations' => 'required|array|min:1',
             'translations.*.locale' => 'required|string|max:10',
-            'translations.*.name' => 'required|string|max:255',
+            'translations.*.name' => 'nullable|string|max:255',
             'translations.*.role' => 'nullable|string|max:255',
             'translations.*.quote' => 'nullable|string',
             'translations.*.meta' => 'nullable|string|max:255',
             'country_id' => 'nullable|exists:lb_countries,id',
-            'media_type' => 'in:image,video',
-            'media_source' => 'in:upload,youtube,vimeo,direct',
+            'media_type' => 'nullable|in:image,video',
+            'media_source' => 'nullable|in:upload,youtube,vimeo,direct',
             'media_url' => 'nullable|url',
             'media_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:10240',
-            'sort_order' => 'integer',
-            'is_active' => 'boolean',
+            'sort_order' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
         ];
 
         $validated = $request->validate($rules);
 
-        $baseTrans = reset($validated['translations']);
-        $processedTranslations = [];
+        $baseTrans = null;
+        foreach ($validated['translations'] as $trans) {
+            if (!empty(trim($trans['name']))) {
+                $baseTrans = $trans;
+                break;
+            }
+        }
 
+        if (!$baseTrans) {
+            return back()->withErrors(['translations' => __('At least one language must have a name.')])->withInput();
+        }
+
+        $processedTranslations = [];
         foreach ($validated['translations'] as $trans) {
             $processedTranslations[] = [
                 'locale' => $trans['locale'],
-                'name' => !empty($trans['name']) ? $trans['name'] : $baseTrans['name'],
-                'role' => !empty($trans['role']) ? $trans['role'] : ($baseTrans['role'] ?? null),
-                'quote' => !empty($trans['quote']) ? $trans['quote'] : ($baseTrans['quote'] ?? null),
-                'meta' => !empty($trans['meta']) ? $trans['meta'] : ($baseTrans['meta'] ?? null),
+                'name' => !empty(trim($trans['name'])) ? $trans['name'] : $baseTrans['name'],
+                'role' => !empty(trim($trans['role'])) ? $trans['role'] : ($baseTrans['role'] ?? null),
+                'quote' => !empty(trim($trans['quote'])) ? $trans['quote'] : ($baseTrans['quote'] ?? null),
+                'meta' => !empty(trim($trans['meta'])) ? $trans['meta'] : ($baseTrans['meta'] ?? null),
             ];
         }
 
-        $firstName = $baseTrans['name'];
-        $slug = LeBistroGuest::uniqueSlug($firstName);
+        $slug = LeBistroGuest::uniqueSlug($baseTrans['name']);
         $mediaPath = $this->handleMediaUpload($request);
 
         $guest = LeBistroGuest::create([
@@ -94,36 +103,45 @@ class LeBistroGuestsController extends Controller
         $rules = [
             'translations' => 'required|array|min:1',
             'translations.*.locale' => 'required|string|max:10',
-            'translations.*.name' => 'required|string|max:255',
+            'translations.*.name' => 'nullable|string|max:255',
             'translations.*.role' => 'nullable|string|max:255',
             'translations.*.quote' => 'nullable|string',
             'translations.*.meta' => 'nullable|string|max:255',
             'country_id' => 'nullable|exists:lb_countries,id',
-            'media_type' => 'in:image,video',
-            'media_source' => 'in:upload,youtube,vimeo,direct',
+            'media_type' => 'nullable|in:image,video',
+            'media_source' => 'nullable|in:upload,youtube,vimeo,direct',
             'media_url' => 'nullable|url',
             'media_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:10240',
-            'sort_order' => 'integer',
-            'is_active' => 'boolean',
+            'sort_order' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
         ];
 
         $validated = $request->validate($rules);
 
-        $baseTrans = reset($validated['translations']);
-        $processedTranslations = [];
+        $baseTrans = null;
+        foreach ($validated['translations'] as $trans) {
+            if (!empty(trim($trans['name']))) {
+                $baseTrans = $trans;
+                break;
+            }
+        }
 
+        if (!$baseTrans) {
+            return back()->withErrors(['translations' => __('At least one language must have a name.')])->withInput();
+        }
+
+        $processedTranslations = [];
         foreach ($validated['translations'] as $trans) {
             $processedTranslations[] = [
                 'locale' => $trans['locale'],
-                'name' => !empty($trans['name']) ? $trans['name'] : $baseTrans['name'],
-                'role' => !empty($trans['role']) ? $trans['role'] : ($baseTrans['role'] ?? null),
-                'quote' => !empty($trans['quote']) ? $trans['quote'] : ($baseTrans['quote'] ?? null),
-                'meta' => !empty($trans['meta']) ? $trans['meta'] : ($baseTrans['meta'] ?? null),
+                'name' => !empty(trim($trans['name'])) ? $trans['name'] : $baseTrans['name'],
+                'role' => !empty(trim($trans['role'])) ? $trans['role'] : ($baseTrans['role'] ?? null),
+                'quote' => !empty(trim($trans['quote'])) ? $trans['quote'] : ($baseTrans['quote'] ?? null),
+                'meta' => !empty(trim($trans['meta'])) ? $trans['meta'] : ($baseTrans['meta'] ?? null),
             ];
         }
 
-        $firstName = $baseTrans['name'];
-        $slug = LeBistroGuest::uniqueSlug($firstName, $guest->id);
+        $slug = LeBistroGuest::uniqueSlug($baseTrans['name'], $guest->id);
         $mediaPath = $this->handleMediaUpload($request, $guest->photo);
 
         $guest->update([
@@ -159,8 +177,8 @@ class LeBistroGuestsController extends Controller
             'name' => 'required|string|max:255',
             'flag_emoji' => 'nullable|string|max:20',
             'flag_image' => 'nullable|image|mimes:png,jpg,jpeg,svg,webp|max:512',
-            'sort_order' => 'integer',
-            'is_active' => 'boolean',
+            'sort_order' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
         ];
 
         $validated = $request->validate($rules);
@@ -186,8 +204,8 @@ class LeBistroGuestsController extends Controller
             'name' => 'required|string|max:255',
             'flag_emoji' => 'nullable|string|max:20',
             'flag_image' => 'nullable|image|mimes:png,jpg,jpeg,svg,webp|max:512',
-            'sort_order' => 'integer',
-            'is_active' => 'boolean',
+            'sort_order' => 'nullable|integer',
+            'is_active' => 'nullable|boolean',
         ];
 
         $validated = $request->validate($rules);
