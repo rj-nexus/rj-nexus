@@ -41,10 +41,17 @@ Route::middleware(['web', 'auth', 'admin'])
         Route::delete('/tags/{tag}', [LeBistroMenuController::class, 'destroyTag'])->name('tags.destroy');
 
         // ==========================================
-        // GUESTS (two-column admin)
+        // GUESTS & COUNTRIES
         // ==========================================
         Route::get('/guests', [LeBistroGuestsController::class, 'index'])->name('guests.index');
-        Route::post('/guests', [LeBistroGuestsController::class, 'store'])->name('guests.store');
-        Route::put('/guests/{guest}', [LeBistroGuestsController::class, 'update'])->name('guests.update');
-        Route::delete('/guests/{guest}', [LeBistroGuestsController::class, 'destroy'])->name('guests.destroy');
+        
+        // Guests CRUD
+        Route::post('/guests', [LeBistroGuestsController::class, 'storeGuest'])->name('guests.store');
+        Route::put('/guests/{guest}', [LeBistroGuestsController::class, 'updateGuest'])->name('guests.update');
+        Route::delete('/guests/{guest}', [LeBistroGuestsController::class, 'destroyGuest'])->name('guests.destroy');
+        
+        // Countries CRUD
+        Route::post('/countries', [LeBistroGuestsController::class, 'storeCountry'])->name('countries.store');
+        Route::put('/countries/{country}', [LeBistroGuestsController::class, 'updateCountry'])->name('countries.update');
+        Route::delete('/countries/{country}', [LeBistroGuestsController::class, 'destroyCountry'])->name('countries.destroy');
     });
