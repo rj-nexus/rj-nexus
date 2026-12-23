@@ -153,13 +153,15 @@ class LeBistroServiceProvider extends ServiceProvider
                 return;
             }
 
-            $migrationPath = __DIR__ . '/Migrations';
+            $migrationPath = realpath(__DIR__ . '/Migrations');
 
-            if (!is_dir($migrationPath)) {
+            if (!$migrationPath || !is_dir($migrationPath)) {
                 return;
             }
 
             \Illuminate\Support\Facades\Artisan::call('migrate', [
+                '--path' => $migrationPath,
+                '--realpath' => true,
                 '--force' => true,
             ]);
         } catch (\Throwable $e) {
