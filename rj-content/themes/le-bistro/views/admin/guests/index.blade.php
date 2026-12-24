@@ -33,13 +33,17 @@
         'name' => rj_lang_name($code),
         'flag' => $rjFlagUrl($code),
     ], $locales ?? []);
+
+    $baseLocale = config('app.base_locale', 'en');
+    $baseLangForJs = in_array($baseLocale, $locales ?? [], true) ? $baseLocale : ($activeLangs[0]['code'] ?? $baseLocale);
 @endphp
 
 <div class="lb-gc" x-data="{
     activeTab: '{{ request('tab', 'guests') }}',
     editingGuestId: null,
     editingCountryId: null,
-    activeLang: @js($activeLangs[0]['code'] ?? 'en'),
+    activeLang: @js($baseLangForJs),
+    baseLocale: @js($baseLangForJs),
     langs: {{ Js::from($activeLangs) }},
     guests: {{ Js::from($guests->map(fn($g) => [
         'id' => $g->id,
@@ -343,6 +347,9 @@
                             </template>
                             <span x-text="lang.name"></span>
                             <span class="lb-gc-lang-code" x-text="lang.code.toUpperCase()"></span>
+                            <template x-if="lang.code === baseLocale">
+                                <span class="lb-gc-lang-base" title="{{ __('Default language') }}"></span>
+                            </template>
                         </button>
                     </template>
                 </div>
@@ -350,8 +357,12 @@
                 <template x-for="trans in gForm.translations" :key="trans.locale">
                     <div x-show="trans.locale === activeLang">
                         <div class="lb-gc-field">
-                            <label>{{ __('Name') }} <b class="lb-gc-req">*</b> <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
-                            <input type="text" :name="'translations[' + trans.locale + '][name]'" x-model="trans.name" required>
+                            <label>
+                                {{ __('Name') }}
+                                <template x-if="trans.locale === baseLocale"><b class="lb-gc-req">*</b></template>
+                                <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small>
+                            </label>
+                            <input type="text" :name="'translations[' + trans.locale + '][name]'" x-model="trans.name" :required="trans.locale === baseLocale">
                         </div>
                         <div class="lb-gc-field">
                             <label>{{ __('Role') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
@@ -678,6 +689,7 @@
     .lb-gc-lang-flag { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08); }
     .lb-gc-lang-flag-ph { display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; background: #e5e7eb; color: #6b7280; }
     .lb-gc-lang-code { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.6; }
+    .lb-gc-lang-base { width: 6px; height: 6px; border-radius: 50%; background: #ec4899; display: inline-block; flex-shrink: 0; }
     .lb-gc-radio-row { display: flex; flex-wrap: wrap; gap: 14px; }
     .lb-gc-radio-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #374151; cursor: pointer; }
     .lb-gc-radio-row input[type="radio"] { width: 15px; height: 15px; accent-color: #4f46e5; }
