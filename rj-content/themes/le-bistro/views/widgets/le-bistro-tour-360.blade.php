@@ -28,7 +28,7 @@
 
     $label = trim((string) ($settings['label'] ?? '360 Tour'));
     $height = max(300, min(1200, (int) ($settings['height'] ?? 560)));
-    $overlap = max(0, min(120, (int) ($settings['overlap'] ?? 48)));
+    $overlap = max(0, min(120, (int) ($settings['overlap'] ?? 0)));
     $bgColor     = $safe($settings['bg_color'] ?? '#faf6f0', '#faf6f0');
     $scriptColor = $safe($settings['script_color'] ?? '#e8d5c4', '#e8d5c4');
     $textColor   = $safe($settings['text_color'] ?? '#2d2418', '#2d2418');
@@ -211,7 +211,7 @@
         /* Hero-dan keçid: başlıq hissəsi yuxarı küncləri yumrulanmış vərəq kimi heronun üstünə çıxır */
         #{{ $uid }} .rj-lb-t360-head {
             position: relative;
-            padding: clamp(56px, 8vw, 110px) clamp(20px, 5vw, 64px) clamp(28px, 4vw, 56px);
+            padding: clamp(84px, 11vw, 150px) clamp(20px, 5vw, 64px) clamp(28px, 4vw, 56px);
             overflow: hidden;
             border-radius: var(--t360-overlap, 0px) var(--t360-overlap, 0px) 0 0;
             box-shadow: 0 -18px 50px rgba(20, 12, 4, 0.14);
@@ -307,7 +307,7 @@
 
         #{{ $uid }} .rj-lb-t360-script {
             position: absolute;
-            top: clamp(8px, 2vw, 24px);
+            top: clamp(36px, 6vw, 96px);
             left: 50%;
             transform: translateX(-50%);
             width: max-content;
@@ -649,7 +649,7 @@
 
             #{{ $uid }} .rj-lb-t360-script {
                 font-size: clamp(64px, 22vw, 140px);
-                top: 12px;
+                top: 28px;
             }
 
             #{{ $uid }} .rj-lb-t360-head-right {
