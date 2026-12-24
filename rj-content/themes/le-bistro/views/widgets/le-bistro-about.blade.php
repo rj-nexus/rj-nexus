@@ -26,61 +26,66 @@
         </div>
 
         <div class="rj-lb-abt-visual" aria-hidden="true">
-            <svg class="rj-lb-abt-art" viewBox="0 80 620 490" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
-                <path class="abt-p abt-ribbon" style="--d:0.00s" d="M0.0 610.0 C150.0 650.0 330.0 610.0 440.0 525.0 C540.0 455.0 565.0 330.0 525.0 222.0 C492.0 140.0 430.0 92.0 378.0 98.0"/>
-                <path class="abt-p abt-ribbon" style="--d:0.16s" d="M0.0 605.8 C150.0 645.8 329.1 606.3 438.8 522.2 C538.5 452.3 563.1 329.1 523.4 222.8 C490.8 142.0 429.5 94.6 378.2 99.2"/>
-                <path class="abt-p abt-ribbon" style="--d:0.32s" d="M0.0 601.7 C150.0 641.7 328.2 602.6 437.5 519.3 C536.9 449.6 561.2 328.2 521.8 223.5 C489.5 144.0 429.1 97.2 378.3 100.5"/>
-                <path class="abt-p abt-ribbon" style="--d:0.48s" d="M0.0 597.5 C150.0 637.5 327.2 598.9 436.3 516.5 C535.4 446.9 559.2 327.2 520.2 224.3 C488.3 146.0 428.6 99.8 378.5 101.7"/>
-                <path class="abt-p abt-ribbon" style="--d:0.64s" d="M0.0 593.4 C150.0 633.4 326.3 595.2 435.1 513.6 C533.8 444.2 557.3 326.3 518.5 225.1 C487.1 148.0 428.2 102.5 378.6 102.9"/>
-                <path class="abt-p abt-ribbon" style="--d:0.80s" d="M0.0 589.2 C150.0 629.2 325.4 591.5 433.8 510.8 C532.3 441.5 555.4 325.4 516.9 225.8 C485.8 150.0 427.7 105.1 378.8 104.2"/>
-                <path class="abt-p abt-ribbon" style="--d:0.96s" d="M0.0 585.1 C150.0 625.1 324.5 587.8 432.6 507.9 C530.8 438.8 553.5 324.5 515.3 226.6 C484.6 152.0 427.2 107.7 378.9 105.4"/>
-                <path class="abt-p abt-ribbon" style="--d:1.12s" d="M0.0 580.9 C150.0 620.9 323.5 584.2 431.4 505.1 C529.2 436.2 551.5 323.5 513.7 227.4 C483.4 154.0 426.8 110.3 379.1 106.6"/>
-                <path class="abt-p abt-ribbon" style="--d:1.28s" d="M0.0 576.8 C150.0 616.8 322.6 580.5 430.2 502.2 C527.7 433.5 549.6 322.6 512.1 228.2 C482.2 156.0 426.3 112.9 379.2 107.8"/>
-                <path class="abt-p abt-ribbon" style="--d:1.44s" d="M0.0 572.6 C150.0 612.6 321.7 576.8 428.9 499.4 C526.2 430.8 547.7 321.7 510.5 228.9 C480.9 158.0 425.8 115.5 379.4 109.1"/>
-                <path class="abt-p abt-ribbon" style="--d:1.60s" d="M0.0 568.5 C150.0 608.5 320.8 573.1 427.7 496.5 C524.6 428.1 545.8 320.8 508.8 229.7 C479.7 160.0 425.4 118.2 379.5 110.3"/>
-                <path class="abt-p abt-ribbon" style="--d:1.76s" d="M0.0 564.3 C150.0 604.3 319.8 569.4 426.5 493.7 C523.1 425.4 543.8 319.8 507.2 230.5 C478.5 162.0 424.9 120.8 379.7 111.5"/>
-                <path class="abt-p abt-ribbon" style="--d:1.92s" d="M0.0 560.2 C150.0 600.2 318.9 565.7 425.2 490.8 C521.5 422.7 541.9 318.9 505.6 231.2 C477.2 164.0 424.5 123.4 379.8 112.8"/>
-                <path class="abt-p abt-ribbon" style="--d:2.08s" d="M0.0 556.0 C150.0 596.0 318.0 562.0 424.0 488.0 C520.0 420.0 540.0 318.0 504.0 232.0 C476.0 166.0 424.0 126.0 380.0 114.0"/>
+            <svg class="rj-lb-abt-art" viewBox="200 -50 680 880" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                <path class="abt-p abt-ribbon" style="--d:0.00s" d="M200 800 C300 860 520 800 700 640 C860 490 900 280 840 130 C790 10 640 -45 480 -30"/>
+                <path class="abt-p abt-ribbon" style="--d:0.18s" d="M200 794 C300 854 518 794 696 635 C855 487 895 281 835 134 C786 15 638 -39 479 -25"/>
+                <path class="abt-p abt-ribbon" style="--d:0.36s" d="M200 787 C300 847 516 787 693 631 C849 485 889 282 831 137 C783 21 636 -33 478 -19"/>
+                <path class="abt-p abt-ribbon" style="--d:0.54s" d="M200 781 C300 841 515 781 689 626 C844 482 884 283 826 141 C779 26 635 -27 477 -14"/>
+                <path class="abt-p abt-ribbon" style="--d:0.72s" d="M200 775 C300 835 513 775 685 622 C838 479 878 284 822 145 C775 32 633 -21 476 -8"/>
+                <path class="abt-p abt-ribbon" style="--d:0.90s" d="M200 768 C300 828 511 768 682 617 C833 476 873 285 817 148 C772 37 631 -15 475 -3"/>
+                <path class="abt-p abt-ribbon" style="--d:1.08s" d="M200 762 C300 822 509 762 678 613 C827 474 867 285 813 152 C768 43 629 -10 475 3"/>
+                <path class="abt-p abt-ribbon" style="--d:1.26s" d="M200 755 C300 815 507 755 675 608 C822 471 862 286 808 155 C765 48 627 -4 474 8"/>
+                <path class="abt-p abt-ribbon" style="--d:1.44s" d="M200 749 C300 809 505 749 671 604 C816 468 856 287 804 159 C761 54 625 2 473 14"/>
+                <path class="abt-p abt-ribbon" style="--d:1.62s" d="M200 743 C300 803 504 743 667 599 C811 465 851 288 799 163 C757 59 624 8 472 19"/>
+                <path class="abt-p abt-ribbon" style="--d:1.80s" d="M200 736 C300 796 502 736 664 595 C805 463 845 289 795 166 C754 65 622 14 471 25"/>
+                <path class="abt-p abt-ribbon" style="--d:1.98s" d="M200 730 C300 790 500 730 660 590 C800 460 840 290 790 170 C750 70 620 20 470 30"/>
 
-                <g transform="translate(400 430)">
+                <path class="abt-fill" d="M258 426 C262 412 320 408 352 414 C400 410 440 410 476 412 L470 487 C430 488 390 486 340 484 C300 482 276 468 266 440 C256 431 256 430 258 426 Z"/>
+                <path class="abt-p abt-hand" d="M258 426 C262 412 320 408 352 414 C336 430 300 438 270 437 C260 435 256 431 258 426 Z"/>
+                <path class="abt-p abt-hand" d="M352 414 C400 410 440 410 476 412"/>
+                <path class="abt-p abt-hand" d="M266 440 C276 468 300 482 340 484 C390 486 430 488 470 487"/>
+                <path class="abt-p abt-detail" d="M362 486 C368 498 400 508 460 516"/>
+
+                <g transform="translate(335 360)">
                     <g class="abt-glass-g">
-                        <g transform="translate(-400 -430)">
-                            <path class="abt-wine" d="M334 205 C336 268 356 306 400 324 C444 306 464 268 466 205 C436 217 364 217 334 205 Z"/>
-                            <path class="abt-p abt-glass" d="M332 140 C326 210 334 292 400 326 C466 292 474 210 468 140"/>
-                            <path class="abt-p abt-glass" d="M332 140 C332 126 468 126 468 140 C468 154 332 154 332 140"/>
-                            <path class="abt-p abt-glass" d="M400 326 C401 380 399 430 400 474"/>
-                            <path class="abt-p abt-glass" d="M340 488 C352 472 448 472 460 488 C448 502 352 502 340 488 Z"/>
-                            <path class="abt-p abt-detail" d="M356 488 C380 481 420 481 444 488"/>
-                            <path class="abt-p abt-detail abt-surface" d="M334 205 C364 193 436 193 466 205 C436 217 364 217 334 205"/>
-                            <path class="abt-p abt-detail abt-shine" d="M348 168 C346 220 352 262 374 292"/>
+                        <g transform="translate(-335 -360)">
+                            <path class="abt-wine" d="M242 85 C246 140 268 185 335 213 C402 185 424 140 428 85 C390 98 280 98 242 85 Z"/>
+                            <path class="abt-p abt-glass" d="M240 15 C232 90 250 175 335 215 C420 175 438 90 430 15"/>
+                            <path class="abt-p abt-glass" d="M240 15 C240 0 430 0 430 15 C430 30 240 30 240 15"/>
+                            <path class="abt-p abt-glass" d="M335 215 L335 538"/>
+                            <path class="abt-p abt-glass" d="M262 548 C280 530 390 530 408 548 C390 566 280 566 262 548 Z"/>
+                            <path class="abt-p abt-detail" d="M284 548 C310 540 360 540 386 548"/>
+                            <path class="abt-p abt-detail abt-surface" d="M242 85 C280 72 390 72 428 85 C390 98 280 98 242 85"/>
+                            <path class="abt-p abt-detail abt-shine" d="M262 50 C258 100 266 140 292 170"/>
                             <g class="abt-bubbles">
-                                <circle class="abt-bub" style="--r:78px;--t:0s" cx="388" cy="300" r="2.4"/>
-                                <circle class="abt-bub" style="--r:60px;--t:.9s" cx="414" cy="282" r="2"/>
-                                <circle class="abt-bub" style="--r:88px;--t:1.7s" cx="408" cy="310" r="2.8"/>
-                                <circle class="abt-bub" style="--r:48px;--t:2.4s" cx="372" cy="270" r="1.8"/>
-                                <circle class="abt-bub" style="--r:68px;--t:.4s" cx="428" cy="292" r="2.2"/>
-                                <circle class="abt-bub" style="--r:56px;--t:1.3s" cx="396" cy="278" r="1.6"/>
+                                <circle class="abt-bub" style="--r:85px;--t:0s" cx="320" cy="195" r="5"/>
+                                <circle class="abt-bub" style="--r:65px;--t:.9s" cx="350" cy="175" r="4"/>
+                                <circle class="abt-bub" style="--r:95px;--t:1.7s" cx="345" cy="205" r="5.5"/>
+                                <circle class="abt-bub" style="--r:50px;--t:2.4s" cx="290" cy="160" r="3.6"/>
+                                <circle class="abt-bub" style="--r:75px;--t:.4s" cx="380" cy="185" r="4.4"/>
+                                <circle class="abt-bub" style="--r:40px;--t:1.3s" cx="330" cy="150" r="3.2"/>
                             </g>
                         </g>
                     </g>
                 </g>
 
-                <g transform="translate(508 150)"><path class="abt-star" style="--t:0s" d="M0 -10 L2.4 -2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4 -2.4Z"/></g>
-                <g transform="translate(300 214) scale(.75)"><path class="abt-star" style="--t:1.1s" d="M0 -10 L2.4 -2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4 -2.4Z"/></g>
-                <g transform="translate(440 104) scale(.6)"><path class="abt-star" style="--t:2.2s" d="M0 -10 L2.4 -2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4 -2.4Z"/></g>
+                <path class="abt-fill" d="M296 238 C310 226 350 228 386 248 C430 258 480 270 516 286 L492 362 C470 355 442 346 402 332 C350 312 308 284 300 250 C292 246 292 242 296 238 Z"/>
+                <path class="abt-p abt-hand" d="M296 238 C310 226 350 228 386 248 C360 256 320 258 302 250 C292 246 292 242 296 238 Z"/>
+                <path class="abt-p abt-hand" d="M300 250 C308 284 350 312 402 332 C442 346 470 355 492 362"/>
+                <path class="abt-p abt-hand" d="M386 250 C430 258 480 270 516 286"/>
 
-                <path class="abt-hand-fill" d="M0 548 C80 520 170 490 246 452 C282 434 306 410 336 396 C356 387 380 384 394 392 C402 398 400 408 390 412 C374 418 358 428 346 440 L398 424 C404 430 400 438 390 442 C378 452 362 468 346 482 C330 496 312 508 292 516 C232 532 140 548 60 562 L0 562 Z"/>
-                <path class="abt-p abt-hand" d="M0 548 C80 520 170 490 246 452 C282 434 306 410 336 396 C356 387 380 384 394 392"/>
-                <path class="abt-p abt-hand" d="M394 392 C402 398 400 408 390 410 C376 412 362 420 350 430 C340 438 332 446 322 454"/>
-                <path class="abt-p abt-hand" d="M398 424 C404 430 400 438 390 440 C378 450 362 466 346 480 C330 494 312 506 292 514"/>
-                <path class="abt-p abt-hand" d="M300 498 C322 488 344 474 362 458 C376 446 390 434 398 424"/>
-                <path class="abt-p abt-hand" d="M60 560 C140 548 232 530 292 514"/>
-                <path class="abt-p abt-hand" d="M402 396 C422 392 436 404 433 418 C431 429 420 435 408 431"/>
-                <path class="abt-p abt-hand" d="M404 436 C422 434 432 446 428 458 C425 467 414 471 406 467"/>
-                <path class="abt-p abt-detail" d="M300 440 C308 432 318 428 328 428"/>
-                <path class="abt-p abt-detail" d="M380 389 C386 389 391 392 392 397"/>
-                <path class="abt-p abt-detail" d="M168 482 C176 500 176 520 164 536"/>
-                <path class="abt-p abt-detail" d="M178 478 C186 496 186 516 174 532"/>
+                <path class="abt-fill" d="M505 46 C520 36 560 48 582 86 C640 122 702 170 736 226 C758 270 772 350 792 432 C800 458 806 480 803 494 C825 500 840 530 832 572 C820 624 792 690 770 742 C742 812 702 934 660 1046 L428 1046 L428 976 C430 965 433 950 434 930 C436 890 422 862 410 826 C398 780 398 720 408 660 C420 600 446 540 462 502 C474 472 472 432 486 382 C500 332 522 286 542 258 L640 300 C636 262 620 236 590 205 C538 150 503 100 508 62 Z"/>
+                <path class="abt-p abt-hand" d="M505 46 C520 36 560 48 582 86"/>
+                <path class="abt-p abt-hand" d="M508 62 C503 100 538 150 590 205 C620 236 636 262 640 300"/>
+                <path class="abt-p abt-hand" d="M582 86 C640 122 702 170 736 226 C758 270 772 350 792 432 C800 458 806 480 803 494 C825 500 840 530 832 572 C820 624 792 690 770 742 C742 812 702 934 660 1046"/>
+                <path class="abt-p abt-hand" d="M548 242 C575 232 600 234 615 244 C622 250 618 300 604 350 C598 362 570 364 545 358 C533 355 530 340 532 320 C534 290 538 262 548 242 Z"/>
+                <path class="abt-p abt-hand" d="M542 258 C522 286 500 332 486 382 C472 432 474 472 462 502 C446 540 420 600 408 660 C398 720 398 780 410 826 C422 862 436 890 434 930 C433 950 430 965 428 976"/>
+                <path class="abt-p abt-detail" d="M618 262 C628 300 630 340 626 400 C622 450 608 490 600 530 C592 560 580 575 584 600 C576 630 578 660 588 676"/>
+                <path class="abt-p abt-detail" d="M640 296 C652 330 662 370 654 410 C648 440 638 470 630 500 C626 520 616 544 596 574 C584 568 586 556 592 540 C600 520 606 500 608 478"/>
+
+                <g transform="translate(190 70)"><path class="abt-star" style="--t:0s" d="M0 -22 L5 -5 L22 0 L5 5 L0 22 L-5 5 L-22 0 L-5 -5Z"/></g>
+                <g transform="translate(470 150) scale(.8)"><path class="abt-star" style="--t:1.1s" d="M0 -22 L5 -5 L22 0 L5 5 L0 22 L-5 5 L-22 0 L-5 -5Z"/></g>
+                <g transform="translate(160 330) scale(.6)"><path class="abt-star" style="--t:2.2s" d="M0 -22 L5 -5 L22 0 L5 5 L0 22 L-5 5 L-22 0 L-5 -5Z"/></g>
             </svg>
         </div>
     </div>
@@ -143,10 +148,12 @@
 
         #{{ $uid }} .rj-lb-abt-art {
             width: 100%;
-            max-width: 680px;
+            max-width: 500px;
             height: auto;
             display: block;
-            overflow: visible;
+            overflow: hidden;
+            -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
         }
 
         #{{ $uid }} .abt-p {
@@ -155,13 +162,13 @@
             stroke-linejoin: round;
             fill: none;
         }
-        #{{ $uid }} .abt-ribbon { --o: .7; stroke-width: 1.1; opacity: var(--o); }
+        #{{ $uid }} .abt-ribbon { --o: .6; stroke-width: 1.6; opacity: var(--o); }
         #{{ $uid }} .abt-glass,
-        #{{ $uid }} .abt-hand { stroke-width: 2.1; }
-        #{{ $uid }} .abt-detail { stroke-width: 1.5; opacity: .95; }
+        #{{ $uid }} .abt-hand { stroke-width: 3.2; }
+        #{{ $uid }} .abt-detail { stroke-width: 2.2; opacity: .95; }
         #{{ $uid }} .abt-shine { opacity: .6; }
 
-        #{{ $uid }} .abt-hand-fill { fill: var(--abt-bg); stroke: none; }
+        #{{ $uid }} .abt-fill { fill: var(--abt-bg); stroke: none; }
 
         #{{ $uid }} .abt-wine {
             fill: var(--abt-line);
@@ -178,7 +185,7 @@
         #{{ $uid }} .abt-bub {
             fill: none;
             stroke: var(--abt-line);
-            stroke-width: 1.2;
+            stroke-width: 1.6;
             opacity: 0;
         }
 
@@ -265,7 +272,7 @@
             }
 
             #{{ $uid }} .rj-lb-abt-art {
-                max-width: 560px;
+                max-width: 400px;
             }
         }
 
