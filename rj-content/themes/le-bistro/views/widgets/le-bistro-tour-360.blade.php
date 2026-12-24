@@ -42,49 +42,48 @@
             $scenes[] = ['url' => $url, 'title' => $title];
         }
     }
+
+    // Qlobusun enlik xətləri: [yüksəklik (diametrin hissəsi), en (diametrin hissəsi)]
+    $lats = [[0, 1], [0.175, 0.937], [-0.175, 0.937], [0.35, 0.714], [-0.35, 0.714], [0.45, 0.436], [-0.45, 0.436]];
 @endphp
 
-<section class="rj-lb-t360" id="{{ $uid }}" style="background-color: {{ $bgColor }}; color: {{ $textColor }}; --t360-h: {{ $height }}px; --t360-accent: {{ $accentColor }}; --t360-bg: {{ $bgColor }}; --t360-text: {{ $textColor }}; --t360-overlap: {{ $overlap }}px;">
+<section class="rj-lb-t360" id="{{ $uid }}" style="color: {{ $textColor }}; --t360-h: {{ $height }}px; --t360-accent: {{ $accentColor }}; --t360-bg: {{ $bgColor }}; --t360-text: {{ $textColor }}; --t360-overlap: {{ $overlap }}px;">
     <script>document.currentScript.parentNode.classList.add('is-ready');</script>
 
     @if($showHeader)
-        <div class="rj-lb-t360-head">
-            {{-- Nazik xətlərlə 360 dərəcə: dərəcə halqası, fırlanan qlobus və orbit --}}
+        <div class="rj-lb-t360-head" style="background-color: {{ $bgColor }};">
+            {{-- Nazik xətlərlə 360 dərəcə: dərəcə halqası, 3D tel qlobus və orbit (yalnız transform ilə hərəkət edir, yüngüldür) --}}
             @if($showArt)
-                <svg class="rj-lb-t360-art" viewBox="0 0 800 800" aria-hidden="true" focusable="false">
-                    <g class="ring-slow" fill="none" stroke="{{ $accentColor }}">
-                        <circle cx="400" cy="400" r="372" stroke-width="14" stroke-dasharray="1.1 31.19" stroke-opacity=".55"/>
-                        <circle cx="400" cy="400" r="366" stroke-width="26" stroke-dasharray="1.8 191.93" stroke-opacity=".8"/>
-                    </g>
-                    <circle cx="400" cy="400" r="348" fill="none" stroke="{{ $accentColor }}" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>
+                <div class="lb-art" aria-hidden="true">
+                    <svg class="lb-ring" viewBox="0 0 800 800" focusable="false">
+                        <g fill="none" stroke="{{ $accentColor }}">
+                            <circle cx="400" cy="400" r="372" stroke-width="14" stroke-dasharray="1.1 31.19" stroke-opacity=".55"/>
+                            <circle cx="400" cy="400" r="366" stroke-width="26" stroke-dasharray="1.8 191.93" stroke-opacity=".8"/>
+                            <circle cx="400" cy="400" r="348" stroke-width="1" stroke-opacity=".35"/>
+                        </g>
+                    </svg>
+                    <svg class="lb-labels" viewBox="0 0 800 800" focusable="false">
+                        <g fill="{{ $accentColor }}" fill-opacity=".8" font-family="Inter, sans-serif" font-size="15" font-weight="600" text-anchor="middle" letter-spacing="2">
+                            <text x="400" y="58">0°</text>
+                            <text x="752" y="406">90°</text>
+                            <text x="400" y="756">180°</text>
+                            <text x="48" y="406">270°</text>
+                        </g>
+                    </svg>
 
-                    <g fill="{{ $accentColor }}" fill-opacity=".8" font-family="Inter, sans-serif" font-size="15" font-weight="600" text-anchor="middle" letter-spacing="2">
-                        <text x="400" y="58">0°</text>
-                        <text x="752" y="406">90°</text>
-                        <text x="400" y="756">180°</text>
-                        <text x="48" y="406">270°</text>
-                    </g>
+                    <div class="lb-globe">
+                        <div class="lb-tilt">
+                            <div class="lb-spin">
+                                <i class="m" style="--a: 0deg"></i><i class="m" style="--a: 45deg"></i><i class="m" style="--a: 90deg"></i><i class="m" style="--a: 135deg"></i>
+                                @foreach($lats as $l)
+                                    <i class="lat" style="--y: {{ $l[0] }}; --w: {{ $l[1] }}"></i>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
 
-                    <g transform="rotate(-18 400 400)" fill="none" stroke="{{ $accentColor }}" stroke-opacity=".38">
-                        <circle cx="400" cy="400" r="300" vector-effect="non-scaling-stroke"/>
-                        <ellipse cx="400" cy="400" rx="300" ry="62" vector-effect="non-scaling-stroke"/>
-                        <ellipse cx="400" cy="300" rx="283" ry="57" vector-effect="non-scaling-stroke"/>
-                        <ellipse cx="400" cy="500" rx="283" ry="57" vector-effect="non-scaling-stroke"/>
-                        <ellipse cx="400" cy="200" rx="224" ry="45" vector-effect="non-scaling-stroke"/>
-                        <ellipse cx="400" cy="600" rx="224" ry="45" vector-effect="non-scaling-stroke"/>
-                        <ellipse cx="400" cy="130" rx="131" ry="26" vector-effect="non-scaling-stroke"/>
-                        <ellipse cx="400" cy="670" rx="131" ry="26" vector-effect="non-scaling-stroke"/>
-                        <path d="M400 90V710" vector-effect="non-scaling-stroke"/>
-                        @for($m = 0; $m < 6; $m++)
-                            <ellipse class="mer" cx="400" cy="400" rx="300" ry="300" style="animation-delay: -{{ round($m * 0.625, 3) }}s" vector-effect="non-scaling-stroke"/>
-                        @endfor
-                    </g>
-
-                    <ellipse id="{{ $uid }}_orbit" cx="400" cy="400" rx="385" ry="96" transform="rotate(24 400 400)" fill="none" stroke="{{ $accentColor }}" stroke-opacity=".5" stroke-dasharray="3 9" vector-effect="non-scaling-stroke"/>
-                    <circle r="5" fill="{{ $accentColor }}">
-                        <animateMotion dur="11s" repeatCount="indefinite" rotate="auto"><mpath href="#{{ $uid }}_orbit"/></animateMotion>
-                    </circle>
-                </svg>
+                    <div class="lb-orbit"><div class="lb-orbit-spin"><b></b></div></div>
+                </div>
             @endif
 
             @if($scriptTitle !== '')
@@ -122,12 +121,12 @@
     @if(!empty($scenes))
         <div class="rj-lb-t360-shell" data-t360>
             <div class="rj-lb-t360-stage">
+                {{-- Görüntüləyicilər səhifə açılanda yox, bölməyə yaxınlaşanda yüklənir (səhifə donmasın deyə) --}}
                 @foreach($scenes as $i => $scene)
                     <iframe
-                        src="{{ $scene['url'] }}"
+                        data-src="{{ $scene['url'] }}"
                         class="rj-lb-t360-frame {{ $i === 0 ? 'is-active' : '' }}"
                         data-index="{{ $i }}"
-                        loading="{{ $i === 0 ? 'eager' : 'lazy' }}"
                         allowfullscreen
                         referrerpolicy="no-referrer-when-downgrade"
                         title="{{ $scene['title'] ?: $label }}"
@@ -135,12 +134,19 @@
                 @endforeach
             </div>
 
-            {{-- İncə HUD: künc xətləri, hərəkət edən dərəcə xətkeşi və açılış halqası --}}
+            {{-- Açılış pərdəsi: iframe-ə toxunmur, yalnız solur --}}
+            <div class="rj-lb-t360-cover" aria-hidden="true">
+                <svg class="cv-ring" viewBox="0 0 200 200" focusable="false">
+                    <circle cx="100" cy="100" r="92" fill="none" stroke="#f5efe3" stroke-opacity=".7" stroke-width="12" stroke-dasharray="1 8.1"/>
+                    <circle cx="100" cy="100" r="80" fill="none" stroke="#f5efe3" stroke-opacity=".35"/>
+                </svg>
+                <span class="cv-text">360°</span>
+            </div>
+
             <div class="rj-lb-t360-hud" aria-hidden="true">
                 <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
-                <div class="ruler"><span></span></div>
+                <div class="ruler"><span class="strip"></span><span class="mark"></span></div>
             </div>
-            <div class="rj-lb-t360-pulse" aria-hidden="true"></div>
 
             @if($label !== '')
                 <div class="rj-lb-t360-badge" aria-hidden="true">
@@ -187,15 +193,11 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@1,700;1,900&family=Inter:wght@400;500;600;700&display=swap');
 
-        /* Hero-dan keçid: bölmə yuxarı küncləri yumrulanmış vərəq kimi heronun üstünə çıxır */
         #{{ $uid }}.rj-lb-t360 {
             position: relative;
             z-index: 2;
             width: 100%;
             margin-top: calc(var(--t360-overlap, 0px) * -1);
-            border-radius: var(--t360-overlap, 0px) var(--t360-overlap, 0px) 0 0;
-            box-shadow: 0 -18px 50px rgba(20, 12, 4, 0.14);
-            overflow: hidden;
             box-sizing: border-box;
             font-family: 'Inter', var(--rj-font-body, sans-serif);
         }
@@ -206,36 +208,101 @@
             box-sizing: border-box;
         }
 
+        /* Hero-dan keçid: başlıq hissəsi yuxarı küncləri yumrulanmış vərəq kimi heronun üstünə çıxır */
         #{{ $uid }} .rj-lb-t360-head {
             position: relative;
             padding: clamp(56px, 8vw, 110px) clamp(20px, 5vw, 64px) clamp(28px, 4vw, 56px);
             overflow: hidden;
+            border-radius: var(--t360-overlap, 0px) var(--t360-overlap, 0px) 0 0;
+            box-shadow: 0 -18px 50px rgba(20, 12, 4, 0.14);
         }
 
-        /* Nazik xətlərlə 360 dərəcə */
-        #{{ $uid }} .rj-lb-t360-art {
+        /* ===== Nazik xətlərlə 360° (yalnız transform animasiyası) ===== */
+        #{{ $uid }} .lb-art {
             position: absolute;
             left: 50%;
             top: 50%;
-            width: min(1000px, 130vw);
-            height: auto;
+            width: min(980px, 130vw);
             aspect-ratio: 1;
             transform: translate(-50%, -50%);
-            overflow: visible;
+            container-type: inline-size;
             pointer-events: none;
             z-index: 0;
         }
 
-        #{{ $uid }} .rj-lb-t360-art .ring-slow {
-            transform-origin: 400px 400px;
-            animation: lb360Spin 140s linear infinite;
+        #{{ $uid }} .lb-ring,
+        #{{ $uid }} .lb-labels {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
         }
 
-        /* Meridianlar enini azalıb-artaraq qlobusun fırlandığı təəssüratı yaradır */
-        #{{ $uid }} .rj-lb-t360-art .mer {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: lb360Meridian 7.5s infinite;
+        #{{ $uid }} .lb-ring { animation: lb360Spin 160s linear infinite; }
+
+        #{{ $uid }} .lb-globe {
+            position: absolute;
+            left: 13cqw;
+            top: 13cqw;
+            width: 74cqw;
+            height: 74cqw;
+            perspective: 1400px;
+            --line: color-mix(in srgb, var(--t360-accent) 42%, transparent);
+        }
+
+        #{{ $uid }} .lb-tilt,
+        #{{ $uid }} .lb-spin {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+        }
+
+        #{{ $uid }} .lb-tilt { transform: rotateX(-16deg) rotateZ(-14deg); }
+        #{{ $uid }} .lb-spin { animation: lb360SpinY 40s linear infinite; }
+
+        #{{ $uid }} .lb-spin .m {
+            position: absolute;
+            inset: 0;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            transform: rotateY(var(--a));
+        }
+
+        #{{ $uid }} .lb-spin .lat {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: calc(74cqw * var(--w));
+            height: calc(74cqw * var(--w));
+            margin: calc(74cqw * var(--w) / -2) 0 0 calc(74cqw * var(--w) / -2);
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            transform: rotateX(90deg) translateZ(calc(74cqw * var(--y)));
+        }
+
+        #{{ $uid }} .lb-orbit {
+            position: absolute;
+            inset: 4cqw;
+            border: 1px dashed color-mix(in srgb, var(--t360-accent) 55%, transparent);
+            border-radius: 50%;
+            transform: rotateX(74deg) rotateZ(24deg);
+        }
+
+        #{{ $uid }} .lb-orbit-spin {
+            position: absolute;
+            inset: 0;
+            animation: lb360Spin 11s linear infinite;
+        }
+
+        #{{ $uid }} .lb-orbit-spin b {
+            position: absolute;
+            left: 50%;
+            top: -4px;
+            width: 8px;
+            height: 8px;
+            margin-left: -4px;
+            border-radius: 50%;
+            background: var(--t360-accent);
         }
 
         #{{ $uid }} .rj-lb-t360-script {
@@ -269,9 +336,7 @@
             padding-top: clamp(36px, 6vw, 88px);
         }
 
-        #{{ $uid }} .rj-lb-t360-head-left {
-            min-width: 0;
-        }
+        #{{ $uid }} .rj-lb-t360-head-left { min-width: 0; }
 
         #{{ $uid }} .rj-lb-t360-heading {
             margin: 0;
@@ -287,9 +352,7 @@
             text-wrap: balance;
         }
 
-        #{{ $uid }} .rj-lb-t360-heading span {
-            display: block;
-        }
+        #{{ $uid }} .rj-lb-t360-heading span { display: block; }
 
         #{{ $uid }} .rj-lb-t360-head-right {
             padding-top: clamp(4px, 1.8vw, 20px);
@@ -313,11 +376,9 @@
             line-height: 1.4;
         }
 
-        #{{ $uid }} .rj-lb-t360-accent span {
-            display: block;
-        }
+        #{{ $uid }} .rj-lb-t360-accent span { display: block; }
 
-        /* Görüntüləyici */
+        /* ===== Görüntüləyici ===== */
         #{{ $uid }} .rj-lb-t360-shell {
             position: relative;
             width: 100%;
@@ -326,10 +387,7 @@
             background: #0a0705;
         }
 
-        #{{ $uid }} .rj-lb-t360-stage {
-            position: absolute;
-            inset: 0;
-        }
+        #{{ $uid }} .rj-lb-t360-stage { position: absolute; inset: 0; }
 
         #{{ $uid }} .rj-lb-t360-frame {
             position: absolute;
@@ -347,7 +405,47 @@
             pointer-events: auto;
         }
 
-        /* İncə HUD xətləri */
+        /* Açılış pərdəsi: yalnız opacity və transform (iframe-ə toxunmur) */
+        #{{ $uid }} .rj-lb-t360-cover {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            place-items: center;
+            background: #0a0705;
+            pointer-events: none;
+        }
+
+        #{{ $uid }}.is-ready .rj-lb-t360-cover { display: grid; }
+
+        #{{ $uid }} .rj-lb-t360-cover .cv-ring {
+            grid-area: 1 / 1;
+            width: min(200px, 40vw);
+            height: auto;
+            animation: lb360Spin 14s linear infinite;
+        }
+
+        #{{ $uid }} .rj-lb-t360-cover .cv-text {
+            grid-area: 1 / 1;
+            font: italic 900 clamp(26px, 4vw, 40px) 'Playfair Display', Georgia, serif;
+            color: #f5efe3;
+            letter-spacing: 0.02em;
+        }
+
+        #{{ $uid }}.is-open .rj-lb-t360-cover {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1.1s ease 0.5s, visibility 0s linear 1.6s;
+        }
+
+        #{{ $uid }}.is-open .rj-lb-t360-cover .cv-ring {
+            transform: scale(2.8);
+            opacity: 0;
+            animation: none;
+            transition: transform 1.3s cubic-bezier(0.5, 0, 0.2, 1), opacity 1s ease 0.2s;
+        }
+
+        /* İncə HUD */
         #{{ $uid }} .rj-lb-t360-hud {
             position: absolute;
             inset: 0;
@@ -366,45 +464,37 @@
         #{{ $uid }} .rj-lb-t360-hud .bl { bottom: 12px; left: 12px; border-bottom-width: 1px; border-left-width: 1px; }
         #{{ $uid }} .rj-lb-t360-hud .br { bottom: 12px; right: 12px; border-bottom-width: 1px; border-right-width: 1px; }
 
+        /* Xətkeş: transform ilə sürüşür, dövr tam 360px olduğu üçün ilmə görünmür */
         #{{ $uid }} .rj-lb-t360-hud .ruler {
             position: absolute;
             top: 22px;
             left: 50%;
-            width: min(40%, 420px);
+            width: 360px;
             height: 12px;
-            transform: translateX(-50%);
-            background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.7) 0 1px, transparent 1px 12px);
+            margin-left: -180px;
+            overflow: hidden;
             -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
             mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+        }
+
+        #{{ $uid }} .rj-lb-t360-hud .strip {
+            display: block;
+            width: 720px;
+            height: 12px;
+            background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.7) 0 1px, transparent 1px 12px);
             animation: lb360Ruler 9s linear infinite;
         }
 
-        #{{ $uid }} .rj-lb-t360-hud .ruler span {
+        #{{ $uid }} .rj-lb-t360-hud .mark {
             position: absolute;
             left: 50%;
-            top: 14px;
+            bottom: -1px;
             width: 0;
             height: 0;
-            transform: translateX(-50%);
+            margin-left: -4px;
             border-left: 4px solid transparent;
             border-right: 4px solid transparent;
             border-bottom: 6px solid var(--t360-accent);
-        }
-
-        /* Açılış halqası (linza açılanda kənardan yayılır) */
-        #{{ $uid }} .rj-lb-t360-pulse {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            width: 0;
-            height: 0;
-            aspect-ratio: 1;
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            opacity: 0;
-            pointer-events: none;
-            z-index: 2;
         }
 
         #{{ $uid }} .rj-lb-t360-badge {
@@ -417,13 +507,11 @@
             gap: 8px;
             padding: 8px 14px;
             border-radius: 999px;
-            background: rgba(10, 7, 5, 0.72);
+            background: rgba(10, 7, 5, 0.8);
             color: #f5efe3;
             font: 600 12px/1 'Inter', sans-serif;
             letter-spacing: 0.06em;
             text-transform: uppercase;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.12);
             pointer-events: none;
         }
@@ -443,28 +531,20 @@
             height: 40px;
             border-radius: 50%;
             border: 1px solid rgba(255, 255, 255, 0.18);
-            background: rgba(10, 7, 5, 0.72);
+            background: rgba(10, 7, 5, 0.8);
             color: #f5efe3;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
         }
 
-        #{{ $uid }} .rj-lb-t360-full svg {
-            width: 18px;
-            height: 18px;
-        }
-
-        #{{ $uid }} .rj-lb-t360-full .ico-shrink {
-            display: none;
-        }
+        #{{ $uid }} .rj-lb-t360-full svg { width: 18px; height: 18px; }
+        #{{ $uid }} .rj-lb-t360-full .ico-shrink { display: none; }
 
         #{{ $uid }} .rj-lb-t360-full:hover {
-            background: rgba(10, 7, 5, 0.9);
+            background: rgba(10, 7, 5, 0.95);
             border-color: var(--t360-accent);
             transform: scale(1.05);
         }
@@ -485,10 +565,8 @@
             gap: 8px;
             padding: 6px;
             border-radius: 999px;
-            background: rgba(10, 7, 5, 0.72);
+            background: rgba(10, 7, 5, 0.8);
             border: 1px solid rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
             color: #f5efe3;
         }
 
@@ -506,10 +584,7 @@
             transition: background 0.25s ease, color 0.25s ease;
         }
 
-        #{{ $uid }} .rj-lb-t360-arrow svg {
-            width: 16px;
-            height: 16px;
-        }
+        #{{ $uid }} .rj-lb-t360-arrow svg { width: 16px; height: 16px; }
 
         #{{ $uid }} .rj-lb-t360-arrow:hover {
             background: var(--t360-accent);
@@ -535,89 +610,35 @@
             text-overflow: ellipsis;
         }
 
-        #{{ $uid }} .rj-lb-t360-shell:fullscreen {
-            height: 100vh !important;
-            clip-path: none !important;
-        }
+        #{{ $uid }} .rj-lb-t360-shell:fullscreen { height: 100vh !important; }
 
         #{{ $uid }} .rj-lb-t360-shell:fullscreen .rj-lb-t360-frame {
             width: 100%;
             height: 100%;
         }
 
-        /* Açılış animasiyası: 360 görüntüləyici mərkəzdən linza kimi açılır */
-        #{{ $uid }}.is-ready .rj-lb-t360-shell {
-            clip-path: circle(0% at 50% 50%);
-        }
+        /* Başlıq hissəsinin yumşaq açılışı (yalnız opacity və transform) */
+        #{{ $uid }}.is-ready .lb-art { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+        #{{ $uid }}.is-ready .rj-lb-t360-head-inner { opacity: 0; transform: translateY(24px); }
 
-        #{{ $uid }}.is-ready .rj-lb-t360-stage {
-            transform: scale(1.4) rotate(-8deg);
-        }
-
-        #{{ $uid }}.is-ready .rj-lb-t360-badge,
-        #{{ $uid }}.is-ready .rj-lb-t360-full,
-        #{{ $uid }}.is-ready .rj-lb-t360-nav,
-        #{{ $uid }}.is-ready .rj-lb-t360-hud {
-            opacity: 0;
-        }
-
-        #{{ $uid }}.is-ready .rj-lb-t360-art {
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(0.8) rotate(-30deg);
-        }
-
-        #{{ $uid }}.is-ready .rj-lb-t360-head-inner {
-            opacity: 0;
-            transform: translateY(24px);
-        }
-
-        #{{ $uid }}.is-in .rj-lb-t360-art {
+        #{{ $uid }}.is-in .lb-art {
             opacity: 1;
             transform: translate(-50%, -50%);
-            transition: opacity 1.6s ease, transform 2.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+            transition: opacity 1.4s ease, transform 1.8s cubic-bezier(0.2, 0.7, 0.2, 1);
         }
 
         #{{ $uid }}.is-in .rj-lb-t360-head-inner {
             opacity: 1;
             transform: none;
-            transition: opacity 1s ease 0.3s, transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s;
+            transition: opacity 1s ease 0.25s, transform 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s;
         }
 
-        #{{ $uid }}.is-open .rj-lb-t360-shell {
-            clip-path: circle(80% at 50% 50%);
-            transition: clip-path 1.8s cubic-bezier(0.65, 0, 0.2, 1);
-        }
-
-        #{{ $uid }}.is-open .rj-lb-t360-stage {
-            transform: none;
-            transition: transform 2.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-        }
-
-        #{{ $uid }}.is-open .rj-lb-t360-badge,
-        #{{ $uid }}.is-open .rj-lb-t360-full,
-        #{{ $uid }}.is-open .rj-lb-t360-nav,
-        #{{ $uid }}.is-open .rj-lb-t360-hud {
-            opacity: 1;
-            transition: opacity 0.8s ease 1.4s;
-        }
-
-        #{{ $uid }}.is-open .rj-lb-t360-pulse {
-            animation: lb360Pulse 1.8s cubic-bezier(0.65, 0, 0.2, 1) both;
-        }
+        /* Bölmə ekrandan çıxanda bütün sonsuz animasiyalar dayanır */
+        #{{ $uid }}.is-paused * { animation-play-state: paused !important; }
 
         @keyframes lb360Spin { to { transform: rotate(360deg); } }
-        @keyframes lb360Ruler { to { background-position-x: -240px; } }
-        @keyframes lb360Meridian {
-            0%   { transform: scaleX(1); }
-            25%  { transform: scaleX(0); }
-            50%  { transform: scaleX(-1); }
-            75%  { transform: scaleX(0); }
-            100% { transform: scaleX(1); }
-        }
-        @keyframes lb360Pulse {
-            0%   { width: 0; height: 0; opacity: 0.9; }
-            100% { width: 220vmax; height: 220vmax; opacity: 0; }
-        }
+        @keyframes lb360SpinY { to { transform: rotateY(360deg); } }
+        @keyframes lb360Ruler { to { transform: translateX(-360px); } }
 
         @media (max-width: 900px) {
             #{{ $uid }} .rj-lb-t360-head-inner {
@@ -636,9 +657,7 @@
                 padding-top: 0;
             }
 
-            #{{ $uid }} .rj-lb-t360-intro {
-                margin-bottom: 24px;
-            }
+            #{{ $uid }} .rj-lb-t360-intro { margin-bottom: 24px; }
         }
 
         @media (max-width: 640px) {
@@ -647,13 +666,8 @@
                 min-height: 280px;
             }
 
-            #{{ $uid }} .rj-lb-t360-label {
-                display: none;
-            }
-
-            #{{ $uid }} .rj-lb-t360-hud .ruler {
-                display: none;
-            }
+            #{{ $uid }} .rj-lb-t360-label { display: none; }
+            #{{ $uid }} .rj-lb-t360-hud .ruler { display: none; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -662,19 +676,9 @@
                 transition: none !important;
             }
 
-            #{{ $uid }}.is-ready .rj-lb-t360-shell,
-            #{{ $uid }}.is-ready .rj-lb-t360-stage,
-            #{{ $uid }}.is-ready .rj-lb-t360-art,
-            #{{ $uid }}.is-ready .rj-lb-t360-head-inner,
-            #{{ $uid }}.is-ready :is(.rj-lb-t360-badge, .rj-lb-t360-full, .rj-lb-t360-nav, .rj-lb-t360-hud) {
-                clip-path: none;
-                opacity: 1;
-                transform: none;
-            }
-
-            #{{ $uid }}.is-ready .rj-lb-t360-art {
-                transform: translate(-50%, -50%);
-            }
+            #{{ $uid }}.is-ready .rj-lb-t360-cover { display: none; }
+            #{{ $uid }}.is-ready .lb-art { opacity: 1; transform: translate(-50%, -50%); }
+            #{{ $uid }}.is-ready .rj-lb-t360-head-inner { opacity: 1; transform: none; }
         }
     </style>
 
@@ -683,23 +687,29 @@
         var root = document.getElementById(@js($uid));
         if (!root) return;
 
-        // Açılış animasiyası: əvvəl başlıq və xətlər, sonra 360 görüntüləyici linza kimi açılır
-        function revealOn(el, cls, threshold) {
-            if (!el) return;
-            if (!('IntersectionObserver' in window)) { root.classList.add(cls); return; }
-            var io = new IntersectionObserver(function (e) {
-                if (e[0].isIntersecting) { root.classList.add(cls); io.disconnect(); }
-            }, { threshold: threshold });
-            io.observe(el);
+        var hasIO = 'IntersectionObserver' in window;
+
+        // Başlıq görünəndə açılır
+        var head = root.querySelector('.rj-lb-t360-head');
+        if (head && hasIO) {
+            var ioHead = new IntersectionObserver(function (e) {
+                if (e[0].isIntersecting) { root.classList.add('is-in'); ioHead.disconnect(); }
+            }, { threshold: 0.15 });
+            ioHead.observe(head);
+        } else {
+            root.classList.add('is-in');
         }
 
-        revealOn(root.querySelector('.rj-lb-t360-head') || root, 'is-in', 0.15);
-        revealOn(root.querySelector('[data-t360]'), 'is-open', 0.3);
+        // Bölmə ekranda deyilsə, sonsuz animasiyalar dayandırılır
+        if (hasIO) {
+            new IntersectionObserver(function (e) {
+                root.classList.toggle('is-paused', !e[0].isIntersecting);
+            }).observe(root);
+        }
 
         var shell = root.querySelector('[data-t360]');
         if (!shell) return;
 
-        @if(!empty($scenes))
         var frames = shell.querySelectorAll('.rj-lb-t360-frame');
         var fullBtn = shell.querySelector('[data-t360-full]');
         var prevBtn = shell.querySelector('[data-t360-prev]');
@@ -709,12 +719,39 @@
 
         var current = 0;
         var total = frames.length;
+        var opened = false;
+
+        // Görüntüləyici yalnız lazım olanda yüklənir
+        function load(i) {
+            var f = frames[i];
+            if (f && !f.getAttribute('src') && f.dataset.src) {
+                f.setAttribute('src', f.dataset.src);
+            }
+        }
+
+        // Pərdə solur: iframe yüklənməyə başlayandan bir qədər sonra
+        function open() {
+            if (opened) return;
+            opened = true;
+            load(0);
+            setTimeout(function () { root.classList.add('is-open'); }, 500);
+        }
+
+        if (hasIO) {
+            var ioShell = new IntersectionObserver(function (e) {
+                if (e[0].isIntersecting) { open(); ioShell.disconnect(); }
+            }, { rootMargin: '300px 0px', threshold: 0.01 });
+            ioShell.observe(shell);
+        } else {
+            open();
+        }
 
         function setActive(idx) {
             if (idx < 0) idx = total - 1;
             if (idx >= total) idx = 0;
             if (idx === current) return;
 
+            load(idx);
             frames[current].classList.remove('is-active');
             current = idx;
             frames[current].classList.add('is-active');
@@ -776,7 +813,6 @@
                 else setActive(current + 1);
             }
         }, { passive: true });
-        @endif
     })();
     </script>
 </section>
