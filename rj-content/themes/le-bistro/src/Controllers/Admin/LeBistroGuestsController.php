@@ -34,7 +34,7 @@ class LeBistroGuestsController extends Controller
         $rules = [
             'translations' => 'required|array|min:1',
             'translations.*.locale' => 'required|string|max:10',
-            'translations.*.name' => 'required|string|max:255',
+            'translations.*.name' => 'nullable|string|max:255',
             'translations.*.role' => 'nullable|string|max:255',
             'translations.*.quote' => 'nullable|string',
             'translations.*.meta' => 'nullable|string|max:255',
@@ -48,8 +48,13 @@ class LeBistroGuestsController extends Controller
 
         $validated = $request->validate($rules);
 
-        $firstName = $validated['translations'][0]['name'] ?? '';
-        $slug = LeBistroGuest::uniqueSlug($firstName);
+        $translations = $this->fillTranslations($validated['translations']);
+
+        if (empty($translations[0]['name'])) {
+            return back()->withInput()->withErrors(['translations' => __('At least one language must have a name.')]);
+        }
+
+        $slug = LeBistroGuest::uniqueSlug($translations[0]['name']);
 
         $guest = LeBistroGuest::create([
             'slug' => $slug,
@@ -58,7 +63,10 @@ class LeBistroGuestsController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        foreach ($validated['translations'] as $trans) {
+        foreach ($translations as $trans) {
+            if (empty($trans['name'])) {
+                continue;
+            }
             $guest->translations()->create([
                 'locale' => $trans['locale'],
                 'name' => $trans['name'],
@@ -78,7 +86,7 @@ class LeBistroGuestsController extends Controller
         $rules = [
             'translations' => 'required|array|min:1',
             'translations.*.locale' => 'required|string|max:10',
-            'translations.*.name' => 'required|string|max:255',
+            'translations.*.name' => 'nullable|string|max:255',
             'translations.*.role' => 'nullable|string|max:255',
             'translations.*.quote' => 'nullable|string',
             'translations.*.meta' => 'nullable|string|max:255',
@@ -92,8 +100,13 @@ class LeBistroGuestsController extends Controller
 
         $validated = $request->validate($rules);
 
-        $firstName = $validated['translations'][0]['name'] ?? '';
-        $slug = LeBistroGuest::uniqueSlug($firstName, $guest->id);
+        $translations = $this->fillTranslations($validated['translations']);
+
+        if (empty($translations[0]['name'])) {
+            return back()->withInput()->withErrors(['translations' => __('At least one language must have a name.')]);
+        }
+
+        $slug = LeBistroGuest::uniqueSlug($translations[0]['name'], $guest->id);
 
         $guest->update([
             'slug' => $slug,
@@ -104,7 +117,10 @@ class LeBistroGuestsController extends Controller
 
         $guest->translations()->delete();
 
-        foreach ($validated['translations'] as $trans) {
+        foreach ($translations as $trans) {
+            if (empty($trans['name'])) {
+                continue;
+            }
             $guest->translations()->create([
                 'locale' => $trans['locale'],
                 'name' => $trans['name'],
@@ -195,6 +211,57 @@ class LeBistroGuestsController extends Controller
         $country->delete();
 
         return redirect()->route('admin.le-bistro.guests.index', ['tab' => 'countries'])->with('success', __('Country deleted.'));
+    }
+
+    protected function fillTranslations(array $translations): array
+    {
+        $byLocale = [];
+        foreach ($translations as $t) {
+            if (!isset($t['locale'])) {
+                continue;
+            }
+            $byLocale[$t['locale']] = [
+                'locale' => $t['locale'],
+                'name' => $t['name'] ?? '',
+                'role' => $t['role'] ?? '',
+                'quote' => $t['quote'] ?? '',
+                'meta' => $t['meta'] ?? '',
+            ];
+        }
+
+        $baseLocale = config('app.base_locale', 'en');
+        $base = $byLocale[$baseLocale] ?? null;
+
+        if (!$base || empty($base['name'])) {
+            foreach ($byLocale as $t) {
+                if (!empty($t['name'])) {
+                    $base = $t;
+                    break;
+                }
+            }
+        }
+
+        if (!$base || empty($base['name'])) {
+            return array_values($byLocale);
+        }
+
+        foreach ($byLocale as $locale => &$t) {
+            if (empty($t['name'])) {
+                $t['name'] = $base['name'];
+            }
+            if (empty($t['role'])) {
+                $t['role'] = $base['role'];
+            }
+            if (empty($t['quote'])) {
+                $t['quote'] = $base['quote'];
+            }
+            if (empty($t['meta'])) {
+                $t['meta'] = $base['meta'];
+            }
+        }
+        unset($t);
+
+        return array_values($byLocale);
     }
 
     protected function saveGallery(Request $request, LeBistroGuest $guest): void
