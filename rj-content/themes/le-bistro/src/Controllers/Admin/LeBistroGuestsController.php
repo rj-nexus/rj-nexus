@@ -33,7 +33,6 @@ class LeBistroGuestsController extends Controller
     {
         $rules = [
             'translations' => 'required|array|min:1',
-            'translations.*.locale' => 'required|string|max:10',
             'translations.*.name' => 'nullable|string|max:255',
             'translations.*.role' => 'nullable|string|max:255',
             'translations.*.quote' => 'nullable|string',
@@ -50,7 +49,15 @@ class LeBistroGuestsController extends Controller
 
         $translations = $this->fillTranslations($validated['translations']);
 
-        if (empty($translations[0]['name'])) {
+        $hasName = false;
+        foreach ($translations as $t) {
+            if (!empty($t['name'])) {
+                $hasName = true;
+                break;
+            }
+        }
+
+        if (!$hasName) {
             return back()->withInput()->withErrors(['translations' => __('At least one language must have a name.')]);
         }
 
@@ -85,7 +92,6 @@ class LeBistroGuestsController extends Controller
     {
         $rules = [
             'translations' => 'required|array|min:1',
-            'translations.*.locale' => 'required|string|max:10',
             'translations.*.name' => 'nullable|string|max:255',
             'translations.*.role' => 'nullable|string|max:255',
             'translations.*.quote' => 'nullable|string',
@@ -102,7 +108,15 @@ class LeBistroGuestsController extends Controller
 
         $translations = $this->fillTranslations($validated['translations']);
 
-        if (empty($translations[0]['name'])) {
+        $hasName = false;
+        foreach ($translations as $t) {
+            if (!empty($t['name'])) {
+                $hasName = true;
+                break;
+            }
+        }
+
+        if (!$hasName) {
             return back()->withInput()->withErrors(['translations' => __('At least one language must have a name.')]);
         }
 
@@ -216,12 +230,22 @@ class LeBistroGuestsController extends Controller
     protected function fillTranslations(array $translations): array
     {
         $byLocale = [];
-        foreach ($translations as $t) {
-            if (!isset($t['locale'])) {
+
+        foreach ($translations as $locale => $t) {
+            if (!is_array($t)) {
                 continue;
             }
-            $byLocale[$t['locale']] = [
-                'locale' => $t['locale'],
+
+            if (is_int($locale) && isset($t['locale'])) {
+                $locale = $t['locale'];
+            }
+
+            if (!is_string($locale)) {
+                continue;
+            }
+
+            $byLocale[$locale] = [
+                'locale' => $locale,
                 'name' => $t['name'] ?? '',
                 'role' => $t['role'] ?? '',
                 'quote' => $t['quote'] ?? '',
