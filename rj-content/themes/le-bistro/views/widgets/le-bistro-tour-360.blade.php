@@ -1,6 +1,15 @@
 @php
     $uid = 'lb360_' . substr(md5(uniqid('', true)), 0, 8);
 
+    $showHeader = filter_var($settings['show_header'] ?? true, FILTER_VALIDATE_BOOLEAN);
+    $scriptTitle = trim((string) ($settings['script_title'] ?? 'Explore'));
+    $leftHeading = trim((string) ($settings['left_heading'] ?? "Step inside\nour world\nin 360°"));
+    $rightIntro  = trim((string) ($settings['right_intro'] ?? 'Take a virtual walk through Le Bistro — from the historic Old Town hall to the terrace. Drag to look around, tap the scenes below to move between spaces, or go fullscreen for the full experience.'));
+    $accentLines = trim((string) ($settings['accent_lines'] ?? "DRAG TO EXPLORE\nTAP SCENES BELOW"));
+
+    $leftLines   = preg_split('/\r\n|\r|\n/', $leftHeading, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $accentItems = preg_split('/\r\n|\r|\n/', $accentLines, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
     $extractSrc = function (string $raw): string {
         $raw = trim($raw);
         if ($raw === '') return '';
@@ -15,8 +24,10 @@
 
     $label = trim((string) ($settings['label'] ?? '360 Tour'));
     $height = max(300, min(1200, (int) ($settings['height'] ?? 560)));
-    $bgColor = $settings['bg_color'] ?? '#1a1611';
-    $accentColor = $settings['accent_color'] ?? '#c9a961';
+    $bgColor     = $settings['bg_color'] ?? '#faf6f0';
+    $scriptColor = $settings['script_color'] ?? '#e8d5c4';
+    $textColor   = $settings['text_color'] ?? '#2d2418';
+    $accentColor = $settings['accent_color'] ?? '#b05c3a';
 
     $scenes = [];
     for ($i = 1; $i <= 3; $i++) {
@@ -28,7 +39,41 @@
     }
 @endphp
 
-<section class="rj-lb-t360" id="{{ $uid }}" style="background-color: {{ $bgColor }}; --t360-h: {{ $height }}px; --t360-accent: {{ $accentColor }};">
+<section class="rj-lb-t360" id="{{ $uid }}" style="background-color: {{ $bgColor }}; color: {{ $textColor }}; --t360-h: {{ $height }}px; --t360-accent: {{ $accentColor }}; --t360-bg: {{ $bgColor }}; --t360-text: {{ $textColor }};">
+    @if($showHeader)
+        <div class="rj-lb-t360-head">
+            @if($scriptTitle !== '')
+                <div class="rj-lb-t360-script" style="color: {{ $scriptColor }};" aria-hidden="true">{{ $scriptTitle }}</div>
+            @endif
+
+            <div class="rj-lb-t360-head-inner">
+                <div class="rj-lb-t360-head-left">
+                    @if(!empty($leftLines))
+                        <h2 class="rj-lb-t360-heading">
+                            @foreach($leftLines as $line)
+                                <span>{{ $line }}</span>
+                            @endforeach
+                        </h2>
+                    @endif
+                </div>
+
+                <div class="rj-lb-t360-head-right">
+                    @if($rightIntro !== '')
+                        <p class="rj-lb-t360-intro">{{ $rightIntro }}</p>
+                    @endif
+
+                    @if(!empty($accentItems))
+                        <div class="rj-lb-t360-accent" style="color: {{ $accentColor }};">
+                            @foreach($accentItems as $item)
+                                <span>{{ mb_strtoupper($item) }}</span>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @endif
+
     @if(!empty($scenes))
         <div class="rj-lb-t360-shell" data-t360>
             <div class="rj-lb-t360-stage">
@@ -88,18 +133,105 @@
     @endif
 
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@1,700;1,900&family=Inter:wght@400;500;600;700&display=swap');
+
         #{{ $uid }}.rj-lb-t360 {
             position: relative;
             width: 100%;
-            padding: 0;
-            box-sizing: border-box;
             overflow: hidden;
+            box-sizing: border-box;
+            font-family: 'Inter', var(--rj-font-body, sans-serif);
         }
 
         #{{ $uid }} *,
         #{{ $uid }} *::before,
         #{{ $uid }} *::after {
             box-sizing: border-box;
+        }
+
+        #{{ $uid }} .rj-lb-t360-head {
+            position: relative;
+            padding: clamp(48px, 7vw, 100px) clamp(20px, 5vw, 64px) clamp(28px, 4vw, 56px);
+            overflow: hidden;
+        }
+
+        #{{ $uid }} .rj-lb-t360-script {
+            position: absolute;
+            top: clamp(8px, 2vw, 24px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: 96%;
+            text-align: center;
+            font-family: 'Dancing Script', cursive;
+            font-weight: 700;
+            font-size: clamp(84px, 18vw, 260px);
+            line-height: 0.86;
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+        }
+
+        #{{ $uid }} .rj-lb-t360-head-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 1240px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(28px, 6vw, 96px);
+            align-items: start;
+            padding-top: clamp(36px, 6vw, 88px);
+        }
+
+        #{{ $uid }} .rj-lb-t360-head-left {
+            min-width: 0;
+        }
+
+        #{{ $uid }} .rj-lb-t360-heading {
+            margin: 0;
+            font-family: 'Playfair Display', 'Inter', serif;
+            font-style: italic;
+            font-weight: 900;
+            font-size: clamp(30px, 4.2vw, 60px);
+            line-height: 1.12;
+            letter-spacing: -0.015em;
+            display: flex;
+            flex-direction: column;
+            gap: 0.04em;
+            text-wrap: balance;
+        }
+
+        #{{ $uid }} .rj-lb-t360-heading span {
+            display: block;
+        }
+
+        #{{ $uid }} .rj-lb-t360-head-right {
+            padding-top: clamp(4px, 1.8vw, 20px);
+            max-width: 560px;
+        }
+
+        #{{ $uid }} .rj-lb-t360-intro {
+            margin: 0 0 clamp(26px, 3.5vw, 42px);
+            font-size: clamp(15px, 1.25vw, 19px);
+            line-height: 1.68;
+            font-weight: 400;
+        }
+
+        #{{ $uid }} .rj-lb-t360-accent {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: clamp(13px, 1.05vw, 16px);
+            font-weight: 700;
+            letter-spacing: 0.045em;
+            line-height: 1.4;
+        }
+
+        #{{ $uid }} .rj-lb-t360-accent span {
+            display: block;
         }
 
         #{{ $uid }} .rj-lb-t360-shell {
@@ -268,6 +400,28 @@
             height: 100%;
         }
 
+        @media (max-width: 900px) {
+            #{{ $uid }} .rj-lb-t360-head-inner {
+                grid-template-columns: 1fr;
+                gap: 24px;
+                padding-top: clamp(48px, 14vw, 96px);
+            }
+
+            #{{ $uid }} .rj-lb-t360-script {
+                font-size: clamp(64px, 22vw, 140px);
+                top: 12px;
+            }
+
+            #{{ $uid }} .rj-lb-t360-head-right {
+                max-width: none;
+                padding-top: 0;
+            }
+
+            #{{ $uid }} .rj-lb-t360-intro {
+                margin-bottom: 24px;
+            }
+        }
+
         @media (max-width: 640px) {
             #{{ $uid }} .rj-lb-t360-shell {
                 height: calc(var(--t360-h, 560px) * 0.7);
@@ -280,90 +434,92 @@
         }
     </style>
 
-    <script>
-    (function () {
-        var root = document.getElementById(@js($uid));
-        if (!root) return;
+    @if(!empty($scenes))
+        <script>
+        (function () {
+            var root = document.getElementById(@js($uid));
+            if (!root) return;
 
-        var shell = root.querySelector('[data-t360]');
-        if (!shell) return;
+            var shell = root.querySelector('[data-t360]');
+            if (!shell) return;
 
-        var frames = shell.querySelectorAll('.rj-lb-t360-frame');
-        var fullBtn = shell.querySelector('[data-t360-full]');
-        var prevBtn = shell.querySelector('[data-t360-prev]');
-        var nextBtn = shell.querySelector('[data-t360-next]');
-        var labelEl = shell.querySelector('[data-t360-label]');
-        var titles = @json(collect($scenes)->pluck('title')->all());
+            var frames = shell.querySelectorAll('.rj-lb-t360-frame');
+            var fullBtn = shell.querySelector('[data-t360-full]');
+            var prevBtn = shell.querySelector('[data-t360-prev]');
+            var nextBtn = shell.querySelector('[data-t360-next]');
+            var labelEl = shell.querySelector('[data-t360-label]');
+            var titles = @json(collect($scenes)->pluck('title')->all());
 
-        var current = 0;
-        var total = frames.length;
+            var current = 0;
+            var total = frames.length;
 
-        function setActive(idx) {
-            if (idx < 0) idx = total - 1;
-            if (idx >= total) idx = 0;
-            if (idx === current) return;
+            function setActive(idx) {
+                if (idx < 0) idx = total - 1;
+                if (idx >= total) idx = 0;
+                if (idx === current) return;
 
-            frames[current].classList.remove('is-active');
-            current = idx;
-            frames[current].classList.add('is-active');
+                frames[current].classList.remove('is-active');
+                current = idx;
+                frames[current].classList.add('is-active');
 
-            if (labelEl && titles[current]) {
-                labelEl.textContent = titles[current];
-            } else if (labelEl) {
-                labelEl.textContent = @json(__('360 Tour'));
+                if (labelEl && titles[current]) {
+                    labelEl.textContent = titles[current];
+                } else if (labelEl) {
+                    labelEl.textContent = @json(__('360 Tour'));
+                }
             }
-        }
 
-        if (prevBtn) prevBtn.addEventListener('click', function () { setActive(current - 1); });
-        if (nextBtn) nextBtn.addEventListener('click', function () { setActive(current + 1); });
+            if (prevBtn) prevBtn.addEventListener('click', function () { setActive(current - 1); });
+            if (nextBtn) nextBtn.addEventListener('click', function () { setActive(current + 1); });
 
-        if (fullBtn) {
-            fullBtn.addEventListener('click', function () {
-                if (document.fullscreenElement) {
-                    document.exitFullscreen();
-                } else if (shell.requestFullscreen) {
-                    shell.requestFullscreen();
-                } else if (shell.webkitRequestFullscreen) {
-                    shell.webkitRequestFullscreen();
+            if (fullBtn) {
+                fullBtn.addEventListener('click', function () {
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen();
+                    } else if (shell.requestFullscreen) {
+                        shell.requestFullscreen();
+                    } else if (shell.webkitRequestFullscreen) {
+                        shell.webkitRequestFullscreen();
+                    }
+                });
+            }
+
+            document.addEventListener('fullscreenchange', function () {
+                var isFs = document.fullscreenElement === shell;
+                if (fullBtn) {
+                    fullBtn.classList.toggle('is-fs', isFs);
+                    var expand = fullBtn.querySelector('.ico-expand');
+                    var shrink = fullBtn.querySelector('.ico-shrink');
+                    if (expand && shrink) {
+                        expand.style.display = isFs ? 'none' : '';
+                        shrink.style.display = isFs ? '' : 'none';
+                    }
                 }
             });
-        }
 
-        document.addEventListener('fullscreenchange', function () {
-            var isFs = document.fullscreenElement === shell;
-            if (fullBtn) {
-                fullBtn.classList.toggle('is-fs', isFs);
-                var expand = fullBtn.querySelector('.ico-expand');
-                var shrink = fullBtn.querySelector('.ico-shrink');
-                if (expand && shrink) {
-                    expand.style.display = isFs ? 'none' : '';
-                    shrink.style.display = isFs ? '' : 'none';
+            var startX = null;
+            var startY = null;
+
+            shell.addEventListener('touchstart', function (e) {
+                if (!e.touches || e.touches.length !== 1) return;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            }, { passive: true });
+
+            shell.addEventListener('touchend', function (e) {
+                if (startX === null) return;
+                var endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
+                var endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : startY;
+                var dx = endX - startX;
+                var dy = endY - startY;
+                startX = null;
+                startY = null;
+                if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+                    if (dx > 0) setActive(current - 1);
+                    else setActive(current + 1);
                 }
-            }
-        });
-
-        var startX = null;
-        var startY = null;
-
-        shell.addEventListener('touchstart', function (e) {
-            if (!e.touches || e.touches.length !== 1) return;
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-        }, { passive: true });
-
-        shell.addEventListener('touchend', function (e) {
-            if (startX === null) return;
-            var endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
-            var endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : startY;
-            var dx = endX - startX;
-            var dy = endY - startY;
-            startX = null;
-            startY = null;
-            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
-                if (dx > 0) setActive(current - 1);
-                else setActive(current + 1);
-            }
-        }, { passive: true });
-    })();
-    </script>
+            }, { passive: true });
+        })();
+        </script>
+    @endif
 </section>
