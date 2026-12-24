@@ -4,6 +4,7 @@ namespace LeBistro\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use LeBistro\Models\LeBistroCountry;
@@ -32,6 +33,10 @@ class LeBistroGuestsController extends Controller
 
     public function storeGuest(Request $request)
     {
+        if ($err = $this->detectUploadLimitError($request)) {
+            return back()->withInput()->with('error', $err);
+        }
+
         $maxKb = $this->effectiveMediaMaxKb();
 
         $rules = [
@@ -48,7 +53,7 @@ class LeBistroGuestsController extends Controller
             'media_files.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:' . $maxKb,
         ];
 
-        $validated = $request->validate($rules);
+        $validated = $request->validate($rules, $this->validationMessages());
 
         $translations = $this->fillTranslations($validated['translations']);
 
@@ -93,6 +98,10 @@ class LeBistroGuestsController extends Controller
 
     public function updateGuest(Request $request, LeBistroGuest $guest)
     {
+        if ($err = $this->detectUploadLimitError($request)) {
+            return back()->withInput()->with('error', $err);
+        }
+
         $maxKb = $this->effectiveMediaMaxKb();
 
         $rules = [
@@ -109,7 +118,7 @@ class LeBistroGuestsController extends Controller
             'media_files.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:' . $maxKb,
         ];
 
-        $validated = $request->validate($rules);
+        $validated = $request->validate($rules, $this->validationMessages());
 
         $translations = $this->fillTranslations($validated['translations']);
 
@@ -230,6 +239,67 @@ class LeBistroGuestsController extends Controller
         $country->delete();
 
         return redirect()->route('admin.le-bistro.guests.index', ['tab' => 'countries'])->with('success', __('Country deleted.'));
+    }
+
+    protected function detectUploadLimitError(Request $request): ?string
+    {
+        $contentLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+        $postMax = $this->iniToBytes(ini_get('post_max_size'));
+
+        if ($postMax > 0 && $contentLength > $postMax) {
+            return __('Upload size (:size) exceeds server limit (:limit). Please reduce the files and try again.', [
+                'size' => $this->formatBytes($contentLength),
+                'limit' => ini_get('post_max_size'),
+            ]);
+        }
+
+        if ($request->hasFile('media_files')) {
+            $files = $request->file('media_files');
+            $files = is_array($files) ? $files : [$files];
+
+            foreach ($files as $file) {
+                if ($file instanceof UploadedFile) {
+                    $err = $file->getError();
+                    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) {
+                        return __('File ":name" is too large. Maximum allowed: :limit.', [
+                            'name' => $file->getClientOriginalName(),
+                            'limit' => ini_get('upload_max_filesize'),
+                        ]);
+                    }
+                    if ($err === UPLOAD_ERR_PARTIAL) {
+                        return __('File ":name" was not fully uploaded. Please try again.', [
+                            'name' => $file->getClientOriginalName(),
+                        ]);
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    protected function validationMessages(): array
+    {
+        return [
+            'media_files.*.max' => __('A file is too large. Maximum allowed: :max KB.'),
+            'media_files.*.mimes' => __('A file has an unsupported type. Allowed: JPG, PNG, WEBP, MP4, WEBM.'),
+            'media_files.*.file' => __('A file could not be uploaded. Please try again.'),
+            'media_files.*.uploaded' => __('A file could not be uploaded. Please try again.'),
+        ];
+    }
+
+    protected function formatBytes(int $bytes): string
+    {
+        if ($bytes >= 1073741824) {
+            return round($bytes / 1073741824, 2) . ' GB';
+        }
+        if ($bytes >= 1048576) {
+            return round($bytes / 1048576, 2) . ' MB';
+        }
+        if ($bytes >= 1024) {
+            return round($bytes / 1024, 2) . ' KB';
+        }
+        return $bytes . ' B';
     }
 
     protected function fillTranslations(array $translations): array
