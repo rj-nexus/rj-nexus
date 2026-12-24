@@ -28,23 +28,30 @@ class LeBistroPrivateTripsWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('Up to three private trip cards with a large serif title and short body on the left, and a media image on the right. Uses the media picker for images.');
+        return __('B2B partnerships block with a section title and three cards. Each card has a large serif title and body on the left, and a media image on the right.');
     }
 
     public function schema(): array
     {
         return [
             [
+                'name' => 'section_title',
+                'type' => 'text',
+                'label' => __('Section Title'),
+                'default' => 'B2B Cooperation & Tourism',
+            ],
+
+            [
                 'name' => 'card1_title',
                 'type' => 'text',
                 'label' => __('Card 1 Title'),
-                'default' => 'Private Trip',
+                'default' => 'Travel Agencies & Tour Operators',
             ],
             [
                 'name' => 'card1_body',
                 'type' => 'textarea',
                 'label' => __('Card 1 Body'),
-                'default' => "Paris and Rome are for lovers—and for dreamers. Whether you're traveling with friends, family, or colleagues, our official trips can be made private for a truly personal adventure. Well, this will give you something to dream about!",
+                'default' => 'We offer dedicated partnership programs for local and international travel agencies. Merci Baku is the perfect culinary stop for tourist groups exploring the Old Town, offering them an authentic taste of local heritage combined with European refinement in a cozy, stylish atmosphere.',
             ],
             [
                 'name' => 'card1_image',
@@ -57,7 +64,7 @@ class LeBistroPrivateTripsWidget extends BaseWidget
                 'name' => 'card2_title',
                 'type' => 'text',
                 'label' => __('Card 2 Title'),
-                'default' => 'Corporate Events',
+                'default' => 'Corporate Events & Private Dining',
             ],
             [
                 'name' => 'card2_body',
