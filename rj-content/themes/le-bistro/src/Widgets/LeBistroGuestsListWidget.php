@@ -53,37 +53,10 @@ class LeBistroGuestsListWidget extends BaseWidget
 
     public function schema(): array
     {
-        $locales = [];
-
-        if (function_exists('rj_languages')) {
-            $locales = rj_languages();
-        } elseif (config('app.locales')) {
-            $locales = config('app.locales');
-        } elseif (config('app.available_locales')) {
-            $locales = config('app.available_locales');
-        } else {
-            $locales = ['az', 'en'];
-        }
-
-        $languageOptions = [];
-        if (is_array($locales) && !empty($locales)) {
-            if (is_string(reset($locales))) {
-                $languageOptions = array_combine($locales, $locales);
-            } elseif (is_array(reset($locales))) {
-                $languageOptions = collect($locales)->pluck('name', 'code')->toArray();
-            }
-        }
-
-        if (empty($languageOptions)) {
-            $languageOptions = ['az' => 'Azərbaycan', 'en' => 'English'];
-        }
-
-        $languageOptions = ['auto' => __('Auto (Current Language)')] + $languageOptions;
-
         return [
             ['name' => 'display_count', 'type' => 'range', 'label' => __('Number of Guests to Display'), 'default' => 8, 'min' => 1, 'max' => 9999, 'step' => 1, 'help' => __('Set to 9999 to show all guests.')],
             ['name' => 'sort_by', 'type' => 'select', 'label' => __('Sort By'), 'default' => 'sort_order', 'options' => ['sort_order' => __('Sort Order'), 'created_at' => __('Newest First'), 'random' => __('Random')]],
-            ['name' => 'display_language', 'type' => 'select', 'label' => __('Display Language'), 'default' => 'auto', 'options' => $languageOptions],
+            ['name' => 'display_language', 'type' => 'select', 'label' => __('Display Language'), 'default' => 'auto', 'options' => $this->resolveLanguageOptions()],
             ['name' => 'columns', 'type' => 'range', 'label' => __('Columns (desktop)'), 'default' => 4, 'min' => 2, 'max' => 6, 'step' => 1],
             ['name' => 'gap', 'type' => 'range', 'label' => __('Gap Between Photos (px)'), 'default' => 2, 'min' => 0, 'max' => 12, 'step' => 1],
             ['name' => 'aspect', 'type' => 'select', 'label' => __('Card Shape'), 'default' => 'story', 'options' => ['story' => __('Story (9:16)'), 'portrait' => __('Portrait (4:5)'), 'square' => __('Square (1:1)')]],
@@ -127,5 +100,35 @@ class LeBistroGuestsListWidget extends BaseWidget
         }
 
         return view('le-bistro::widgets.le-bistro-guests-list', compact('guests', 'settings'))->render();
+    }
+
+    protected function resolveLanguageOptions(): array
+    {
+        $options = ['auto' => __('Auto (Current Language)')];
+
+        $locales = [];
+        if (function_exists('rj_frontend_locales')) {
+            $locales = rj_frontend_locales();
+        } elseif (function_exists('rj_available_locales')) {
+            $locales = rj_available_locales();
+        } elseif (config('app.locales')) {
+            $locales = config('app.locales');
+        } elseif (config('app.available_locales')) {
+            $locales = config('app.available_locales');
+        }
+
+        foreach ((array) $locales as $value) {
+            if (is_string($value)) {
+                $code = $value;
+                $name = function_exists('rj_lang_name') ? rj_lang_name($code) : strtoupper($code);
+                $options[$code] = $name;
+            } elseif (is_array($value) && isset($value['code'])) {
+                $code = $value['code'];
+                $name = $value['name'] ?? (function_exists('rj_lang_name') ? rj_lang_name($code) : strtoupper($code));
+                $options[$code] = $name;
+            }
+        }
+
+        return $options;
     }
 }
