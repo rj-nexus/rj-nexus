@@ -8,15 +8,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use LeBistro\Models\LeBistroCountry;
 use LeBistro\Models\LeBistroGuest;
-use LeBistro\Models\LeBistroGuestTranslation;
 use LeBistro\Models\LeBistroGuestMedia;
 
 class LeBistroGuestsController extends Controller
 {
-    // ==========================================
-    // INDEX
-    // ==========================================
-
     public function index()
     {
         $guests = LeBistroGuest::with(['translations', 'country', 'media'])
@@ -24,27 +19,13 @@ class LeBistroGuestsController extends Controller
             ->orderByDesc('created_at')
             ->get();
 
-        $countries = LeBistroCountry::where('is_active', true)
+        $countries = LeBistroCountry::with('guests')
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
 
         return view('le-bistro::admin.guests.index', compact('guests', 'countries'));
     }
-
-    public function indexCountries()
-    {
-        $countries = LeBistroCountry::with('guests')
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
-
-        return view('le-bistro::admin.countries.index', compact('countries'));
-    }
-
-    // ==========================================
-    // GUESTS CRUD
-    // ==========================================
 
     public function storeGuest(Request $request)
     {
@@ -56,12 +37,11 @@ class LeBistroGuestsController extends Controller
             'translations.*.quote' => 'nullable|string',
             'translations.*.meta' => 'nullable|string|max:255',
             'country_id' => 'nullable|exists:lb_countries,id',
-            'media_type' => 'in:image,video',
-            'media_source' => 'in:upload,youtube,vimeo,direct',
-            'media_url' => 'nullable|url',
-            'media_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:10240',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
+            'media_json' => 'nullable|string',
+            'media_files' => 'nullable|array',
+            'media_files.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:10240',
         ];
 
         $validated = $request->validate($rules);
@@ -69,11 +49,8 @@ class LeBistroGuestsController extends Controller
         $firstName = $validated['translations'][0]['name'] ?? '';
         $slug = LeBistroGuest::uniqueSlug($firstName);
 
-        $mediaPath = $this->handleMediaUpload($request);
-
         $guest = LeBistroGuest::create([
             'slug' => $slug,
-            'photo' => $mediaPath,
             'country_id' => $validated['country_id'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active', true),
@@ -89,19 +66,7 @@ class LeBistroGuestsController extends Controller
             ]);
         }
 
-        $mediaJson = $request->input('media_json', '[]');
-        $mediaItems = json_decode($mediaJson, true) ?? [];
-
-        foreach ($mediaItems as $index => $item) {
-            if (isset($item['type']) && isset($item['url'])) {
-                LeBistroGuestMedia::create([
-                    'guest_id' => $guest->id,
-                    'type' => $item['type'],
-                    'url' => $item['url'],
-                    'sort_order' => $index,
-                ]);
-            }
-        }
+        $this->saveGallery($request, $guest);
 
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest added.'));
     }
@@ -116,12 +81,11 @@ class LeBistroGuestsController extends Controller
             'translations.*.quote' => 'nullable|string',
             'translations.*.meta' => 'nullable|string|max:255',
             'country_id' => 'nullable|exists:lb_countries,id',
-            'media_type' => 'in:image,video',
-            'media_source' => 'in:upload,youtube,vimeo,direct',
-            'media_url' => 'nullable|url',
-            'media_file' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:10240',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
+            'media_json' => 'nullable|string',
+            'media_files' => 'nullable|array',
+            'media_files.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:10240',
         ];
 
         $validated = $request->validate($rules);
@@ -129,11 +93,8 @@ class LeBistroGuestsController extends Controller
         $firstName = $validated['translations'][0]['name'] ?? '';
         $slug = LeBistroGuest::uniqueSlug($firstName, $guest->id);
 
-        $mediaPath = $this->handleMediaUpload($request, $guest->photo);
-
         $guest->update([
             'slug' => $slug,
-            'photo' => $mediaPath,
             'country_id' => $validated['country_id'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active', true),
@@ -152,20 +113,7 @@ class LeBistroGuestsController extends Controller
         }
 
         $guest->media()->delete();
-
-        $mediaJson = $request->input('media_json', '[]');
-        $mediaItems = json_decode($mediaJson, true) ?? [];
-
-        foreach ($mediaItems as $index => $item) {
-            if (isset($item['type']) && isset($item['url'])) {
-                LeBistroGuestMedia::create([
-                    'guest_id' => $guest->id,
-                    'type' => $item['type'],
-                    'url' => $item['url'],
-                    'sort_order' => $index,
-                ]);
-            }
-        }
+        $this->saveGallery($request, $guest);
 
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest updated.'));
     }
@@ -175,87 +123,23 @@ class LeBistroGuestsController extends Controller
         if ($guest->photo && !$this->isExternalUrl($guest->photo) && File::exists(public_path($guest->photo))) {
             File::delete(public_path($guest->photo));
         }
+
+        foreach ($guest->media as $media) {
+            if (in_array($media->type, ['image', 'video']) && !$this->isExternalUrl($media->url) && File::exists(public_path($media->url))) {
+                File::delete(public_path($media->url));
+            }
+        }
+
         $guest->media()->delete();
         $guest->delete();
 
         return redirect()->route('admin.le-bistro.guests.index')->with('success', __('Guest deleted.'));
     }
 
-    // ==========================================
-    // GUEST MEDIA CRUD
-    // ==========================================
-
-    public function storeMedia(Request $request)
-    {
-        $rules = [
-            'guest_id' => 'required|exists:lb_guests,id',
-            'type' => 'required|in:image,video,youtube,vimeo',
-            'url' => 'required|string',
-            'sort_order' => 'integer',
-        ];
-
-        $validated = $request->validate($rules);
-
-        $currentCount = LeBistroGuestMedia::where('guest_id', $validated['guest_id'])->count();
-        if ($currentCount >= 5) {
-            return redirect()->back()->with('error', __('Maximum 5 media items allowed per guest.'));
-        }
-
-        LeBistroGuestMedia::create($validated);
-
-        return redirect()->back()->with('success', __('Media added.'));
-    }
-
-    public function updateMedia(Request $request, LeBistroGuestMedia $media)
-    {
-        $rules = [
-            'type' => 'required|in:image,video,youtube,vimeo',
-            'url' => 'required|string',
-            'sort_order' => 'integer',
-        ];
-
-        $validated = $request->validate($rules);
-        $media->update($validated);
-
-        return redirect()->back()->with('success', __('Media updated.'));
-    }
-
-    public function destroyMedia(LeBistroGuestMedia $media)
-    {
-        if (in_array($media->type, ['image', 'video'])) {
-            if (!filter_var($media->url, FILTER_VALIDATE_URL) && File::exists(public_path($media->url))) {
-                File::delete(public_path($media->url));
-            }
-        }
-
-        $media->delete();
-
-        return redirect()->back()->with('success', __('Media deleted.'));
-    }
-
-    public function reorderMedia(Request $request)
-    {
-        $validated = $request->validate([
-            'media_ids' => 'required|array',
-            'media_ids.*' => 'exists:lb_guest_media,id',
-        ]);
-
-        foreach ($validated['media_ids'] as $index => $id) {
-            LeBistroGuestMedia::where('id', $id)->update(['sort_order' => $index]);
-        }
-
-        return response()->json(['success' => true]);
-    }
-
-    // ==========================================
-    // COUNTRIES CRUD
-    // ==========================================
-
     public function storeCountry(Request $request)
     {
         $rules = [
             'name' => 'required|string|max:255',
-            'flag_emoji' => 'nullable|string|max:20',
             'flag_image' => 'nullable|image|mimes:png,jpg,jpeg,svg,webp|max:512',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
@@ -263,10 +147,7 @@ class LeBistroGuestsController extends Controller
 
         $validated = $request->validate($rules);
 
-        $flag = $validated['flag_emoji'] ?? null;
-        if ($request->hasFile('flag_image')) {
-            $flag = $this->handleFlagUpload($request);
-        }
+        $flag = $request->hasFile('flag_image') ? $this->handleFlagUpload($request) : null;
 
         LeBistroCountry::create([
             'name' => $validated['name'],
@@ -275,14 +156,13 @@ class LeBistroGuestsController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('admin.le-bistro.countries.index')->with('success', __('Country added.'));
+        return redirect()->route('admin.le-bistro.guests.index', ['tab' => 'countries'])->with('success', __('Country added.'));
     }
 
     public function updateCountry(Request $request, LeBistroCountry $country)
     {
         $rules = [
             'name' => 'required|string|max:255',
-            'flag_emoji' => 'nullable|string|max:20',
             'flag_image' => 'nullable|image|mimes:png,jpg,jpeg,svg,webp|max:512',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
@@ -290,7 +170,7 @@ class LeBistroGuestsController extends Controller
 
         $validated = $request->validate($rules);
 
-        $flag = $validated['flag_emoji'] ?? $country->flag;
+        $flag = $country->flag;
         if ($request->hasFile('flag_image')) {
             $flag = $this->handleFlagUpload($request, $country->flag);
         }
@@ -302,7 +182,7 @@ class LeBistroGuestsController extends Controller
             'is_active' => $request->boolean('is_active', true),
         ]);
 
-        return redirect()->route('admin.le-bistro.countries.index')->with('success', __('Country updated.'));
+        return redirect()->route('admin.le-bistro.guests.index', ['tab' => 'countries'])->with('success', __('Country updated.'));
     }
 
     public function destroyCountry(LeBistroCountry $country)
@@ -312,41 +192,51 @@ class LeBistroGuestsController extends Controller
         }
         $country->delete();
 
-        return redirect()->route('admin.le-bistro.countries.index')->with('success', __('Country deleted.'));
+        return redirect()->route('admin.le-bistro.guests.index', ['tab' => 'countries'])->with('success', __('Country deleted.'));
     }
 
-    // ==========================================
-    // HELPERS
-    // ==========================================
-
-    protected function handleMediaUpload(Request $request, $currentMedia = null): ?string
+    protected function saveGallery(Request $request, LeBistroGuest $guest): void
     {
-        $source = $request->input('media_source', 'upload');
-        
-        if ($source === 'upload' && $request->hasFile('media_file')) {
-            if ($currentMedia && !$this->isExternalUrl($currentMedia) && File::exists(public_path($currentMedia))) {
-                File::delete(public_path($currentMedia));
+        $mediaItems = json_decode($request->input('media_json', '[]'), true) ?? [];
+
+        foreach ($mediaItems as $index => $item) {
+            if (!isset($item['type'])) {
+                continue;
             }
 
-            $file = $request->file('media_file');
-            $ext = $file->getClientOriginalExtension();
-            $name = 'guest_' . time() . '.' . $ext;
-            $path = public_path('images/le-bistro/guests');
+            $source = $item['source'] ?? 'url';
+            $url = $item['url'] ?? '';
 
-            if (!File::isDirectory($path)) {
-                File::makeDirectory($path, 0755, true);
+            if ($source === 'file' && $request->hasFile("media_files.{$index}")) {
+                $url = $this->storeMediaFile($request->file("media_files.{$index}"));
             }
 
-            $file->move($path, $name);
-            return 'images/le-bistro/guests/' . $name;
-        } elseif (in_array($source, ['youtube', 'vimeo', 'direct']) && !empty($request->input('media_url'))) {
-            if ($currentMedia && !$this->isExternalUrl($currentMedia) && File::exists(public_path($currentMedia))) {
-                File::delete(public_path($currentMedia));
+            if (empty($url)) {
+                continue;
             }
-            return $request->input('media_url');
+
+            LeBistroGuestMedia::create([
+                'guest_id' => $guest->id,
+                'type' => $item['type'],
+                'url' => $url,
+                'sort_order' => $index,
+            ]);
+        }
+    }
+
+    protected function storeMediaFile($file): string
+    {
+        $ext = $file->getClientOriginalExtension();
+        $name = 'guest_' . time() . '_' . Str::random(6) . '.' . $ext;
+        $path = public_path('images/le-bistro/guests');
+
+        if (!File::isDirectory($path)) {
+            File::makeDirectory($path, 0755, true);
         }
 
-        return $currentMedia;
+        $file->move($path, $name);
+
+        return 'images/le-bistro/guests/' . $name;
     }
 
     protected function handleFlagUpload(Request $request, $currentFlag = null): ?string
@@ -369,6 +259,7 @@ class LeBistroGuestsController extends Controller
         }
 
         $file->move($path, $name);
+
         return 'images/le-bistro/flags/' . $name;
     }
 
