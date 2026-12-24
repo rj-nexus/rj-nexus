@@ -11,12 +11,10 @@
     $bgColor      = $settings['bg_color'] ?? '#f5efe3';
     $textColor    = $settings['text_color'] ?? '#1a1a1a';
 
-    // Rəngləri təhlükəsiz saxlayırıq (style atributundan çıxmasın)
     $safe = fn ($v, $d) => preg_match('/^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([0-9\s.,%\/-]+\))$/i', trim((string) $v)) ? trim((string) $v) : $d;
     $bgColor   = $safe($bgColor, '#f5efe3');
     $textColor = $safe($textColor, '#1a1a1a');
 
-    // İstəyə bağlı: menyunun hündürlüyünü əl ilə vermək (px). 0 olarsa avtomatik tapılır.
     $headerOffset = max(0, min(300, (int) ($settings['header_offset'] ?? 0)));
 
     $fallbacks = [
@@ -68,7 +66,6 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap');
 
-        /* Diqqət: sticky işləməsi üçün bu bölməni əhatə edən elementlərdə overflow: hidden olmamalıdır */
         #{{ $uid }}.rj-lb-pt {
             position: relative;
             width: 100%;
@@ -102,8 +99,6 @@
             position: relative;
         }
 
-        /* Bütün kartlar eyni yerdə sabitlənir; növbəti kart əvvəlkinin üstünə gəlib onu örtür.
-           Kartın fonu bölmənin fonu ilə eynidir, ona görə ayrıca "kart" görünmür. */
         #{{ $uid }} .rj-lb-pt-card {
             position: sticky;
             top: var(--lb-off, 90px);
@@ -124,9 +119,9 @@
         #{{ $uid }} .rj-lb-pt-left {
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            align-self: stretch;
-            gap: 32px;
+            justify-content: flex-start;
+            align-self: center;
+            gap: clamp(16px, 2vw, 28px);
             padding: clamp(8px, 1.5vw, 24px) clamp(8px, 1.5vw, 20px);
             min-width: 0;
         }
@@ -217,7 +212,6 @@
         var manual = parseInt(root.dataset.offset, 10) || 0;
         var off = 90;
 
-        // Yuxarıda sabit menyu varsa, onun hündürlüyünü tapır; kartlar menyunun altında sabitlənir
         function findHeaderOffset() {
             if (manual > 0) return manual;
 
@@ -246,7 +240,6 @@
 
         var ticking = false;
 
-        // Növbəti kart yaxınlaşdıqca əvvəlki kart yüngülcə kiçilir və solur
         function update() {
             ticking = false;
             var top = off + 8;
