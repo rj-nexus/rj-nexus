@@ -102,13 +102,19 @@
 
         #{{ $uid }} .lbh3-title {
             margin: 0; display: inline-block; white-space: nowrap;
-            font: 900 var(--ts, clamp(40px, 13.4cqw, 300px))/.86 'Playfair Display', var(--rj-font-heading, serif);
+            font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            font-weight: 900;
+            font-size: var(--ts, clamp(40px, 13.4cqw, 300px));
+            line-height: .86;
             letter-spacing: -.045em; color: inherit;
         }
 
         #{{ $uid }} :is(.lbh3-top, .lbh3-bottom) {
             position: absolute; white-space: nowrap; text-transform: uppercase;
-            font: 900 clamp(16px, 2.7cqw, 52px)/1 'Playfair Display', var(--rj-font-heading, serif); letter-spacing: -.02em;
+            font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            font-weight: 900;
+            font-size: clamp(16px, 2.7cqw, 52px);
+            line-height: 1; letter-spacing: -.02em;
         }
         #{{ $uid }} .lbh3-top { left: 0; bottom: 100%; margin-bottom: var(--lab-top-gap); }
         #{{ $uid }} .lbh3-bottom { right: 0; top: 100%; margin-top: var(--lab-bottom-gap); }
