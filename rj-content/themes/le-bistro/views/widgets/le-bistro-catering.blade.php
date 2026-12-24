@@ -55,9 +55,19 @@
     $iconWine = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l1 7a5 5 0 01-10 0l1-7z"/><path d="M7.4 7h9.2" opacity=".55"/><path d="M12 14v7M8 21h8"/></svg>';
     $iconCoffee = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 010 5H17"/><path d="M8 2.5c0 1.2 1 1.3 1 2.5M12 2.5c0 1.2 1 1.3 1 2.5"/><path d="M3 21.5h15"/></svg>';
 
+    $coffeeRe = '/kofe|coffee|caf[eé]|espresso|cappuccino|latte|çay|\btea\b/iu';
+    $wineRe   = '/wine|şərab|serab|sərab|vino|champagne|şampan|cocktail|kokteyl|gala/iu';
+
     foreach ($cards as $k => $c) {
-        $isCoffee = (bool) preg_match('/kofe|coffee|caf[eé]|espresso|cappuccino|latte|çay|tea\b/iu', $c['title'] . ' ' . $c['desc']);
-        $cards[$k]['icon'] = $isCoffee ? $iconCoffee : $iconWine;
+        if (preg_match($coffeeRe, $c['title'])) {
+            $cards[$k]['icon'] = $iconCoffee;
+        } elseif (preg_match($wineRe, $c['title'])) {
+            $cards[$k]['icon'] = $iconWine;
+        } elseif (preg_match($coffeeRe, $c['desc'])) {
+            $cards[$k]['icon'] = $iconCoffee;
+        } else {
+            $cards[$k]['icon'] = $iconWine;
+        }
     }
 
     // Overlay is slightly see-through now (glass effect), so the photo shows through the dark moon.
@@ -198,8 +208,8 @@
 
         /* ===== Card ===== */
         #{{ $uid }} .rj-lb-cat-card {
-            --rest: 85%;          /* front circle: only the top arc peeks out */
-            --rest-b: 78.4%;      /* gold back circle sits a little higher => crescent */
+            --rest: 82%;          /* front circle: only the top arc peeks out (JS refines this to fit the text) */
+            --rest-b: 74.7%;      /* gold back circle sits a little higher => crescent */
             --open: 56%;          /* front circle rises to ~2/3 of the card */
             --open-b: 42.2%;
             --ease: cubic-bezier(.22, 1, .36, 1);
@@ -302,6 +312,8 @@
             transition: transform 0.9s var(--ease);
         }
 
+        #{{ $uid }}.is-fitting .rj-lb-cat-ring { transition: none !important; }
+
         /* ----- Text ----- */
         #{{ $uid }} .rj-lb-cat-body {
             position: absolute;
@@ -312,7 +324,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 0 clamp(18px, 2vw, 32px) clamp(20px, 2.2vw, 32px);
+            padding: 0 9% clamp(20px, 2.2vw, 32px);
             text-align: center;
             color: #fff;
         }
@@ -447,8 +459,8 @@
             /* 4:5 card => adjust how high the circles rise */
             #{{ $uid }} .rj-lb-cat-card {
                 aspect-ratio: 4 / 5;
-                --rest: 84.5%;
-                --rest-b: 77.7%;
+                --rest: 80%;
+                --rest-b: 72.2%;
                 --open: 58.7%;
                 --open-b: 45.6%;
             }
@@ -511,6 +523,69 @@
                 cards.forEach(function (c) { setOpen(c, false); });
             }
         });
+
+        // Fit the resting dome to the real text: the icon and every title line stay inside the arc,
+        // however long the titles are. All cards share the same height so the row looks even.
+        function fit() {
+            if (!cards.length) return;
+
+            var W = cards[0].offsetWidth;
+            var H = cards[0].offsetHeight;
+            if (!W || !H) return;
+
+            var need = 0;
+            var halfText = 0;
+
+            cards.forEach(function (card) {
+                var body = card.querySelector('.rj-lb-cat-body');
+                var mini = card.querySelector('.rj-lb-cat-mini');
+                var title = card.querySelector('.rj-lb-cat-title');
+                if (!body || !title) return;
+
+                var padB = parseFloat(getComputedStyle(body).paddingBottom) || 0;
+                var h = padB + title.offsetHeight + 2 + (mini ? mini.offsetHeight + 8 : 0);
+
+                need = Math.max(need, h);
+                halfText = Math.max(halfText, title.offsetWidth / 2);
+            });
+
+            // the arc drops toward the sides; text must still clear it at its left / right ends
+            var R = W;
+            var dx = Math.min(halfText, R * 0.98);
+            var drop = R - Math.sqrt(R * R - dx * dx);
+
+            var apex = need + drop + 18;
+            apex = Math.min(apex, H * 0.6);
+            apex = Math.max(apex, W * 0.22);
+
+            var front = (1 - apex / (2 * W)) * 100;
+            var back = (1 - (apex + W * 0.045) / (1.6 * W)) * 100;
+
+            root.classList.add('is-fitting');
+
+            cards.forEach(function (card) {
+                card.style.setProperty('--rest', front.toFixed(2) + '%');
+                card.style.setProperty('--rest-b', back.toFixed(2) + '%');
+            });
+
+            // flush styles, then re-enable transitions on the next frame
+            void root.offsetWidth;
+            requestAnimationFrame(function () { root.classList.remove('is-fitting'); });
+        }
+
+        fit();
+
+        var fitTimer = 0;
+        window.addEventListener('resize', function () {
+            clearTimeout(fitTimer);
+            fitTimer = setTimeout(fit, 120);
+        });
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fit);
+        }
+
+        window.addEventListener('load', fit);
 
         // Scroll-in: crescents rise when the grid becomes visible.
         function reveal(card) { card.classList.add('is-in'); }
