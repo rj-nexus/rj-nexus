@@ -11,8 +11,9 @@
 @endphp
 
 <div class="lb-gc" x-data="{
-    activeTab: 'guests',
+    activeTab: '{{ request('tab', 'guests') }}',
     editingGuestId: null,
+    editingCountryId: null,
     activeLang: '{{ $activeLangs[0]['code'] ?? 'az' }}',
     langs: {{ Js::from($activeLangs) }},
     guests: {{ Js::from($guests->map(fn($g) => [
@@ -23,18 +24,34 @@
         'is_active' => (bool) $g->is_active,
         'photo' => $g->photo ? (str_starts_with($g->photo, 'http') ? $g->photo : asset($g->photo)) : '',
         'photo_raw' => $g->photo ?? '',
-        'media' => $g->media->map(fn($m) => ['id' => $m->id, 'type' => $m->type, 'url' => $m->url, 'sort_order' => $m->sort_order, 'display_url' => $m->type === 'image' || $m->type === 'video' ? (str_starts_with($m->url, 'http') ? $m->url : asset($m->url)) : $m->url])->values(),
+        'media' => $g->media->map(fn($m) => [
+            'id' => $m->id,
+            'type' => $m->type,
+            'url' => $m->url,
+            'sort_order' => $m->sort_order,
+            'source' => 'url',
+            'display_url' => ($m->type === 'image' || $m->type === 'video') ? (str_starts_with($m->url, 'http') ? $m->url : asset($m->url)) : $m->url,
+        ])->values(),
     ])) }},
-    countries: {{ Js::from($countries) }},
-    gForm: { translations: [], country_id: '', sort_order: 0, is_active: true, photo: '' },
+    countries: {{ Js::from($countries->map(fn($c) => [
+        'id' => $c->id,
+        'name' => $c->name,
+        'flag' => $c->flag,
+        'flag_url' => $c->flag && (str_starts_with($c->flag, 'images/') || str_starts_with($c->flag, 'http')) ? (str_starts_with($c->flag, 'http') ? $c->flag : asset($c->flag)) : '',
+        'sort_order' => $c->sort_order,
+        'is_active' => (bool) $c->is_active,
+        'guests_count' => $c->guests->count(),
+    ])) }},
+    gForm: { translations: [], country_id: '', sort_order: 0, is_active: true },
     mediaList: [],
-    mediaType: 'image',
-    mediaSource: 'upload',
     showAddMedia: false,
     newMediaType: 'image',
+    newMediaSource: 'url',
     newMediaUrl: '',
+    newMediaFile: null,
+    newMediaFileName: '',
     dragIndex: null,
-    showAddCountry: false,
+    cForm: { name: '', flag_file: null, flag_preview: '', sort_order: 0, is_active: true },
 
     initForm() {
         this.gForm.translations = this.langs.map(l => ({ locale: l.code, name: '', role: '', quote: '', meta: '' }));
@@ -43,8 +60,6 @@
 
     newGuest() {
         this.editingGuestId = null;
-        this.mediaType = 'image';
-        this.mediaSource = 'upload';
         this.initForm();
     },
 
@@ -65,23 +80,8 @@
         this.gForm.country_id = g.country_id || '';
         this.gForm.sort_order = g.sort_order;
         this.gForm.is_active = g.is_active;
-        this.gForm.photo = g.photo;
         this.mediaList = JSON.parse(JSON.stringify(g.media || []));
-        this.mediaType = (g.photo_raw?.endsWith('.mp4') || g.photo_raw?.includes('youtube') || g.photo_raw?.includes('vimeo')) ? 'video' : 'image';
-        this.mediaSource = 'upload';
         this.showAddMedia = false;
-    },
-
-    previewImage(input) {
-        if (!input.files || !input.files[0]) return;
-        const r = new FileReader();
-        r.onload = e => { this.gForm.photo = e.target.result; };
-        r.readAsDataURL(input.files[0]);
-    },
-
-    previewVideo(input) {
-        if (!input.files || !input.files[0]) return;
-        this.gForm.photo = URL.createObjectURL(input.files[0]);
     },
 
     addMedia() {
@@ -89,19 +89,47 @@
             alert('{{ __('Maximum 5 media items allowed.') }}');
             return;
         }
-        if (!this.newMediaUrl.trim()) {
+
+        let url = this.newMediaUrl.trim();
+        let displayUrl = url;
+        let source = 'url';
+        let file = null;
+
+        if (this.newMediaSource === 'file') {
+            if (!this.newMediaFile) {
+                alert('{{ __('Please select a file.') }}');
+                return;
+            }
+            source = 'file';
+            file = this.newMediaFile;
+            url = this.newMediaFileName;
+            displayUrl = URL.createObjectURL(this.newMediaFile);
+        } else if (!url) {
             alert('{{ __('Please enter a URL.') }}');
             return;
         }
+
         this.mediaList.push({
             id: null,
             type: this.newMediaType,
-            url: this.newMediaUrl.trim(),
-            sort_order: this.mediaList.length,
-            display_url: this.newMediaType === 'image' || this.newMediaType === 'video' ? this.newMediaUrl.trim() : this.newMediaUrl.trim()
+            source: source,
+            url: url,
+            file: file,
+            display_url: displayUrl,
+            sort_order: this.mediaList.length
         });
+
         this.newMediaUrl = '';
+        this.newMediaFile = null;
+        this.newMediaFileName = '';
         this.showAddMedia = false;
+    },
+
+    onFileSelect(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        this.newMediaFile = f;
+        this.newMediaFileName = f.name;
     },
 
     removeMedia(index) {
@@ -124,14 +152,68 @@
     dragEnd() {
         this.dragIndex = null;
         this.mediaList.forEach((m, i) => m.sort_order = i);
+    },
+
+    prepareMediaJson() {
+        return JSON.stringify(this.mediaList.map(m => ({
+            type: m.type,
+            source: m.source || 'url',
+            url: m.source === 'file' ? '' : (m.url || '')
+        })));
+    },
+
+    guestThumb(g) {
+        if (g.photo) return g.photo;
+        if (g.media && g.media.length > 0) return g.media[0].display_url;
+        return '';
+    },
+
+    newCountry() {
+        this.editingCountryId = null;
+        this.cForm = { name: '', flag_file: null, flag_preview: '', sort_order: 0, is_active: true };
+    },
+
+    openCountry(id) {
+        const c = this.countries.find(x => x.id === id);
+        if (!c) return;
+        this.editingCountryId = id;
+        this.cForm = {
+            name: c.name,
+            flag_file: null,
+            flag_preview: c.flag_url || '',
+            sort_order: c.sort_order,
+            is_active: c.is_active
+        };
+    },
+
+    onFlagSelect(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        this.cForm.flag_file = f;
+        const r = new FileReader();
+        r.onload = ev => { this.cForm.flag_preview = ev.target.result; };
+        r.readAsDataURL(f);
     }
 }" x-init="initForm()">
 
     <div class="lb-gc-header">
         <div>
             <h2 class="lb-gc-h2">{{ __('Guests') }}</h2>
-            <p class="lb-gc-sub">{{ __('Manage testimonials') }}</p>
+            <p class="lb-gc-sub">{{ __('Manage testimonials and countries') }}</p>
         </div>
+    </div>
+
+    <div class="lb-gc-tabs">
+        <button type="button" @click="activeTab = 'guests'" :class="activeTab === 'guests' ? 'lb-gc-tab-active' : ''" class="lb-gc-tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3"/></svg>
+            {{ __('Guests') }}
+            <span class="lb-gc-tab-count" x-text="guests.length"></span>
+        </button>
+        <button type="button" @click="activeTab = 'countries'" :class="activeTab === 'countries' ? 'lb-gc-tab-active' : ''" class="lb-gc-tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            {{ __('Countries') }}
+            <span class="lb-gc-tab-count" x-text="countries.length"></span>
+        </button>
     </div>
 
     @if(session('success'))
@@ -155,7 +237,7 @@
         </div>
     @endif
 
-    <div class="lb-gc-grid">
+    <div x-show="activeTab === 'guests'" class="lb-gc-grid">
         <div class="lb-gc-panel">
             <div class="lb-gc-panel-head">
                 <h3>{{ __('Guests List') }}</h3>
@@ -167,19 +249,14 @@
 
             <div class="lb-gc-list">
                 @forelse($guests as $guest)
-                    @php
-                        $isVideo = $guest->photo && (str_ends_with($guest->photo, '.mp4') || str_contains($guest->photo, 'youtube') || str_contains($guest->photo, 'vimeo'));
-                        $photoUrl = $guest->photo ? (str_starts_with($guest->photo, 'http') ? $guest->photo : asset($guest->photo)) : '';
-                    @endphp
                     <div class="lb-gc-item" :class="editingGuestId === {{ $guest->id }} ? 'lb-gc-item-active' : ''" @click="openGuest({{ $guest->id }})">
                         <div class="lb-gc-thumb">
-                            @if($isVideo)
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            @elseif($photoUrl)
-                                <img src="{{ $photoUrl }}" alt="">
-                            @else
+                            <template x-if="guestThumb(guests.find(g => g.id === {{ $guest->id }}))">
+                                <img :src="guestThumb(guests.find(g => g.id === {{ $guest->id }}))" alt="">
+                            </template>
+                            <template x-if="!guestThumb(guests.find(g => g.id === {{ $guest->id }}))">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
-                            @endif
+                            </template>
                         </div>
                         <div class="lb-gc-info">
                             <div class="lb-gc-name-row">
@@ -193,8 +270,8 @@
                                 <div class="lb-gc-country">
                                     @if($guest->country->flag && (str_starts_with($guest->country->flag, 'images/') || str_starts_with($guest->country->flag, 'http')))
                                         <img src="{{ str_starts_with($guest->country->flag, 'http') ? $guest->country->flag : asset($guest->country->flag) }}" alt="" class="lb-gc-flag-img">
-                                    @else
-                                        <span class="lb-gc-flag-emoji">{{ $guest->country->flag ?: '🌍' }}</span>
+                                    @elseif($guest->country->flag)
+                                        <span class="lb-gc-flag-emoji">{{ $guest->country->flag }}</span>
                                     @endif
                                     <span>{{ $guest->country->name }}</span>
                                 </div>
@@ -224,7 +301,7 @@
             </div>
 
             <form :action="editingGuestId ? '{{ url('admin/le-bistro/guests') }}/' + editingGuestId : '{{ url('admin/le-bistro/guests') }}'"
-                  method="POST" enctype="multipart/form-data" class="lb-gc-form">
+                  method="POST" enctype="multipart/form-data" class="lb-gc-form" @submit="document.getElementById('media_json_guest').value = prepareMediaJson()">
                 @csrf
                 <template x-if="editingGuestId"><input type="hidden" name="_method" value="PUT"></template>
 
@@ -252,39 +329,19 @@
                         </div>
                         <div class="lb-gc-field">
                             <label>{{ __('Meta') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
-                            <input type="text" :name="'translations[' + trans.locale + '][meta]'" x-model="trans.meta" placeholder="{{ __('e.g. ☕ Every Tuesday') }}">
+                            <input type="text" :name="'translations[' + trans.locale + '][meta]'" x-model="trans.meta" placeholder="{{ __('e.g. Every Tuesday') }}">
                         </div>
-                    </div>
-                </template>
-
-                <template x-for="trans in gForm.translations" :key="'h-' + trans.locale">
-                    <div style="display: none;">
-                        <input type="hidden" :name="'translations[' + trans.locale + '][locale]'" :value="trans.locale">
-                        <input type="hidden" :name="'translations[' + trans.locale + '][name]'" :value="trans.name">
-                        <input type="hidden" :name="'translations[' + trans.locale + '][role]'" :value="trans.role">
-                        <input type="hidden" :name="'translations[' + trans.locale + '][quote]'" :value="trans.quote">
-                        <input type="hidden" :name="'translations[' + trans.locale + '][meta]'" :value="trans.meta">
                     </div>
                 </template>
 
                 <div class="lb-gc-field">
                     <label>{{ __('Country') }}</label>
-                    <div class="lb-gc-field-row" style="align-items: flex-end;">
-                        <div style="flex: 1;">
-                            <select name="country_id" x-model="gForm.country_id">
-                                <option value="">{{ __('-- Select Country --') }}</option>
-                                <template x-for="country in countries" :key="country.id">
-                                    <option :value="country.id">
-                                        <span x-text="country.flag ? '🖼' : '🌍'"></span>
-                                        <span x-text="country.name"></span>
-                                    </option>
-                                </template>
-                            </select>
-                        </div>
-                        <button type="button" @click="showAddCountry = true" class="lb-gc-btn lb-gc-btn-secondary" style="height: 38px; margin-bottom: 1px;" title="{{ __('Add New Country') }}">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                        </button>
-                    </div>
+                    <select name="country_id" x-model="gForm.country_id">
+                        <option value="">{{ __('-- Select Country --') }}</option>
+                        <template x-for="country in countries" :key="country.id">
+                            <option :value="country.id" x-text="country.name"></option>
+                        </template>
+                    </select>
                 </div>
 
                 <div class="lb-gc-field-row">
@@ -300,56 +357,6 @@
                             <span class="lb-gc-toggle-track"></span>
                         </label>
                     </div>
-                </div>
-
-                <div class="lb-gc-media">
-                    <label class="lb-gc-media-label">{{ __('Media') }}</label>
-                    <div class="lb-gc-radio-row">
-                        <label><input type="radio" name="media_type" value="image" x-model="mediaType"> {{ __('Image') }}</label>
-                        <label><input type="radio" name="media_type" value="video" x-model="mediaType"> {{ __('Video') }}</label>
-                    </div>
-
-                    <div class="lb-gc-current" x-show="gForm.photo && mediaSource === 'upload'">
-                        <template x-if="mediaType === 'image'"><img :src="gForm.photo" alt=""></template>
-                        <template x-if="mediaType === 'video'"><video :src="gForm.photo" muted playsinline></video></template>
-                        <span class="lb-gc-current-hint">{{ __('Upload a new file to replace it') }}</span>
-                    </div>
-
-                    <template x-if="mediaType === 'image'">
-                        <div>
-                            <div class="lb-gc-dropzone" @click="$refs.gImage.click()">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-                                <span>{{ __('Click to upload image') }}</span>
-                            </div>
-                            <input type="file" name="media_file" x-ref="gImage" class="lb-gc-hidden" accept="image/*" @change="previewImage($event.target)">
-                        </div>
-                    </template>
-
-                    <template x-if="mediaType === 'video'">
-                        <div class="lb-gc-video-box">
-                            <div class="lb-gc-radio-row">
-                                <label><input type="radio" name="media_source" value="upload" x-model="mediaSource"> {{ __('Upload') }}</label>
-                                <label><input type="radio" name="media_source" value="youtube" x-model="mediaSource"> YouTube</label>
-                                <label><input type="radio" name="media_source" value="vimeo" x-model="mediaSource"> Vimeo</label>
-                                <label><input type="radio" name="media_source" value="direct" x-model="mediaSource"> {{ __('Direct URL') }}</label>
-                            </div>
-                            <template x-if="mediaSource === 'upload'">
-                                <div>
-                                    <div class="lb-gc-dropzone" @click="$refs.gVideo.click()">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
-                                        <span>{{ __('Click to upload video') }}</span>
-                                    </div>
-                                    <input type="file" name="media_file" x-ref="gVideo" class="lb-gc-hidden" accept="video/*" @change="previewVideo($event.target)">
-                                </div>
-                            </template>
-                            <template x-if="mediaSource !== 'upload'">
-                                <div class="lb-gc-field">
-                                    <label x-text="mediaSource === 'youtube' ? 'YouTube URL' : mediaSource === 'vimeo' ? 'Vimeo URL' : '{{ __('Video URL') }}'"></label>
-                                    <input type="url" name="media_url" placeholder="https://...">
-                                </div>
-                            </template>
-                        </div>
-                    </template>
                 </div>
 
                 <div class="lb-gc-gallery">
@@ -382,7 +389,7 @@
                                 </div>
                                 <div class="lb-gc-gallery-info">
                                     <span class="lb-gc-gallery-order" x-text="'#' + (index + 1)"></span>
-                                    <span class="lb-gc-gallery-type" x-text="media.type"></span>
+                                    <span class="lb-gc-gallery-type" x-text="media.source === 'file' ? '{{ __('File') }}' : media.type"></span>
                                 </div>
                                 <button type="button" @click="removeMedia(index)" class="lb-gc-gallery-remove" title="{{ __('Remove') }}">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -402,20 +409,32 @@
                         </button>
 
                         <div x-show="showAddMedia" class="lb-gc-gallery-add" x-transition>
+                            <div class="lb-gc-radio-row">
+                                <label><input type="radio" value="url" x-model="newMediaSource"> {{ __('URL') }}</label>
+                                <label><input type="radio" value="file" x-model="newMediaSource"> {{ __('File') }}</label>
+                            </div>
                             <div class="lb-gc-field-row">
                                 <div class="lb-gc-field">
                                     <label>{{ __('Type') }}</label>
                                     <select x-model="newMediaType">
-                                        <option value="image">{{ __('Image URL') }}</option>
-                                        <option value="video">{{ __('Video URL') }}</option>
+                                        <option value="image">{{ __('Image') }}</option>
+                                        <option value="video">{{ __('Video') }}</option>
                                         <option value="youtube">YouTube</option>
                                         <option value="vimeo">Vimeo</option>
                                     </select>
                                 </div>
-                                <div class="lb-gc-field">
+                                <div class="lb-gc-field" x-show="newMediaSource === 'url'">
                                     <label>{{ __('URL') }}</label>
                                     <input type="text" x-model="newMediaUrl" :placeholder="newMediaType === 'youtube' ? 'https://youtube.com/watch?v=...' : newMediaType === 'vimeo' ? 'https://vimeo.com/...' : 'https://...'">
                                 </div>
+                            </div>
+                            <div class="lb-gc-field" x-show="newMediaSource === 'file'">
+                                <label>{{ __('File') }}</label>
+                                <div class="lb-gc-dropzone" @click="$refs.galleryFile.click()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                                    <span x-text="newMediaFileName || '{{ __('Click to select file') }}'"></span>
+                                </div>
+                                <input type="file" x-ref="galleryFile" class="lb-gc-hidden" accept="image/*,video/*" @change="onFileSelect($event)">
                             </div>
                             <button type="button" @click="addMedia()" class="lb-gc-btn lb-gc-btn-primary">
                                 {{ __('Add to Gallery') }}
@@ -424,7 +443,11 @@
                     </div>
                 </div>
 
-                <input type="hidden" name="media_json" :value="JSON.stringify(mediaList)">
+                <template x-for="(media, index) in mediaList" :key="'file-' + index">
+                    <input type="file" x-show="false" :name="'media_files[' + index + ']'">
+                </template>
+
+                <input type="hidden" id="media_json_guest" name="media_json" value="[]">
 
                 <div class="lb-gc-form-actions">
                     <button type="button" @click="newGuest()" class="lb-gc-btn" x-show="editingGuestId">{{ __('Cancel') }}</button>
@@ -436,23 +459,103 @@
         </div>
     </div>
 
-    <div x-show="showAddCountry" class="lb-gc-modal-overlay" x-transition style="display: none;">
-        <div class="lb-gc-modal" @click.away="showAddCountry = false">
-            <h4>{{ __('Add New Country') }}</h4>
-            <form action="{{ route('admin.le-bistro.countries.store') }}" method="POST" enctype="multipart/form-data">
+    <div x-show="activeTab === 'countries'" class="lb-gc-grid">
+        <div class="lb-gc-panel">
+            <div class="lb-gc-panel-head">
+                <h3>{{ __('Countries') }}</h3>
+                <button type="button" @click="newCountry()" class="lb-gc-btn lb-gc-btn-primary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    {{ __('Add Country') }}
+                </button>
+            </div>
+
+            <div class="lb-gc-list">
+                @forelse($countries as $country)
+                    <div class="lb-gc-item" :class="editingCountryId === {{ $country->id }} ? 'lb-gc-item-active' : ''" @click="openCountry({{ $country->id }})">
+                        <div class="lb-gc-thumb">
+                            @if($country->flag && (str_starts_with($country->flag, 'images/') || str_starts_with($country->flag, 'http')))
+                                <img src="{{ str_starts_with($country->flag, 'http') ? $country->flag : asset($country->flag) }}" alt="">
+                            @elseif($country->flag)
+                                <span style="font-size: 22px;">{{ $country->flag }}</span>
+                            @else
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            @endif
+                        </div>
+                        <div class="lb-gc-info">
+                            <div class="lb-gc-name-row">
+                                <h4>{{ $country->name }}</h4>
+                                <span class="lb-gc-badge {{ $country->is_active ? 'lb-gc-badge-on' : 'lb-gc-badge-off' }}">
+                                    {{ $country->is_active ? __('Active') : __('Inactive') }}
+                                </span>
+                            </div>
+                            <p class="lb-gc-role">{{ $country->guests->count() }} {{ __('guests') }}</p>
+                        </div>
+                        <div class="lb-gc-item-actions" @click.stop>
+                            <form method="POST" action="{{ route('admin.le-bistro.countries.destroy', $country) }}" onsubmit="return confirm('{{ __('Delete this country?') }}')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="lb-gc-icon-btn lb-gc-icon-danger" title="{{ __('Delete') }}">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <div class="lb-gc-empty">{{ __('No countries yet. Add your first one!') }}</div>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="lb-gc-panel lb-gc-form-panel">
+            <div class="lb-gc-form-head">
+                <h3 x-text="editingCountryId ? '{{ __('Edit Country') }}' : '{{ __('Add New Country') }}'"></h3>
+                <button type="button" @click="newCountry()" class="lb-gc-icon-btn" x-show="editingCountryId">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form :action="editingCountryId ? '{{ url('admin/le-bistro/countries') }}/' + editingCountryId : '{{ url('admin/le-bistro/countries') }}'"
+                  method="POST" enctype="multipart/form-data" class="lb-gc-form">
                 @csrf
+                <template x-if="editingCountryId"><input type="hidden" name="_method" value="PUT"></template>
+
                 <div class="lb-gc-field">
-                    <label>{{ __('Country Name') }}</label>
-                    <input type="text" name="name" required>
+                    <label>{{ __('Country Name') }} <b class="lb-gc-req">*</b></label>
+                    <input type="text" name="name" x-model="cForm.name" required>
                 </div>
+
                 <div class="lb-gc-field">
                     <label>{{ __('Flag Image') }}</label>
-                    <input type="file" name="flag_image" accept="image/png, image/jpeg, image/webp, image/svg+xml" required>
+                    <div class="lb-gc-current" x-show="cForm.flag_preview">
+                        <img :src="cForm.flag_preview" alt="" style="width: 60px; height: 40px; object-fit: cover;">
+                        <span class="lb-gc-current-hint">{{ __('Upload a new file to replace it') }}</span>
+                    </div>
+                    <div class="lb-gc-dropzone" @click="$refs.flagFile.click()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                        <span>{{ __('Click to upload flag image') }}</span>
+                    </div>
+                    <input type="file" name="flag_image" x-ref="flagFile" class="lb-gc-hidden" accept="image/png,image/jpeg,image/webp,image/svg+xml" @change="onFlagSelect($event)">
                 </div>
-                <input type="hidden" name="is_active" value="1">
+
+                <div class="lb-gc-field-row">
+                    <div class="lb-gc-field">
+                        <label>{{ __('Sort Order') }}</label>
+                        <input type="number" name="sort_order" x-model="cForm.sort_order">
+                    </div>
+                    <div class="lb-gc-field">
+                        <label>{{ __('Active') }}</label>
+                        <label class="lb-gc-toggle">
+                            <input type="hidden" name="is_active" value="0">
+                            <input type="checkbox" name="is_active" value="1" x-model="cForm.is_active">
+                            <span class="lb-gc-toggle-track"></span>
+                        </label>
+                    </div>
+                </div>
+
                 <div class="lb-gc-form-actions">
-                    <button type="button" @click="showAddCountry = false" class="lb-gc-btn">{{ __('Cancel') }}</button>
-                    <button type="submit" class="lb-gc-btn lb-gc-btn-primary">{{ __('Save Country') }}</button>
+                    <button type="button" @click="newCountry()" class="lb-gc-btn" x-show="editingCountryId">{{ __('Cancel') }}</button>
+                    <button type="submit" class="lb-gc-btn lb-gc-btn-primary">
+                        <span x-text="editingCountryId ? '{{ __('Update Country') }}' : '{{ __('Add Country') }}'"></span>
+                    </button>
                 </div>
             </form>
         </div>
@@ -466,6 +569,13 @@
     .lb-gc-h2 { font-size: 22px; font-weight: 700; margin: 0; }
     .lb-gc-sub { font-size: 13px; color: #6b7280; margin: 4px 0 0; }
     .lb-gc-header { margin-bottom: 20px; }
+    .lb-gc-tabs { display: flex; gap: 4px; border-bottom: 2px solid #e5e7eb; margin-bottom: 20px; }
+    .lb-gc-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -2px; font-size: 14px; font-weight: 600; color: #6b7280; cursor: pointer; transition: all .2s; }
+    .lb-gc-tab:hover { color: #374151; }
+    .lb-gc-tab svg { width: 16px; height: 16px; }
+    .lb-gc-tab-active { color: #4f46e5; border-bottom-color: #4f46e5; }
+    .lb-gc-tab-count { display: inline-block; background: #eef2ff; color: #4f46e5; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; }
+    .lb-gc-tab-active .lb-gc-tab-count { background: #4f46e5; color: #fff; }
     .lb-gc-alert { display: flex; align-items: center; gap: 10px; background: #ecfdf5; border-left: 4px solid #10b981; color: #065f46; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 20px; font-size: 14px; }
     .lb-gc-alert svg { width: 18px; height: 18px; flex-shrink: 0; }
     .lb-gc-alert-error { background: #fef2f2; border-left-color: #ef4444; color: #991b1b; }
@@ -528,8 +638,6 @@
     .lb-gc-lang-btn { padding: 6px 14px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -10px; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; transition: all .2s; }
     .lb-gc-lang-btn:hover { color: #374151; }
     .lb-gc-lang-active { color: #4f46e5; border-bottom-color: #4f46e5; }
-    .lb-gc-media { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .lb-gc-media-label { font-size: 13px; font-weight: 600; color: #374151; }
     .lb-gc-radio-row { display: flex; flex-wrap: wrap; gap: 14px; }
     .lb-gc-radio-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #374151; cursor: pointer; }
     .lb-gc-radio-row input[type="radio"] { width: 15px; height: 15px; accent-color: #4f46e5; }
@@ -569,9 +677,6 @@
     .lb-gc-gallery-remove svg { width: 12px; height: 12px; }
     .lb-gc-gallery-empty { width: 100%; text-align: center; color: #9ca3af; font-size: 12px; padding: 16px; border: 1px dashed #d1d5db; border-radius: 8px; background: #fff; }
     .lb-gc-gallery-add { margin-top: 12px; padding: 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; }
-    .lb-gc-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 50; }
-    .lb-gc-modal { background: #fff; padding: 24px; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
-    .lb-gc-modal h4 { font-size: 16px; font-weight: 700; margin: 0 0 16px 0; }
     @media (max-width: 640px) { .lb-gc { padding: 14px; } }
 </style>
 @endsection
