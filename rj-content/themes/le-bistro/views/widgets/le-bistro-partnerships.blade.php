@@ -13,9 +13,12 @@
     $textColor   = $settings['text_color']   ?? '#1a1a1a';
     $accentColor = $settings['accent_color'] ?? '#b05c3a';
     $scrollLength = max(150, min(500, (int) ($settings['scroll_length'] ?? 280)));
+
+    // İstəyə bağlı: menyunun hündürlüyünü əl ilə vermək (px). 0 olarsa avtomatik tapılır.
+    $headerOffset = max(0, min(300, (int) ($settings['header_offset'] ?? 0)));
 @endphp
 
-<section class="rj-lb-prt" id="{{ $uid }}" style="background-color: {{ $bgColor }}; color: {{ $textColor }}; --scroll-len: {{ $scrollLength }}vh;">
+<section class="rj-lb-prt" id="{{ $uid }}" data-offset="{{ $headerOffset }}" style="background-color: {{ $bgColor }}; color: {{ $textColor }}; --scroll-len: {{ $scrollLength }}vh;">
     <div class="rj-lb-prt-reveal-wrap" data-reveal-wrap>
         <div class="rj-lb-prt-reveal-sticky">
             <div class="rj-lb-prt-reveal-box">
@@ -55,10 +58,12 @@
             height: var(--scroll-len, 280vh);
         }
 
+        /* Mətn bloku menyunun ALTINDA sabitlənir və qalan sahənin ortasında dayanır */
         #{{ $uid }} .rj-lb-prt-reveal-sticky {
             position: sticky;
-            top: 0;
-            height: 100vh;
+            top: var(--lb-off, 0px);
+            height: calc(100vh - var(--lb-off, 0px));
+            height: calc(100svh - var(--lb-off, 0px));
             display: flex;
             align-items: center;
             justify-content: center;
@@ -67,14 +72,14 @@
 
         #{{ $uid }} .rj-lb-prt-reveal-box {
             width: 100%;
-            max-width: 820px;
+            max-width: 900px;
         }
 
         #{{ $uid }} .rj-lb-prt-reveal-text {
             margin: 0;
             font-family: 'Instrument Serif', Georgia, serif;
             font-weight: 400;
-            font-size: clamp(28px, 3.3vw, 48px);
+            font-size: var(--prt-fs, clamp(28px, 3.3vw, 48px));
             line-height: 1.18;
             letter-spacing: -0.01em;
             color: {{ $textColor }};
@@ -114,6 +119,7 @@
             }
             #{{ $uid }} .rj-lb-prt-reveal-sticky {
                 position: relative;
+                top: auto;
                 height: auto;
                 padding: clamp(56px, 10vw, 110px) clamp(20px, 5vw, 48px);
             }
@@ -130,15 +136,57 @@
         if (!root) return;
 
         var wrap = root.querySelector('[data-reveal-wrap]');
+        var text = root.querySelector('.rj-lb-prt-reveal-text');
         var words = root.querySelectorAll('.rj-lb-prt-w');
         var star = root.querySelector('.rj-lb-prt-star');
-        if (!wrap || !words.length) return;
+        if (!wrap || !text || !words.length) return;
 
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (reduce) {
             words.forEach(function (w) { w.style.opacity = 1; });
             if (star) star.classList.add('is-on');
             return;
+        }
+
+        var manual = parseInt(root.dataset.offset, 10) || 0;
+        var off = 0;
+
+        // Yuxarıda sabit (fixed/sticky) menyu varsa, onun hündürlüyünü tapır
+        function findHeaderOffset() {
+            if (manual > 0) return manual;
+
+            var list = document.querySelectorAll('header, [class*="lb-header"], [class*="site-header"], [class*="rj-header"], [data-header]');
+
+            for (var i = 0; i < list.length; i++) {
+                var el = list[i];
+                if (root.contains(el)) continue;
+
+                var cs = window.getComputedStyle(el);
+                if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+
+                var r = el.getBoundingClientRect();
+                if (r.height > 0 && r.height < 260 && r.top <= 1 && r.bottom > 0) {
+                    return Math.round(r.bottom);
+                }
+            }
+
+            return 0;
+        }
+
+        // Mətn qalan sahəyə sığmırsa, şrift sığana qədər kiçildilir
+        function fit() {
+            off = findHeaderOffset();
+            root.style.setProperty('--lb-off', off + 'px');
+            text.style.removeProperty('--prt-fs');
+
+            var avail = window.innerHeight - off - 56;
+            var size = parseFloat(window.getComputedStyle(text).fontSize);
+            var guard = 0;
+
+            while (text.offsetHeight > avail && size > 18 && guard++ < 40) {
+                size *= 0.94;
+                text.style.setProperty('--prt-fs', size.toFixed(2) + 'px');
+            }
         }
 
         var total = words.length;
@@ -149,8 +197,10 @@
             ticking = false;
             var rect = wrap.getBoundingClientRect();
             var vh = window.innerHeight;
-            var scrollable = rect.height - vh;
-            var raw = scrollable > 0 ? (-rect.top) / scrollable : 1;
+
+            // Blok rect.top = off olanda sabitlənir və rect.bottom = vh olanda sərbəst buraxılır
+            var scrollable = rect.height - vh + off;
+            var raw = scrollable > 0 ? (off - rect.top) / scrollable : 1;
             var progress = Math.max(0, Math.min(1, raw));
 
             var head = progress * span;
@@ -166,6 +216,11 @@
             }
         }
 
+        function refresh() {
+            fit();
+            update();
+        }
+
         window.addEventListener('scroll', function () {
             if (!ticking) {
                 ticking = true;
@@ -173,8 +228,11 @@
             }
         }, { passive: true });
 
-        window.addEventListener('resize', update, { passive: true });
-        update();
+        window.addEventListener('resize', refresh, { passive: true });
+        window.addEventListener('load', refresh);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+
+        refresh();
     })();
     </script>
 </section>
