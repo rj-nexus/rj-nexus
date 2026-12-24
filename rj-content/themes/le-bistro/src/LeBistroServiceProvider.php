@@ -21,6 +21,7 @@ use LeBistro\Widgets\LeBistroGuestsWidget;
 use LeBistro\Widgets\LeBistroGuestsListWidget;
 use LeBistro\Widgets\LeBistroStatementWidget;
 use LeBistro\Widgets\LeBistroHeroV3Widget;
+use LeBistro\Widgets\LeBistroPartnershipsWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
@@ -59,6 +60,7 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Widgets/LeBistroGuestsListWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroStatementWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroHeroV3Widget.php';
+        require_once __DIR__ . '/Widgets/LeBistroPartnershipsWidget.php';
     }
 
     public function boot(): void
@@ -141,6 +143,7 @@ class LeBistroServiceProvider extends ServiceProvider
                 new LeBistroGuestsListWidget(),
                 new LeBistroStatementWidget(),
                 new LeBistroHeroV3Widget(),
+                new LeBistroPartnershipsWidget(),
             ];
             return array_merge($existing, $widgets);
         });
