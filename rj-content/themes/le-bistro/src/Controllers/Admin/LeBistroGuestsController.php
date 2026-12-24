@@ -25,12 +25,15 @@ class LeBistroGuestsController extends Controller
             ->get();
 
         $locales = rj_frontend_locales();
+        $mediaMaxMb = round($this->effectiveMediaMaxKb() / 1024, 1);
 
-        return view('le-bistro::admin.guests.index', compact('guests', 'countries', 'locales'));
+        return view('le-bistro::admin.guests.index', compact('guests', 'countries', 'locales', 'mediaMaxMb'));
     }
 
     public function storeGuest(Request $request)
     {
+        $maxKb = $this->effectiveMediaMaxKb();
+
         $rules = [
             'translations' => 'required|array|min:1',
             'translations.*.name' => 'nullable|string|max:255',
@@ -42,7 +45,7 @@ class LeBistroGuestsController extends Controller
             'is_active' => 'boolean',
             'media_json' => 'nullable|string',
             'media_files' => 'nullable|array',
-            'media_files.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:10240',
+            'media_files.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:' . $maxKb,
         ];
 
         $validated = $request->validate($rules);
@@ -90,6 +93,8 @@ class LeBistroGuestsController extends Controller
 
     public function updateGuest(Request $request, LeBistroGuest $guest)
     {
+        $maxKb = $this->effectiveMediaMaxKb();
+
         $rules = [
             'translations' => 'required|array|min:1',
             'translations.*.name' => 'nullable|string|max:255',
@@ -101,7 +106,7 @@ class LeBistroGuestsController extends Controller
             'is_active' => 'boolean',
             'media_json' => 'nullable|string',
             'media_files' => 'nullable|array',
-            'media_files.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:10240',
+            'media_files.*' => 'nullable|file|mimes:jpg,jpeg,png,webp,mp4,webm|max:' . $maxKb,
         ];
 
         $validated = $request->validate($rules);
@@ -286,6 +291,42 @@ class LeBistroGuestsController extends Controller
         unset($t);
 
         return array_values($byLocale);
+    }
+
+    protected function effectiveMediaMaxKb(): int
+    {
+        $appCapBytes = 100 * 1024 * 1024;
+
+        $uploadMax = $this->iniToBytes(ini_get('upload_max_filesize'));
+        $postMax = $this->iniToBytes(ini_get('post_max_size'));
+
+        $phpLimits = array_filter([$uploadMax, $postMax], fn ($v) => $v > 0);
+        $phpCapBytes = $phpLimits ? min($phpLimits) : $appCapBytes;
+
+        $effectiveBytes = min($phpCapBytes, $appCapBytes);
+
+        return max(1, (int) floor($effectiveBytes / 1024));
+    }
+
+    protected function iniToBytes(string|false $val): int
+    {
+        if ($val === false) {
+            return 0;
+        }
+        $val = trim((string) $val);
+        if ($val === '') {
+            return 0;
+        }
+
+        $unit = strtolower(substr($val, -1));
+        $num = (int) $val;
+
+        return match ($unit) {
+            'g' => $num * 1024 * 1024 * 1024,
+            'm' => $num * 1024 * 1024,
+            'k' => $num * 1024,
+            default => (int) $val,
+        };
     }
 
     protected function saveGallery(Request $request, LeBistroGuest $guest): void
