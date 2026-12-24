@@ -52,7 +52,16 @@
         }
     }
 
-    $ovSolid = $hexToRgba($overlayColor, 0.97);
+    $iconWine = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l1 7a5 5 0 01-10 0l1-7z"/><path d="M7.4 7h9.2" opacity=".55"/><path d="M12 14v7M8 21h8"/></svg>';
+    $iconCoffee = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 010 5H17"/><path d="M8 2.5c0 1.2 1 1.3 1 2.5M12 2.5c0 1.2 1 1.3 1 2.5"/><path d="M3 21.5h15"/></svg>';
+
+    foreach ($cards as $k => $c) {
+        $isCoffee = (bool) preg_match('/kofe|coffee|caf[eé]|espresso|cappuccino|latte|çay|tea\b/iu', $c['title'] . ' ' . $c['desc']);
+        $cards[$k]['icon'] = $isCoffee ? $iconCoffee : $iconWine;
+    }
+
+    // Overlay is slightly see-through now (glass effect), so the photo shows through the dark moon.
+    $ovSolid = $hexToRgba($overlayColor, 0.78);
     $acRim   = $hexToRgba($accentColor, 0.85, '201, 169, 97');
 
     $vars = '--ov: ' . $ovSolid . '; --ac: ' . $accentColor . '; --ac-rim: ' . $acRim . ';';
@@ -64,9 +73,7 @@
     <div class="rj-lb-cat-container">
         @if($sectionTitle !== '' || $introText !== '' || $wineNote !== '')
             <div class="rj-lb-cat-head">
-                <span class="rj-lb-cat-moon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-                </span>
+                <span class="rj-lb-cat-moon" aria-hidden="true">{!! $iconWine !!}</span>
                 @if($sectionTitle !== '')
                     <h2 class="rj-lb-cat-header">{{ $sectionTitle }}</h2>
                 @endif
@@ -95,9 +102,7 @@
                         <span class="rj-lb-cat-ring is-front" aria-hidden="true"></span>
 
                         <div class="rj-lb-cat-body">
-                            <span class="rj-lb-cat-mini" aria-hidden="true">
-                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-                            </span>
+                            <span class="rj-lb-cat-mini" aria-hidden="true">{!! $card['icon'] !!}</span>
 
                             @if($card['title'] !== '')
                                 <h3 class="rj-lb-cat-title">{{ $card['title'] }}</h3>
@@ -282,6 +287,8 @@
             background-color: var(--ov);
             background-image: radial-gradient(ellipse 60% 22% at 50% 0%, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 100%);
             box-shadow: inset 0 2px 0 var(--ac-rim);
+            -webkit-backdrop-filter: blur(7px) saturate(1.15);
+            backdrop-filter: blur(7px) saturate(1.15);
             transform: translate(-50%, var(--rest));
             transition: transform 1.05s var(--ease) 0.07s;
         }
@@ -311,10 +318,11 @@
         }
 
         #{{ $uid }} .rj-lb-cat-mini {
-            width: 18px;
-            height: 18px;
+            width: 28px;
+            height: 28px;
             margin-bottom: 8px;
             color: var(--ac);
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
             transition: transform 1s var(--ease);
         }
 
@@ -327,6 +335,7 @@
             font-size: clamp(20px, 1.9vw, 28px);
             line-height: 1.22;
             color: #fff;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
         }
 
         #{{ $uid }} .rj-lb-cat-line {
@@ -355,7 +364,8 @@
             margin: 0;
             font-size: clamp(13.5px, 1.05vw, 15.5px);
             line-height: 1.65;
-            color: rgba(255, 255, 255, 0.9);
+            color: rgba(255, 255, 255, 0.94);
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
             display: -webkit-box;
             -webkit-line-clamp: 8;
             -webkit-box-orient: vertical;
@@ -385,7 +395,7 @@
         #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-desc { opacity: 1; transform: none; transition-delay: .3s; }
 
         #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-mini,
-        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-mini { transform: rotate(-25deg) scale(1.15); }
+        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-mini { transform: translateY(-3px) rotate(-10deg) scale(1.12); }
 
         #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-num,
         #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-num { color: var(--ac); }
@@ -401,7 +411,7 @@
             #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-line { width: 54px; margin: 14px auto 0; opacity: 1; }
             #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-more { grid-template-rows: 1fr; }
             #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-desc { opacity: 1; transform: none; transition-delay: .3s; }
-            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-mini { transform: rotate(-25deg) scale(1.15); }
+            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-mini { transform: translateY(-3px) rotate(-10deg) scale(1.12); }
             #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-num { color: var(--ac); }
             #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-num::after { width: 54px; }
         }
