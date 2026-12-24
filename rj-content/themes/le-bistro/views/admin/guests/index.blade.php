@@ -4,17 +4,42 @@
 
 @section('content')
 @php
-    $activeLangs = function_exists('rj_languages') ? rj_languages() : [
-        ['code' => 'az', 'name' => 'Azərbaycan'],
-        ['code' => 'en', 'name' => 'English'],
-    ];
+    $rjFlagUrl = function (string $code) {
+        static $cache = [];
+        if (array_key_exists($code, $cache)) {
+            return $cache[$code];
+        }
+
+        $names = array_values(array_unique(array_filter([
+            $code,
+            strtolower($code),
+            str_replace('_', '-', strtolower($code)),
+            strtolower(preg_split('/[-_]/', $code)[0] ?? ''),
+        ])));
+
+        foreach ($names as $n) {
+            foreach (['svg', 'webp', 'png', 'jpg', 'jpeg', 'gif', 'avif'] as $e) {
+                if (file_exists(public_path("images/flags/{$n}.{$e}"))) {
+                    return $cache[$code] = asset("images/flags/{$n}.{$e}");
+                }
+            }
+        }
+
+        return $cache[$code] = null;
+    };
+
+    $activeLangs = array_map(fn ($code) => [
+        'code' => $code,
+        'name' => rj_lang_name($code),
+        'flag' => $rjFlagUrl($code),
+    ], $locales ?? []);
 @endphp
 
 <div class="lb-gc" x-data="{
     activeTab: '{{ request('tab', 'guests') }}',
     editingGuestId: null,
     editingCountryId: null,
-    activeLang: '{{ $activeLangs[0]['code'] ?? 'az' }}',
+    activeLang: @js($activeLangs[0]['code'] ?? 'en'),
     langs: {{ Js::from($activeLangs) }},
     guests: {{ Js::from($guests->map(fn($g) => [
         'id' => $g->id,
@@ -309,7 +334,16 @@
                     <template x-for="lang in langs" :key="lang.code">
                         <button type="button" @click="activeLang = lang.code"
                                 :class="activeLang === lang.code ? 'lb-gc-lang-active' : ''"
-                                class="lb-gc-lang-btn" x-text="lang.name"></button>
+                                class="lb-gc-lang-btn">
+                            <template x-if="lang.flag">
+                                <img :src="lang.flag" alt="" class="lb-gc-lang-flag" loading="lazy">
+                            </template>
+                            <template x-if="!lang.flag">
+                                <span class="lb-gc-lang-flag lb-gc-lang-flag-ph" x-text="lang.code.slice(0, 2).toUpperCase()"></span>
+                            </template>
+                            <span x-text="lang.name"></span>
+                            <span class="lb-gc-lang-code" x-text="lang.code.toUpperCase()"></span>
+                        </button>
                     </template>
                 </div>
 
@@ -634,10 +668,16 @@
     .lb-gc-toggle-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .25s; }
     .lb-gc-toggle input:checked + .lb-gc-toggle-track { background: #4f46e5; }
     .lb-gc-toggle input:checked + .lb-gc-toggle-track::after { transform: translateX(20px); }
-    .lb-gc-lang-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; }
-    .lb-gc-lang-btn { padding: 6px 14px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -10px; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; transition: all .2s; }
+    .lb-gc-lang-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 2px solid #e5e7eb; padding-bottom: 8px; overflow-x: auto; scrollbar-width: thin; }
+    .lb-gc-lang-tabs::-webkit-scrollbar { height: 6px; }
+    .lb-gc-lang-tabs::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+    .lb-gc-lang-tabs::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+    .lb-gc-lang-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -10px; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; transition: all .2s; flex-shrink: 0; white-space: nowrap; }
     .lb-gc-lang-btn:hover { color: #374151; }
     .lb-gc-lang-active { color: #4f46e5; border-bottom-color: #4f46e5; }
+    .lb-gc-lang-flag { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08); }
+    .lb-gc-lang-flag-ph { display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; background: #e5e7eb; color: #6b7280; }
+    .lb-gc-lang-code { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.6; }
     .lb-gc-radio-row { display: flex; flex-wrap: wrap; gap: 14px; }
     .lb-gc-radio-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #374151; cursor: pointer; }
     .lb-gc-radio-row input[type="radio"] { width: 15px; height: 15px; accent-color: #4f46e5; }
