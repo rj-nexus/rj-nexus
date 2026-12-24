@@ -2,18 +2,19 @@
     $uid = 'lbcat_' . substr(md5(uniqid('', true)), 0, 8);
 
     $resolveMedia = function ($media) {
-        if (empty($media)) return '';
-        if (str_starts_with($media, 'http://') || str_starts_with($media, 'https://')) return $media;
+        $media = trim((string) $media);
+        if ($media === '' || preg_match('#^\s*(javascript|data|vbscript):#i', $media)) return '';
+        if (str_starts_with($media, 'http://') || str_starts_with($media, 'https://') || str_starts_with($media, '//')) return $media;
         return asset(ltrim($media, '/'));
     };
 
-    $hexToRgba = function (string $hex, float $alpha = 1.0): string {
-        $hex = ltrim($hex, '#');
+    $hexToRgba = function (string $hex, float $alpha = 1.0, string $fallback = '45, 36, 24'): string {
+        $hex = ltrim(trim($hex), '#');
         if (strlen($hex) === 3) {
             $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
         }
-        if (strlen($hex) !== 6) {
-            return "rgba(45, 36, 24, {$alpha})";
+        if (strlen($hex) !== 6 || !ctype_xdigit($hex)) {
+            return "rgba({$fallback}, {$alpha})";
         }
         $r = hexdec(substr($hex, 0, 2));
         $g = hexdec(substr($hex, 2, 2));
@@ -21,12 +22,19 @@
         return "rgba({$r}, {$g}, {$b}, {$alpha})";
     };
 
+    // Plain colors only, so nothing can break out of the style attribute.
+    $safeColor = function ($v, $fallback) {
+        $v = trim((string) $v);
+        return preg_match('/^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([0-9\s.,%\/-]+\))$/i', $v) ? $v : $fallback;
+    };
+
     $sectionTitle = trim((string) ($settings['section_title'] ?? ''));
     $introText    = trim((string) ($settings['intro_text'] ?? ''));
     $wineNote     = trim((string) ($settings['wine_note'] ?? ''));
-    $bgColor      = $settings['bg_color'] ?? '#f5efe3';
-    $textColor    = $settings['text_color'] ?? '#1a1a1a';
-    $overlayColor = $settings['overlay_color'] ?? '#2d2418';
+    $bgColor      = $safeColor($settings['bg_color'] ?? '', '#f5efe3');
+    $textColor    = $safeColor($settings['text_color'] ?? '', '#1a1a1a');
+    $overlayColor = $safeColor($settings['overlay_color'] ?? '', '#2d2418');
+    $accentColor  = $safeColor($settings['accent_color'] ?? '', '#c9a961');
 
     $fallbacks = [
         'https://res.cloudinary.com/mgwzqwew/image/upload/v1798092345/services2.webp',
@@ -44,40 +52,65 @@
         }
     }
 
-    $overlaySolid = $hexToRgba($overlayColor, 0.92);
-    $overlayFade  = $hexToRgba($overlayColor, 0.0);
+    $ovSolid = $hexToRgba($overlayColor, 0.97);
+    $acRim   = $hexToRgba($accentColor, 0.85, '201, 169, 97');
+
+    $vars = '--ov: ' . $ovSolid . '; --ac: ' . $accentColor . '; --ac-rim: ' . $acRim . ';';
 @endphp
 
-<section class="rj-lb-cat" id="{{ $uid }}" style="background-color: {{ $bgColor }}; color: {{ $textColor }}; --ov-solid: {{ $overlaySolid }}; --ov-fade: {{ $overlayFade }};">
+<section class="rj-lb-cat" id="{{ $uid }}" style="background-color: {{ $bgColor }}; color: {{ $textColor }}; {{ $vars }}">
+    <script>document.currentScript.parentNode.classList.add('anim');</script>
+
     <div class="rj-lb-cat-container">
-        <div class="rj-lb-cat-head">
-            @if($sectionTitle !== '')
-                <h2 class="rj-lb-cat-header">{{ $sectionTitle }}</h2>
-            @endif
-            @if($introText !== '')
-                <p class="rj-lb-cat-intro">{{ $introText }}</p>
-            @endif
-            @if($wineNote !== '')
-                <p class="rj-lb-cat-note">{{ $wineNote }}</p>
-            @endif
-        </div>
+        @if($sectionTitle !== '' || $introText !== '' || $wineNote !== '')
+            <div class="rj-lb-cat-head">
+                <span class="rj-lb-cat-moon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                </span>
+                @if($sectionTitle !== '')
+                    <h2 class="rj-lb-cat-header">{{ $sectionTitle }}</h2>
+                @endif
+                @if($introText !== '')
+                    <p class="rj-lb-cat-intro">{{ $introText }}</p>
+                @endif
+                @if($wineNote !== '')
+                    <p class="rj-lb-cat-note">{{ $wineNote }}</p>
+                @endif
+            </div>
+        @endif
 
         @if(!empty($cards))
             <div class="rj-lb-cat-grid">
-                @foreach($cards as $card)
-                    <article class="rj-lb-cat-card" tabindex="0" role="button" aria-expanded="false">
+                @foreach($cards as $n => $card)
+                    <article class="rj-lb-cat-card" style="--i: {{ $n }};" tabindex="0" role="button" aria-expanded="false" aria-label="{{ $card['title'] }}">
                         <div class="rj-lb-cat-media">
                             <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}" loading="lazy" decoding="async">
                         </div>
-                        <div class="rj-lb-cat-overlay">
-                            <div class="rj-lb-cat-overlay-inner">
-                                @if($card['desc'] !== '')
-                                    <p class="rj-lb-cat-desc">{{ $card['desc'] }}</p>
-                                @endif
-                                @if($card['title'] !== '')
-                                    <h3 class="rj-lb-cat-title">{{ $card['title'] }}</h3>
-                                @endif
-                            </div>
+
+                        <span class="rj-lb-cat-shade" aria-hidden="true"></span>
+                        <span class="rj-lb-cat-num" aria-hidden="true">{{ str_pad((string) ($n + 1), 2, '0', STR_PAD_LEFT) }}</span>
+
+                        {{-- Crescent: a smaller gold circle peeks out above the main dark circle --}}
+                        <span class="rj-lb-cat-ring is-back" aria-hidden="true"></span>
+                        <span class="rj-lb-cat-ring is-front" aria-hidden="true"></span>
+
+                        <div class="rj-lb-cat-body">
+                            <span class="rj-lb-cat-mini" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                            </span>
+
+                            @if($card['title'] !== '')
+                                <h3 class="rj-lb-cat-title">{{ $card['title'] }}</h3>
+                            @endif
+
+                            @if($card['desc'] !== '')
+                                <span class="rj-lb-cat-line" aria-hidden="true"></span>
+                                <div class="rj-lb-cat-more">
+                                    <div>
+                                        <p class="rj-lb-cat-desc">{{ $card['desc'] }}</p>
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     </article>
                 @endforeach
@@ -92,8 +125,9 @@
             position: relative;
             width: 100%;
             box-sizing: border-box;
-            padding: clamp(48px, 7vw, 110px) clamp(20px, 5vw, 64px);
+            padding: clamp(48px, 7vw, 110px) clamp(16px, 4vw, 64px);
             font-family: 'Inter', var(--rj-font-body, sans-serif);
+            overflow: hidden;
         }
 
         #{{ $uid }} *,
@@ -103,30 +137,42 @@
         }
 
         #{{ $uid }} .rj-lb-cat-container {
-            max-width: 1280px;
+            max-width: 1400px;
             margin: 0 auto;
         }
 
+        /* ===== Heading ===== */
         #{{ $uid }} .rj-lb-cat-head {
-            max-width: 860px;
-            margin-bottom: clamp(32px, 4vw, 56px);
+            max-width: 820px;
+            margin: 0 auto clamp(34px, 4.5vw, 64px);
+            text-align: center;
         }
 
+        #{{ $uid }} .rj-lb-cat-moon {
+            display: inline-flex;
+            width: 30px;
+            height: 30px;
+            margin-bottom: 14px;
+            color: var(--ac);
+        }
+
+        #{{ $uid }} .rj-lb-cat-moon svg { width: 100%; height: 100%; }
+
         #{{ $uid }} .rj-lb-cat-header {
-            margin: 0 0 clamp(16px, 2vw, 24px);
+            margin: 0 0 clamp(14px, 1.8vw, 22px);
             font-family: 'Playfair Display', Georgia, serif;
             font-weight: 700;
-            font-size: clamp(28px, 3.4vw, 48px);
+            font-size: clamp(28px, 3.6vw, 52px);
             line-height: 1.15;
             letter-spacing: -0.01em;
         }
 
         #{{ $uid }} .rj-lb-cat-intro {
-            margin: 0 0 16px;
+            margin: 0 auto 14px;
+            max-width: 700px;
             font-size: clamp(15px, 1.15vw, 17px);
-            line-height: 1.68;
+            line-height: 1.7;
             opacity: 0.88;
-            max-width: 760px;
         }
 
         #{{ $uid }} .rj-lb-cat-note {
@@ -135,26 +181,38 @@
             font-style: italic;
             font-weight: 600;
             line-height: 1.5;
-            color: {{ $overlayColor }};
-            opacity: 0.85;
+            color: var(--ac);
         }
 
+        /* ===== Grid ===== */
         #{{ $uid }} .rj-lb-cat-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0;
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.1);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: clamp(14px, 1.8vw, 26px);
         }
 
+        /* ===== Card ===== */
         #{{ $uid }} .rj-lb-cat-card {
+            --rest: 85%;          /* front circle: only the top arc peeks out */
+            --rest-b: 78.4%;      /* gold back circle sits a little higher => crescent */
+            --open: 56%;          /* front circle rises to ~2/3 of the card */
+            --open-b: 42.2%;
+            --ease: cubic-bezier(.22, 1, .36, 1);
+
             position: relative;
-            aspect-ratio: 1 / 1;
+            isolation: isolate;
+            aspect-ratio: 3 / 4;
+            border-radius: 26px;
             overflow: hidden;
             cursor: pointer;
             outline: none;
             background: #d9cbb5;
+            box-shadow: 0 22px 50px rgba(30, 22, 10, 0.18);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #{{ $uid }} .rj-lb-cat-card:focus-visible {
+            box-shadow: 0 0 0 3px var(--ac), 0 22px 50px rgba(30, 22, 10, 0.18);
         }
 
         #{{ $uid }} .rj-lb-cat-media {
@@ -164,90 +222,244 @@
         }
 
         #{{ $uid }} .rj-lb-cat-media img {
+            display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            display: block;
-            transition: transform 0.8s cubic-bezier(.2,.7,.2,1);
+            transform: scale(1);
+            transition: transform 1.4s var(--ease), filter 0.9s ease;
         }
 
-        #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-media img,
-        #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-media img,
-        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-media img {
-            transform: scale(1.05);
+        #{{ $uid }} .rj-lb-cat-shade {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(to bottom, rgba(10, 8, 5, 0.45) 0%, rgba(10, 8, 5, 0) 28%);
         }
 
-        #{{ $uid }} .rj-lb-cat-overlay {
+        #{{ $uid }} .rj-lb-cat-num {
+            position: absolute;
+            top: 20px;
+            left: 24px;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.22em;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+            transition: color .5s ease;
+        }
+
+        #{{ $uid }} .rj-lb-cat-num::after {
+            content: "";
+            width: 30px;
+            height: 1px;
+            background: currentColor;
+            opacity: .8;
+            transition: width .7s var(--ease);
+        }
+
+        /* ----- Crescent circles ----- */
+        #{{ $uid }} .rj-lb-cat-ring {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        /* front: big dark moon (radius = card width) */
+        #{{ $uid }} .rj-lb-cat-ring.is-front {
+            z-index: 3;
+            width: 200%;
+            background-color: var(--ov);
+            background-image: radial-gradient(ellipse 60% 22% at 50% 0%, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 100%);
+            box-shadow: inset 0 2px 0 var(--ac-rim);
+            transform: translate(-50%, var(--rest));
+            transition: transform 1.05s var(--ease) 0.07s;
+        }
+
+        /* back: smaller gold circle, lifted a bit => the visible sliver is a crescent that thins out toward the edges */
+        #{{ $uid }} .rj-lb-cat-ring.is-back {
+            z-index: 2;
+            width: 160%;
+            background: linear-gradient(to bottom, var(--ac) 0%, var(--ac) 40%, rgba(255, 255, 255, 0) 100%);
+            transform: translate(-50%, var(--rest-b));
+            transition: transform 0.9s var(--ease);
+        }
+
+        /* ----- Text ----- */
+        #{{ $uid }} .rj-lb-cat-body {
             position: absolute;
             left: 0;
             right: 0;
             bottom: 0;
-            height: 104px;
-            z-index: 1;
-            overflow: hidden;
-            background: linear-gradient(to top, var(--ov-solid) 0%, var(--ov-solid) 68%, var(--ov-fade) 100%);
-            color: #f7f3eb;
-            padding: 0 clamp(18px, 2vw, 28px) clamp(18px, 2vw, 26px);
-            transition: height 0.55s cubic-bezier(.2,.7,.2,1);
-        }
-
-        #{{ $uid }} .rj-lb-cat-overlay-inner {
+            z-index: 5;
             display: flex;
             flex-direction: column;
-            justify-content: flex-end;
-            height: 100%;
-            min-height: 100%;
-            gap: 10px;
+            align-items: center;
+            padding: 0 clamp(18px, 2vw, 32px) clamp(20px, 2.2vw, 32px);
+            text-align: center;
+            color: #fff;
         }
+
+        #{{ $uid }} .rj-lb-cat-mini {
+            width: 18px;
+            height: 18px;
+            margin-bottom: 8px;
+            color: var(--ac);
+            transition: transform 1s var(--ease);
+        }
+
+        #{{ $uid }} .rj-lb-cat-mini svg { display: block; width: 100%; height: 100%; }
 
         #{{ $uid }} .rj-lb-cat-title {
             margin: 0;
             font-family: 'Playfair Display', Georgia, serif;
             font-weight: 700;
-            font-size: clamp(16px, 1.5vw, 21px);
-            line-height: 1.25;
+            font-size: clamp(20px, 1.9vw, 28px);
+            line-height: 1.22;
             color: #fff;
+        }
+
+        #{{ $uid }} .rj-lb-cat-line {
+            display: block;
+            width: 0;
+            height: 2px;
+            margin: 0 auto;
+            background: var(--ac);
+            border-radius: 2px;
+            opacity: 0;
+            transition: width .8s var(--ease) .15s, margin .8s var(--ease) .15s, opacity .4s ease .15s;
+        }
+
+        #{{ $uid }} .rj-lb-cat-more {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.9s var(--ease);
+        }
+
+        #{{ $uid }} .rj-lb-cat-more > div {
+            min-height: 0;
+            overflow: hidden;
         }
 
         #{{ $uid }} .rj-lb-cat-desc {
             margin: 0;
-            font-size: clamp(13px, 1vw, 14.5px);
-            line-height: 1.55;
+            font-size: clamp(13.5px, 1.05vw, 15.5px);
+            line-height: 1.65;
             color: rgba(255, 255, 255, 0.9);
+            display: -webkit-box;
+            -webkit-line-clamp: 8;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
             opacity: 0;
-            transform: translateY(8px);
-            transition: opacity 0.35s ease 0.15s, transform 0.35s ease 0.15s;
+            transform: translateY(18px);
+            transition: opacity .5s ease, transform .8s var(--ease);
         }
 
-        #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-overlay,
-        #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-overlay,
-        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-overlay {
-            height: 100%;
-        }
+        /* ===== Open state: keyboard focus + tap (JS) ===== */
+        #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-ring.is-front,
+        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-ring.is-front { transform: translate(-50%, var(--open)); }
 
-        #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-desc,
+        #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-ring.is-back,
+        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-ring.is-back { transform: translate(-50%, var(--open-b)); }
+
+        #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-media img,
+        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-media img { transform: scale(1.08); filter: saturate(1.1); }
+
+        #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-line,
+        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-line { width: 54px; margin: 14px auto 0; opacity: 1; }
+
+        #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-more,
+        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-more { grid-template-rows: 1fr; }
+
         #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-desc,
-        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-desc {
-            opacity: 1;
-            transform: none;
+        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-desc { opacity: 1; transform: none; transition-delay: .3s; }
+
+        #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-mini,
+        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-mini { transform: rotate(-25deg) scale(1.15); }
+
+        #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-num,
+        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-num { color: var(--ac); }
+
+        #{{ $uid }} .rj-lb-cat-card.is-open .rj-lb-cat-num::after,
+        #{{ $uid }} .rj-lb-cat-card:focus-visible .rj-lb-cat-num::after { width: 54px; }
+
+        /* ===== Open state: mouse hover (real hover devices only) ===== */
+        @media (hover: hover) {
+            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-ring.is-front { transform: translate(-50%, var(--open)); }
+            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-ring.is-back { transform: translate(-50%, var(--open-b)); }
+            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-media img { transform: scale(1.08); filter: saturate(1.1); }
+            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-line { width: 54px; margin: 14px auto 0; opacity: 1; }
+            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-more { grid-template-rows: 1fr; }
+            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-desc { opacity: 1; transform: none; transition-delay: .3s; }
+            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-mini { transform: rotate(-25deg) scale(1.15); }
+            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-num { color: var(--ac); }
+            #{{ $uid }} .rj-lb-cat-card:hover .rj-lb-cat-num::after { width: 54px; }
+        }
+
+        /* ===== Intro: the crescents rise into place when the section scrolls into view ===== */
+        @keyframes {{ $uid }}-front { from { transform: translate(-50%, 104%); } }
+        @keyframes {{ $uid }}-back  { from { transform: translate(-50%, 104%); } }
+        @keyframes {{ $uid }}-body  { from { opacity: 0; transform: translateY(22px); } }
+        @keyframes {{ $uid }}-img   { from { transform: scale(1.16); } }
+
+        #{{ $uid }}.anim .rj-lb-cat-card:not(.is-in) .rj-lb-cat-ring { opacity: 0; }
+        #{{ $uid }}.anim .rj-lb-cat-card:not(.is-in) .rj-lb-cat-body,
+        #{{ $uid }}.anim .rj-lb-cat-card:not(.is-in) .rj-lb-cat-num { opacity: 0; }
+
+        #{{ $uid }}.anim .rj-lb-cat-card.is-in .rj-lb-cat-ring.is-back { animation: {{ $uid }}-back 1.25s var(--ease) calc(var(--i) * .16s + .05s) backwards; }
+        #{{ $uid }}.anim .rj-lb-cat-card.is-in .rj-lb-cat-ring.is-front { animation: {{ $uid }}-front 1.35s var(--ease) calc(var(--i) * .16s + .14s) backwards; }
+        #{{ $uid }}.anim .rj-lb-cat-card.is-in .rj-lb-cat-body { animation: {{ $uid }}-body 1s var(--ease) calc(var(--i) * .16s + .55s) backwards; }
+        #{{ $uid }}.anim .rj-lb-cat-card.is-in .rj-lb-cat-num { animation: {{ $uid }}-body 1s var(--ease) calc(var(--i) * .16s + .35s) backwards; }
+        #{{ $uid }}.anim .rj-lb-cat-card.is-in .rj-lb-cat-media img { animation: {{ $uid }}-img 1.8s var(--ease) calc(var(--i) * .16s) backwards; }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1100px) {
+            #{{ $uid }} .rj-lb-cat-title { font-size: clamp(18px, 2.2vw, 24px); }
         }
 
         @media (max-width: 860px) {
             #{{ $uid }} .rj-lb-cat-grid {
-                grid-template-columns: 1fr;
-                border-radius: 16px;
+                grid-template-columns: minmax(0, 1fr);
+                max-width: 560px;
+                margin: 0 auto;
             }
 
-            #{{ $uid }} .rj-lb-cat-overlay {
-                height: 96px;
+            /* 4:5 card => adjust how high the circles rise */
+            #{{ $uid }} .rj-lb-cat-card {
+                aspect-ratio: 4 / 5;
+                --rest: 84.5%;
+                --rest-b: 77.7%;
+                --open: 58.7%;
+                --open-b: 45.6%;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
+            #{{ $uid }} .rj-lb-cat-ring,
             #{{ $uid }} .rj-lb-cat-media img,
-            #{{ $uid }} .rj-lb-cat-overlay,
-            #{{ $uid }} .rj-lb-cat-desc {
+            #{{ $uid }} .rj-lb-cat-more,
+            #{{ $uid }} .rj-lb-cat-desc,
+            #{{ $uid }} .rj-lb-cat-line,
+            #{{ $uid }} .rj-lb-cat-mini,
+            #{{ $uid }} .rj-lb-cat-num::after {
                 transition: none !important;
+            }
+
+            #{{ $uid }}.anim .rj-lb-cat-card .rj-lb-cat-ring,
+            #{{ $uid }}.anim .rj-lb-cat-card .rj-lb-cat-body,
+            #{{ $uid }}.anim .rj-lb-cat-card .rj-lb-cat-num,
+            #{{ $uid }}.anim .rj-lb-cat-card .rj-lb-cat-media img {
+                animation: none !important;
             }
         }
     </style>
@@ -257,19 +469,23 @@
         var root = document.getElementById(@js($uid));
         if (!root) return;
 
-        var cards = root.querySelectorAll('.rj-lb-cat-card');
+        var cards = [].slice.call(root.querySelectorAll('.rj-lb-cat-card'));
 
+        function setOpen(card, on) {
+            card.classList.toggle('is-open', on);
+            card.setAttribute('aria-expanded', on ? 'true' : 'false');
+        }
+
+        // Tap / click / Enter toggles a card (this is how it works on touch screens; mouse users get hover too).
         cards.forEach(function (card) {
-            card.addEventListener('click', function (e) {
-                var isOpen = card.classList.toggle('is-open');
-                card.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            card.addEventListener('click', function () {
+                var willOpen = !card.classList.contains('is-open');
 
                 cards.forEach(function (other) {
-                    if (other !== card) {
-                        other.classList.remove('is-open');
-                        other.setAttribute('aria-expanded', 'false');
-                    }
+                    if (other !== card) setOpen(other, false);
                 });
+
+                setOpen(card, willOpen);
             });
 
             card.addEventListener('keydown', function (e) {
@@ -279,6 +495,29 @@
                 }
             });
         });
+
+        document.addEventListener('click', function (e) {
+            if (!root.contains(e.target)) {
+                cards.forEach(function (c) { setOpen(c, false); });
+            }
+        });
+
+        // Scroll-in: crescents rise when the grid becomes visible.
+        function reveal(card) { card.classList.add('is-in'); }
+
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (!en.isIntersecting) return;
+                    io.unobserve(en.target);
+                    reveal(en.target);
+                });
+            }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+
+            cards.forEach(function (c) { io.observe(c); });
+        } else {
+            cards.forEach(reveal);
+        }
     })();
     </script>
 </section>
