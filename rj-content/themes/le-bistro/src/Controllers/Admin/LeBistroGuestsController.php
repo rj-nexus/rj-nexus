@@ -24,7 +24,9 @@ class LeBistroGuestsController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('le-bistro::admin.guests.index', compact('guests', 'countries'));
+        $locales = rj_frontend_locales();
+
+        return view('le-bistro::admin.guests.index', compact('guests', 'countries', 'locales'));
     }
 
     public function storeGuest(Request $request)
