@@ -159,6 +159,7 @@
         if (!f) return;
         this.newMediaFile = f;
         this.newMediaFileName = f.name;
+        e.target.value = '';
     },
 
     removeMedia(index) {
@@ -189,6 +190,34 @@
             source: m.source || 'url',
             url: m.source === 'file' ? '' : (m.url || '')
         })));
+    },
+
+    prepareMediaForm() {
+        const form = this.$refs.guestForm;
+        if (!form) return;
+
+        form.querySelectorAll('input[data-media-file]').forEach(el => el.remove());
+
+        this.mediaList.forEach((m, index) => {
+            if (m.source === 'file' && m.file instanceof File) {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.name = 'media_files[' + index + ']';
+                input.setAttribute('data-media-file', String(index));
+                input.style.display = 'none';
+
+                const dt = new DataTransfer();
+                dt.items.add(m.file);
+                input.files = dt.files;
+
+                form.appendChild(input);
+            }
+        });
+    },
+
+    handleSubmit(e) {
+        document.getElementById('media_json_guest').value = this.prepareMediaJson();
+        this.prepareMediaForm();
     },
 
     guestThumb(g) {
@@ -329,8 +358,9 @@
                 </button>
             </div>
 
-            <form :action="editingGuestId ? '{{ url('admin/le-bistro/guests') }}/' + editingGuestId : '{{ url('admin/le-bistro/guests') }}'"
-                  method="POST" enctype="multipart/form-data" class="lb-gc-form" @submit="document.getElementById('media_json_guest').value = prepareMediaJson()">
+            <form x-ref="guestForm"
+                  :action="editingGuestId ? '{{ url('admin/le-bistro/guests') }}/' + editingGuestId : '{{ url('admin/le-bistro/guests') }}'"
+                  method="POST" enctype="multipart/form-data" class="lb-gc-form" @submit="handleSubmit($event)">
                 @csrf
                 <template x-if="editingGuestId"><input type="hidden" name="_method" value="PUT"></template>
 
@@ -487,10 +517,6 @@
                         </div>
                     </div>
                 </div>
-
-                <template x-for="(media, index) in mediaList" :key="'file-' + index">
-                    <input type="file" x-show="false" :name="'media_files[' + index + ']'">
-                </template>
 
                 <input type="hidden" id="media_json_guest" name="media_json" value="[]">
 
