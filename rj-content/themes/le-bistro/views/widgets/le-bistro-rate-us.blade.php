@@ -1,6 +1,12 @@
 @php
     $uid = 'lbrtu_' . substr(md5(uniqid('', true)), 0, 8);
 
+    $showHero    = filter_var($settings['show_hero'] ?? true, FILTER_VALIDATE_BOOLEAN);
+    $scriptTitle = trim((string) ($settings['script_title'] ?? 'Travel to australia'));
+    $leftHeading = trim((string) ($settings['left_heading'] ?? "Brunch every day from 9am to\n2pm at the door of Annecy's Old\nTown"));
+    $rightIntro  = trim((string) ($settings['right_intro'] ?? "Come in, put down your luggage: we'll take care of the rest. At Haven, brunch is a delightful interlude in the heart of old Annecy. But first, ladies and gentlemen, to enjoy the best possible brunch experience, we recommend making a reservation..."));
+    $leftLines   = preg_split('/\r\n|\r|\n/', $leftHeading, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
     $title    = trim((string) ($settings['title'] ?? 'Rate Us'));
     $subtitle = trim((string) ($settings['subtitle'] ?? ''));
     $columns  = (int) ($settings['columns'] ?? 3);
@@ -11,6 +17,7 @@
     $accentColor = $settings['accent_color'] ?? '#b05c3a';
     $cardBg      = $settings['card_bg'] ?? '#fffdf7';
     $cardBorder  = $settings['card_border'] ?? '#e8dcc4';
+    $sketchColor = $settings['sketch_color'] ?? '#e8d5c4';
 
     $icons = [
         'google' => '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>',
@@ -26,7 +33,99 @@
     ];
 @endphp
 
-<section class="rj-lb-rtu" id="{{ $uid }}" style="background-color: {{ $bgColor }}; color: {{ $textColor }}; --rtu-accent: {{ $accentColor }}; --rtu-card: {{ $cardBg }}; --rtu-border: {{ $cardBorder }};">
+<section class="rj-lb-rtu" id="{{ $uid }}" style="background-color: {{ $bgColor }}; color: {{ $textColor }}; --rtu-accent: {{ $accentColor }}; --rtu-card: {{ $cardBg }}; --rtu-border: {{ $cardBorder }}; --rtu-sketch: {{ $sketchColor }};">
+    @if($showHero)
+        <div class="rj-lb-rtu-hero">
+            <svg class="rj-lb-rtu-sketch" viewBox="0 0 1600 760" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M0 0 L520 160 L1080 160 L1600 0" />
+                    <path d="M520 160 L520 760" />
+                    <path d="M1080 160 L1080 760" />
+                    <path d="M40 240 L520 240" />
+                    <path d="M1080 240 L1560 240" />
+                    <path d="M40 320 L520 320" />
+                    <path d="M1080 320 L1560 320" />
+                    <path d="M40 400 L520 400" />
+                    <path d="M1080 400 L1560 400" />
+                    <path d="M40 480 L520 480" />
+                    <path d="M1080 480 L1560 480" />
+                    <path d="M40 560 L520 560" />
+                    <path d="M1080 560 L1560 560" />
+                    <path d="M40 640 L520 640" />
+                    <path d="M1080 640 L1560 640" />
+
+                    <path d="M620 760 L620 320 L780 280 L780 760" />
+                    <path d="M640 360 L640 760" />
+                    <path d="M760 330 L760 760" />
+                    <path d="M620 320 L780 280" />
+
+                    <path d="M660 400 L660 760 L740 760 L740 380 Z" />
+
+                    <path d="M640 240 L820 210 L840 270 L660 300 Z" />
+                    <path d="M665 252 L800 232" />
+                    <path d="M675 265 L810 245" />
+                    <path d="M685 278 L820 258" />
+
+                    <path d="M780 520 L1080 470 L1120 560 L820 610 Z" />
+                    <path d="M790 525 L1085 476" />
+                    <path d="M810 595 L1110 545" />
+                    <path d="M820 610 L1120 560 L1140 620 L840 670 Z" />
+                    <path d="M850 640 L1090 600" />
+
+                    <path d="M950 535 L1020 523 L1030 555 L960 567 Z" />
+                    <path d="M960 545 L1015 535" />
+                    <path d="M970 555 L1020 546" />
+                    <path d="M905 568 L1030 548" />
+                    <path d="M1020 525 L1050 590 L1085 583 L1055 518 Z" />
+                    <path d="M1030 535 L1060 600" />
+                    <path d="M1045 530 L1075 595" />
+
+                    <path d="M870 552 C878 542, 894 542, 902 552 C908 560, 904 568, 892 568 C880 568, 864 560, 870 552 Z" />
+                    <path d="M888 552 C894 546, 906 548, 910 556 C912 562, 906 566, 898 566" />
+                    <path d="M900 568 L918 568" />
+
+                    <path d="M790 760 L820 610" />
+                    <path d="M1090 760 L1120 560" />
+
+                    <path d="M100 200 L100 760" />
+                    <path d="M140 200 L140 760" />
+                    <path d="M180 200 L180 760" />
+                    <path d="M1420 200 L1420 760" />
+                    <path d="M1460 200 L1460 760" />
+                    <path d="M1500 200 L1500 760" />
+
+                    <path d="M120 360 L126 380 L146 386 L126 392 L120 412 L114 392 L94 386 L114 380 Z" />
+                    <path d="M1420 540 L1425 555 L1440 560 L1425 565 L1420 580 L1415 565 L1400 560 L1415 555 Z" />
+                    <path d="M180 620 L184 632 L196 636 L184 640 L180 652 L176 640 L164 636 L176 632 Z" />
+                </g>
+            </svg>
+
+            <div class="rj-lb-rtu-hero-inner">
+                @if($scriptTitle !== '')
+                    <div class="rj-lb-rtu-script" style="color: {{ $accentColor }};">{{ $scriptTitle }}</div>
+                @endif
+
+                <div class="rj-lb-rtu-hero-cols">
+                    <div class="rj-lb-rtu-hero-left">
+                        @if(!empty($leftLines))
+                            <h2 class="rj-lb-rtu-hero-heading">
+                                @foreach($leftLines as $line)
+                                    <span>{{ $line }}</span>
+                                @endforeach
+                            </h2>
+                        @endif
+                    </div>
+
+                    <div class="rj-lb-rtu-hero-right">
+                        @if($rightIntro !== '')
+                            <p class="rj-lb-rtu-hero-intro">{{ $rightIntro }}</p>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="rj-lb-rtu-container">
         @if($title !== '' || $subtitle !== '')
             <div class="rj-lb-rtu-head">
@@ -60,12 +159,13 @@
     </div>
 
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@1,700;1,900&family=Inter:wght@400;500;600&display=swap');
+
         #{{ $uid }}.rj-lb-rtu {
             position: relative;
             width: 100%;
             overflow: hidden;
             box-sizing: border-box;
-            padding: clamp(56px, 8vw, 120px) clamp(20px, 5vw, 64px);
             font-family: 'Inter', var(--rj-font-body, sans-serif);
         }
 
@@ -75,9 +175,92 @@
             box-sizing: border-box;
         }
 
+        #{{ $uid }} .rj-lb-rtu-hero {
+            position: relative;
+            width: 100%;
+            padding: clamp(64px, 9vw, 140px) clamp(20px, 5vw, 64px) clamp(48px, 6vw, 96px);
+            overflow: hidden;
+        }
+
+        #{{ $uid }} .rj-lb-rtu-sketch {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            color: var(--rtu-sketch);
+            opacity: 0.75;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #{{ $uid }} .rj-lb-rtu-hero-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        #{{ $uid }} .rj-lb-rtu-script {
+            font-family: 'Dancing Script', cursive;
+            font-weight: 700;
+            font-size: clamp(64px, 11vw, 176px);
+            line-height: 0.95;
+            letter-spacing: 0.01em;
+            text-align: center;
+            margin: 0 0 clamp(16px, 2.4vw, 32px);
+            position: relative;
+            z-index: 2;
+        }
+
+        #{{ $uid }} .rj-lb-rtu-hero-cols {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            gap: clamp(24px, 5vw, 72px);
+            align-items: start;
+            position: relative;
+            z-index: 2;
+            margin-top: clamp(-32px, -3vw, -16px);
+        }
+
+        #{{ $uid }} .rj-lb-rtu-hero-left {
+            min-width: 0;
+        }
+
+        #{{ $uid }} .rj-lb-rtu-hero-heading {
+            margin: 0;
+            font-family: 'Playfair Display', 'Inter', serif;
+            font-style: italic;
+            font-weight: 900;
+            font-size: clamp(26px, 3.4vw, 50px);
+            line-height: 1.16;
+            letter-spacing: -0.015em;
+            color: {{ $textColor }};
+            display: flex;
+            flex-direction: column;
+            gap: 0.04em;
+        }
+
+        #{{ $uid }} .rj-lb-rtu-hero-heading span {
+            display: block;
+        }
+
+        #{{ $uid }} .rj-lb-rtu-hero-right {
+            padding-top: clamp(4px, 1.4vw, 16px);
+            max-width: 560px;
+        }
+
+        #{{ $uid }} .rj-lb-rtu-hero-intro {
+            margin: 0;
+            font-size: clamp(14px, 1.15vw, 17px);
+            line-height: 1.68;
+            color: {{ $textColor }};
+            opacity: 0.88;
+        }
+
         #{{ $uid }} .rj-lb-rtu-container {
             max-width: 1280px;
             margin: 0 auto;
+            padding: 0 clamp(20px, 5vw, 64px) clamp(56px, 8vw, 120px);
         }
 
         #{{ $uid }} .rj-lb-rtu-head {
@@ -205,6 +388,21 @@
         }
 
         @media (max-width: 960px) {
+            #{{ $uid }} .rj-lb-rtu-hero-cols {
+                grid-template-columns: 1fr;
+                gap: 18px;
+                margin-top: 0;
+            }
+
+            #{{ $uid }} .rj-lb-rtu-hero-right {
+                max-width: none;
+                padding-top: 0;
+            }
+
+            #{{ $uid }} .rj-lb-rtu-script {
+                font-size: clamp(52px, 15vw, 110px);
+            }
+
             #{{ $uid }} .rj-lb-rtu-cols-3,
             #{{ $uid }} .rj-lb-rtu-cols-4 {
                 grid-template-columns: repeat(2, 1fr);
