@@ -12,6 +12,12 @@
     $fieldCount = count($form->fields);
     $hasErrors  = isset($errors) && $errors->any();
 
+    $flashSuccess = session('success');
+    $flashError   = session('error');
+    $firstError   = $hasErrors ? $errors->first() : null;
+    $msgText      = $flashSuccess ?: $flashError ?: $firstError;
+    $msgIsError   = (bool) ($flashError || $firstError);
+
     $texts = [
         'idle'    => __('Hi there!'),
         'focus'   => __('Go on, I’m listening'),
@@ -298,6 +304,27 @@
     }
     #{{ $fid }}[data-preset="minimal"] .rj-form-submit::after { display: none; }
     #{{ $fid }}[data-preset="minimal"] .rj-form-submit.is-loading::before { border-color: color-mix(in srgb, var(--accent) 30%, transparent); border-top-color: var(--accent); }
+
+    #{{ $fid }} .rj-form-message.is-success {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+    }
+    #{{ $fid }} .rj-form-message.is-error {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+    }
+    #{{ $fid }}[data-preset="dark"] .rj-form-message.is-success {
+        background: rgba(16, 185, 129, .12);
+        color: #6ee7b7;
+        border-color: rgba(16, 185, 129, .3);
+    }
+    #{{ $fid }}[data-preset="dark"] .rj-form-message.is-error {
+        background: rgba(239, 68, 68, .12);
+        color: #fca5a5;
+        border-color: rgba(239, 68, 68, .3);
+    }
 
     #{{ $fid }} .rjf-stage {
         position: relative;
@@ -590,7 +617,7 @@
                     </button>
                 </div>
 
-                <div class="rj-form-message" style="display: none; padding: 14px 16px; border-radius: 10px; font-size: 14px; margin-top: 20px; font-weight: 500;"></div>
+                <div class="rj-form-message {{ $msgText ? ($msgIsError ? 'is-error' : 'is-success') : '' }}" style="display: {{ $msgText ? 'block' : 'none' }}; padding: 14px 16px; border-radius: 10px; font-size: 14px; margin-top: 20px; font-weight: 500;">@if($msgText){{ $msgText }}@endif</div>
             </form>
         </section>
 
