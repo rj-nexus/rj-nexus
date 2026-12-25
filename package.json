@@ -11,7 +11,7 @@
         "@tailwindcss/vite": "^4.3.3",
         "alpinejs": "^3.4.2",
         "autoprefixer": "^10.6.1",
-        "axios": "^1.11.0",
+        "axios": "^1.22.0",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^2.0.0",
         "postcss": "^8.5.29",
