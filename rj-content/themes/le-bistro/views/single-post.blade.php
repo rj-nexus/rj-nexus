@@ -173,7 +173,7 @@
     <i class="rj-progress" aria-hidden="true"></i>
     <div class="rj-single-container">
         <header class="rj-single-header">
-            <span class="rj-script" aria-hidden="true">Merci Baku</span>
+            <span class="rj-script" aria-hidden="true">{{ trim((string) rj_theme_mod('watermark_text', '', 'blog_single')) ?: __('Our Stories') }}</span>
             <nav class="rj-single-breadcrumb">
                 <a href="{{ url('/' . $locale) }}">{{ __('Home') }}</a><span>/</span>
                 <a href="{{ $blogUrl }}">{{ __('Blog') }}</a>
