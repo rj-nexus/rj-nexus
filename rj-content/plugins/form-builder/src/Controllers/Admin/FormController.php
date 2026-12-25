@@ -10,6 +10,8 @@ use RjPlugins\FormBuilder\Models\FormField;
 
 class FormController extends Controller
 {
+    private const ALLOWED_FIELD_TYPES = ['text', 'email', 'tel', 'url', 'number', 'date', 'time', 'textarea', 'select', 'checkbox', 'file'];
+
     public function index()
     {
         $forms = Form::withCount('submissions')->orderByDesc('created_at')->get();
@@ -86,15 +88,39 @@ class FormController extends Controller
                     $fieldName = !empty($field['name']) ? Str::slug($field['name'], '_') : 'field_' . Str::random(5);
                     $fieldLabel = !empty($field['label']) ? $field['label'] : ucfirst(str_replace('_', ' ', $fieldName));
 
+                    $type = in_array($field['type'] ?? 'text', self::ALLOWED_FIELD_TYPES, true)
+                        ? $field['type']
+                        : 'text';
+
+                    $options = null;
+                    if (in_array($type, ['select', 'checkbox'], true)) {
+                        $raw = $field['options'] ?? [];
+                        if (is_array($raw)) {
+                            $clean = [];
+                            foreach ($raw as $o) {
+                                if (is_string($o)) {
+                                    $o = trim($o);
+                                    if ($o !== '') {
+                                        $clean[] = $o;
+                                    }
+                                } elseif (is_scalar($o) && (string) $o !== '') {
+                                    $clean[] = (string) $o;
+                                }
+                            }
+                            $options = $clean ?: null;
+                        }
+                    }
+
                     FormField::create([
                         'form_id' => $form->id,
-                        'type' => $field['type'] ?? 'text',
+                        'type' => $type,
                         'name' => $fieldName,
                         'label' => $fieldLabel,
-                        'placeholder' => $field['placeholder'] ?? null,
+                        'placeholder' => !empty($field['placeholder']) ? $field['placeholder'] : null,
+                        'help_text' => !empty($field['help_text']) ? $field['help_text'] : null,
                         'is_required' => filter_var($field['is_required'] ?? false, FILTER_VALIDATE_BOOLEAN),
                         'sort_order' => $index,
-                        'options' => $field['options'] ?? null,
+                        'options' => $options,
                         'settings' => null,
                     ]);
                 }
