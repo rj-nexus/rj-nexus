@@ -68,14 +68,14 @@ class LeBistroRateUsWidget extends BaseWidget
                 'name' => 'left_heading',
                 'type' => 'textarea',
                 'label' => __('Left Heading (bold italic)'),
-                'default' => "Breakfast every day from 9am to\n2pm at the door of\nIcherisheher",
+                'default' => "Every review helps us\ngrow stronger at the door of\nIcherisheher",
                 'help' => __('Each line renders on its own row.'),
             ],
             [
                 'name' => 'right_intro',
                 'type' => 'textarea',
                 'label' => __('Right Paragraph'),
-                'default' => "Come in, put down your luggage: we'll take care of the rest. In the heart of Icherisheher, breakfast is a delightful interlude surrounded by centuries of history. But first, ladies and gentlemen, to enjoy the best possible breakfast experience, we recommend making a reservation...",
+                'default' => "Your feedback shapes every breakfast we serve. Tell us about your visit to our restaurant in the heart of Icherisheher — what you loved, what could be better. Thank you for being part of our story.",
             ],
             [
                 'name' => 'sketch_color',
