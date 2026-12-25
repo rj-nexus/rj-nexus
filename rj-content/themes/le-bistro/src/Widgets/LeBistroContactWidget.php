@@ -28,7 +28,7 @@ class LeBistroContactWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('A contact section with a large script heading, intro text, and three illustrated cards for address, opening hours, and reservations.');
+        return __('A contact section with a large script heading, intro text, and three illustrated cards for address, opening hours, and global contact channels.');
     }
 
     public function schema(): array
@@ -118,8 +118,38 @@ class LeBistroContactWidget extends BaseWidget
             [
                 'name' => 'card3_whatsapp_url',
                 'type' => 'text',
-                'label' => __('Card 3 WhatsApp URL'),
+                'label' => __('WhatsApp URL'),
                 'default' => 'https://wa.me/994502662668',
+            ],
+            [
+                'name' => 'card3_telegram_url',
+                'type' => 'text',
+                'label' => __('Telegram URL'),
+                'default' => '',
+            ],
+            [
+                'name' => 'card3_wechat_url',
+                'type' => 'text',
+                'label' => __('WeChat URL'),
+                'default' => '',
+            ],
+            [
+                'name' => 'card3_viber_url',
+                'type' => 'text',
+                'label' => __('Viber URL'),
+                'default' => '',
+            ],
+            [
+                'name' => 'card3_signal_url',
+                'type' => 'text',
+                'label' => __('Signal URL'),
+                'default' => '',
+            ],
+            [
+                'name' => 'card3_messenger_url',
+                'type' => 'text',
+                'label' => __('Messenger URL'),
+                'default' => '',
             ],
 
             [
