@@ -2,15 +2,16 @@
     $uid = 'lbos_' . substr(md5(uniqid('', true)), 0, 8);
 
     $title      = trim((string) ($settings['title'] ?? 'Our Story'));
+    $scriptText = trim((string) ($settings['script_text'] ?? 'Once upon a time'));
     $introText  = trim((string) ($settings['intro_text'] ?? ''));
     $revealText = trim((string) ($settings['reveal_text'] ?? ''));
 
-    // Mətn doldurulmayıbsa, fransız bistrosu üçün standart hekayə göstərilir
+    // Mətn doldurulmayıbsa, standart hekayə göstərilir
     if ($introText === '') {
-        $introText = 'Born in the heart of the city, Le Bistro began with a simple idea: a table where good food, good wine and good company meet.';
+        $introText = "For centuries, the ancient walled fortress of Baku's Old City was defined by its rugged, sand-colored limestone, historic minarets, and the echoes of the Silk Road. It was a beautiful, static monument to history — waiting for a modern heartbeat.";
     }
     if ($revealText === '') {
-        $revealText = "Every dish we serve carries a little piece of Paris. Our chef cooks slowly and with patience, using produce from local markets and recipes passed from one kitchen to the next.\nCome as a guest, leave as a friend. Bon appétit.";
+        $revealText = "On September 11, 2012,\nthat heartbeat arrived.\nA new concept bloomed amidst these medieval stones:\nMerci Baku.\nConceived as a living, breathing fusion of East and West, Merci Baku brought the lush, romantic floral elegance of a Parisian bistro directly into the ancient heart of Azerbaijan.";
     }
 
     // Rəngləri təhlükəsiz saxlayırıq (style atributundan çıxmasın)
@@ -26,97 +27,95 @@
     $lines = preg_split('/\r\n|\r|\n/', $revealText, -1, PREG_SPLIT_NO_EMPTY) ?: [];
     $wordIndex = 0;
 
-    // Kitabın mətn xətləri: [y] — sol səhifə üçün əyri xətlər, sağ üçün güzgü
+    // Kitabın mətn xətləri
     $rows = [96, 116, 136, 156, 176, 196];
+    $flipDelays = [0, 3, 6];
 @endphp
 
 <section class="rj-lb-os" id="{{ $uid }}" data-offset="{{ $headerOffset }}" style="background-color: {{ $bgColor }}; color: {{ $textColor }}; --os-accent: {{ $accentColor }}; --os-bg: {{ $bgColor }}; --os-text: {{ $textColor }};">
-    <div class="rj-lb-os-wrap" data-os-wrap>
-        <div class="rj-lb-os-sticky">
-            <div class="rj-lb-os-grid">
-                <div class="rj-lb-os-left">
-                    @if($title !== '')
-                        <h2 class="rj-lb-os-title">{{ $title }}</h2>
-                    @endif
 
-                    <div class="rj-lb-os-stage" aria-hidden="true">
-                        <div class="rj-lb-os-arc"></div>
+    {{-- 1-ci blok: əlyazma başlıq, solda kitab, sağda mətn --}}
+    <div class="rj-lb-os-intro-block">
+        @if($scriptText !== '')
+            <div class="rj-lb-os-script" aria-hidden="true">{{ $scriptText }}</div>
+        @endif
 
-                        {{-- Nazik xətlərlə açıq kitab --}}
-                        <svg class="rj-lb-os-book" viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-                            {{-- Qapaq --}}
-                            <path d="M22 66 L22 246 C90 230 160 232 200 256 C240 232 310 230 378 246 L378 66" opacity=".55"/>
-                            {{-- Səhifə qalınlığı --}}
-                            <path d="M38 240 C92 226 160 228 200 250 C240 228 308 226 362 240" opacity=".45"/>
-                            <path d="M40 246 C94 232 160 234 200 256 C240 234 306 232 360 246" opacity=".3"/>
-                            {{-- Sol və sağ səhifə --}}
-                            <path d="M200 74 C160 52 92 48 36 62 L36 232 C92 218 160 220 200 244 Z"/>
-                            <path d="M200 74 C240 52 308 48 364 62 L364 232 C308 218 240 220 200 244 Z"/>
-                            {{-- Sol səhifənin yazı xətləri --}}
-                            <g opacity=".5">
-                                @foreach($rows as $k => $y)
-                                    <path d="M58 {{ $y }} C 96 {{ $y - 6 }}, 140 {{ $y - 4 }}, {{ $k === 5 ? 140 : 180 }} {{ $y + ($k === 5 ? 2 : 8) }}"/>
-                                @endforeach
-                            </g>
-                            {{-- Sağ səhifənin yazı xətləri --}}
-                            <g opacity=".5">
-                                @foreach($rows as $k => $y)
-                                    <path d="M342 {{ $y }} C 304 {{ $y - 6 }}, 260 {{ $y - 4 }}, {{ $k === 4 ? 270 : 220 }} {{ $y + 8 }}"/>
-                                @endforeach
-                            </g>
-                            {{-- Vərəq çevrilir (sağdan sola) --}}
-                            <g class="os-flip">
+        <div class="rj-lb-os-grid">
+            <div class="rj-lb-os-left">
+                @if($title !== '')
+                    <h2 class="rj-lb-os-title">{{ $title }}</h2>
+                @endif
+
+                <div class="rj-lb-os-stage" aria-hidden="true">
+                    <div class="rj-lb-os-arc"></div>
+
+                    <svg class="rj-lb-os-book" viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 66 L22 246 C90 230 160 232 200 256 C240 232 310 230 378 246 L378 66" opacity=".55"/>
+                        <path d="M38 240 C92 226 160 228 200 250 C240 228 308 226 362 240" opacity=".45"/>
+                        <path d="M40 246 C94 232 160 234 200 256 C240 234 306 232 360 246" opacity=".3"/>
+                        <path d="M200 74 C160 52 92 48 36 62 L36 232 C92 218 160 220 200 244 Z"/>
+                        <path d="M200 74 C240 52 308 48 364 62 L364 232 C308 218 240 220 200 244 Z"/>
+                        <g opacity=".5">
+                            @foreach($rows as $k => $y)
+                                <path d="M58 {{ $y }} C 96 {{ $y - 6 }}, 140 {{ $y - 4 }}, {{ $k === 5 ? 140 : 180 }} {{ $y + ($k === 5 ? 2 : 8) }}"/>
+                            @endforeach
+                        </g>
+                        <g opacity=".5">
+                            @foreach($rows as $k => $y)
+                                <path d="M342 {{ $y }} C 304 {{ $y - 6 }}, 260 {{ $y - 4 }}, {{ $k === 4 ? 270 : 220 }} {{ $y + 8 }}"/>
+                            @endforeach
+                        </g>
+
+                        {{-- Vərəqlər növbə ilə sağdan sola çevrilir və dayanmadan təkrarlanır --}}
+                        @foreach($flipDelays as $d)
+                            <g class="os-flip" style="animation-delay: {{ $d }}s">
                                 <path d="M200 74 C240 52 308 48 364 62 L364 232 C308 218 240 220 200 244 Z" style="fill: var(--os-bg)"/>
                                 @foreach($rows as $k => $y)
                                     <path opacity=".5" d="M342 {{ $y }} C 304 {{ $y - 6 }}, 260 {{ $y - 4 }}, 220 {{ $y + 8 }}"/>
                                 @endforeach
                             </g>
-                            <g class="os-flip os-flip-b">
-                                <path d="M200 74 C240 52 308 48 364 62 L364 232 C308 218 240 220 200 244 Z" style="fill: var(--os-bg)"/>
-                                @foreach($rows as $k => $y)
-                                    <path opacity=".5" d="M342 {{ $y }} C 304 {{ $y - 6 }}, 260 {{ $y - 4 }}, 220 {{ $y + 8 }}"/>
-                                @endforeach
-                            </g>
-                            {{-- Əyilmə xətti və əlfəcin --}}
-                            <path d="M200 74 L200 244"/>
-                            <path d="M214 247 L214 282 L222 274 L230 282 L230 244" opacity=".8"/>
-                        </svg>
+                        @endforeach
 
-                        {{-- Üstdə süzən kiçik ulduz --}}
-                        <svg class="rj-lb-os-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C12.4 7.2 15.2 10 24 12C15.2 14 12.4 16.8 12 24C11.6 16.8 8.8 14 0 12C8.8 10 11.6 7.2 12 0Z"/></svg>
-                    </div>
+                        <path d="M200 74 L200 244"/>
+                        <path d="M214 247 L214 282 L222 274 L230 282 L230 244" opacity=".8"/>
+                    </svg>
+
+                    <svg class="rj-lb-os-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C12.4 7.2 15.2 10 24 12C15.2 14 12.4 16.8 12 24C11.6 16.8 8.8 14 0 12C8.8 10 11.6 7.2 12 0Z"/></svg>
                 </div>
+            </div>
 
-                <div class="rj-lb-os-right">
-                    @if($introText !== '')
-                        <p class="rj-lb-os-intro">{{ $introText }}</p>
-                    @endif
-
-                    @if(!empty($lines))
-                        <div class="rj-lb-os-reveal">
-                            <p class="rj-lb-os-text">
-                                <span class="rj-lb-os-mark" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C12.4 7.2 15.2 10 24 12C15.2 14 12.4 16.8 12 24C11.6 16.8 8.8 14 0 12C8.8 10 11.6 7.2 12 0Z"/></svg>
-                                </span>
-                                @foreach($lines as $line)
-                                    @php $words = preg_split('/\s+/u', trim($line), -1, PREG_SPLIT_NO_EMPTY) ?: []; @endphp
-                                    @foreach($words as $word)
-                                        <span class="rj-lb-os-w" data-w="{{ $wordIndex++ }}">{{ $word }}</span>
-                                    @endforeach
-                                    @if(!$loop->last)
-                                        <br>
-                                    @endif
-                                @endforeach
-                            </p>
-                        </div>
-                    @endif
-                </div>
+            <div class="rj-lb-os-right">
+                <p class="rj-lb-os-intro">{{ $introText }}</p>
             </div>
         </div>
     </div>
 
+    {{-- 2-ci blok: tam ekran, sözbəsöz rənglənən mətn --}}
+    @if(!empty($lines))
+        <div class="rj-lb-os-wrap" data-os-wrap>
+            <div class="rj-lb-os-sticky">
+                <div class="rj-lb-os-reveal">
+                    <p class="rj-lb-os-text">
+                        <span class="rj-lb-os-mark" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C12.4 7.2 15.2 10 24 12C15.2 14 12.4 16.8 12 24C11.6 16.8 8.8 14 0 12C8.8 10 11.6 7.2 12 0Z"/></svg>
+                        </span>
+                        @foreach($lines as $line)
+                            @php $words = preg_split('/\s+/u', trim($line), -1, PREG_SPLIT_NO_EMPTY) ?: []; @endphp
+                            @foreach($words as $word)
+                                <span class="rj-lb-os-w" data-w="{{ $wordIndex++ }}">{{ $word }}</span>
+                            @endforeach
+                            @if(!$loop->last)
+                                <br>
+                            @endif
+                        @endforeach
+                    </p>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Sacramento&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap');
 
         #{{ $uid }}.rj-lb-os {
             position: relative;
@@ -132,36 +131,43 @@
             box-sizing: border-box;
         }
 
-        #{{ $uid }} .rj-lb-os-wrap {
+        /* ===== 1-ci blok ===== */
+        #{{ $uid }} .rj-lb-os-intro-block {
+            --os-s: clamp(60px, 12vw, 200px);
             position: relative;
-            height: 280vh;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: clamp(56px, 9vw, 130px) clamp(20px, 5vw, 64px) clamp(48px, 7vw, 100px);
         }
 
-        /* Bölmə menyunun ALTINDA sabitlənir və qalan sahənin ortasında dayanır */
-        #{{ $uid }} .rj-lb-os-sticky {
-            position: sticky;
-            top: var(--lb-off, 0px);
-            height: calc(100vh - var(--lb-off, 0px));
-            height: calc(100svh - var(--lb-off, 0px));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 clamp(20px, 5vw, 64px);
+        #{{ $uid }} .rj-lb-os-script {
+            position: relative;
+            z-index: 3;
+            padding-left: 18%;
+            font-family: 'Sacramento', 'Dancing Script', cursive;
+            font-weight: 400;
+            font-size: var(--os-s);
+            line-height: 1;
+            color: var(--os-accent);
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
         }
 
         #{{ $uid }} .rj-lb-os-grid {
-            width: 100%;
-            max-width: 1240px;
+            position: relative;
+            z-index: 1;
             display: grid;
-            grid-template-columns: 0.9fr 1.1fr;
+            grid-template-columns: 1fr 1fr;
             gap: clamp(28px, 6vw, 96px);
             align-items: center;
+            margin-top: calc(var(--os-s) * -0.3);
         }
 
         #{{ $uid }} .rj-lb-os-left {
             display: flex;
             flex-direction: column;
-            gap: clamp(14px, 2.4vh, 28px);
+            gap: clamp(8px, 1.6vw, 20px);
             align-items: flex-start;
             min-width: 0;
         }
@@ -169,12 +175,12 @@
         #{{ $uid }} .rj-lb-os-title {
             position: relative;
             margin: 0;
-            padding-bottom: 14px;
+            padding-bottom: 12px;
             font-family: 'Instrument Serif', Georgia, serif;
             font-weight: 400;
-            font-size: clamp(44px, min(7vw, 11vh), 112px);
-            line-height: 0.95;
-            letter-spacing: -0.02em;
+            font-size: clamp(30px, 3.6vw, 56px);
+            line-height: 1;
+            letter-spacing: -0.01em;
             color: var(--os-text);
         }
 
@@ -188,14 +194,11 @@
             background: var(--os-accent);
         }
 
-        /* Kitab: terrakota nazik xətlər */
+        /* Kitab: terrakota nazik xətlər, dayanmadan hərəkət edir */
         #{{ $uid }} .rj-lb-os-stage {
             position: relative;
-            width: min(100%, 440px);
+            width: min(100%, 500px);
             aspect-ratio: 4 / 3;
-            max-height: calc(100vh - var(--lb-off, 0px) - 300px);
-            max-height: calc(100svh - var(--lb-off, 0px) - 300px);
-            min-height: 120px;
             color: var(--os-accent);
         }
 
@@ -221,41 +224,54 @@
             position: absolute;
             left: 50%;
             top: -4%;
-            width: 7%;
+            width: 6%;
             height: auto;
-            margin-left: -3.5%;
+            margin-left: -3%;
             opacity: 0.9;
             animation: lbOsTwinkle 4s ease-in-out infinite;
         }
 
-        /* Vərəq çevrilməsi: sağ səhifə spine ətrafında soldan sağa çevrilir (kiçik SVG, yüngüldür) */
+        /* Vərəq çevrilməsi: sağ səhifə qatın ətrafında soldan sağa çevrilir */
         #{{ $uid }} .os-flip {
             transform-origin: 200px 150px;
-            animation: lbOsFlip 8s cubic-bezier(0.55, 0.05, 0.25, 1) infinite;
-        }
-
-        #{{ $uid }} .os-flip-b {
-            animation-delay: 4s;
+            animation: lbOsFlip 9s cubic-bezier(0.55, 0.05, 0.25, 1) infinite;
         }
 
         #{{ $uid }} .rj-lb-os-right {
             min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: clamp(14px, 2.2vh, 26px);
+            padding-top: clamp(16px, 3vw, 48px);
         }
 
         #{{ $uid }} .rj-lb-os-intro {
             margin: 0;
-            font-size: clamp(14px, 1.1vw, 16px);
-            line-height: 1.65;
-            opacity: 0.75;
             max-width: 560px;
+            font-weight: 300;
+            font-size: clamp(15px, 1.45vw, 23px);
+            line-height: 1.75;
+            color: var(--os-text);
+        }
+
+        /* ===== 2-ci blok: tam ekran ===== */
+        #{{ $uid }} .rj-lb-os-wrap {
+            position: relative;
+            height: 280vh;
+        }
+
+        #{{ $uid }} .rj-lb-os-sticky {
+            position: sticky;
+            top: var(--lb-off, 0px);
+            height: calc(100vh - var(--lb-off, 0px));
+            height: calc(100svh - var(--lb-off, 0px));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 clamp(20px, 6vw, 96px);
         }
 
         #{{ $uid }} .rj-lb-os-reveal {
-            position: relative;
-            max-width: 660px;
+            width: 100%;
+            max-width: 1180px;
+            text-align: center;
         }
 
         #{{ $uid }} .rj-lb-os-mark {
@@ -281,8 +297,8 @@
             margin: 0;
             font-family: 'Instrument Serif', Georgia, serif;
             font-weight: 400;
-            font-size: var(--os-fs, clamp(22px, 2.4vw, 38px));
-            line-height: 1.25;
+            font-size: var(--os-fs, clamp(26px, min(3.8vw, 6.4vh), 62px));
+            line-height: 1.22;
             letter-spacing: -0.01em;
             color: var(--os-text);
         }
@@ -294,26 +310,30 @@
         }
 
         @keyframes lbOsSpin { to { transform: rotate(360deg); } }
-        @keyframes lbOsFloat { 50% { transform: translateY(-6px); } }
+        @keyframes lbOsFloat { 50% { transform: translateY(-7px); } }
         @keyframes lbOsTwinkle { 50% { opacity: 0.35; transform: scale(0.8) rotate(45deg); } }
         @keyframes lbOsFlip {
             0%   { transform: scaleX(1); }
-            30%  { transform: scaleX(-1); }
+            28%  { transform: scaleX(-1); }
             100% { transform: scaleX(-1); }
         }
 
-        @media (max-width: 960px) {
-            #{{ $uid }} .rj-lb-os-wrap { height: 230vh; }
+        @media (max-width: 860px) {
+            #{{ $uid }} .rj-lb-os-script {
+                padding-left: 0;
+                text-align: center;
+                font-size: clamp(48px, 15vw, 110px);
+            }
 
             #{{ $uid }} .rj-lb-os-grid {
                 grid-template-columns: 1fr;
-                gap: 14px;
+                gap: 20px;
+                margin-top: 0;
             }
 
             #{{ $uid }} .rj-lb-os-left {
                 align-items: center;
                 text-align: center;
-                gap: 10px;
             }
 
             #{{ $uid }} .rj-lb-os-title::after {
@@ -321,25 +341,10 @@
                 margin-left: -28px;
             }
 
-            #{{ $uid }} .rj-lb-os-stage {
-                width: min(60%, 260px);
-                max-height: 20vh;
-            }
-
-            #{{ $uid }} .rj-lb-os-intro {
-                max-width: none;
-                text-align: center;
-                font-size: 13px;
-            }
-
-            #{{ $uid }} .rj-lb-os-reveal {
-                max-width: none;
-                text-align: center;
-            }
-        }
-
-        @media (max-height: 640px) {
-            #{{ $uid }} .rj-lb-os-stage { display: none; }
+            #{{ $uid }} .rj-lb-os-stage { width: min(88%, 380px); }
+            #{{ $uid }} .rj-lb-os-right { padding-top: 0; }
+            #{{ $uid }} .rj-lb-os-intro { max-width: none; text-align: center; }
+            #{{ $uid }} .rj-lb-os-wrap { height: 230vh; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -348,6 +353,7 @@
                 transition: none !important;
             }
 
+            #{{ $uid }} .os-flip { display: none; }
             #{{ $uid }} .rj-lb-os-wrap { height: auto; }
 
             #{{ $uid }} .rj-lb-os-sticky {
@@ -357,115 +363,113 @@
                 padding: clamp(48px, 8vw, 96px) clamp(20px, 5vw, 64px);
             }
 
-            #{{ $uid }} .os-flip { display: none; }
-
             #{{ $uid }} .rj-lb-os-w,
             #{{ $uid }} .rj-lb-os-mark { opacity: 1 !important; }
         }
     </style>
 
-    <script>
-    (function () {
-        var root = document.getElementById(@js($uid));
-        if (!root) return;
+    @if(!empty($lines))
+        <script>
+        (function () {
+            var root = document.getElementById(@js($uid));
+            if (!root) return;
 
-        var wrap = root.querySelector('[data-os-wrap]');
-        var text = root.querySelector('.rj-lb-os-text');
-        var grid = root.querySelector('.rj-lb-os-grid');
-        var sticky = root.querySelector('.rj-lb-os-sticky');
-        var words = root.querySelectorAll('.rj-lb-os-w');
-        var mark = root.querySelector('.rj-lb-os-mark');
-        if (!wrap || !words.length || !text) return;
+            var wrap = root.querySelector('[data-os-wrap]');
+            var text = root.querySelector('.rj-lb-os-text');
+            var words = root.querySelectorAll('.rj-lb-os-w');
+            var mark = root.querySelector('.rj-lb-os-mark');
+            if (!wrap || !words.length || !text) return;
 
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduce) {
-            words.forEach(function (w) { w.style.opacity = 1; });
-            if (mark) mark.classList.add('is-on');
-            return;
-        }
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (reduce) {
+                words.forEach(function (w) { w.style.opacity = 1; });
+                if (mark) mark.classList.add('is-on');
+                return;
+            }
 
-        var manual = parseInt(root.dataset.offset, 10) || 0;
-        var off = 0;
+            var manual = parseInt(root.dataset.offset, 10) || 0;
+            var off = 0;
 
-        // Yuxarıda sabit (fixed/sticky) menyu varsa, onun hündürlüyünü tapır
-        function findHeaderOffset() {
-            if (manual > 0) return manual;
+            // Yuxarıda sabit (fixed/sticky) menyu varsa, onun hündürlüyünü tapır
+            function findHeaderOffset() {
+                if (manual > 0) return manual;
 
-            var list = document.querySelectorAll('header, [class*="lb-header"], [class*="site-header"], [class*="rj-header"], [data-header]');
+                var list = document.querySelectorAll('header, [class*="lb-header"], [class*="site-header"], [class*="rj-header"], [data-header]');
 
-            for (var i = 0; i < list.length; i++) {
-                var el = list[i];
-                if (root.contains(el)) continue;
+                for (var i = 0; i < list.length; i++) {
+                    var el = list[i];
+                    if (root.contains(el)) continue;
 
-                var cs = window.getComputedStyle(el);
-                if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+                    var cs = window.getComputedStyle(el);
+                    if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
 
-                var r = el.getBoundingClientRect();
-                if (r.height > 0 && r.height < 260 && r.top <= 1 && r.bottom > 0) {
-                    return Math.round(r.bottom);
+                    var r = el.getBoundingClientRect();
+                    if (r.height > 0 && r.height < 260 && r.top <= 1 && r.bottom > 0) {
+                        return Math.round(r.bottom);
+                    }
+                }
+
+                return 0;
+            }
+
+            // Mətn qalan sahəyə sığmırsa, şrift sığana qədər kiçildilir
+            function fit() {
+                off = findHeaderOffset();
+                root.style.setProperty('--lb-off', off + 'px');
+                root.style.removeProperty('--os-fs');
+
+                var avail = window.innerHeight - off - 64;
+                var size = parseFloat(window.getComputedStyle(text).fontSize);
+                var guard = 0;
+
+                while (text.offsetHeight > avail && size > 16 && guard++ < 40) {
+                    size *= 0.94;
+                    root.style.setProperty('--os-fs', size.toFixed(2) + 'px');
                 }
             }
 
-            return 0;
-        }
+            var total = words.length;
+            var span = total + 8;
+            var ticking = false;
 
-        // Bütün blok qalan sahəyə sığmırsa, mətnin şrifti sığana qədər kiçildilir
-        function fit() {
-            off = findHeaderOffset();
-            root.style.setProperty('--lb-off', off + 'px');
-            root.style.removeProperty('--os-fs');
+            function update() {
+                ticking = false;
+                var rect = wrap.getBoundingClientRect();
+                var vh = window.innerHeight;
 
-            var avail = window.innerHeight - off - 48;
-            var size = parseFloat(window.getComputedStyle(text).fontSize);
-            var guard = 0;
+                // Blok rect.top = off olanda sabitlənir və rect.bottom = vh olanda sərbəst buraxılır
+                var scrollable = rect.height - vh + off;
+                var raw = scrollable > 0 ? (off - rect.top) / scrollable : 1;
+                var progress = Math.max(0, Math.min(1, raw));
+                var head = progress * span;
 
-            while (grid.offsetHeight > avail && size > 16 && guard++ < 40) {
-                size *= 0.94;
-                root.style.setProperty('--os-fs', size.toFixed(2) + 'px');
-            }
-        }
+                for (var i = 0; i < total; i++) {
+                    var d = (head - i) / 2.2;
+                    var op = 0.16 + 0.84 * Math.max(0, Math.min(1, d));
+                    words[i].style.opacity = op.toFixed(3);
+                }
 
-        var total = words.length;
-        var span = total + 8;
-        var ticking = false;
-
-        function update() {
-            ticking = false;
-            var rect = wrap.getBoundingClientRect();
-            var vh = window.innerHeight;
-
-            // Blok rect.top = off olanda sabitlənir və rect.bottom = vh olanda sərbəst buraxılır
-            var scrollable = rect.height - vh + off;
-            var raw = scrollable > 0 ? (off - rect.top) / scrollable : 1;
-            var progress = Math.max(0, Math.min(1, raw));
-            var head = progress * span;
-
-            for (var i = 0; i < total; i++) {
-                var d = (head - i) / 2.2;
-                var op = 0.16 + 0.84 * Math.max(0, Math.min(1, d));
-                words[i].style.opacity = op.toFixed(3);
+                if (mark) mark.classList.toggle('is-on', head > 0.4);
             }
 
-            if (mark) mark.classList.toggle('is-on', head > 0.4);
-        }
-
-        function refresh() {
-            fit();
-            update();
-        }
-
-        window.addEventListener('scroll', function () {
-            if (!ticking) {
-                ticking = true;
-                window.requestAnimationFrame(update);
+            function refresh() {
+                fit();
+                update();
             }
-        }, { passive: true });
 
-        window.addEventListener('resize', refresh, { passive: true });
-        window.addEventListener('load', refresh);
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+            window.addEventListener('scroll', function () {
+                if (!ticking) {
+                    ticking = true;
+                    window.requestAnimationFrame(update);
+                }
+            }, { passive: true });
 
-        refresh();
-    })();
-    </script>
+            window.addEventListener('resize', refresh, { passive: true });
+            window.addEventListener('load', refresh);
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+
+            refresh();
+        })();
+        </script>
+    @endif
 </section>
