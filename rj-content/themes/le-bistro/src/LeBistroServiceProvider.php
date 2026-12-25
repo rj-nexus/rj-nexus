@@ -33,6 +33,7 @@ use LeBistro\Widgets\LeBistroVideoCoverWidget;
 use LeBistro\Widgets\LeBistroOldTownStoryWidget;
 use LeBistro\Widgets\LeBistroContactWidget;
 use LeBistro\Widgets\LeBistroContactFormWidget;
+use LeBistro\Widgets\LeBistroRateUsWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
@@ -83,6 +84,7 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Widgets/LeBistroOldTownStoryWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroContactWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroContactFormWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroRateUsWidget.php';
     }
 
     public function boot(): void
@@ -177,6 +179,7 @@ class LeBistroServiceProvider extends ServiceProvider
                 new LeBistroOldTownStoryWidget(),
                 new LeBistroContactWidget(),
                 new LeBistroContactFormWidget(),
+                new LeBistroRateUsWidget(),
             ];
             return array_merge($existing, $widgets);
         });
