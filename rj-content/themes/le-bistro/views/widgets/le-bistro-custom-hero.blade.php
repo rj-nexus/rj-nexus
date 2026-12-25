@@ -6,20 +6,20 @@
     $brandTop      = trim((string) ($settings['brand_top'] ?? 'MERCI'));
     $brandCity     = trim((string) ($settings['brand_city'] ?? 'BAKU'));
     $brandBottom   = trim((string) ($settings['brand_bottom'] ?? 'RESTAURANT'));
-    $eyebrow       = trim((string) ($settings['eyebrow'] ?? __('Wine Bar & Restaurant in Old Baku')));
-    $titleLine1    = trim((string) ($settings['title_line_1'] ?? __('Where every glass')));
-    $titleLine2    = trim((string) ($settings['title_line_2'] ?? __('tells a story')));
-    $description   = trim((string) ($settings['description'] ?? __('Step inside Merci Baku for rare wines, warm candlelight, and modern Azerbaijani flavours served in the heart of the Old City.')));
+    $eyebrow       = trim((string) ($settings['eyebrow'] ?? __('Authentic Flavours in Old Baku')));
+    $titleLine1    = trim((string) ($settings['title_line_1'] ?? __('Where taste meets')));
+    $titleLine2    = trim((string) ($settings['title_line_2'] ?? __('tradition')));
+    $description   = trim((string) ($settings['description'] ?? __('Discover modern Azerbaijani cuisine and timeless hospitality in the heart of Icherisheher.')));
 
     $ctaPrimaryText   = trim((string) ($settings['cta_primary_text'] ?? __('Book a Table')));
     $ctaPrimaryUrl    = trim((string) ($settings['cta_primary_url'] ?? '#book'));
-    $ctaSecondaryText = trim((string) ($settings['cta_secondary_text'] ?? __('Explore Wine Menu')));
+    $ctaSecondaryText = trim((string) ($settings['cta_secondary_text'] ?? __('Explore Menu')));
     $ctaSecondaryUrl  = trim((string) ($settings['cta_secondary_url'] ?? '#menu'));
 
-    $badgeNumber = trim((string) ($settings['badge_number'] ?? '120+'));
-    $badgeLabel  = trim((string) ($settings['badge_label'] ?? __('Curated Wines')));
-    $noteTitle   = trim((string) ($settings['note_title'] ?? __('Sommelier’s Choice')));
-    $noteText    = trim((string) ($settings['note_text'] ?? __('Madiran Reserve · Dry Red · 14.5%')));
+    $badgeNumber = trim((string) ($settings['badge_number'] ?? '24'));
+    $badgeLabel  = trim((string) ($settings['badge_label'] ?? __('Years of Hospitality')));
+    $noteTitle   = trim((string) ($settings['note_title'] ?? __('Chef’s Signature')));
+    $noteText    = trim((string) ($settings['note_text'] ?? __('Seasonal Tasting Menu · Old City')));
 
     $bgColor   = trim((string) ($settings['bg_color'] ?? '#f7f2e8'));
     $inkColor  = trim((string) ($settings['ink_color'] ?? '#29231a'));
@@ -29,11 +29,16 @@
     $titleWords = preg_split('/\s+/', $titleLine1, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 @endphp
 
-<section class="rj-lbch" id="{{ $uid }}" style="background-color: {{ $bgColor }}; color: {{ $inkColor }}; --h-bg: {{ $bgColor }}; --h-ink: {{ $inkColor }}; --h-gold: {{ $goldColor }}; --h-wine: {{ $wineColor }};">
+<section class="rj-lbch" id="{{ $uid }}" style="background-color: {{ $bgColor }}; color: {{ $inkColor }}; --h-bg: {{ $bgColor }}; --h-ink: {{ $inkColor }}; --h-gold: {{ $goldColor }}; --h-accent: {{ $wineColor }};">
     <div class="rj-lbch-aura" aria-hidden="true">
         <span class="rj-lbch-orb rj-lbch-orb-1"></span>
         <span class="rj-lbch-orb rj-lbch-orb-2"></span>
         <span class="rj-lbch-grain"></span>
+        <svg class="rj-lbch-arch-lines" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+            <path d="M180 900V350C180 180 360 60 720 60C1080 60 1260 180 1260 350V900" stroke="currentColor" stroke-opacity="0.09" stroke-width="1.5"/>
+            <path d="M230 900V356C230 206 392 100 720 100C1048 100 1210 206 1210 356V900" stroke="currentColor" stroke-opacity="0.06" stroke-width="1.2" stroke-dasharray="6 8"/>
+            <path d="M720 60V900" stroke="currentColor" stroke-opacity="0.05" stroke-width="1"/>
+        </svg>
     </div>
 
     <div class="rj-lbch-inner">
@@ -50,13 +55,13 @@
                             <svg class="rj-lbch-emblem-svg" viewBox="0 0 180 250" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
                                     <linearGradient id="{{ $uid }}-gold" x1="0" y1="0" x2="1" y2="1">
-                                        <stop offset="0%" stop-color="var(--h-gold)" stop-opacity="0.95"/>
+                                        <stop offset="0%" stop-color="var(--h-gold)" stop-opacity="0.98"/>
                                         <stop offset="50%" stop-color="#c7a44b"/>
                                         <stop offset="100%" stop-color="var(--h-gold)" stop-opacity="0.85"/>
                                     </linearGradient>
                                     <linearGradient id="{{ $uid }}-shine" x1="0" y1="0" x2="1" y2="0">
                                         <stop offset="0%" stop-color="transparent"/>
-                                        <stop offset="50%" stop-color="#ffffff" stop-opacity="0.55"/>
+                                        <stop offset="50%" stop-color="#ffffff" stop-opacity="0.6"/>
                                         <stop offset="100%" stop-color="transparent"/>
                                     </linearGradient>
                                 </defs>
@@ -147,34 +152,28 @@
 
             <div class="rj-lbch-stage rj-lbch-reveal" style="--i:2;">
                 <div class="rj-lbch-arch" aria-hidden="true">
-                    <svg viewBox="0 0 420 560" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg viewBox="0 0 460 620" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="{{ $uid }}-archg" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
                                 <stop offset="55%" stop-color="var(--h-gold)" stop-opacity="0.14"/>
-                                <stop offset="100%" stop-color="var(--h-wine)" stop-opacity="0.08"/>
+                                <stop offset="100%" stop-color="var(--h-accent)" stop-opacity="0.07"/>
                             </linearGradient>
                         </defs>
-                        <path d="M40 540V210C40 116.32 116.32 40 210 40C303.68 40 380 116.32 380 210V540H40Z" fill="url(#{{ $uid }}-archg)" stroke="var(--h-gold)" stroke-opacity="0.45" stroke-width="2"/>
-                        <path d="M68 540V212C68 133.78 131.78 70 210 70C288.22 70 352 133.78 352 212V540" stroke="var(--h-gold)" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="4 6"/>
+                        <path d="M40 600V220C40 120.59 120.59 40 220 40C319.41 40 400 120.59 400 220V600H40Z" fill="url(#{{ $uid }}-archg)" stroke="var(--h-gold)" stroke-opacity="0.45" stroke-width="2"/>
+                        <path d="M72 600V222C72 140.25 140.25 72 222 72C303.75 72 372 140.25 372 222V600" stroke="var(--h-gold)" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="4 6"/>
                     </svg>
                 </div>
 
-                <div class="rj-lbch-wine-aura" aria-hidden="true"></div>
-
                 <div class="rj-lbch-portrait" data-lbch-tilt>
                     @if($womanImage !== '')
-                        <img src="{{ $womanImage }}" alt="{{ __('Woman holding a glass of wine') }}" class="rj-lbch-portrait-img">
+                        <img src="{{ $womanImage }}" alt="{{ __('Restaurant illustration') }}" class="rj-lbch-portrait-img">
                     @else
                         <svg class="rj-lbch-portrait-svg" viewBox="0 0 620 760" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <defs>
-                                <linearGradient id="{{ $uid }}-wine" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#b42b3d"/>
-                                    <stop offset="100%" stop-color="var(--h-wine)"/>
-                                </linearGradient>
                                 <linearGradient id="{{ $uid }}-glass" x1="0" y1="0" x2="1" y2="1">
-                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
-                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.15"/>
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78"/>
+                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18"/>
                                 </linearGradient>
                                 <linearGradient id="{{ $uid }}-skin" x1="0" y1="0" x2="1" y2="1">
                                     <stop offset="0%" stop-color="#fbf5ea"/>
@@ -204,7 +203,7 @@
                             <circle cx="393" cy="366" r="4.6" fill="var(--h-ink)"/>
 
                             <path d="M332 372C340 392 344 408 356 414C346 422 336 422 328 416" stroke="var(--h-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M320 448C338 444 362 444 380 450C368 466 344 474 328 464C322 460 320 454 320 448Z" fill="var(--h-wine)" fill-opacity="0.85"/>
+                            <path d="M320 448C338 444 362 444 380 450C368 466 344 474 328 464C322 460 320 454 320 448Z" fill="var(--h-accent)" fill-opacity="0.8"/>
                             <path d="M318 448C340 442 364 442 384 450" stroke="var(--h-ink)" stroke-width="2.6" stroke-linecap="round"/>
 
                             <path d="M176 344C160 336 148 350 152 372C156 394 176 408 194 402" stroke="var(--h-ink)" stroke-width="3" stroke-linecap="round"/>
@@ -216,8 +215,6 @@
                             <g class="rj-lbch-glass-group">
                                 <path d="M426 372C426 330 452 308 498 308C544 308 570 330 570 372C570 420 544 462 498 470C452 462 426 420 426 372Z" fill="url(#{{ $uid }}-glass)" stroke="var(--h-ink)" stroke-width="3"/>
                                 <ellipse cx="498" cy="308" rx="72" ry="16" fill="#ffffff" fill-opacity="0.45" stroke="var(--h-ink)" stroke-width="2.6"/>
-                                <path class="rj-lbch-wine-liquid" d="M436 386C460 398 536 398 560 386C556 426 534 458 498 466C462 458 440 426 436 386Z" fill="url(#{{ $uid }}-wine)"/>
-                                <ellipse class="rj-lbch-wine-top" cx="498" cy="386" rx="62" ry="11" fill="#c9384c"/>
                                 <path d="M498 468V578" stroke="var(--h-ink)" stroke-width="3.2" stroke-linecap="round"/>
                                 <path d="M444 588C444 576 466 570 498 570C530 570 552 576 552 588C552 598 530 604 498 604C466 604 444 598 444 588Z" fill="#ffffff" fill-opacity="0.5" stroke="var(--h-ink)" stroke-width="3"/>
 
@@ -241,8 +238,6 @@
                             </g>
                         </svg>
                     @endif
-
-                    <span class="rj-lbch-pour-glow" aria-hidden="true"></span>
                 </div>
 
                 <div class="rj-lbch-seal" aria-hidden="true">
@@ -267,16 +262,25 @@
         </div>
     </div>
 
+    <div class="rj-lbch-scroll" aria-hidden="true">
+        <span class="rj-lbch-scroll-line"></span>
+        <span class="rj-lbch-scroll-text">{{ __('Scroll') }}</span>
+    </div>
+
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Manrope:wght@400;500;600;700&display=swap');
 
         #{{ $uid }}.rj-lbch {
             position: relative;
             width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
             overflow: hidden;
             isolation: isolate;
             font-family: 'Manrope', var(--rj-font-body, sans-serif);
-            padding: clamp(48px, 7vw, 96px) clamp(18px, 4vw, 48px);
+            padding: clamp(40px, 6vw, 72px) clamp(18px, 4vw, 56px);
             border-bottom: 1px solid color-mix(in srgb, var(--h-gold) 26%, transparent);
         }
 
@@ -293,28 +297,36 @@
             z-index: 0;
         }
 
+        #{{ $uid }} .rj-lbch-arch-lines {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            color: var(--h-ink);
+        }
+
         #{{ $uid }} .rj-lbch-orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(70px);
-            opacity: 0.45;
+            filter: blur(72px);
+            opacity: 0.42;
         }
 
         #{{ $uid }} .rj-lbch-orb-1 {
-            width: 460px;
-            height: 460px;
-            top: -120px;
-            right: -80px;
+            width: 480px;
+            height: 480px;
+            top: -140px;
+            right: -100px;
             background: radial-gradient(circle, color-mix(in srgb, var(--h-gold) 42%, transparent), transparent 70%);
             animation: lbchFloatA 14s ease-in-out infinite alternate;
         }
 
         #{{ $uid }} .rj-lbch-orb-2 {
-            width: 380px;
-            height: 380px;
-            bottom: -140px;
-            left: -80px;
-            background: radial-gradient(circle, color-mix(in srgb, var(--h-wine) 32%, transparent), transparent 72%);
+            width: 400px;
+            height: 400px;
+            bottom: -150px;
+            left: -90px;
+            background: radial-gradient(circle, color-mix(in srgb, var(--h-accent) 28%, transparent), transparent 72%);
             animation: lbchFloatB 17s ease-in-out infinite alternate;
         }
 
@@ -322,20 +334,21 @@
             position: absolute;
             inset: 0;
             background-image: radial-gradient(color-mix(in srgb, var(--h-ink) 7%, transparent) 1px, transparent 0);
-            background-size: 22px 22px;
-            opacity: 0.35;
+            background-size: 24px 24px;
+            opacity: 0.32;
         }
 
         #{{ $uid }} .rj-lbch-inner {
             position: relative;
             z-index: 1;
-            max-width: 1240px;
+            width: 100%;
+            max-width: 1260px;
             margin: 0 auto;
         }
 
         #{{ $uid }} .rj-lbch-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+            grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
             gap: clamp(28px, 5vw, 64px);
             align-items: center;
         }
@@ -348,11 +361,11 @@
         }
 
         #{{ $uid }} .rj-lbch-brand {
-            margin-bottom: 22px;
+            margin-bottom: 20px;
         }
 
         #{{ $uid }} .rj-lbch-logo-media img {
-            max-height: 118px;
+            max-height: 112px;
             width: auto;
             display: block;
             object-fit: contain;
@@ -365,8 +378,8 @@
         }
 
         #{{ $uid }} .rj-lbch-emblem-svg {
-            width: 84px;
-            height: 118px;
+            width: 80px;
+            height: 112px;
             flex-shrink: 0;
             overflow: visible;
         }
@@ -432,7 +445,7 @@
             display: inline-flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         #{{ $uid }} .rj-lbch-eyebrow-line {
@@ -452,7 +465,7 @@
         #{{ $uid }} .rj-lbch-title {
             margin: 0 0 18px;
             font-family: 'Cormorant Garamond', Georgia, serif;
-            font-size: clamp(38px, 5.2vw, 68px);
+            font-size: clamp(42px, 5.6vw, 74px);
             font-weight: 600;
             line-height: 1.02;
             letter-spacing: -0.02em;
@@ -474,8 +487,8 @@
             position: relative;
             display: inline-block;
             font-style: italic;
-            color: var(--h-wine);
-            background: linear-gradient(100deg, var(--h-wine) 0%, var(--h-gold) 45%, var(--h-wine) 75%, var(--h-gold) 100%);
+            color: var(--h-accent);
+            background: linear-gradient(100deg, var(--h-accent) 0%, var(--h-gold) 45%, var(--h-accent) 75%, var(--h-gold) 100%);
             background-size: 220% auto;
             -webkit-background-clip: text;
             background-clip: text;
@@ -491,7 +504,7 @@
             right: 2px;
             bottom: 0;
             height: 2px;
-            background: linear-gradient(90deg, transparent, var(--h-gold), var(--h-wine), transparent);
+            background: linear-gradient(90deg, transparent, var(--h-gold), var(--h-accent), transparent);
             transform-origin: left center;
             animation: lbchUnderline 4.5s ease-in-out infinite;
         }
@@ -509,7 +522,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 28px;
+            margin-bottom: 26px;
         }
 
         #{{ $uid }} .rj-lbch-btn {
@@ -533,15 +546,15 @@
         }
 
         #{{ $uid }} .rj-lbch-btn-primary {
-            background: linear-gradient(135deg, var(--h-wine) 0%, #9b2637 55%, var(--h-gold) 140%);
+            background: linear-gradient(135deg, var(--h-accent) 0%, #962b3a 55%, var(--h-gold) 140%);
             color: #ffffff;
-            box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--h-wine) 65%, transparent);
+            box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--h-accent) 65%, transparent);
             border: 1px solid color-mix(in srgb, var(--h-gold) 45%, transparent);
         }
 
         #{{ $uid }} .rj-lbch-btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 18px 34px -12px color-mix(in srgb, var(--h-wine) 78%, transparent);
+            box-shadow: 0 18px 34px -12px color-mix(in srgb, var(--h-accent) 78%, transparent);
         }
 
         #{{ $uid }} .rj-lbch-btn-primary:hover svg {
@@ -558,7 +571,7 @@
 
         #{{ $uid }} .rj-lbch-btn-ghost:hover {
             border-color: var(--h-gold);
-            color: var(--h-wine);
+            color: var(--h-accent);
             transform: translateY(-2px);
         }
 
@@ -593,7 +606,7 @@
             font-size: 28px;
             font-weight: 700;
             line-height: 1;
-            color: var(--h-wine);
+            color: var(--h-accent);
         }
 
         #{{ $uid }} .rj-lbch-stat-label {
@@ -636,7 +649,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 520px;
+            min-height: 540px;
         }
 
         #{{ $uid }} .rj-lbch-arch {
@@ -649,28 +662,15 @@
         }
 
         #{{ $uid }} .rj-lbch-arch svg {
-            width: min(100%, 430px);
+            width: min(100%, 450px);
             height: auto;
             filter: drop-shadow(0 24px 40px color-mix(in srgb, var(--h-gold) 22%, transparent));
-        }
-
-        #{{ $uid }} .rj-lbch-wine-aura {
-            position: absolute;
-            width: 340px;
-            height: 340px;
-            right: 4%;
-            top: 16%;
-            border-radius: 50%;
-            background: radial-gradient(circle, color-mix(in srgb, var(--h-wine) 30%, transparent), transparent 68%);
-            filter: blur(28px);
-            animation: lbchPulseAura 5.5s ease-in-out infinite alternate;
-            pointer-events: none;
         }
 
         #{{ $uid }} .rj-lbch-portrait {
             position: relative;
             z-index: 2;
-            width: min(100%, 440px);
+            width: min(100%, 450px);
             transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
             will-change: transform;
         }
@@ -686,15 +686,6 @@
         #{{ $uid }} .rj-lbch-glass-group {
             transform-origin: 498px 470px;
             animation: lbchGlassSway 5.2s ease-in-out infinite;
-        }
-
-        #{{ $uid }} .rj-lbch-wine-liquid {
-            animation: lbchWineWave 3.6s ease-in-out infinite;
-            transform-origin: 498px 426px;
-        }
-
-        #{{ $uid }} .rj-lbch-wine-top {
-            animation: lbchWineRipple 3.6s ease-in-out infinite;
         }
 
         #{{ $uid }} .rj-lbch-aroma {
@@ -744,7 +735,7 @@
             font-size: 26px;
             font-weight: 700;
             line-height: 1;
-            color: var(--h-wine);
+            color: var(--h-accent);
         }
 
         #{{ $uid }} .rj-lbch-badge-lbl {
@@ -754,6 +745,47 @@
             text-transform: uppercase;
             color: var(--h-ink);
             opacity: 0.7;
+        }
+
+        #{{ $uid }} .rj-lbch-scroll {
+            position: absolute;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        #{{ $uid }} .rj-lbch-scroll-line {
+            width: 1.5px;
+            height: 42px;
+            background: linear-gradient(180deg, var(--h-gold), transparent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #{{ $uid }} .rj-lbch-scroll-line::after {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--h-accent);
+            animation: lbchScrollDot 2.2s ease-in-out infinite;
+        }
+
+        #{{ $uid }} .rj-lbch-scroll-text {
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--h-ink);
+            opacity: 0.55;
         }
 
         @keyframes lbchReveal {
@@ -796,16 +828,6 @@
             50% { transform: rotate(-2deg) translateY(-4px); }
         }
 
-        @keyframes lbchWineWave {
-            0%, 100% { transform: translateY(0) scaleY(1); }
-            50% { transform: translateY(-2px) scaleY(1.03); }
-        }
-
-        @keyframes lbchWineRipple {
-            0%, 100% { transform: scaleX(1); }
-            50% { transform: scaleX(1.04); }
-        }
-
         @keyframes lbchAroma {
             0%, 100% { transform: translateY(0); opacity: 0.75; }
             50% { transform: translateY(-8px); opacity: 1; }
@@ -833,24 +855,30 @@
             to { transform: translate(28px, -20px) scale(0.95); }
         }
 
-        @keyframes lbchPulseAura {
-            0% { opacity: 0.55; transform: scale(0.94); }
-            100% { opacity: 0.9; transform: scale(1.08); }
+        @keyframes lbchScrollDot {
+            0% { top: -100%; }
+            55% { top: 100%; }
+            100% { top: 100%; }
         }
 
         @media (max-width: 1024px) {
+            #{{ $uid }}.rj-lbch {
+                min-height: 100vh;
+                min-height: 100dvh;
+            }
+
             #{{ $uid }} .rj-lbch-grid {
                 grid-template-columns: 1fr;
-                gap: 36px;
+                gap: 32px;
             }
 
             #{{ $uid }} .rj-lbch-stage {
-                min-height: 440px;
+                min-height: 420px;
                 order: -1;
             }
 
             #{{ $uid }} .rj-lbch-portrait {
-                width: min(100%, 360px);
+                width: min(100%, 340px);
             }
 
             #{{ $uid }} .rj-lbch-badge-card {
@@ -861,14 +889,14 @@
             #{{ $uid }} .rj-lbch-seal {
                 left: 6%;
                 bottom: 4%;
-                width: 88px;
-                height: 88px;
+                width: 86px;
+                height: 86px;
             }
         }
 
         @media (max-width: 640px) {
             #{{ $uid }}.rj-lbch {
-                padding: 36px 16px 48px;
+                padding: 36px 16px 56px;
             }
 
             #{{ $uid }} .rj-lbch-stats {
@@ -886,11 +914,11 @@
             }
 
             #{{ $uid }} .rj-lbch-stage {
-                min-height: 360px;
+                min-height: 350px;
             }
 
             #{{ $uid }} .rj-lbch-portrait {
-                width: min(100%, 300px);
+                width: min(100%, 290px);
             }
 
             #{{ $uid }} .rj-lbch-badge-card {
@@ -904,10 +932,14 @@
             }
 
             #{{ $uid }} .rj-lbch-seal {
-                width: 72px;
-                height: 72px;
+                width: 70px;
+                height: 70px;
                 left: 0;
                 bottom: 2%;
+            }
+
+            #{{ $uid }} .rj-lbch-scroll {
+                display: none;
             }
         }
 
