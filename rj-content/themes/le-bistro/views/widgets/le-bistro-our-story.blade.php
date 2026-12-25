@@ -1,8 +1,10 @@
 @php
     $uid = 'lbos_' . substr(md5(uniqid('', true)), 0, 8);
 
-    $title      = trim((string) ($settings['title'] ?? 'Our Story'));
-    $scriptText = trim((string) ($settings['script_text'] ?? 'Once upon a time'));
+    // Əlyazma başlıq: "script_text" və ya "title" ayarından oxunur. Köhnə "Our Story" yazısı avtomatik "Once upon a time" ilə əvəz olunur.
+    $rawTitle   = trim((string) ($settings['title'] ?? ''));
+    $isOldTitle = $rawTitle === '' || strcasecmp($rawTitle, 'Our Story') === 0;
+    $scriptText = trim((string) ($settings['script_text'] ?? '')) ?: ($isOldTitle ? 'Once upon a time' : $rawTitle);
     $introText  = trim((string) ($settings['intro_text'] ?? ''));
     $revealText = trim((string) ($settings['reveal_text'] ?? ''));
 
@@ -37,15 +39,11 @@
     {{-- 1-ci blok: əlyazma başlıq, solda kitab, sağda mətn --}}
     <div class="rj-lb-os-intro-block">
         @if($scriptText !== '')
-            <div class="rj-lb-os-script" aria-hidden="true">{{ $scriptText }}</div>
+            <h2 class="rj-lb-os-script">{{ $scriptText }}</h2>
         @endif
 
         <div class="rj-lb-os-grid">
             <div class="rj-lb-os-left">
-                @if($title !== '')
-                    <h2 class="rj-lb-os-title">{{ $title }}</h2>
-                @endif
-
                 <div class="rj-lb-os-stage" aria-hidden="true">
                     <div class="rj-lb-os-arc"></div>
 
@@ -146,6 +144,7 @@
             padding-left: 18%;
             font-family: 'Sacramento', 'Dancing Script', cursive;
             font-weight: 400;
+            margin: 0;
             font-size: var(--os-s);
             line-height: 1;
             color: var(--os-accent);
@@ -170,28 +169,6 @@
             gap: clamp(8px, 1.6vw, 20px);
             align-items: flex-start;
             min-width: 0;
-        }
-
-        #{{ $uid }} .rj-lb-os-title {
-            position: relative;
-            margin: 0;
-            padding-bottom: 12px;
-            font-family: 'Instrument Serif', Georgia, serif;
-            font-weight: 400;
-            font-size: clamp(30px, 3.6vw, 56px);
-            line-height: 1;
-            letter-spacing: -0.01em;
-            color: var(--os-text);
-        }
-
-        #{{ $uid }} .rj-lb-os-title::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 56px;
-            height: 1px;
-            background: var(--os-accent);
         }
 
         /* Kitab: terrakota nazik xətlər, dayanmadan hərəkət edir */
@@ -334,11 +311,6 @@
             #{{ $uid }} .rj-lb-os-left {
                 align-items: center;
                 text-align: center;
-            }
-
-            #{{ $uid }} .rj-lb-os-title::after {
-                left: 50%;
-                margin-left: -28px;
             }
 
             #{{ $uid }} .rj-lb-os-stage { width: min(88%, 380px); }
