@@ -28,7 +28,7 @@ class LeBistroCustomHeroWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('A full-screen signature hero with animated Merci Baku emblem, staggered headline, illustration and primary booking actions.');
+        return __('A fullscreen hero with the brand emblem intertwined with a woman holding a glass, plus a subtitle.');
     }
 
     public function schema(): array
@@ -65,76 +65,10 @@ class LeBistroCustomHeroWidget extends BaseWidget
                 'default' => 'RESTAURANT',
             ],
             [
-                'name' => 'eyebrow',
+                'name' => 'subtitle',
                 'type' => 'text',
-                'label' => __('Eyebrow Text'),
+                'label' => __('Subtitle'),
                 'default' => __('Authentic Flavours in Old Baku'),
-            ],
-            [
-                'name' => 'title_line_1',
-                'type' => 'text',
-                'label' => __('Heading Line 1'),
-                'default' => __('Where taste meets'),
-            ],
-            [
-                'name' => 'title_line_2',
-                'type' => 'text',
-                'label' => __('Heading Line 2 (accent)'),
-                'default' => __('tradition'),
-            ],
-            [
-                'name' => 'description',
-                'type' => 'textarea',
-                'label' => __('Description'),
-                'default' => __('Discover modern Azerbaijani cuisine and timeless hospitality in the heart of Icherisheher.'),
-            ],
-            [
-                'name' => 'cta_primary_text',
-                'type' => 'text',
-                'label' => __('Primary Button Text'),
-                'default' => __('Book a Table'),
-            ],
-            [
-                'name' => 'cta_primary_url',
-                'type' => 'text',
-                'label' => __('Primary Button URL'),
-                'default' => '#book',
-            ],
-            [
-                'name' => 'cta_secondary_text',
-                'type' => 'text',
-                'label' => __('Secondary Button Text'),
-                'default' => __('Explore Menu'),
-            ],
-            [
-                'name' => 'cta_secondary_url',
-                'type' => 'text',
-                'label' => __('Secondary Button URL'),
-                'default' => '#menu',
-            ],
-            [
-                'name' => 'badge_number',
-                'type' => 'text',
-                'label' => __('Floating Badge Number'),
-                'default' => '24',
-            ],
-            [
-                'name' => 'badge_label',
-                'type' => 'text',
-                'label' => __('Floating Badge Label'),
-                'default' => __('Years of Hospitality'),
-            ],
-            [
-                'name' => 'note_title',
-                'type' => 'text',
-                'label' => __('Signature Note Title'),
-                'default' => __('Chef’s Signature'),
-            ],
-            [
-                'name' => 'note_text',
-                'type' => 'text',
-                'label' => __('Signature Note Text'),
-                'default' => __('Seasonal Tasting Menu · Old City'),
             ],
             [
                 'name' => 'bg_color',
@@ -157,7 +91,7 @@ class LeBistroCustomHeroWidget extends BaseWidget
             [
                 'name' => 'wine_color',
                 'type' => 'text',
-                'label' => __('Accent Color'),
+                'label' => __('Wine Accent Color'),
                 'default' => '#7a1f2c',
             ],
         ];
@@ -171,18 +105,7 @@ class LeBistroCustomHeroWidget extends BaseWidget
             'brand_top' => 'MERCI',
             'brand_city' => 'BAKU',
             'brand_bottom' => 'RESTAURANT',
-            'eyebrow' => __('Authentic Flavours in Old Baku'),
-            'title_line_1' => __('Where taste meets'),
-            'title_line_2' => __('tradition'),
-            'description' => __('Discover modern Azerbaijani cuisine and timeless hospitality in the heart of Icherisheher.'),
-            'cta_primary_text' => __('Book a Table'),
-            'cta_primary_url' => '#book',
-            'cta_secondary_text' => __('Explore Menu'),
-            'cta_secondary_url' => '#menu',
-            'badge_number' => '24',
-            'badge_label' => __('Years of Hospitality'),
-            'note_title' => __('Chef’s Signature'),
-            'note_text' => __('Seasonal Tasting Menu · Old City'),
+            'subtitle' => __('Authentic Flavours in Old Baku'),
             'bg_color' => '#f7f2e8',
             'ink_color' => '#29231a',
             'gold_color' => '#9b7b28',
