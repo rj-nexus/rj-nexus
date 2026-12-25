@@ -9,6 +9,8 @@ Route::middleware(['web', 'auth', 'admin', 'throttle:60,1'])->prefix('admin/plug
     Route::get('/create', [FormController::class, 'create'])->name('create');
     Route::post('/', [FormController::class, 'store'])->name('store');
 
+    Route::get('/submissions', [SubmissionController::class, 'all'])->name('submissions.all');
+
     Route::get('/{form}', function (\RjPlugins\FormBuilder\Models\Form $form) {
         return redirect()->route('admin.plugin.forms.edit', $form);
     })->name('show');
