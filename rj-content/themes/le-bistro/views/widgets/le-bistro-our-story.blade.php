@@ -1,10 +1,8 @@
 @php
     $uid = 'lbos_' . substr(md5(uniqid('', true)), 0, 8);
 
-    // Əlyazma başlıq: "script_text" və ya "title" ayarından oxunur. Köhnə "Our Story" yazısı avtomatik "Once upon a time" ilə əvəz olunur.
-    $rawTitle   = trim((string) ($settings['title'] ?? ''));
-    $isOldTitle = $rawTitle === '' || strcasecmp($rawTitle, 'Our Story') === 0;
-    $scriptText = trim((string) ($settings['script_text'] ?? '')) ?: ($isOldTitle ? 'Once upon a time' : $rawTitle);
+    // Əlyazma başlıq widget-in "Title" sahəsindən gəlir (boşdursa "Our Story")
+    $scriptText = trim((string) ($settings['title'] ?? '')) ?: 'Our Story';
     $introText  = trim((string) ($settings['intro_text'] ?? ''));
     $revealText = trim((string) ($settings['reveal_text'] ?? ''));
 
