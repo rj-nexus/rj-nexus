@@ -802,6 +802,13 @@
         if (submit) submit.classList.remove('is-loading');
     }
 
+    function showMessage(text, isError) {
+        if (!msgEl) return;
+        msgEl.className = 'rj-form-message ' + (isError ? 'is-error' : 'is-success');
+        msgEl.style.display = 'block';
+        msgEl.textContent = text || '';
+    }
+
     function progress() {
         var els = Array.prototype.slice.call(form.querySelectorAll('input:not([type="hidden"]):not([type="submit"]), textarea, select'));
         var req = els.filter(function (el) { return el.required; });
@@ -810,7 +817,14 @@
 
         list.forEach(function (el, i) {
             var key = el.name || el.id || ('f' + i);
-            var filled = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : String(el.value).trim() !== '';
+            var filled;
+            if (el.type === 'file') {
+                filled = el.files && el.files.length > 0;
+            } else if (el.type === 'checkbox' || el.type === 'radio') {
+                filled = el.checked;
+            } else {
+                filled = String(el.value).trim() !== '';
+            }
             groups[key] = groups[key] || filled;
         });
 
@@ -859,12 +873,56 @@
         if (mascot) pulse('error', 1700);
     }, true);
 
-    form.addEventListener('submit', function () {
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        if (busy) return;
+
         busy = true;
         if (submit) submit.classList.add('is-loading');
         clearTimeout(busyT);
-        busyT = setTimeout(function () { release(); sync(); }, 9000);
+        busyT = setTimeout(function () { release(); sync(); }, 15000);
         sync();
+
+        var fd = new FormData(form);
+        var tokenEl = form.querySelector('input[name="_token"]');
+        var headers = {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        };
+        if (tokenEl) headers['X-CSRF-TOKEN'] = tokenEl.value;
+
+        fetch(form.action, {
+            method: 'POST',
+            body: fd,
+            headers: headers,
+            credentials: 'same-origin'
+        })
+        .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+                return { ok: res.ok, status: res.status, data: data };
+            });
+        })
+        .then(function (r) {
+            if (r.ok && r.data && r.data.success) {
+                showMessage(r.data.message || T.success, false);
+                form.reset();
+                progress();
+            } else if (r.status === 422 && r.data && r.data.errors) {
+                var keys = Object.keys(r.data.errors);
+                var first = keys.length ? (r.data.errors[keys[0]][0] || '') : '';
+                showMessage(first || (r.data.message || T.error), true);
+            } else {
+                showMessage((r.data && r.data.message) || T.error, true);
+            }
+            release();
+            sync();
+        })
+        .catch(function () {
+            showMessage(T.error, true);
+            release();
+            sync();
+        });
     });
 
     if (msgEl && window.MutationObserver) {
