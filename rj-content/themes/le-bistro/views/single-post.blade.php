@@ -4,6 +4,7 @@
 
 @push('styles')
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Barlow:wght@300;400;600&family=Barlow+Condensed:ital,wght@1,700&display=swap" rel="stylesheet">
 <style>
 .rj-frontend-main{--ink:#2a2522;--soft:#85776d;--coral:#d9626d;--line:rgba(42,37,34,.14);--serif:'Cormorant Garamond',Georgia,serif;background:linear-gradient(180deg,#f4e8dc 0,#fbf7f3 520px);color:var(--ink);font:300 16px/1.8 'Inter',system-ui,sans-serif}
 .rj-single-container{max-width:980px;margin:0 auto;padding:32px 20px 64px}
@@ -104,6 +105,34 @@
 .rj-recent-thumb{width:48px;height:56px}
 .rj-recent-title{font-size:17px}
 .rj-related{margin-top:48px}
+
+/* narin üslub */
+.rj-frontend-main{--ink:#2b1a12;--coral:#c1653d;--serif:'Barlow Condensed',sans-serif;background:#fff9f7;font-family:'Barlow',sans-serif;overflow:clip;scroll-behavior:smooth}
+.rj-single-header{position:relative;isolation:isolate;max-width:940px;text-align:left;padding-top:24px;margin-bottom:32px}
+.rj-script{position:absolute;z-index:-1;left:-8px;top:-8px;font:400 clamp(90px,15vw,180px)/1 'Allura',cursive;color:#f1dccd;white-space:nowrap;animation:rj-write 2.4s cubic-bezier(.6,0,.3,1) both}
+.rj-single-breadcrumb{justify-content:flex-start;margin-bottom:56px}
+.rj-intro{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.rj-single-title{font:italic 700 clamp(30px,3.6vw,44px)/1.05 var(--serif);margin:0;animation:rj-up .9s .3s both}
+.rj-single-excerpt{font:300 17px/1.7 'Barlow',sans-serif;margin:0 0 20px;animation:rj-up .9s .5s both}
+.rj-intro-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;animation:rj-up .9s .7s both}
+.rj-single-meta{justify-content:flex-start;gap:6px 16px;color:var(--coral);font-weight:600;letter-spacing:0}
+.rj-single-meta a{color:inherit}
+.rj-pill{background:var(--coral);color:#fff;text-decoration:none;border-radius:99px;padding:10px 26px;font-size:13px;font-weight:600;transition:transform .35s,box-shadow .35s}
+.rj-pill:hover{color:#fff;transform:translateY(-2px);box-shadow:0 8px 20px rgba(193,101,61,.28)}
+.rj-single-card{scroll-margin-top:96px}
+.rj-single-hero{border-radius:14px;overflow:hidden;animation:rj-open 1.3s .6s cubic-bezier(.7,0,.2,1) both}
+.rj-single-hero img{border-radius:0;transition:transform 1.2s}
+.rj-single-hero:hover img{transform:scale(1.04)}
+.rj-single-nav-item,.rj-cat-list a{transition:transform .3s,color .3s}
+.rj-single-nav-item:hover,.rj-cat-list a:hover{transform:translateX(4px);color:var(--coral)}
+.rj-progress{position:fixed;z-index:999;top:0;left:0;height:2px;width:100%;background:var(--coral);transform:scaleX(0);transform-origin:left}
+.rj-reveal{opacity:0;translate:0 22px;transition:opacity .8s,translate .8s}
+.rj-reveal.is-in{opacity:1;translate:0 0}
+@keyframes rj-write{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
+@keyframes rj-up{from{opacity:0;translate:0 18px}}
+@keyframes rj-open{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media(max-width:700px){.rj-intro{grid-template-columns:1fr;gap:16px}.rj-single-breadcrumb{margin-bottom:36px}}
+@media(prefers-reduced-motion:reduce){.rj-frontend-main *{animation:none!important;transition:none!important}}
 </style>
 @endpush
 
@@ -141,35 +170,40 @@
 
 @section('content')
 <main class="rj-frontend-main">
+    <i class="rj-progress" aria-hidden="true"></i>
     <div class="rj-single-container">
         <header class="rj-single-header">
+            <span class="rj-script" aria-hidden="true">Merci Baku</span>
             <nav class="rj-single-breadcrumb">
                 <a href="{{ url('/' . $locale) }}">{{ __('Home') }}</a><span>/</span>
-                <a href="{{ $blogUrl }}">{{ __('Blog') }}</a><span>/</span>
-                <span>{{ \Illuminate\Support\Str::limit($post->title ?? '', 40) }}</span>
+                <a href="{{ $blogUrl }}">{{ __('Blog') }}</a>
             </nav>
-
-            <h1 class="rj-single-title">{{ $post->title ?? '' }}</h1>
-
-            <div class="rj-single-meta">
-                <span>{{ optional($post->author)->name ?? __('Unknown') }}</span>
-                @if($post->published_at)
-                    <time datetime="{{ $post->published_at->toIso8601String() }}">{{ $post->published_at->format('M d, Y') }}</time>
-                @endif
-                @if($post->categories && $post->categories->isNotEmpty())
-                    <a class="rj-single-meta-cat" href="{{ $termUrl($post->categories->first(), 'category') }}">{{ $post->categories->first()->name }}</a>
-                @endif
+            <div class="rj-intro">
+                <h1 class="rj-single-title">{{ $post->title ?? '' }}</h1>
+                <div>
+                    @if($post->excerpt)
+                        <p class="rj-single-excerpt">{{ $post->excerpt }}</p>
+                    @endif
+                    <div class="rj-intro-foot">
+                        <div class="rj-single-meta">
+                            <span>{{ optional($post->author)->name ?? __('Unknown') }}</span>
+                            @if($post->published_at)
+                                <time datetime="{{ $post->published_at->toIso8601String() }}">{{ $post->published_at->format('M d, Y') }}</time>
+                            @endif
+                            @if($post->categories && $post->categories->isNotEmpty())
+                                <a href="{{ $termUrl($post->categories->first(), 'category') }}">{{ $post->categories->first()->name }}</a>
+                            @endif
+                        </div>
+                        <a class="rj-pill" href="#rj-story">{{ __('Read the story') }}</a>
+                    </div>
+                </div>
             </div>
         </header>
 
         <div class="rj-single-grid">
-            <article class="rj-single-card">
+            <article class="rj-single-card" id="rj-story">
                 @if($showImage && $post->featured_image)
                     <figure class="rj-single-hero"><img src="{{ $post->featured_image }}" alt="{{ $post->title ?? '' }}"></figure>
-                @endif
-
-                @if($post->excerpt)
-                    <div class="rj-single-excerpt">{{ $post->excerpt }}</div>
                 @endif
 
                 <div class="rj-single-content">
@@ -352,6 +386,29 @@
         @endif
     </div>
 </main>
+<script>
+(function () {
+    var bar = document.querySelector('.rj-progress');
+    var card = document.getElementById('rj-story');
+    if (!card) return;
+    addEventListener('scroll', function () {
+        var r = card.getBoundingClientRect();
+        var total = r.height - innerHeight;
+        var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+        bar.style.transform = 'scaleX(' + p + ')';
+    }, { passive: true });
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var io = new IntersectionObserver(function (list) {
+        list.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        });
+    });
+    document.querySelectorAll('.rj-single-content > *, .rj-single-nav, .rj-comments-wrap, .rj-widget, .rj-related').forEach(function (el) {
+        el.classList.add('rj-reveal');
+        io.observe(el);
+    });
+})();
+</script>
 @endsection
 
 @section('footer')
