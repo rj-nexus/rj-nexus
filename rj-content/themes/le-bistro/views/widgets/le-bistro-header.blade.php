@@ -148,27 +148,49 @@
 </header>
 
 <style>
+    /*
+     * The header keeps a CONSTANT layout height (--lb-full). Only the visible bar
+     * (::before + inner row) shrinks when stuck. Because the page flow never changes,
+     * the scroll position can't jump and the stuck state can't flip back and forth.
+     */
     .rj-lb-header {
+        --lb-logo: 60px;
+        --lb-pad: 24px;
+        --lb-full: 108px;
+        --lb-bar: calc(var(--lb-logo) + var(--lb-pad) * 2);
+
         position: sticky; top: 0; left: 0; width: 100%; z-index: 1000;
+        height: var(--lb-full);
+        pointer-events: none;
+    }
+    .rj-lb-header.is-stuck { --lb-logo: 50px; --lb-pad: 16px; }
+
+    .rj-lb-header::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0;
+        height: var(--lb-bar);
         background: var(--rj-header-bg, #faf6f0);
         border-bottom: 1px solid var(--rj-border, #e8dcc4);
-        transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, backdrop-filter 0.35s ease;
+        pointer-events: auto;
+        transition: height 0.3s ease, background 0.35s ease, box-shadow 0.35s ease;
     }
-    .rj-lb-header.is-stuck {
+    .rj-lb-header.is-stuck::before {
         background: color-mix(in srgb, var(--rj-header-bg, #faf6f0) 92%, transparent);
         backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
         box-shadow: 0 4px 20px rgba(45, 36, 24, 0.06);
     }
+
     .rj-lb-header-inner {
-        max-width: var(--rj-container, 1200px); margin: 0 auto; padding: 24px 24px;
+        position: relative;
+        box-sizing: border-box;
+        max-width: var(--rj-container, 1200px); margin: 0 auto; padding: 0 24px;
+        height: var(--lb-bar);
         display: flex; align-items: center; justify-content: space-between; gap: 24px;
-        transition: padding 0.3s ease;
+        pointer-events: auto;
+        transition: height 0.3s ease;
     }
-    .rj-lb-header.is-stuck .rj-lb-header-inner { padding-top: 16px; padding-bottom: 16px; }
 
     .rj-lb-logo { display: flex; align-items: center; gap: 10px; font-family: var(--rj-font-heading, 'Playfair Display', serif); font-size: 26px; font-weight: 700; color: var(--rj-text, #2d2418); text-decoration: none; letter-spacing: -0.01em; flex-shrink: 0; }
-    .rj-lb-header .rj-lb-logo img { height: 60px; max-height: 60px; width: auto; max-width: 180px; object-fit: contain; display: block; transition: height 0.3s ease, max-height 0.3s ease; }
-    .rj-lb-header.is-stuck .rj-lb-logo img { height: 50px; max-height: 50px; }
+    .rj-lb-header .rj-lb-logo img { height: var(--lb-logo); max-height: var(--lb-logo); width: auto; max-width: 180px; object-fit: contain; display: block; transition: height 0.3s ease, max-height 0.3s ease; }
 
     .rj-lb-nav { display: flex; align-items: center; gap: 4px; }
     .rj-lb-nav-item { position: relative; }
@@ -333,6 +355,9 @@
     .rj-icon-close { display: none; }
 
     @media (max-width: 968px) {
+        .rj-lb-header { --lb-logo: 46px; --lb-full: 94px; }
+        .rj-lb-header.is-stuck { --lb-logo: 40px; }
+
         .rj-lb-nav { display: none; }
         .rj-lb-nav-item { width: 100%; }
         .rj-lb-nav-link { width: 100%; justify-content: space-between; padding: 12px 16px; }
@@ -340,10 +365,11 @@
         .rj-lb-dropdown::before { display: none; }
         .rj-lb-dropdown.is-open { display: block; }
         .rj-lb-mobile-toggle { display: block; }
-        .rj-lb-header .rj-lb-logo img { height: 46px; max-height: 46px; }
         .rj-lb-logo { font-size: 22px; }
-        .rj-lb-header.rj-mobile-open { height: 100vh; overflow-y: auto; background: var(--rj-bg, #faf6f0); }
-        .rj-lb-header.rj-mobile-open .rj-lb-header-inner { flex-wrap: wrap; align-items: flex-start; }
+
+        .rj-lb-header.rj-mobile-open { height: 100vh; height: 100dvh; overflow-y: auto; background: var(--rj-bg, #faf6f0); pointer-events: auto; }
+        .rj-lb-header.rj-mobile-open::before { display: none; }
+        .rj-lb-header.rj-mobile-open .rj-lb-header-inner { height: auto; min-height: var(--lb-bar); padding-top: var(--lb-pad); padding-bottom: var(--lb-pad); flex-wrap: wrap; align-items: flex-start; }
         .rj-lb-header.rj-mobile-open .rj-lb-nav { display: flex; flex-direction: column; width: 100%; order: 3; margin-top: 20px; border-top: 1px solid var(--rj-border, #e8dcc4); padding-top: 20px; }
         .rj-lb-header.rj-mobile-open .rj-lb-actions { margin-left: auto; }
         .rj-lb-header.rj-mobile-open .rj-icon-menu { display: none; }
@@ -374,6 +400,9 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+        .rj-lb-header::before,
+        .rj-lb-header-inner,
+        .rj-lb-header .rj-lb-logo img,
         .rj-lb-lang-menu,
         .rj-lb-lang-btn {
             transition-duration: .01ms !important;
@@ -386,8 +415,14 @@
     var header = document.getElementById('rj-lb-header');
     if (header) {
         var ticking = false;
+        var stuck = false;
+
+        // Two thresholds (hysteresis) so the state can never flicker around a single scroll value.
         var update = function () {
-            header.classList.toggle('is-stuck', (window.pageYOffset || document.documentElement.scrollTop) > 24);
+            var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+            if (!stuck && y > 32) stuck = true;
+            else if (stuck && y < 8) stuck = false;
+            header.classList.toggle('is-stuck', stuck);
             ticking = false;
         };
         window.addEventListener('scroll', function () {

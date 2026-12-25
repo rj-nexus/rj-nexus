@@ -43,8 +43,12 @@
 
             <div class="rj-ct-panel rj-ct-reveal" style="--i:2;">
                 @if(isset($form) && $form)
-                    <form method="POST" action="{{ route('plugin.form.submit', $form->slug) }}" class="rj-custom-form">
+                    <form method="POST" action="{{ route('plugin.form.submit', $form->slug) }}" class="rj-custom-form" enctype="multipart/form-data">
                         @csrf
+
+                        @if(session('success'))
+                            <div class="rj-form-success">{{ session('success') }}</div>
+                        @endif
 
                         @if($errors->any())
                             <div class="rj-form-alert">
@@ -57,14 +61,18 @@
                                 @php
                                     $isTextarea = $field->type === 'textarea';
                                     $isCheckbox = $field->type === 'checkbox';
-                                    $isFull = $isTextarea || $isCheckbox;
+                                    $isSelect = $field->type === 'select';
+                                    $isFile = $field->type === 'file';
+                                    $hasOptions = $isCheckbox && is_array($field->options) && count($field->options) > 0;
 
+                                    $isFull = $isTextarea || $isCheckbox || $isSelect || $isFile;
                                     $fieldClass = $isFull ? 'rj-form-col-full' : 'rj-form-col-half';
-                                    $inputType = in_array($field->type, ['text', 'email', 'tel', 'url', 'number']) ? $field->type : 'text';
+
+                                    $inputType = in_array($field->type, ['text', 'email', 'tel', 'url', 'number', 'date', 'time']) ? $field->type : 'text';
                                 @endphp
 
                                 <div class="rj-form-group {{ $fieldClass }} rj-ct-reveal" style="--i: {{ $loop->iteration + 2 }};">
-                                    @if(!$isCheckbox)
+                                    @if(!$isCheckbox || $hasOptions)
                                         <label class="rj-form-label">
                                             {{ __($field->label) }}
                                             @if($field->is_required) <span class="rj-req">*</span> @endif
@@ -81,9 +89,43 @@
                                             <span class="rj-form-bar"></span>
                                         </div>
 
+                                    @elseif($isSelect)
+                                        <div class="rj-form-control">
+                                            <select name="{{ $field->name }}" class="rj-form-input rj-form-select" {{ $field->is_required ? 'required' : '' }}>
+                                                <option value="">{{ __($field->placeholder ?: 'Select an option') }}</option>
+                                                @if(is_array($field->options))
+                                                    @foreach($field->options as $option)
+                                                        <option value="{{ $option }}" {{ old($field->name) === (string) $option ? 'selected' : '' }}>{{ $option }}</option>
+                                                    @endforeach
+                                                @endif
+                                            </select>
+                                            <span class="rj-form-bar"></span>
+                                        </div>
+
+                                    @elseif($isFile)
+                                        <div class="rj-form-control">
+                                            <input type="file"
+                                                   name="{{ $field->name }}"
+                                                   class="rj-form-input rj-form-file"
+                                                   {{ $field->is_required ? 'required' : '' }}>
+                                        </div>
+
+                                    @elseif($isCheckbox && $hasOptions)
+                                        <div class="rj-form-checkbox-group">
+                                            @foreach($field->options as $option)
+                                                <label class="rj-form-checkbox-wrap">
+                                                    <input type="checkbox" name="{{ $field->name }}[]" value="{{ $option }}"
+                                                           {{ in_array($option, (array) old($field->name, []), true) ? 'checked' : '' }}>
+                                                    <span class="rj-form-checkbox-text">{{ $option }}</span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+
                                     @elseif($isCheckbox)
                                         <label class="rj-form-checkbox-wrap">
-                                            <input type="checkbox" name="{{ $field->name }}" value="1" {{ $field->is_required ? 'required' : '' }}>
+                                            <input type="checkbox" name="{{ $field->name }}" value="1"
+                                                   {{ old($field->name) ? 'checked' : '' }}
+                                                   {{ $field->is_required ? 'required' : '' }}>
                                             <span class="rj-form-checkbox-text">
                                                 {{ __($field->placeholder ?: $field->label) }}
                                                 @if($field->is_required) <span class="rj-req">*</span> @endif
@@ -386,6 +428,47 @@
             resize: vertical;
             min-height: 48px;
         }
+
+        #{{ $uid }} .rj-form-select {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 28px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,.5)' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 4px center;
+            background-size: 14px;
+            cursor: pointer;
+        }
+        #{{ $uid }} .rj-form-select option {
+            background: #0f172a;
+            color: #fff;
+        }
+
+        #{{ $uid }} .rj-form-file {
+            padding: 10px 0 11px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, .5);
+            font-size: 13px;
+        }
+        #{{ $uid }} .rj-form-file::file-selector-button {
+            margin-right: 14px;
+            padding: 8px 16px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--a1), var(--a2));
+            color: #fff;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(59, 130, 246, .35), inset 0 1px 0 rgba(255, 255, 255, .22);
+            transition: transform .25s, box-shadow .25s;
+        }
+        #{{ $uid }} .rj-form-file::file-selector-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(59, 130, 246, .5), inset 0 1px 0 rgba(255, 255, 255, .28);
+        }
+
         #{{ $uid }} .rj-form-bar {
             position: absolute;
             left: 0;
@@ -401,6 +484,12 @@
         }
         #{{ $uid }} .rj-form-control:focus-within .rj-form-bar { transform: scaleX(1); }
 
+        #{{ $uid }} .rj-form-checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 4px;
+        }
         #{{ $uid }} .rj-form-checkbox-wrap {
             display: flex;
             align-items: flex-start;
@@ -495,6 +584,16 @@
             background: rgba(239, 68, 68, .1);
             border: 1px solid rgba(239, 68, 68, .3);
             color: #fca5a5;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+        #{{ $uid }} .rj-form-success {
+            padding: 12px 16px;
+            border-radius: 14px;
+            font-size: 14px;
+            background: rgba(16, 185, 129, .12);
+            border: 1px solid rgba(16, 185, 129, .35);
+            color: #6ee7b7;
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
         }
@@ -614,14 +713,84 @@
             }
 
             var form = root.querySelector('.rj-custom-form');
-            if (form) {
-                form.addEventListener('submit', function () {
-                    var btn = form.querySelector('.rj-form-submit');
-                    if (!btn) return;
-                    btn.classList.add('is-sending');
-                    setTimeout(function () { btn.disabled = true; }, 0);
-                });
+            if (!form) return;
+
+            var alertEl = form.querySelector('.rj-form-alert');
+            var successEl = form.querySelector('.rj-form-success');
+            var submitBtn = form.querySelector('.rj-form-submit');
+            var busy = false;
+
+            function showAlert(text) {
+                if (!alertEl) {
+                    alertEl = document.createElement('div');
+                    alertEl.className = 'rj-form-alert';
+                    form.insertBefore(alertEl, form.firstChild);
+                }
+                alertEl.textContent = text;
+                alertEl.style.display = 'block';
+                if (successEl) successEl.style.display = 'none';
             }
+
+            function showSuccess(text) {
+                if (!successEl) {
+                    successEl = document.createElement('div');
+                    successEl.className = 'rj-form-success';
+                    form.insertBefore(successEl, form.firstChild);
+                }
+                successEl.textContent = text;
+                successEl.style.display = 'block';
+                if (alertEl) alertEl.style.display = 'none';
+            }
+
+            function clearMessages() {
+                if (alertEl) alertEl.style.display = 'none';
+                if (successEl) successEl.style.display = 'none';
+            }
+
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (busy) return;
+
+                busy = true;
+                clearMessages();
+                if (submitBtn) submitBtn.classList.add('is-sending');
+
+                var fd = new FormData(form);
+                var tokenEl = form.querySelector('input[name="_token"]');
+                var headers = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+                if (tokenEl) headers['X-CSRF-TOKEN'] = tokenEl.value;
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: fd,
+                    headers: headers,
+                    credentials: 'same-origin'
+                })
+                .then(function (res) {
+                    return res.json().catch(function () { return {}; }).then(function (data) {
+                        return { ok: res.ok, status: res.status, data: data };
+                    });
+                })
+                .then(function (r) {
+                    if (r.ok && r.data && r.data.success) {
+                        showSuccess(r.data.message || @js(__('Thank you! Your message has been sent.')));
+                        form.reset();
+                    } else if (r.status === 422 && r.data && r.data.errors) {
+                        var keys = Object.keys(r.data.errors);
+                        var first = keys.length ? (r.data.errors[keys[0]][0] || '') : '';
+                        showAlert(first || (r.data.message || @js(__('Please check the fields below and try again.'))));
+                    } else {
+                        showAlert((r.data && r.data.message) || @js(__('Something went wrong. Please try again.')));
+                    }
+                })
+                .catch(function () {
+                    showAlert(@js(__('Network error. Please try again.')));
+                })
+                .finally(function () {
+                    busy = false;
+                    if (submitBtn) submitBtn.classList.remove('is-sending');
+                });
+            });
         })();
     </script>
 </section>

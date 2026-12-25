@@ -5,6 +5,7 @@ namespace LeBistro;
 use Illuminate\Support\ServiceProvider;
 use LeBistro\Services\LeBistroStarterContent;
 use LeBistro\Widgets\LeBistroHeaderWidget;
+use LeBistro\Widgets\LeBistroHeaderV2Widget;
 use LeBistro\Widgets\LeBistroFooterWidget;
 use LeBistro\Widgets\LeBistroFooterV2Widget;
 use LeBistro\Widgets\LeBistroHeroWidget;
@@ -32,6 +33,10 @@ use LeBistro\Widgets\LeBistroAbout360Widget;
 use LeBistro\Widgets\LeBistroVideoCoverWidget;
 use LeBistro\Widgets\LeBistroOldTownStoryWidget;
 use LeBistro\Widgets\LeBistroContactWidget;
+use LeBistro\Widgets\LeBistroContactFormWidget;
+use LeBistro\Widgets\LeBistroRateUsWidget;
+use LeBistro\Widgets\LeBistroBookWidget;
+use LeBistro\Widgets\LeBistroCustomHeroWidget;
 
 class LeBistroServiceProvider extends ServiceProvider
 {
@@ -54,6 +59,7 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Controllers/Admin/LeBistroGuestsController.php';
 
         require_once __DIR__ . '/Widgets/LeBistroHeaderWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroHeaderV2Widget.php';
         require_once __DIR__ . '/Widgets/LeBistroFooterWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroFooterV2Widget.php';
         require_once __DIR__ . '/Widgets/LeBistroHeroWidget.php';
@@ -81,6 +87,10 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Widgets/LeBistroVideoCoverWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroOldTownStoryWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroContactWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroContactFormWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroRateUsWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroBookWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroCustomHeroWidget.php';
     }
 
     public function boot(): void
@@ -147,6 +157,7 @@ class LeBistroServiceProvider extends ServiceProvider
         rj_add_filter('builder.widgets', function ($existing) {
             $widgets = [
                 new LeBistroHeaderWidget(),
+                new LeBistroHeaderV2Widget(),
                 new LeBistroFooterWidget(),
                 new LeBistroFooterV2Widget(),
                 new LeBistroHeroWidget(),
@@ -174,6 +185,10 @@ class LeBistroServiceProvider extends ServiceProvider
                 new LeBistroVideoCoverWidget(),
                 new LeBistroOldTownStoryWidget(),
                 new LeBistroContactWidget(),
+                new LeBistroContactFormWidget(),
+                new LeBistroRateUsWidget(),
+                new LeBistroBookWidget(),
+                new LeBistroCustomHeroWidget(),
             ];
             return array_merge($existing, $widgets);
         });
