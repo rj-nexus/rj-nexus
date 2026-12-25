@@ -3,8 +3,8 @@
 
     $showHero    = filter_var($settings['show_hero'] ?? true, FILTER_VALIDATE_BOOLEAN);
     $scriptTitle = trim((string) ($settings['script_title'] ?? 'Rate Us'));
-    $leftHeading = trim((string) ($settings['left_heading'] ?? "Breakfast every day from 9am to\n2pm at the door of\nIcherisheher"));
-    $rightIntro  = trim((string) ($settings['right_intro'] ?? "Come in, put down your luggage: we'll take care of the rest. In the heart of Icherisheher, breakfast is a delightful interlude surrounded by centuries of history. But first, ladies and gentlemen, to enjoy the best possible breakfast experience, we recommend making a reservation..."));
+    $leftHeading = trim((string) ($settings['left_heading'] ?? "Every review helps us\ngrow stronger at the door of\nIcherisheher"));
+    $rightIntro  = trim((string) ($settings['right_intro'] ?? "Your feedback shapes every breakfast we serve. Tell us about your visit to our restaurant in the heart of Icherisheher — what you loved, what could be better. Thank you for being part of our story."));
     $leftLines   = preg_split('/\r\n|\r|\n/', $leftHeading, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
     $columns  = (int) ($settings['columns'] ?? 3);
