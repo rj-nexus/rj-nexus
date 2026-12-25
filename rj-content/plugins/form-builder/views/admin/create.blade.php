@@ -3,7 +3,12 @@
 @section('title', __('Create Form'))
 
 @section('content')
-<div class="max-w-3xl mx-auto space-y-6">
+<div class="max-w-3xl mx-auto space-y-6" x-data="{
+    fields: [],
+    addField() {
+        this.fields.push({ type: 'text', name: '', label: '', placeholder: '', help_text: '', is_required: false, options: [], optionsText: '' });
+    }
+}">
 
     <div class="flex items-center gap-3">
         <a href="{{ route('admin.plugin.forms.index') }}" class="text-gray-400 hover:text-gray-600 transition">
@@ -27,6 +32,8 @@
 
     <form method="POST" action="{{ route('admin.plugin.forms.store') }}" class="space-y-6">
         @csrf
+
+        <input type="hidden" name="fields" :value="JSON.stringify(fields)">
 
         <div class="bg-white rounded-lg shadow-sm border border-gray-100">
             <div class="px-6 py-4 border-b border-gray-100">
@@ -64,6 +71,91 @@
                         <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>{{ __('Inactive') }}</option>
                     </select>
                 </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm border border-gray-100">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="text-base font-semibold text-gray-900">{{ __('Form Fields') }}</h3>
+                <button type="button" @click="addField()"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-medium text-gray-700 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    {{ __('Add Field') }}
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <template x-if="fields.length === 0">
+                    <div class="text-center py-8 text-sm text-gray-500">
+                        {{ __('No fields added yet. Click "Add Field" to start building your form.') }}
+                    </div>
+                </template>
+
+                <template x-for="(field, index) in fields" :key="index">
+                    <div class="p-4 border border-gray-200 rounded-lg bg-gray-50 relative group">
+                        <button type="button" @click="fields.splice(index, 1)"
+                                class="absolute top-2 right-2 w-6 h-6 rounded-md bg-red-100 text-red-600 flex items-center justify-center opacity-0 group-hover:opacity-100 transition hover:bg-red-200">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">{{ __('Label') }}</label>
+                                <input type="text" x-model="field.label" class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm" placeholder="{{ __('e.g. Full Name') }}">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">{{ __('Name (ID)') }}</label>
+                                <input type="text" x-model="field.name" class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm font-mono" placeholder="{{ __('e.g. full_name') }}">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">{{ __('Type') }}</label>
+                                <select x-model="field.type" class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
+                                    <option value="text">{{ __('Text') }}</option>
+                                    <option value="email">{{ __('Email') }}</option>
+                                    <option value="tel">{{ __('Phone') }}</option>
+                                    <option value="url">{{ __('URL') }}</option>
+                                    <option value="number">{{ __('Number') }}</option>
+                                    <option value="date">{{ __('Date') }}</option>
+                                    <option value="time">{{ __('Time') }}</option>
+                                    <option value="textarea">{{ __('Textarea') }}</option>
+                                    <option value="select">{{ __('Select') }}</option>
+                                    <option value="checkbox">{{ __('Checkbox') }}</option>
+                                    <option value="file">{{ __('File') }}</option>
+                                </select>
+                            </div>
+
+                            <div class="flex items-center pt-5">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" x-model="field.is_required" class="rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
+                                    <span class="text-sm text-gray-700">{{ __('Required') }}</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div x-show="field.type !== 'file'">
+                                <label class="block text-xs font-medium text-gray-700 mb-1">{{ __('Placeholder') }}</label>
+                                <input type="text" x-model="field.placeholder" class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
+                            </div>
+                            <div :class="{ 'md:col-span-2': field.type === 'file' }">
+                                <label class="block text-xs font-medium text-gray-700 mb-1">{{ __('Help Text') }}</label>
+                                <input type="text" x-model="field.help_text" class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
+                            </div>
+                        </div>
+
+                        <template x-if="field.type === 'select' || field.type === 'checkbox'">
+                            <div class="mt-4">
+                                <label class="block text-xs font-medium text-gray-700 mb-1">
+                                    {{ __('Options') }}
+                                    <span class="text-gray-400 font-normal">({{ __('one per line') }})</span>
+                                </label>
+                                <textarea x-model="field.optionsText" @input="field.options = $event.target.value.split('\n').map(s => s.trim()).filter(Boolean)" rows="4" class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm font-mono"></textarea>
+                            </div>
+                        </template>
+                    </div>
+                </template>
             </div>
 
             <div class="px-6 py-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-3">
