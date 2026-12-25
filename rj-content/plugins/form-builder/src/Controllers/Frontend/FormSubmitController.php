@@ -4,11 +4,14 @@ namespace RjPlugins\FormBuilder\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use RjPlugins\FormBuilder\Models\Form;
 use RjPlugins\FormBuilder\Models\FormSubmission;
 
 class FormSubmitController extends Controller
 {
+    private const ALLOWED_FILE_MIMES = 'jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,csv,zip,mp3,mp4,wav';
+
     public function submit(Request $request, string $slug)
     {
         $form = Form::where('slug', $slug)->where('status', 'active')->firstOrFail();
@@ -42,6 +45,7 @@ class FormSubmitController extends Controller
                 case 'file':
                     $rule[] = 'file';
                     $rule[] = 'max:10240';
+                    $rule[] = 'mimes:' . self::ALLOWED_FILE_MIMES;
                     break;
             }
 
@@ -49,10 +53,35 @@ class FormSubmitController extends Controller
         }
 
         $validated = $request->validate($rules);
+        $data = $validated;
+
+        foreach ($fields as $field) {
+            if ($field->type !== 'file' || empty($validated[$field->name])) {
+                continue;
+            }
+
+            $file = $validated[$field->name];
+            if (!$file instanceof UploadedFile) {
+                continue;
+            }
+
+            $ext = $file->guessExtension() ?: strtolower($file->getClientOriginalExtension());
+            $dir = 'uploads/forms/' . $form->id;
+            $absDir = public_path($dir);
+
+            if (!is_dir($absDir)) {
+                @mkdir($absDir, 0755, true);
+            }
+
+            $name = date('YmdHis') . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
+            $file->move($absDir, $name);
+
+            $data[$field->name] = $dir . '/' . $name;
+        }
 
         $submission = new FormSubmission([
             'form_id' => $form->id,
-            'data' => $validated, // Yalnız validasiyadan keçən təhlükəsiz məlumatlar
+            'data' => $data,
         ]);
 
         $submission->ip_address = $request->ip();
