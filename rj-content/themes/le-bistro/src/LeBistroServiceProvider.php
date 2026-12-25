@@ -5,6 +5,7 @@ namespace LeBistro;
 use Illuminate\Support\ServiceProvider;
 use LeBistro\Services\LeBistroStarterContent;
 use LeBistro\Widgets\LeBistroHeaderWidget;
+use LeBistro\Widgets\LeBistroHeaderV2Widget;
 use LeBistro\Widgets\LeBistroFooterWidget;
 use LeBistro\Widgets\LeBistroFooterV2Widget;
 use LeBistro\Widgets\LeBistroHeroWidget;
@@ -57,6 +58,7 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Controllers/Admin/LeBistroGuestsController.php';
 
         require_once __DIR__ . '/Widgets/LeBistroHeaderWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroHeaderV2Widget.php';
         require_once __DIR__ . '/Widgets/LeBistroFooterWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroFooterV2Widget.php';
         require_once __DIR__ . '/Widgets/LeBistroHeroWidget.php';
@@ -153,6 +155,7 @@ class LeBistroServiceProvider extends ServiceProvider
         rj_add_filter('builder.widgets', function ($existing) {
             $widgets = [
                 new LeBistroHeaderWidget(),
+                new LeBistroHeaderV2Widget(),
                 new LeBistroFooterWidget(),
                 new LeBistroFooterV2Widget(),
                 new LeBistroHeroWidget(),
