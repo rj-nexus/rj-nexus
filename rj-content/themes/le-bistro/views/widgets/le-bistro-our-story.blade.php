@@ -136,19 +136,29 @@
             padding: clamp(56px, 9vw, 130px) clamp(20px, 5vw, 64px) clamp(48px, 7vw, 100px);
         }
 
+        /* Başlıq həmişə ekran daxilində qalır: bir sətirdə sığmasa, skript şrifti kiçildir (aşağıdakı JS),
+           minimum ölçüdə də sığmasa, sətirlərə bölünür. */
         #{{ $uid }} .rj-lb-os-script {
             position: relative;
             z-index: 3;
+            width: 100%;
+            max-width: 100%;
             padding-left: 18%;
+            padding-right: 0.12em;
             font-family: 'Sacramento', 'Dancing Script', cursive;
             font-weight: 400;
             margin: 0;
             font-size: var(--os-s);
-            line-height: 1;
+            line-height: 1.05;
             color: var(--os-accent);
             white-space: nowrap;
+            overflow-wrap: anywhere;
             pointer-events: none;
             user-select: none;
+        }
+
+        #{{ $uid }} .rj-lb-os-script.is-wrap {
+            white-space: normal;
         }
 
         #{{ $uid }} .rj-lb-os-grid {
@@ -296,6 +306,7 @@
         @media (max-width: 860px) {
             #{{ $uid }} .rj-lb-os-script {
                 padding-left: 0;
+                padding-right: 0;
                 text-align: center;
                 font-size: clamp(48px, 15vw, 110px);
             }
@@ -337,6 +348,58 @@
             #{{ $uid }} .rj-lb-os-mark { opacity: 1 !important; }
         }
     </style>
+
+    {{-- Başlıq ekrandan kənara çıxmasın: şrifti sığana qədər kiçildir --}}
+    <script>
+    (function () {
+        var root = document.getElementById(@js($uid));
+        if (!root) return;
+
+        var block = root.querySelector('.rj-lb-os-intro-block');
+        var title = root.querySelector('.rj-lb-os-script');
+        if (!block || !title) return;
+
+        var MIN = 40; // bundan kiçik olmasın, lazım olsa sətirlərə bölünsün
+
+        function fitTitle() {
+            // təmiz vəziyyətdən başla: CSS-in verdiyi ölçü və bir sətir
+            title.classList.remove('is-wrap');
+            title.style.fontSize = '';
+            block.style.removeProperty('--os-s');
+
+            var size = parseFloat(window.getComputedStyle(title).fontSize);
+            var guard = 0;
+
+            // mətn eni (scrollWidth) mövcud enə (clientWidth) sığmırsa, şrifti 6% kiçilt
+            while (title.scrollWidth > title.clientWidth + 1 && size > MIN && guard++ < 60) {
+                size *= 0.94;
+                title.style.fontSize = size.toFixed(2) + 'px';
+                block.style.setProperty('--os-s', size.toFixed(2) + 'px'); // şəkilin başlığa yaxınlığı da uyğunlaşsın
+            }
+
+            // minimum ölçüdə də sığmayan çox uzun başlıq: sətirlərə böl
+            if (title.scrollWidth > title.clientWidth + 1) {
+                title.classList.add('is-wrap');
+            }
+        }
+
+        var t = 0;
+        function schedule() {
+            clearTimeout(t);
+            t = setTimeout(fitTitle, 80);
+        }
+
+        fitTitle();
+
+        window.addEventListener('resize', schedule, { passive: true });
+        window.addEventListener('load', fitTitle);
+
+        // Sacramento şrifti gec yüklənir və ölçünü dəyişir, ona görə yenidən ölç
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fitTitle);
+        }
+    })();
+    </script>
 
     @if(!empty($lines))
         <script>
