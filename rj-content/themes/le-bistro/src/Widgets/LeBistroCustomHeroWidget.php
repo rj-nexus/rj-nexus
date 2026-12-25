@@ -28,7 +28,7 @@ class LeBistroCustomHeroWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('A signature Merci Baku hero combining the arched emblem, a woman holding a glass of wine, tasting notes and primary booking actions.');
+        return __('A full-screen signature hero with animated Merci Baku emblem, staggered headline, illustration and primary booking actions.');
     }
 
     public function schema(): array
@@ -43,7 +43,7 @@ class LeBistroCustomHeroWidget extends BaseWidget
             [
                 'name' => 'woman_image',
                 'type' => 'media',
-                'label' => __('Woman with Wine Glass Image (optional)'),
+                'label' => __('Hero Illustration Image (optional)'),
                 'default' => '',
             ],
             [
@@ -68,25 +68,25 @@ class LeBistroCustomHeroWidget extends BaseWidget
                 'name' => 'eyebrow',
                 'type' => 'text',
                 'label' => __('Eyebrow Text'),
-                'default' => __('Wine Bar & Restaurant in Old Baku'),
+                'default' => __('Authentic Flavours in Old Baku'),
             ],
             [
                 'name' => 'title_line_1',
                 'type' => 'text',
                 'label' => __('Heading Line 1'),
-                'default' => __('Where every glass'),
+                'default' => __('Where taste meets'),
             ],
             [
                 'name' => 'title_line_2',
                 'type' => 'text',
                 'label' => __('Heading Line 2 (accent)'),
-                'default' => __('tells a story'),
+                'default' => __('tradition'),
             ],
             [
                 'name' => 'description',
                 'type' => 'textarea',
                 'label' => __('Description'),
-                'default' => __('Step inside Merci Baku for rare wines, warm candlelight, and modern Azerbaijani flavours served in the heart of the Old City.'),
+                'default' => __('Discover modern Azerbaijani cuisine and timeless hospitality in the heart of Icherisheher.'),
             ],
             [
                 'name' => 'cta_primary_text',
@@ -104,7 +104,7 @@ class LeBistroCustomHeroWidget extends BaseWidget
                 'name' => 'cta_secondary_text',
                 'type' => 'text',
                 'label' => __('Secondary Button Text'),
-                'default' => __('Explore Wine Menu'),
+                'default' => __('Explore Menu'),
             ],
             [
                 'name' => 'cta_secondary_url',
@@ -116,25 +116,25 @@ class LeBistroCustomHeroWidget extends BaseWidget
                 'name' => 'badge_number',
                 'type' => 'text',
                 'label' => __('Floating Badge Number'),
-                'default' => '120+',
+                'default' => '24',
             ],
             [
                 'name' => 'badge_label',
                 'type' => 'text',
                 'label' => __('Floating Badge Label'),
-                'default' => __('Curated Wines'),
+                'default' => __('Years of Hospitality'),
             ],
             [
                 'name' => 'note_title',
                 'type' => 'text',
-                'label' => __('Wine Note Title'),
-                'default' => __('Sommelier’s Choice'),
+                'label' => __('Signature Note Title'),
+                'default' => __('Chef’s Signature'),
             ],
             [
                 'name' => 'note_text',
                 'type' => 'text',
-                'label' => __('Wine Note Text'),
-                'default' => __('Madiran Reserve · Dry Red · 14.5%'),
+                'label' => __('Signature Note Text'),
+                'default' => __('Seasonal Tasting Menu · Old City'),
             ],
             [
                 'name' => 'bg_color',
@@ -157,7 +157,7 @@ class LeBistroCustomHeroWidget extends BaseWidget
             [
                 'name' => 'wine_color',
                 'type' => 'text',
-                'label' => __('Wine Accent Color'),
+                'label' => __('Accent Color'),
                 'default' => '#7a1f2c',
             ],
         ];
@@ -171,18 +171,18 @@ class LeBistroCustomHeroWidget extends BaseWidget
             'brand_top' => 'MERCI',
             'brand_city' => 'BAKU',
             'brand_bottom' => 'RESTAURANT',
-            'eyebrow' => __('Wine Bar & Restaurant in Old Baku'),
-            'title_line_1' => __('Where every glass'),
-            'title_line_2' => __('tells a story'),
-            'description' => __('Step inside Merci Baku for rare wines, warm candlelight, and modern Azerbaijani flavours served in the heart of the Old City.'),
+            'eyebrow' => __('Authentic Flavours in Old Baku'),
+            'title_line_1' => __('Where taste meets'),
+            'title_line_2' => __('tradition'),
+            'description' => __('Discover modern Azerbaijani cuisine and timeless hospitality in the heart of Icherisheher.'),
             'cta_primary_text' => __('Book a Table'),
             'cta_primary_url' => '#book',
-            'cta_secondary_text' => __('Explore Wine Menu'),
+            'cta_secondary_text' => __('Explore Menu'),
             'cta_secondary_url' => '#menu',
-            'badge_number' => '120+',
-            'badge_label' => __('Curated Wines'),
-            'note_title' => __('Sommelier’s Choice'),
-            'note_text' => __('Madiran Reserve · Dry Red · 14.5%'),
+            'badge_number' => '24',
+            'badge_label' => __('Years of Hospitality'),
+            'note_title' => __('Chef’s Signature'),
+            'note_text' => __('Seasonal Tasting Menu · Old City'),
             'bg_color' => '#f7f2e8',
             'ink_color' => '#29231a',
             'gold_color' => '#9b7b28',
