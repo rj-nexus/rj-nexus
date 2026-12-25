@@ -78,5 +78,14 @@
 
 @media(max-width:900px){.rj-single-hero{margin-inline:0}.rj-single-hero img{height:420px}}
 @media(max-width:600px){.rj-form-row,.rj-single-nav{grid-template-columns:1fr}.rj-next{text-align:left}.rj-comment-children{margin-left:16px}.rj-single-hero img{height:340px}}
+
+/* köhnə qutu stillərini sıfırla */
+.rj-single-card,.rj-widget{background:none;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible}
+.rj-single-nav-item,.rj-comment-body,.rj-comment-form-box,.rj-cat-list a{background:none;border-width:0;border-radius:0;padding-inline:0}
+.rj-cat-list a{border-bottom:1px solid var(--line)}
+.rj-comment-body,.rj-comment-form-box{padding:0}
+.rj-single-excerpt{border:0;padding:0}
+.rj-widget-title::after{display:none}
+.rj-sidebar .rj-widget{min-width:0}
 </style>
 @endpush
