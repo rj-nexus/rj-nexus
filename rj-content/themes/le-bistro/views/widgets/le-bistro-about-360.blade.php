@@ -20,6 +20,7 @@
     };
 
     $label        = trim((string) ($settings['label'] ?? '360 Tour'));
+    $showBadge    = filter_var($settings['show_badge'] ?? false, FILTER_VALIDATE_BOOLEAN);
     $height       = max(300, min(1200, (int) ($settings['height'] ?? 560)));
     $bgColor      = $settings['bg_color'] ?? '#faf6f0';
     $scriptColor  = $settings['script_color'] ?? '#b05c3a';
@@ -117,60 +118,62 @@
     </div>
 
     @if(!empty($scenes))
-        <div class="rj-lb-a360-shell" data-t360>
-            <div class="rj-lb-a360-stage">
-                @foreach($scenes as $i => $scene)
-                    <iframe
-                        src="{{ $scene['url'] }}"
-                        class="rj-lb-a360-frame {{ $i === 0 ? 'is-active' : '' }}"
-                        data-index="{{ $i }}"
-                        loading="{{ $i === 0 ? 'eager' : 'lazy' }}"
-                        allowfullscreen
-                        referrerpolicy="no-referrer-when-downgrade"
-                        title="{{ $scene['title'] ?: $label }}"
-                    ></iframe>
-                @endforeach
-            </div>
-
-            @if($label !== '')
-                <div class="rj-lb-a360-badge" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 109 9M12 3v2m0 14v2m9-9h-2M5 12H3m1.6-5.4l1.4 1.4m12 8l1.4 1.4M19.4 6.6L18 8m-12 8l-1.4 1.4M12 8a4 4 0 100 8 4 4 0 000-8z"/>
-                    </svg>
-                    <span>{{ __($label) }}</span>
+        <div class="rj-lb-a360-shell-wrap">
+            <div class="rj-lb-a360-shell" data-t360>
+                <div class="rj-lb-a360-stage">
+                    @foreach($scenes as $i => $scene)
+                        <iframe
+                            src="{{ $scene['url'] }}"
+                            class="rj-lb-a360-frame {{ $i === 0 ? 'is-active' : '' }}"
+                            data-index="{{ $i }}"
+                            loading="{{ $i === 0 ? 'eager' : 'lazy' }}"
+                            allowfullscreen
+                            referrerpolicy="no-referrer-when-downgrade"
+                            title="{{ $scene['title'] ?: $label }}"
+                        ></iframe>
+                    @endforeach
                 </div>
-            @endif
 
-            <button type="button" class="rj-lb-a360-full" data-t360-full aria-label="{{ __('Fullscreen') }}" title="{{ __('Fullscreen') }}">
-                <svg class="ico-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
-                </svg>
-                <svg class="ico-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>
-                </svg>
-            </button>
-
-            @if(count($scenes) > 1)
-                <div class="rj-lb-a360-nav">
-                    <button type="button" class="rj-lb-a360-arrow" data-t360-prev aria-label="{{ __('Previous scene') }}" title="{{ __('Previous scene') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                @if($showBadge && $label !== '')
+                    <div class="rj-lb-a360-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 109 9M12 3v2m0 14v2m9-9h-2M5 12H3m1.6-5.4l1.4 1.4m12 8l1.4 1.4M19.4 6.6L18 8m-12 8l-1.4 1.4M12 8a4 4 0 100 8 4 4 0 000-8z"/>
                         </svg>
-                    </button>
-                    <div class="rj-lb-a360-label" data-t360-label>
-                        @if($scenes[0]['title'] !== '')
-                            {{ $scenes[0]['title'] }}
-                        @else
-                            {{ __('360 Tour') }}
-                        @endif
+                        <span>{{ __($label) }}</span>
                     </div>
-                    <button type="button" class="rj-lb-a360-arrow" data-t360-next aria-label="{{ __('Next scene') }}" title="{{ __('Next scene') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                        </svg>
-                    </button>
-                </div>
-            @endif
+                @endif
+
+                <button type="button" class="rj-lb-a360-full" data-t360-full aria-label="{{ __('Fullscreen') }}" title="{{ __('Fullscreen') }}">
+                    <svg class="ico-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+                    </svg>
+                    <svg class="ico-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>
+                    </svg>
+                </button>
+
+                @if(count($scenes) > 1)
+                    <div class="rj-lb-a360-nav">
+                        <button type="button" class="rj-lb-a360-arrow" data-t360-prev aria-label="{{ __('Previous scene') }}" title="{{ __('Previous scene') }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                        <div class="rj-lb-a360-label" data-t360-label>
+                            @if($scenes[0]['title'] !== '')
+                                {{ $scenes[0]['title'] }}
+                            @else
+                                {{ __('360 Tour') }}
+                            @endif
+                        </div>
+                        <button type="button" class="rj-lb-a360-arrow" data-t360-next aria-label="{{ __('Next scene') }}" title="{{ __('Next scene') }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                @endif
+            </div>
         </div>
     @endif
 
@@ -194,7 +197,7 @@
         #{{ $uid }} .rj-lb-a360-header {
             position: relative;
             width: 100%;
-            padding: clamp(48px, 6vw, 90px) clamp(20px, 5vw, 64px) clamp(40px, 5vw, 72px);
+            padding: clamp(48px, 6vw, 90px) clamp(20px, 5vw, 64px) clamp(28px, 4vw, 56px);
             overflow: hidden;
         }
 
@@ -278,17 +281,30 @@
             opacity: 0.88;
         }
 
+        #{{ $uid }} .rj-lb-a360-shell-wrap {
+            position: relative;
+            width: 100%;
+            padding: 0 clamp(16px, 4vw, 56px) clamp(40px, 6vw, 88px);
+            box-sizing: border-box;
+        }
+
         #{{ $uid }} .rj-lb-a360-shell {
             position: relative;
             width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
             height: var(--t360-h, 560px);
+            border-radius: 20px;
             overflow: hidden;
             background: #0a0705;
+            box-shadow: 0 20px 50px rgba(45, 36, 24, 0.14);
         }
 
         #{{ $uid }} .rj-lb-a360-stage {
             position: absolute;
             inset: 0;
+            border-radius: 20px;
+            overflow: hidden;
         }
 
         #{{ $uid }} .rj-lb-a360-frame {
@@ -309,8 +325,8 @@
 
         #{{ $uid }} .rj-lb-a360-badge {
             position: absolute;
-            top: 16px;
-            left: 16px;
+            top: 14px;
+            left: 14px;
             z-index: 3;
             display: inline-flex;
             align-items: center;
@@ -336,14 +352,14 @@
 
         #{{ $uid }} .rj-lb-a360-full {
             position: absolute;
-            top: 16px;
-            right: 16px;
+            top: 14px;
+            right: 14px;
             z-index: 3;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            background: rgba(10, 7, 5, 0.72);
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(30, 30, 30, 0.72);
             color: #f5efe3;
             cursor: pointer;
             display: inline-flex;
@@ -364,9 +380,8 @@
         }
 
         #{{ $uid }} .rj-lb-a360-full:hover {
-            background: rgba(10, 7, 5, 0.9);
+            background: rgba(30, 30, 30, 0.92);
             border-color: var(--t360-accent);
-            transform: scale(1.05);
         }
 
         #{{ $uid }} .rj-lb-a360-full:focus-visible {
@@ -436,12 +451,15 @@
         }
 
         #{{ $uid }} .rj-lb-a360-shell:fullscreen {
+            max-width: none;
+            width: 100vw;
             height: 100vh !important;
+            border-radius: 0;
+            box-shadow: none;
         }
 
-        #{{ $uid }} .rj-lb-a360-shell:fullscreen .rj-lb-a360-frame {
-            width: 100%;
-            height: 100%;
+        #{{ $uid }} .rj-lb-a360-shell:fullscreen .rj-lb-a360-stage {
+            border-radius: 0;
         }
 
         @media (max-width: 900px) {
@@ -460,11 +478,23 @@
                 text-align: left;
                 font-size: clamp(42px, 12vw, 76px);
             }
+
+            #{{ $uid }} .rj-lb-a360-shell-wrap {
+                padding: 0 clamp(12px, 3vw, 24px) clamp(32px, 5vw, 56px);
+            }
+
+            #{{ $uid }} .rj-lb-a360-shell {
+                border-radius: 16px;
+            }
+
+            #{{ $uid }} .rj-lb-a360-stage {
+                border-radius: 16px;
+            }
         }
 
         @media (max-width: 640px) {
             #{{ $uid }} .rj-lb-a360-shell {
-                height: calc(var(--t360-h, 560px) * 0.7);
+                height: calc(var(--t360-h, 560px) * 0.72);
                 min-height: 280px;
             }
 
