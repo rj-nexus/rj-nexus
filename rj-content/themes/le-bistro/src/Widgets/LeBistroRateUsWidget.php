@@ -62,39 +62,26 @@ class LeBistroRateUsWidget extends BaseWidget
                 'name' => 'script_title',
                 'type' => 'text',
                 'label' => __('Script Heading'),
-                'default' => 'Travel to australia',
+                'default' => 'Rate Us',
             ],
             [
                 'name' => 'left_heading',
                 'type' => 'textarea',
                 'label' => __('Left Heading (bold italic)'),
-                'default' => "Brunch every day from 9am to\n2pm at the door of Annecy's Old\nTown",
+                'default' => "Breakfast every day from 9am to\n2pm at the door of\nIcherisheher",
                 'help' => __('Each line renders on its own row.'),
             ],
             [
                 'name' => 'right_intro',
                 'type' => 'textarea',
                 'label' => __('Right Paragraph'),
-                'default' => "Come in, put down your luggage: we'll take care of the rest. At Haven, brunch is a delightful interlude in the heart of old Annecy. But first, ladies and gentlemen, to enjoy the best possible brunch experience, we recommend making a reservation...",
+                'default' => "Come in, put down your luggage: we'll take care of the rest. In the heart of Icherisheher, breakfast is a delightful interlude surrounded by centuries of history. But first, ladies and gentlemen, to enjoy the best possible breakfast experience, we recommend making a reservation...",
             ],
             [
                 'name' => 'sketch_color',
                 'type' => 'text',
                 'label' => __('Background Sketch Color'),
                 'default' => '#e8d5c4',
-            ],
-
-            [
-                'name' => 'title',
-                'type' => 'text',
-                'label' => __('Rate Us Title'),
-                'default' => 'Rate Us',
-            ],
-            [
-                'name' => 'subtitle',
-                'type' => 'textarea',
-                'label' => __('Rate Us Subtitle'),
-                'default' => 'Your feedback helps us grow. Choose your favorite platform and leave a review.',
             ],
             [
                 'name' => 'columns',
