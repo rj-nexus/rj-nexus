@@ -43,6 +43,7 @@
 
     $hasLang = $showLang && count($locales) > 1;
     $hasTour = $showTour && $tourText !== '';
+    $hasCta  = $ctaText !== '';
 
     $currentPost = $post ?? null;
 
@@ -96,6 +97,8 @@
         $cur  = '/' . trim(request()->path(), '/');
         return $path === $cur;
     };
+
+    $calendarIcon = '<svg class="rj-lb3-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>';
 @endphp
 
 <header class="rj-lb3" id="{{ $uid }}">
@@ -125,14 +128,30 @@
                     @endif
                 </div>
             @endforeach
+
+            {{-- On small phones the two buttons move into the opened menu, as full width pills. --}}
+            @if($hasTour || $hasCta)
+                <div class="rj-lb3-panel-actions">
+                    @if($hasTour)
+                        <a href="{{ $tourUrl }}" class="rj-lb3-btn rj-lb3-tour">
+                            <span class="rj-lb3-btn-text">{{ $tourText }}</span>
+                        </a>
+                    @endif
+                    @if($hasCta)
+                        <a href="{{ $ctaUrl }}" class="rj-lb3-btn rj-lb3-cta">
+                            {!! $calendarIcon !!}
+                            <span class="rj-lb3-btn-text">{{ $ctaText }}</span>
+                        </a>
+                    @endif
+                </div>
+            @endif
         </nav>
 
         <div class="rj-lb3-actions">
 
             @if($hasTour)
-                <a href="{{ $tourUrl }}" class="rj-lb3-btn rj-lb3-tour" aria-label="{{ $tourText }}" title="{{ $tourText }}">
+                <a href="{{ $tourUrl }}" class="rj-lb3-btn rj-lb3-tour rj-lb3-head-btn" aria-label="{{ $tourText }}" title="{{ $tourText }}">
                     <span class="rj-lb3-btn-text">{{ $tourText }}</span>
-                    <span class="rj-lb3-tour-short" aria-hidden="true">360</span>
                 </a>
             @endif
 
@@ -162,12 +181,9 @@
                 </div>
             @endif
 
-            @if($ctaText !== '')
-                <a href="{{ $ctaUrl }}" class="rj-lb3-btn rj-lb3-cta" aria-label="{{ $ctaText }}" title="{{ $ctaText }}">
-                    <svg class="rj-lb3-btn-ico rj-lb3-cta-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="16" rx="2"/>
-                        <path d="M8 3v4M16 3v4M3 11h18"/>
-                    </svg>
+            @if($hasCta)
+                <a href="{{ $ctaUrl }}" class="rj-lb3-btn rj-lb3-cta rj-lb3-head-btn" aria-label="{{ $ctaText }}" title="{{ $ctaText }}">
+                    {!! $calendarIcon !!}
                     <span class="rj-lb3-btn-text">{{ $ctaText }}</span>
                 </a>
             @endif
@@ -186,6 +202,8 @@
      * Layout: [ logo ]  [ menu ]  ............  [ 360 ] [ language ] [ book ]
      * The header keeps a CONSTANT layout height (--lb3-full). Only the visible bar shrinks
      * when the page is scrolled, so the content below never jumps.
+     *
+     * Wine colour of the hover effect: change --lb3-wine on .rj-lb3-tour / .rj-lb3-cta below.
      */
     .rj-lb3 {
         --lb3-logo: 48px;
@@ -193,7 +211,8 @@
         --lb3-full: 88px;
         --lb3-bar: calc(var(--lb3-logo) + var(--lb3-pad) * 2);
         --lb3-ease: cubic-bezier(.2, .7, .2, 1);
-        --lb3-radius: 3px;
+        --lb3-radius: 12px;
+        --lb3-pill: 999px;
 
         position: sticky;
         top: 0;
@@ -237,7 +256,7 @@
         padding: 0 28px;
         display: flex;
         align-items: center;
-        gap: 40px;
+        gap: clamp(16px, 2.4vw, 40px);
         pointer-events: auto;
         transition: height .3s var(--lb3-ease);
     }
@@ -281,7 +300,7 @@
         padding: 10px var(--lb3-link-x);
         font-size: 12px;
         font-weight: 500;
-        letter-spacing: .16em;
+        letter-spacing: clamp(1px, .13vw, 1.9px);
         text-transform: uppercase;
         white-space: nowrap;
         color: var(--rj-text, #2d2418);
@@ -369,47 +388,142 @@
     .rj-lb3-lang-btn,
     .rj-lb3-burger {
         height: 40px;
-        border-radius: var(--lb3-radius);
+        border-radius: var(--lb3-pill);
         font-family: inherit;
     }
 
+    /* Oval (pill) buttons: always text, never a bare circle. */
     .rj-lb3-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        padding: 0 18px;
+        max-width: 220px;
+        padding: 0 22px;
         font-size: 11.5px;
         font-weight: 600;
         letter-spacing: .14em;
         text-transform: uppercase;
         white-space: nowrap;
         text-decoration: none;
-        transition: background .2s ease, color .2s ease, border-color .2s ease;
     }
-    .rj-lb3-btn-ico { width: 18px; height: 18px; flex-shrink: 0; display: block; }
+    .rj-lb3-btn-text { overflow: hidden; text-overflow: ellipsis; }
+    .rj-lb3-btn-ico { width: 17px; height: 17px; flex-shrink: 0; display: block; }
 
-    .rj-lb3-tour {
-        color: var(--rj-text, #2d2418);
-        background: transparent;
-        border: 1px solid var(--rj-primary, #c9a961);
-    }
-    .rj-lb3-tour:hover {
-        background: color-mix(in srgb, var(--rj-primary, #c9a961) 12%, transparent);
-        color: var(--rj-secondary, #8b2635);
-    }
-
+    /*
+     * Wine pour: on hover the button fills from the bottom like a glass of red wine.
+     * Two wave layers move at different speeds, so the surface looks alive while it rises.
+     * The label changes colour AFTER the wine has passed it (see the delayed colour transition),
+     * so the text stays readable during the whole animation.
+     */
+    .rj-lb3-tour,
     .rj-lb3-cta {
-        color: #fff;
+        --lb3-wine: var(--rj-secondary, #8b2635);
+        --lb3-wine-deep: color-mix(in srgb, var(--lb3-wine) 80%, #1a0508);
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        transition: color .22s ease .3s, border-color .3s ease .15s;
+    }
+
+    /* back wave: lighter, slower, moves the other way */
+    .rj-lb3-tour::before,
+    .rj-lb3-cta::before,
+    .rj-lb3-tour::after,
+    .rj-lb3-cta::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: calc(100% + 10px);
+        z-index: -1;
+        pointer-events: none;
+        transform: translateY(105%);
+        will-change: transform;
+        animation-play-state: paused;
+    }
+    .rj-lb3-tour::before,
+    .rj-lb3-cta::before {
+        background: color-mix(in srgb, var(--lb3-wine) 55%, transparent);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 8'%3E%3Cpath d='M0 4Q11 0 22 4T44 4V8H0Z'/%3E%3C/svg%3E") 0 0 / 44px 8px repeat-x,
+                     linear-gradient(#000, #000) 0 7px / 100% calc(100% - 7px) no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 8'%3E%3Cpath d='M0 4Q11 0 22 4T44 4V8H0Z'/%3E%3C/svg%3E") 0 0 / 44px 8px repeat-x,
+              linear-gradient(#000, #000) 0 7px / 100% calc(100% - 7px) no-repeat;
+        transition: transform 1s cubic-bezier(.22, .8, .22, 1);
+        animation: rjLb3WaveBack 2.6s linear infinite;
+        animation-play-state: paused;
+    }
+    /* front wave: the deep wine colour */
+    .rj-lb3-tour::after,
+    .rj-lb3-cta::after {
+        background: linear-gradient(to bottom, var(--lb3-wine) 0%, var(--lb3-wine-deep) 100%);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 8'%3E%3Cpath d='M0 4Q7-2 14 4T28 4V8H0Z'/%3E%3C/svg%3E") 0 0 / 28px 8px repeat-x,
+                     linear-gradient(#000, #000) 0 7px / 100% calc(100% - 7px) no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 8'%3E%3Cpath d='M0 4Q7-2 14 4T28 4V8H0Z'/%3E%3C/svg%3E") 0 0 / 28px 8px repeat-x,
+              linear-gradient(#000, #000) 0 7px / 100% calc(100% - 7px) no-repeat;
+        transition: transform .9s cubic-bezier(.22, .8, .22, 1) .08s;
+        animation: rjLb3WaveFront 1.8s linear infinite;
+        animation-play-state: paused;
+    }
+
+    /* 360 Tour: wine outline, wine text */
+    .rj-lb3-tour {
+        color: var(--lb3-wine);
+        background: transparent;
+        border: 1px solid var(--lb3-wine);
+    }
+
+    /* Book a Table: gold with dark text (always readable), wine text turns white once filled */
+    .rj-lb3-cta {
+        color: var(--rj-text, #2d2418);
         background: var(--rj-primary, #c9a961);
         border: 1px solid var(--rj-primary, #c9a961);
     }
-    .rj-lb3-cta:hover {
-        background: var(--rj-secondary, #8b2635);
-        border-color: var(--rj-secondary, #8b2635);
+
+    /* Keyboard focus and touch press */
+    .rj-lb3-tour:focus-visible,
+    .rj-lb3-tour:active,
+    .rj-lb3-cta:focus-visible,
+    .rj-lb3-cta:active { color: #fff; }
+    .rj-lb3-tour:focus-visible::before,
+    .rj-lb3-tour:focus-visible::after,
+    .rj-lb3-tour:active::before,
+    .rj-lb3-tour:active::after,
+    .rj-lb3-cta:focus-visible::before,
+    .rj-lb3-cta:focus-visible::after,
+    .rj-lb3-cta:active::before,
+    .rj-lb3-cta:active::after {
+        transform: translateY(0);
+        animation-play-state: running;
     }
-    .rj-lb3-cta .rj-lb3-cta-ico { display: none; }
-    .rj-lb3-tour-short { display: none; }
+    .rj-lb3-cta:focus-visible,
+    .rj-lb3-cta:active { border-color: var(--lb3-wine); }
+
+    /* Mouse hover (not on touch screens, where hover would stay stuck after a tap) */
+    @media (hover: hover) {
+        .rj-lb3-tour:hover,
+        .rj-lb3-cta:hover { color: #fff; }
+        .rj-lb3-tour:hover::before,
+        .rj-lb3-tour:hover::after,
+        .rj-lb3-cta:hover::before,
+        .rj-lb3-cta:hover::after {
+            transform: translateY(0);
+            animation-play-state: running;
+        }
+        .rj-lb3-cta:hover { border-color: var(--lb3-wine); }
+    }
+
+    @keyframes rjLb3WaveFront {
+        from { -webkit-mask-position: 0 0, 0 7px;    mask-position: 0 0, 0 7px; }
+        to   { -webkit-mask-position: 28px 0, 0 7px; mask-position: 28px 0, 0 7px; }
+    }
+    @keyframes rjLb3WaveBack {
+        from { -webkit-mask-position: 44px 0, 0 7px; mask-position: 44px 0, 0 7px; }
+        to   { -webkit-mask-position: 0 0, 0 7px;    mask-position: 0 0, 0 7px; }
+    }
+
+    .rj-lb3-panel-actions { display: none; }
 
     /* ---- Language ---- */
     .rj-lb3-lang { position: relative; display: inline-flex; }
@@ -490,7 +604,7 @@
         gap: 10px;
         width: 100%;
         padding: 9px 12px;
-        border-radius: 2px;
+        border-radius: 8px;
         font-size: 13.5px;
         font-weight: 500;
         color: var(--rj-text, #2d2418);
@@ -541,8 +655,8 @@
         outline-offset: 2px;
     }
 
-    /* ---- Tablet and mobile: menu moves into a panel ---- */
-    @media (max-width: 1180px) {
+    /* ---- Tablet and mobile: menu moves into a panel (breakpoint matches the script below) ---- */
+    @media (max-width: 1280px) {
         .rj-lb3 { --lb3-logo: 40px; --lb3-pad: 14px; --lb3-full: 68px; }
         .rj-lb3.is-stuck { --lb3-logo: 34px; --lb3-pad: 12px; }
 
@@ -606,17 +720,25 @@
         .rj-lb3-drop-link.is-current { padding-left: 6px; background: transparent; }
     }
 
-    /* Labels collapse into icons only when the row gets tight */
+    /* Small phones: the two pills move from the bar into the opened menu */
     @media (max-width: 760px) {
         .rj-lb3-inner { padding: 0 16px; gap: 12px; }
         .rj-lb3-actions { gap: 8px; }
-
-        .rj-lb3-cta { width: 40px; padding: 0; }
-        .rj-lb3-btn-text { display: none; }
-        .rj-lb3-cta .rj-lb3-cta-ico { display: block; }
-        .rj-lb3-tour { min-width: 40px; padding: 0 9px; }
-        .rj-lb3-tour-short { display: inline; }
         .rj-lb3-lang-btn { padding: 0 10px; }
+
+        .rj-lb3-head-btn { display: none; }
+
+        .rj-lb3-panel-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .rj-lb3-panel-actions .rj-lb3-btn {
+            width: 100%;
+            max-width: none;
+            height: 46px;
+        }
     }
 
     @media (max-width: 400px) {
@@ -631,7 +753,11 @@
     @media (prefers-reduced-motion: reduce) {
         .rj-lb3 *,
         .rj-lb3 *::before,
-        .rj-lb3 *::after { transition-duration: .01ms !important; }
+        .rj-lb3 *::after {
+            transition-duration: .01ms !important;
+            transition-delay: 0s !important;
+            animation: none !important;
+        }
     }
 </style>
 
@@ -641,7 +767,7 @@
     if (!header) return;
 
     var root = document.documentElement;
-    var mq = window.matchMedia('(max-width: 1180px)');
+    var mq = window.matchMedia('(max-width: 1280px)');
 
     /* Compact bar on scroll. Two thresholds, so the state can't flicker around one value. */
     var ticking = false;
