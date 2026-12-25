@@ -99,7 +99,6 @@
         container-type: inline-size;
     }
 
-    /* Form Title */
     #{{ $fid }} .rjf-header {
         margin-bottom: 24px;
     }
@@ -148,7 +147,6 @@
     #{{ $fid }} .rj-form-req { margin-left: 2px; color: #ef4444; }
     #{{ $fid }} .rj-form-help { margin-top: 6px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
 
-    /* Unified Input Styles */
     #{{ $fid }} .rj-form-input,
     #{{ $fid }} .rj-form textarea,
     #{{ $fid }} .rj-form select {
@@ -184,8 +182,23 @@
         background-size: 16px;
         cursor: pointer;
     }
+    #{{ $fid }} .rj-form-input[type="file"] {
+        padding: 10px 12px;
+        cursor: pointer;
+    }
+    #{{ $fid }} .rj-form-input[type="file"]::file-selector-button {
+        margin-right: 12px;
+        padding: 6px 14px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
 
-    /* Minimal Preset Overrides */
     #{{ $fid }}[data-preset="minimal"] .rj-form-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
     #{{ $fid }}[data-preset="minimal"] .rj-form-input,
     #{{ $fid }}[data-preset="minimal"] .rj-form textarea,
@@ -214,7 +227,6 @@
     }
     #{{ $fid }} .rj-form-checkbox input { flex-shrink: 0; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 
-    /* Layouts */
     #{{ $fid }} .rj-form-stack .rj-form-field { margin-bottom: 18px; }
     #{{ $fid }} .rj-form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     #{{ $fid }} .rj-form-grid-2 .rj-form-field-full,
@@ -225,7 +237,6 @@
     #{{ $fid }} .rj-form-inline .rj-form-actions { flex: 0 0 auto; }
     #{{ $fid }} .rj-form-inline .rj-form-message { flex: 1 0 100%; }
 
-    /* Submit Button */
     #{{ $fid }} .rj-form-actions { margin-top: 6px; }
     #{{ $fid }} .rj-form-submit {
         position: relative;
@@ -275,7 +286,6 @@
         animation: rjf-spin .7s linear infinite;
     }
 
-    /* Submit Button Presets */
     #{{ $fid }}[data-preset="modern"] .rj-form-submit { width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
     #{{ $fid }}[data-preset="dark"] .rj-form-submit { width: 100%; }
     #{{ $fid }}[data-preset="minimal"] .rj-form-submit {
@@ -289,7 +299,6 @@
     #{{ $fid }}[data-preset="minimal"] .rj-form-submit::after { display: none; }
     #{{ $fid }}[data-preset="minimal"] .rj-form-submit.is-loading::before { border-color: color-mix(in srgb, var(--accent) 30%, transparent); border-top-color: var(--accent); }
 
-    /* Stage & Mascot */
     #{{ $fid }} .rjf-stage {
         position: relative;
         overflow: hidden;
@@ -416,7 +425,6 @@
     }
     #{{ $fid }}:is([data-state="happy"], [data-state="success"]) .rjf-svg .sp { animation: rjf-spark 1.4s ease-out infinite var(--d, 0s); }
 
-    /* Media Queries */
     @container rjf-w (max-width: 760px) {
         #{{ $fid }} .rjf-card { grid-template-columns: minmax(0, 1fr); border-radius: min(var(--r), 20px); }
         #{{ $fid }} .rjf-stage { order: -1; height: 176px; min-height: 0; --bt: 44px; }
@@ -445,7 +453,6 @@
         #{{ $fid }} .rj-form-stack .rj-form-field { margin-bottom: 15px; }
     }
 
-    /* Keyframes */
     @keyframes rjf-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
     @keyframes rjf-pop { from { opacity: 0; scale: .85; } }
     @keyframes rjf-shine { 0%, 55% { left: -60%; } 100% { left: 130%; } }
@@ -495,14 +502,13 @@
 
             <div class="rjf-progress" aria-hidden="true"><i></i></div>
 
-            <form method="POST" action="{{ route('plugin.form.submit', $form->slug) }}" class="rj-form {{ $layoutClass }}">
+            <form method="POST" action="{{ route('plugin.form.submit', $form->slug) }}" class="rj-form {{ $layoutClass }}" enctype="multipart/form-data">
                 @csrf
 
                 @foreach($form->fields as $index => $field)
                     @php
                         $required = $field->is_required ? 'required' : '';
                         $reqMark  = $field->is_required ? '<span class="rj-form-req">*</span>' : '';
-                        // Header varsa animasiya gecikməsini 1 addım artırırıq
                         $delay    = number_format(($index + ($form->name ? 1 : 0)) * 0.07, 2, '.', '');
                     @endphp
 
@@ -549,6 +555,15 @@
                                     </label>
                                 @endif
                             </div>
+                            @if($field->help_text)
+                                <div class="rj-form-help">{{ __($field->help_text) }}</div>
+                            @endif
+                        </div>
+
+                    @elseif($field->type === 'file')
+                        <div class="rj-form-field rj-form-field-file rj-form-field-full rjf-in" style="--d: {{ $delay }}s;">
+                            <label class="rj-form-label">{{ __($field->label) }} {!! $reqMark !!}</label>
+                            <input type="file" name="{{ $field->name }}" class="rj-form-input" {{ $required }}>
                             @if($field->help_text)
                                 <div class="rj-form-help">{{ __($field->help_text) }}</div>
                             @endif
