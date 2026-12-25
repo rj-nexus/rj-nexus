@@ -6,14 +6,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 .rj-frontend-main{--ink:#2a2522;--soft:#85776d;--coral:#d9626d;--line:rgba(42,37,34,.14);--serif:'Cormorant Garamond',Georgia,serif;background:linear-gradient(180deg,#f4e8dc 0,#fbf7f3 520px);color:var(--ink);font:300 16px/1.8 'Inter',system-ui,sans-serif}
-.rj-single-container{max-width:1080px;margin:0 auto;padding:clamp(48px,8vw,112px) 24px 120px}
+.rj-single-container{max-width:980px;margin:0 auto;padding:32px 20px 64px}
 
 /* başlıq */
-.rj-single-header{text-align:center;max-width:860px;margin:0 auto 64px}
+.rj-single-header{text-align:center;max-width:720px;margin:0 auto 24px}
 .rj-single-breadcrumb,.rj-single-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;font-size:12px;letter-spacing:.08em;color:var(--soft)}
 .rj-single-breadcrumb a{color:inherit;text-decoration:none}
-.rj-single-title{font:300 clamp(42px,6.4vw,80px)/1.04 var(--serif);margin:28px 0;text-wrap:balance}
-.rj-single-header .rj-single-title::after{content:'';display:block;width:1px;height:48px;margin:28px auto 0;background:var(--coral)}
+.rj-single-title{font:400 clamp(28px,3.2vw,38px)/1.2 var(--serif);margin:12px 0;text-wrap:balance}
+.rj-single-header .rj-single-title::after{display:none}
 .rj-single-meta{gap:12px 32px}
 .rj-single-meta-item{display:inline-flex;align-items:center;gap:8px}
 .rj-single-meta svg{width:14px;height:14px;stroke-width:1.2}
@@ -23,16 +23,15 @@
 /* məqalə: qutu yoxdur, rahat oxu sütunu */
 .rj-single-grid{display:block}
 .rj-single-card{max-width:720px;margin:0 auto}
-.rj-single-hero{margin:0 -80px 64px;padding:10px;border:1px solid var(--line);border-radius:400px 400px 0 0;overflow:hidden}
-.rj-single-hero img{display:block;width:100%;height:600px;object-fit:cover;border-radius:390px 390px 0 0}
-.rj-single-excerpt{font:italic 300 27px/1.45 var(--serif);text-align:center;margin:0 0 56px}
-.rj-single-content{font-size:16.5px;line-height:1.95}
-.rj-single-content>*{margin:0 0 28px}
-.rj-single-content>p:first-of-type::first-letter{float:left;font:300 84px/.85 var(--serif);color:var(--coral);padding:6px 12px 0 0}
+.rj-single-hero{margin:0 0 28px}
+.rj-single-hero img{display:block;width:100%;height:clamp(200px,32vw,360px);object-fit:cover;border-radius:6px}
+.rj-single-excerpt{font:italic 400 20px/1.5 var(--serif);margin:0 0 24px}
+.rj-single-content{font-size:16px;line-height:1.75}
+.rj-single-content>*{margin:0 0 18px}
 .rj-single-content h2,.rj-single-content h3,.rj-single-content h4{font-family:var(--serif);font-weight:400;line-height:1.2;margin:56px 0 20px}
-.rj-single-content h2{font-size:38px}.rj-single-content h3{font-size:29px}
+.rj-single-content h2{font-size:26px}.rj-single-content h3{font-size:29px}
 .rj-single-content a{color:var(--coral);text-underline-offset:4px;text-decoration-thickness:1px}
-.rj-single-content blockquote{margin:56px 0;padding:32px 0;border-block:1px solid var(--line);text-align:center;font:italic 300 30px/1.4 var(--serif)}
+.rj-single-content blockquote{margin:28px 0;padding:16px 0;border-block:1px solid var(--line);font:italic 400 21px/1.45 var(--serif)}
 .rj-single-content img{max-width:100%;height:auto}
 .rj-single-content pre{overflow-x:auto}
 .rj-single-tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:64px;font-size:13px}
@@ -92,6 +91,19 @@
 .rj-sidebar .rj-widget{min-width:0}
 .rj-related{margin-top:96px;text-align:center}
 .rj-related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:32px;text-align:left}
+
+/* yığcam ölçülər */
+.rj-single-content h2,.rj-single-content h3,.rj-single-content h4{margin:32px 0 12px}
+.rj-single-content h3{font-size:22px}
+.rj-single-content img{max-height:420px;object-fit:contain}
+.rj-single-tags,.rj-single-nav,.rj-comments-wrap,.rj-comment-form-box{margin-top:36px}
+.rj-single-nav{padding:16px 0}
+.rj-single-nav-title{font-size:18px}
+.rj-comments-heading,.rj-comment-form-box h3,.rj-widget-title{font-size:22px!important;margin:0 0 16px!important}
+.rj-sidebar{margin-top:48px;padding-top:32px;gap:32px}
+.rj-recent-thumb{width:48px;height:56px}
+.rj-recent-title{font-size:17px}
+.rj-related{margin-top:48px}
 </style>
 @endpush
 
@@ -103,7 +115,7 @@
 
     try {
         $sidebarCategories = \App\Models\Category::take(10)->get();
-        $sidebarRecent = \App\Models\Post::where('type', 'post')->where('status', 'published')->where('id', '!=', $post->id)->orderByDesc('published_at')->take(5)->get();
+        $sidebarRecent = \App\Models\Post::where('type', 'post')->where('status', 'published')->where('id', '!=', $post->id)->orderByDesc('published_at')->take(3)->get();
     } catch (\Throwable $e) {
         $sidebarCategories = collect();
         $sidebarRecent = collect();
