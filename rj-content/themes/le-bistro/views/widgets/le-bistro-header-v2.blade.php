@@ -129,6 +129,13 @@
 
         <div class="rj-lb3-actions">
 
+            @if($hasTour)
+                <a href="{{ $tourUrl }}" class="rj-lb3-btn rj-lb3-tour" aria-label="{{ $tourText }}" title="{{ $tourText }}">
+                    <span class="rj-lb3-btn-text">{{ $tourText }}</span>
+                    <span class="rj-lb3-tour-short" aria-hidden="true">360</span>
+                </a>
+            @endif
+
             @if($hasLang)
                 <div class="rj-lb3-lang" id="{{ $uid }}_lang">
                     <button type="button" class="rj-lb3-lang-btn" data-toggle aria-haspopup="true" aria-expanded="false" aria-label="{{ $langName($currentLocale) }}" title="{{ $langName($currentLocale) }}">
@@ -155,17 +162,6 @@
                 </div>
             @endif
 
-            @if($hasTour)
-                <a href="{{ $tourUrl }}" class="rj-lb3-btn rj-lb3-tour" aria-label="{{ $tourText }}" title="{{ $tourText }}">
-                    <svg class="rj-lb3-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/>
-                        <path d="M20.5 4.5V9H16"/>
-                        <text x="12" y="15.2" text-anchor="middle" font-size="7.2" font-weight="700" fill="currentColor" stroke="none" font-family="Inter, sans-serif">360</text>
-                    </svg>
-                    <span class="rj-lb3-btn-text">{{ $tourText }}</span>
-                </a>
-            @endif
-
             @if($ctaText !== '')
                 <a href="{{ $ctaUrl }}" class="rj-lb3-btn rj-lb3-cta" aria-label="{{ $ctaText }}" title="{{ $ctaText }}">
                     <svg class="rj-lb3-btn-ico rj-lb3-cta-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -187,7 +183,7 @@
 
 <style>
     /*
-     * Layout: [ menu ]  [ logo ]  [ language · 360 · book ]
+     * Layout: [ logo ]  [ menu ]  ............  [ 360 ] [ language ] [ book ]
      * The header keeps a CONSTANT layout height (--lb3-full). Only the visible bar shrinks
      * when the page is scrolled, so the content below never jumps.
      */
@@ -239,21 +235,18 @@
         height: var(--lb3-bar);
         margin: 0 auto;
         padding: 0 28px;
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
+        display: flex;
         align-items: center;
-        column-gap: 32px;
+        gap: 40px;
         pointer-events: auto;
         transition: height .3s var(--lb3-ease);
     }
 
-    /* ---- Logo (center) ---- */
+    /* ---- Logo (left) ---- */
     .rj-lb3-logo {
-        grid-column: 2;
-        grid-row: 1;
         display: flex;
         align-items: center;
-        justify-content: center;
+        flex-shrink: 0;
         text-decoration: none;
     }
     .rj-lb3-logo img {
@@ -266,12 +259,9 @@
         transition: height .3s var(--lb3-ease), max-height .3s var(--lb3-ease);
     }
 
-    /* ---- Menu (left) ---- */
+    /* ---- Menu ---- */
     .rj-lb3-nav {
-        grid-column: 1;
-        grid-row: 1;
         align-self: stretch;
-        justify-self: start;
         display: flex;
         align-items: stretch;
         gap: 2px;
@@ -368,9 +358,8 @@
 
     /* ---- Actions (right) ---- */
     .rj-lb3-actions {
-        grid-column: 3;
-        grid-row: 1;
-        justify-self: end;
+        margin-left: auto;
+        flex-shrink: 0;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -405,7 +394,6 @@
         background: transparent;
         border: 1px solid var(--rj-primary, #c9a961);
     }
-    .rj-lb3-tour .rj-lb3-btn-ico { color: var(--rj-primary, #c9a961); transition: color .2s ease; }
     .rj-lb3-tour:hover {
         background: color-mix(in srgb, var(--rj-primary, #c9a961) 12%, transparent);
         color: var(--rj-secondary, #8b2635);
@@ -421,6 +409,7 @@
         border-color: var(--rj-secondary, #8b2635);
     }
     .rj-lb3-cta .rj-lb3-cta-ico { display: none; }
+    .rj-lb3-tour-short { display: none; }
 
     /* ---- Language ---- */
     .rj-lb3-lang { position: relative; display: inline-flex; }
@@ -552,19 +541,15 @@
         outline-offset: 2px;
     }
 
-    /* ---- Tablet and mobile: logo left, controls right, menu in a panel ---- */
-    @media (max-width: 1100px) {
+    /* ---- Tablet and mobile: menu moves into a panel ---- */
+    @media (max-width: 1180px) {
         .rj-lb3 { --lb3-logo: 40px; --lb3-pad: 14px; --lb3-full: 68px; }
         .rj-lb3.is-stuck { --lb3-logo: 34px; --lb3-pad: 12px; }
 
         .rj-lb3-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
             gap: 16px;
             padding: 0 20px;
         }
-        .rj-lb3-logo { justify-content: flex-start; }
         .rj-lb3-actions { gap: 10px; }
         .rj-lb3-burger { display: inline-flex; }
 
@@ -626,9 +611,11 @@
         .rj-lb3-inner { padding: 0 16px; gap: 12px; }
         .rj-lb3-actions { gap: 8px; }
 
-        .rj-lb3-btn { width: 40px; padding: 0; }
+        .rj-lb3-cta { width: 40px; padding: 0; }
         .rj-lb3-btn-text { display: none; }
         .rj-lb3-cta .rj-lb3-cta-ico { display: block; }
+        .rj-lb3-tour { min-width: 40px; padding: 0 9px; }
+        .rj-lb3-tour-short { display: inline; }
         .rj-lb3-lang-btn { padding: 0 10px; }
     }
 
@@ -654,7 +641,7 @@
     if (!header) return;
 
     var root = document.documentElement;
-    var mq = window.matchMedia('(max-width: 1100px)');
+    var mq = window.matchMedia('(max-width: 1180px)');
 
     /* Compact bar on scroll. Two thresholds, so the state can't flicker around one value. */
     var ticking = false;
