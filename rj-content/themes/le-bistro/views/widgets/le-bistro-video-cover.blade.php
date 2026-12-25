@@ -5,6 +5,7 @@
     $rawUrl     = trim((string) ($settings['video_url'] ?? ''));
     $videoFile  = trim((string) ($settings['video_file'] ?? ''));
     $posterRaw  = trim((string) ($settings['poster_image'] ?? ''));
+    $playLabel  = trim((string) ($settings['play_label'] ?? 'Play'));
 
     $height     = max(40, min(100, (int) ($settings['height'] ?? 100)));
     $autoplay   = filter_var($settings['autoplay'] ?? false, FILTER_VALIDATE_BOOLEAN);
@@ -13,15 +14,30 @@
     $controls   = filter_var($settings['controls'] ?? true, FILTER_VALIDATE_BOOLEAN);
     $showPlay   = filter_var($settings['show_play_btn'] ?? true, FILTER_VALIDATE_BOOLEAN);
     $darkness   = max(0, min(80, (int) ($settings['overlay_darkness'] ?? 25)));
-    $bgColor    = $settings['bg_color'] ?? '#0f0d0a';
-    $accentColor = $settings['accent_color'] ?? '#c9a961';
 
+    // Rəngləri təhlükəsiz saxlayırıq (style atributundan çıxmasın)
+    $safe = fn ($v, $d) => preg_match('/^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([0-9\s.,%\/-]+\))$/i', trim((string) $v)) ? trim((string) $v) : $d;
+    $bgColor     = $safe($settings['bg_color'] ?? '#0f0d0a', '#0f0d0a');
+    $accentColor = $safe($settings['accent_color'] ?? '#c9a961', '#c9a961');
+
+    // Fayl ünvanı: tam URL olduğu kimi qalır, "media/", "storage/" və s. asset() ilə,
+    // qalan yollar (məs. covers/photo.jpg) Storage disk vasitəsilə /storage/... kimi açılır.
     $resolveMedia = function (string $media) {
-        if ($media === '') return '';
-        if (str_starts_with($media, 'http://') || str_starts_with($media, 'https://')) return $media;
-        if (str_starts_with($media, 'media/') || str_starts_with($media, '/media/')) return asset(ltrim($media, '/'));
-        return asset(ltrim($media, '/'));
+        $media = trim($media);
+        if ($media === '' || preg_match('#^\s*(javascript|data|vbscript):#i', $media)) return '';
+        if (preg_match('#^(https?:)?//#i', $media)) return $media;
+
+        $path = ltrim($media, '/');
+
+        if (\Illuminate\Support\Str::startsWith($path, ['media/', 'storage/', 'uploads/', 'assets/', 'rj-content/'])) {
+            return asset($path);
+        }
+
+        return \Illuminate\Support\Facades\Storage::url($path);
     };
+
+    // CSS url('...') daxilində ünvanın sınmaması üçün
+    $cssUrl = fn ($u) => e(str_replace(["'", '"', '(', ')', ' ', "\n", "\r"], ['%27', '%22', '%28', '%29', '%20', '', ''], $u));
 
     $poster = $resolveMedia($posterRaw);
     $fileUrl = $resolveMedia($videoFile);
@@ -36,6 +52,7 @@
     $cleanUrl = $extractIframeSrc($rawUrl);
     $embedUrl = '';
     $autoThumb = '';
+    $autoThumbHi = '';
     $isDirectFile = false;
     $directFileUrl = '';
 
@@ -52,7 +69,9 @@
             if ($loop) { $params['loop'] = 1; $params['playlist'] = $id; }
             $embedUrl = 'https://www.youtube.com/embed/' . $id . '?' . http_build_query($params);
             if ($poster === '') {
-                $autoThumb = 'https://i.ytimg.com/vi/' . $id . '/maxresdefault.jpg';
+                // hqdefault həmişə mövcuddur; maxresdefault varsa JS ilə yüksək keyfiyyətə keçirilir
+                $autoThumb = 'https://i.ytimg.com/vi/' . $id . '/hqdefault.jpg';
+                $autoThumbHi = 'https://i.ytimg.com/vi/' . $id . '/maxresdefault.jpg';
             }
         }
     } elseif ($sourceType === 'vimeo') {
@@ -102,7 +121,11 @@
     }
 
     $hasMedia = ($isDirectFile && $directFileUrl !== '') || (!$isDirectFile && $embedUrl !== '');
-    $useImmediatePlay = $autoplay && $hasMedia;
+
+    // Avtomatik oynatma açıq olsa belə, seçilmiş örtük şəkil (cover) varsa, əvvəl o göstərilir
+    // və video örtüyün arxasında dərhal başlayır.
+    $useImmediatePlay = $autoplay && $hasMedia && $poster === '';
+    $autoStartBehind  = $autoplay && $hasMedia && $poster !== '';
 @endphp
 
 <section class="rj-lb-vid" id="{{ $uid }}" style="background-color: {{ $bgColor }}; --vid-accent: {{ $accentColor }}; --vid-h: {{ $height }}vh;">
@@ -110,13 +133,13 @@
         <div class="rj-lb-vid-shell" data-vid-shell>
             @if($useImmediatePlay)
                 @if($isDirectFile)
-                    <video class="rj-lb-vid-el" src="{{ $directFileUrl }}" autoplay muted="{{ $muted ? 'muted' : '' }}" loop="{{ $loop ? 'loop' : '' }}" controls="{{ $controls ? 'controls' : '' }}" playsinline preload="metadata" @if($poster !== '') poster="{{ $poster }}" @endif></video>
+                    <video class="rj-lb-vid-el" src="{{ $directFileUrl }}" autoplay playsinline preload="metadata" @if($muted) muted @endif @if($loop) loop @endif @if($controls) controls @endif></video>
                 @else
                     <iframe class="rj-lb-vid-el" src="{{ $embedUrl }}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="eager" title="{{ __('Video') }}"></iframe>
                 @endif
             @else
                 @if($poster !== '')
-                    <div class="rj-lb-vid-poster" data-vid-poster style="background-image: url('{{ $poster }}');">
+                    <div class="rj-lb-vid-poster" data-vid-poster data-hi="{{ $autoThumbHi }}" style="background-image: url('{{ $cssUrl($poster) }}');">
                         <div class="rj-lb-vid-shade" style="opacity: {{ $darkness / 100 }};"></div>
                     </div>
                 @else
@@ -127,7 +150,22 @@
 
                 @if($showPlay)
                     <button type="button" class="rj-lb-vid-play" data-vid-play aria-label="{{ __('Play video') }}" title="{{ __('Play video') }}">
-                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        {{-- Kofe fincanı: ortasında play, üstündə buxar --}}
+                        <svg class="cup" viewBox="0 0 160 150" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <g class="steam" stroke-width="2.4">
+                                <path pathLength="100" d="M62 44c-8-9 8-15 0-26"/>
+                                <path pathLength="100" style="animation-delay: -1.2s" d="M80 44c-8-9 8-15 0-26"/>
+                                <path pathLength="100" style="animation-delay: -2.4s" d="M98 44c-8-9 8-15 0-26"/>
+                            </g>
+                            <path class="cup-body" d="M34 58H122C122 100 106 124 78 124C50 124 34 100 34 58Z"/>
+                            <ellipse cx="78" cy="58" rx="44" ry="7"/>
+                            <path d="M122 68H132C152 68 152 102 128 102H116"/>
+                            <ellipse cx="78" cy="132" rx="56" ry="8"/>
+                            <path class="tri" d="M68 76L68 108L94 92Z" fill="var(--vid-accent)" stroke="var(--vid-accent)" stroke-width="1.5"/>
+                        </svg>
+                        @if($playLabel !== '')
+                            <span class="lbl">{{ $playLabel }}</span>
+                        @endif
                     </button>
                 @endif
 
@@ -137,7 +175,8 @@
                      data-muted="{{ $muted ? '1' : '0' }}"
                      data-loop="{{ $loop ? '1' : '0' }}"
                      data-controls="{{ $controls ? '1' : '0' }}"
-                     data-poster="{{ $poster }}"></div>
+                     data-poster="{{ $poster }}"
+                     data-autostart="{{ $autoStartBehind ? '1' : '0' }}"></div>
             @endif
 
             <button type="button" class="rj-lb-vid-full" data-vid-full aria-label="{{ __('Fullscreen') }}" title="{{ __('Fullscreen') }}">
@@ -152,6 +191,8 @@
     @endif
 
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+
         #{{ $uid }}.rj-lb-vid {
             position: relative;
             width: 100%;
@@ -191,13 +232,15 @@
             object-fit: initial;
         }
 
+        /* Örtük (cover) şəkil videonun üstünü tam örtür */
         #{{ $uid }} .rj-lb-vid-poster {
             position: absolute;
             inset: 0;
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            z-index: 1;
+            z-index: 3;
+            cursor: pointer;
             transition: opacity 0.6s ease;
         }
 
@@ -212,62 +255,116 @@
             pointer-events: none;
         }
 
+        /* Play düyməsi: ortasında play olan kofe fincanı */
         #{{ $uid }} .rj-lb-vid-play {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            z-index: 3;
-            width: clamp(70px, 8vw, 108px);
-            height: clamp(70px, 8vw, 108px);
-            border-radius: 50%;
-            border: 2px solid rgba(255, 255, 255, 0.85);
-            background: rgba(15, 13, 10, 0.55);
-            color: #fff;
-            cursor: pointer;
-            display: inline-flex;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+            gap: 2px;
+            padding: clamp(14px, 2vw, 26px) clamp(20px, 2.6vw, 36px);
+            border: 0;
+            background: radial-gradient(closest-side, rgba(15, 13, 10, 0.62), rgba(15, 13, 10, 0));
+            color: #f5efe3;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
         }
 
-        #{{ $uid }} .rj-lb-vid-play svg {
-            width: 42%;
-            height: 42%;
-            margin-left: 6%;
+        #{{ $uid }} .rj-lb-vid-play .cup {
+            width: clamp(120px, 13vw, 190px);
+            height: auto;
+            overflow: visible;
+            filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+            transform-origin: 50% 90%;
+            transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+        }
+
+        #{{ $uid }} .rj-lb-vid-play .cup-body {
+            fill: rgba(15, 13, 10, 0.5);
+        }
+
+        #{{ $uid }} .rj-lb-vid-play .lbl {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-style: italic;
+            font-size: clamp(22px, 2.2vw, 32px);
+            line-height: 1;
+            letter-spacing: 0.04em;
+            color: #f5efe3;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        #{{ $uid }} .rj-lb-vid-play .lbl::after {
+            content: '';
+            display: block;
+            width: 36px;
+            height: 1px;
+            margin: 6px auto 0;
+            background: var(--vid-accent);
+            transition: width 0.4s ease;
+        }
+
+        /* Buxar: işıqlı zolaq dayanmadan fincandan yuxarı qalxır */
+        #{{ $uid }} .rj-lb-vid-play .steam path {
+            stroke-dasharray: 55 100;
+            animation: lbVidSteam 3.6s linear infinite;
+        }
+
+        #{{ $uid }} .rj-lb-vid-play .tri {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: lbVidBeat 2.4s ease-in-out infinite;
         }
 
         #{{ $uid }} .rj-lb-vid-play:hover {
             transform: translate(-50%, -50%) scale(1.06);
-            background: rgba(15, 13, 10, 0.75);
-            border-color: var(--vid-accent);
+        }
+
+        #{{ $uid }} .rj-lb-vid-play:hover .cup {
+            transform: rotate(-4deg);
+        }
+
+        #{{ $uid }} .rj-lb-vid-play:hover .lbl::after {
+            width: 72px;
         }
 
         #{{ $uid }} .rj-lb-vid-play:focus-visible {
             outline: 2px solid var(--vid-accent);
-            outline-offset: 4px;
+            outline-offset: 6px;
+            border-radius: 24px;
+        }
+
+        @keyframes lbVidSteam {
+            0%   { stroke-dashoffset: 55; opacity: 0; transform: translateY(4px); }
+            15%  { opacity: 1; }
+            70%  { opacity: 0.8; }
+            100% { stroke-dashoffset: -100; opacity: 0; transform: translateY(-10px); }
+        }
+
+        @keyframes lbVidBeat {
+            50% { transform: scale(1.18); }
         }
 
         #{{ $uid }} .rj-lb-vid-full {
             position: absolute;
             top: 18px;
             right: 18px;
-            z-index: 4;
+            z-index: 6;
             width: 42px;
             height: 42px;
             border-radius: 10px;
             border: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(20, 20, 20, 0.7);
+            background: rgba(20, 20, 20, 0.75);
             color: #fff;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
         }
 
         #{{ $uid }} .rj-lb-vid-full svg {
@@ -280,7 +377,7 @@
         }
 
         #{{ $uid }} .rj-lb-vid-full:hover {
-            background: rgba(20, 20, 20, 0.92);
+            background: rgba(20, 20, 20, 0.95);
             border-color: var(--vid-accent);
         }
 
@@ -298,7 +395,6 @@
 
         #{{ $uid }} .rj-lb-vid-mount.is-live {
             pointer-events: auto;
-            z-index: 3;
         }
 
         #{{ $uid }} .rj-lb-vid-mount .rj-lb-vid-el {
@@ -306,6 +402,7 @@
             height: 100%;
         }
 
+        /* Oynayanda örtük və düymə solur, video üzə çıxır */
         #{{ $uid }} .rj-lb-vid-shell.is-playing .rj-lb-vid-poster {
             opacity: 0;
             pointer-events: none;
@@ -315,6 +412,12 @@
             opacity: 0;
             pointer-events: none;
             transform: translate(-50%, -50%) scale(0.85);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        #{{ $uid }} .rj-lb-vid-shell.is-playing .rj-lb-vid-mount {
+            z-index: 4;
+            pointer-events: auto;
         }
 
         #{{ $uid }} .rj-lb-vid-shell:fullscreen {
@@ -329,8 +432,14 @@
         @media (prefers-reduced-motion: reduce) {
             #{{ $uid }} .rj-lb-vid-poster,
             #{{ $uid }} .rj-lb-vid-play,
+            #{{ $uid }} .rj-lb-vid-play .cup,
             #{{ $uid }} .rj-lb-vid-full {
                 transition: none !important;
+            }
+
+            #{{ $uid }} .rj-lb-vid-play .steam path,
+            #{{ $uid }} .rj-lb-vid-play .tri {
+                animation: none !important;
             }
         }
     </style>
@@ -349,11 +458,19 @@
             var mount = shell.querySelector('[data-vid-mount]');
             var fullBtn = shell.querySelector('[data-vid-full]');
 
-            function activate() {
-                if (!mount || mount.classList.contains('is-live')) {
-                    shell.classList.add('is-playing');
-                    return;
-                }
+            // YouTube üçün yüksək keyfiyyətli örtük varsa, ona keçilir (yoxdursa hqdefault qalır)
+            if (poster && poster.dataset.hi) {
+                var img = new Image();
+                img.onload = function () {
+                    if (img.naturalWidth > 200) {
+                        poster.style.backgroundImage = "url('" + poster.dataset.hi + "')";
+                    }
+                };
+                img.src = poster.dataset.hi;
+            }
+
+            function build() {
+                if (!mount || mount.classList.contains('is-live')) return true;
 
                 var type = mount.getAttribute('data-type');
                 var src = mount.getAttribute('data-src') || '';
@@ -362,10 +479,7 @@
                 var controls = mount.getAttribute('data-controls') === '1';
                 var posterSrc = mount.getAttribute('data-poster') || '';
 
-                if (!src) {
-                    shell.classList.add('is-playing');
-                    return;
-                }
+                if (!src) return false;
 
                 if (type === 'file') {
                     var v = document.createElement('video');
@@ -394,15 +508,22 @@
                 }
 
                 mount.classList.add('is-live');
+                return true;
+            }
+
+            // Kofe fincanına basanda örtük solur və video başlayır
+            function activate() {
+                build();
                 shell.classList.add('is-playing');
             }
 
-            if (playBtn) {
-                playBtn.addEventListener('click', activate);
+            // Avtomatik oynatma + örtük: video örtüyün arxasında dərhal başlayır, örtük isə qalır
+            if (mount && mount.getAttribute('data-autostart') === '1') {
+                build();
             }
-            if (poster) {
-                poster.addEventListener('click', activate);
-            }
+
+            if (playBtn) playBtn.addEventListener('click', activate);
+            if (poster) poster.addEventListener('click', activate);
 
             if (fullBtn) {
                 fullBtn.addEventListener('click', function () {
