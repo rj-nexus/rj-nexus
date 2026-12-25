@@ -31,6 +31,7 @@ class FormController extends Controller
             'slug' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'status' => 'nullable|in:active,inactive',
+            'fields' => 'nullable|string',
         ]);
 
         $slug = Form::uniqueSlug($validated['slug'] ?: $validated['name']);
@@ -44,6 +45,8 @@ class FormController extends Controller
 
         $form->status = $status;
         $form->save();
+
+        $this->syncFields($form, $validated['fields'] ?? null);
 
         return redirect()
             ->route('admin.plugin.forms.edit', $form)
@@ -78,53 +81,8 @@ class FormController extends Controller
         $form->status = $validated['status'] ?? 'active';
         $form->save();
 
-        if (isset($validated['fields'])) {
-            $fieldsData = json_decode($validated['fields'], true);
-
-            if (is_array($fieldsData)) {
-                $form->fields()->delete();
-
-                foreach ($fieldsData as $index => $field) {
-                    $fieldName = !empty($field['name']) ? Str::slug($field['name'], '_') : 'field_' . Str::random(5);
-                    $fieldLabel = !empty($field['label']) ? $field['label'] : ucfirst(str_replace('_', ' ', $fieldName));
-
-                    $type = in_array($field['type'] ?? 'text', self::ALLOWED_FIELD_TYPES, true)
-                        ? $field['type']
-                        : 'text';
-
-                    $options = null;
-                    if (in_array($type, ['select', 'checkbox'], true)) {
-                        $raw = $field['options'] ?? [];
-                        if (is_array($raw)) {
-                            $clean = [];
-                            foreach ($raw as $o) {
-                                if (is_string($o)) {
-                                    $o = trim($o);
-                                    if ($o !== '') {
-                                        $clean[] = $o;
-                                    }
-                                } elseif (is_scalar($o) && (string) $o !== '') {
-                                    $clean[] = (string) $o;
-                                }
-                            }
-                            $options = $clean ?: null;
-                        }
-                    }
-
-                    FormField::create([
-                        'form_id' => $form->id,
-                        'type' => $type,
-                        'name' => $fieldName,
-                        'label' => $fieldLabel,
-                        'placeholder' => !empty($field['placeholder']) ? $field['placeholder'] : null,
-                        'help_text' => !empty($field['help_text']) ? $field['help_text'] : null,
-                        'is_required' => filter_var($field['is_required'] ?? false, FILTER_VALIDATE_BOOLEAN),
-                        'sort_order' => $index,
-                        'options' => $options,
-                        'settings' => null,
-                    ]);
-                }
-            }
+        if (array_key_exists('fields', $validated)) {
+            $this->syncFields($form, $validated['fields']);
         }
 
         return back()->with('success', __('Form saved.'));
@@ -137,5 +95,65 @@ class FormController extends Controller
         return redirect()
             ->route('admin.plugin.forms.index')
             ->with('success', __('Form deleted.'));
+    }
+
+    private function syncFields(Form $form, ?string $fieldsJson): void
+    {
+        if ($fieldsJson === null) {
+            return;
+        }
+
+        $fieldsData = json_decode($fieldsJson, true);
+
+        if (!is_array($fieldsData)) {
+            return;
+        }
+
+        $form->fields()->delete();
+
+        foreach ($fieldsData as $index => $field) {
+            if (!is_array($field)) {
+                continue;
+            }
+
+            $fieldName = !empty($field['name']) ? Str::slug($field['name'], '_') : 'field_' . Str::random(5);
+            $fieldLabel = !empty($field['label']) ? $field['label'] : ucfirst(str_replace('_', ' ', $fieldName));
+
+            $type = in_array($field['type'] ?? 'text', self::ALLOWED_FIELD_TYPES, true)
+                ? $field['type']
+                : 'text';
+
+            $options = null;
+            if (in_array($type, ['select', 'checkbox'], true)) {
+                $raw = $field['options'] ?? [];
+                if (is_array($raw)) {
+                    $clean = [];
+                    foreach ($raw as $o) {
+                        if (is_string($o)) {
+                            $o = trim($o);
+                            if ($o !== '') {
+                                $clean[] = $o;
+                            }
+                        } elseif (is_scalar($o) && (string) $o !== '') {
+                            $clean[] = (string) $o;
+                        }
+                    }
+                    $options = $clean ?: null;
+                }
+            }
+
+            FormField::create([
+                'form_id' => $form->id,
+                'type' => $type,
+                'name' => $fieldName,
+                'label' => $fieldLabel,
+                'placeholder' => !empty($field['placeholder']) ? $field['placeholder'] : null,
+                'help_text' => !empty($field['help_text']) ? $field['help_text'] : null,
+                'is_required' => filter_var($field['is_required'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                'sort_order' => $index,
+                'options' => $options,
+                'settings' => null,
+            ]);
+        }
     }
 }
