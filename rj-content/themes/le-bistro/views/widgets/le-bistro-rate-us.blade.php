@@ -2,13 +2,11 @@
     $uid = 'lbrtu_' . substr(md5(uniqid('', true)), 0, 8);
 
     $showHero    = filter_var($settings['show_hero'] ?? true, FILTER_VALIDATE_BOOLEAN);
-    $scriptTitle = trim((string) ($settings['script_title'] ?? 'Travel to australia'));
-    $leftHeading = trim((string) ($settings['left_heading'] ?? "Brunch every day from 9am to\n2pm at the door of Annecy's Old\nTown"));
-    $rightIntro  = trim((string) ($settings['right_intro'] ?? "Come in, put down your luggage: we'll take care of the rest. At Haven, brunch is a delightful interlude in the heart of old Annecy. But first, ladies and gentlemen, to enjoy the best possible brunch experience, we recommend making a reservation..."));
+    $scriptTitle = trim((string) ($settings['script_title'] ?? 'Rate Us'));
+    $leftHeading = trim((string) ($settings['left_heading'] ?? "Breakfast every day from 9am to\n2pm at the door of\nIcherisheher"));
+    $rightIntro  = trim((string) ($settings['right_intro'] ?? "Come in, put down your luggage: we'll take care of the rest. In the heart of Icherisheher, breakfast is a delightful interlude surrounded by centuries of history. But first, ladies and gentlemen, to enjoy the best possible breakfast experience, we recommend making a reservation..."));
     $leftLines   = preg_split('/\r\n|\r|\n/', $leftHeading, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-    $title    = trim((string) ($settings['title'] ?? 'Rate Us'));
-    $subtitle = trim((string) ($settings['subtitle'] ?? ''));
     $columns  = (int) ($settings['columns'] ?? 3);
     $columns  = max(2, min(4, $columns));
 
@@ -127,17 +125,6 @@
     @endif
 
     <div class="rj-lb-rtu-container">
-        @if($title !== '' || $subtitle !== '')
-            <div class="rj-lb-rtu-head">
-                @if($title !== '')
-                    <h2 class="rj-lb-rtu-title">{{ $title }}</h2>
-                @endif
-                @if($subtitle !== '')
-                    <p class="rj-lb-rtu-subtitle">{{ $subtitle }}</p>
-                @endif
-            </div>
-        @endif
-
         @if(!empty($activePlatforms))
             <div class="rj-lb-rtu-grid rj-lb-rtu-cols-{{ $columns }}">
                 @foreach($activePlatforms as $platform)
@@ -261,31 +248,6 @@
             max-width: 1280px;
             margin: 0 auto;
             padding: 0 clamp(20px, 5vw, 64px) clamp(56px, 8vw, 120px);
-        }
-
-        #{{ $uid }} .rj-lb-rtu-head {
-            max-width: 720px;
-            margin: 0 auto clamp(36px, 5vw, 64px);
-            text-align: center;
-        }
-
-        #{{ $uid }} .rj-lb-rtu-title {
-            margin: 0 0 clamp(14px, 1.8vw, 22px);
-            font-family: 'Playfair Display', 'Instrument Serif', Georgia, serif;
-            font-style: italic;
-            font-weight: 400;
-            font-size: clamp(34px, 4.4vw, 64px);
-            line-height: 1.08;
-            letter-spacing: -0.015em;
-            color: {{ $textColor }};
-        }
-
-        #{{ $uid }} .rj-lb-rtu-subtitle {
-            margin: 0;
-            font-size: clamp(14.5px, 1.2vw, 17px);
-            line-height: 1.68;
-            color: {{ $textColor }};
-            opacity: 0.82;
         }
 
         #{{ $uid }} .rj-lb-rtu-grid {
