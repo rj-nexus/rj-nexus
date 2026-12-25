@@ -24,6 +24,13 @@
                 "icon": "clipboard-list",
                 "route": "admin.plugin.forms.index",
                 "position": 30
+            },
+            {
+                "id": "form-responses",
+                "title": "Form Responses",
+                "icon": "inbox",
+                "route": "admin.plugin.forms.submissions.all",
+                "position": 31
             }
         ],
         "widgets": [
