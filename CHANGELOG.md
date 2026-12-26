@@ -2,9 +2,9 @@
 
 ### Improved
 - Media picker optimized for mobile devices
-- Sidebar Setting improved for mobile
-- Sidebar Setting: sidebar settings adapted for mobile layout
-- Sidebar Setting → Language section: language search logic added in this version
+- Sidebar → Setting improved for mobile
+- Sidebar → Setting: sidebar settings adapted for mobile layout
+- Sidebar → Setting → Language section: language search logic added in this version
 
 ## [v1.14.0] - 2026-12-26
 
