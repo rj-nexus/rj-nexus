@@ -1,12 +1,18 @@
 @php
     $uid = 'lbhero_' . substr(md5(uniqid('', true)), 0, 8);
 
-    $resolve = function ($url, $media) {
-        if (!empty($url)) return $url;
-        if (empty($media)) return '';
-        if (\Illuminate\Support\Str::startsWith($media, ['http://', 'https://'])) return $media;
-        if (\Illuminate\Support\Str::startsWith($media, ['media/', '/media/'])) return asset(ltrim($media, '/'));
-        return \Illuminate\Support\Facades\Storage::url($media);
+    $resolveMedia = function (string $media): string {
+        $media = trim($media);
+        if ($media === '' || preg_match('#^\s*(javascript|data|vbscript):#i', $media)) return '';
+        if (preg_match('#^(https?:)?//#i', $media)) return $media;
+
+        $path = ltrim($media, '/');
+
+        if (\Illuminate\Support\Str::startsWith($path, ['media/', 'storage/', 'uploads/', 'assets/', 'rj-content/', 'images/'])) {
+            return asset($path);
+        }
+
+        return \Illuminate\Support\Facades\Storage::url($path);
     };
 
     $overlayOpacity = max(0, min(100, (int) ($settings['overlay_opacity'] ?? 40)));
@@ -16,15 +22,20 @@
     $btnText = trim((string) ($settings['btn_text'] ?? __('Reserve a Table')));
     $btnUrl = trim((string) ($settings['btn_url'] ?? '#reservation'));
 
+    $fallbacks = [
+        1 => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797814168/01.webp',
+        2 => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797814168/03.webp',
+        3 => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797814168/02.webp',
+    ];
+
     $images = [];
     for ($i = 1; $i <= 3; $i++) {
-        $url = $resolve($settings["image_{$i}_url"] ?? '', '');
-        if ($url) $images[] = ['url' => $url, 'position' => $settings["image_{$i}_position"] ?? 'center'];
-    }
-    if (empty($images)) {
-        foreach (['01', '03', '02'] as $n) {
-            $images[] = ['url' => "https://res.cloudinary.com/mgwzqwew/image/upload/v1797814168/{$n}.webp", 'position' => 'center'];
-        }
+        $mediaUrl = $resolveMedia((string) ($settings["image_{$i}"] ?? ''));
+        $url = $mediaUrl !== '' ? $mediaUrl : $fallbacks[$i];
+        $images[] = [
+            'url' => $url,
+            'position' => $settings["image_{$i}_position"] ?? 'center',
+        ];
     }
 
     $words = preg_split('/\s+/u', $title);
@@ -82,7 +93,6 @@
     #{{ $uid }} .lbh-char > span { display: inline-block; animation: lbhRise .9s cubic-bezier(.2,1.5,.4,1) both; }
     #{{ $uid }} .lbh-sub { max-width: 620px; margin: 0 auto 36px; font-size: clamp(16px, 1.5vw, 21px); line-height: 1.6; }
 
-    /* Düymə: ikiqat çərçivə, şərab kimi dolan fon */
     #{{ $uid }} .lbh-btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 18px; padding: 9px 9px 9px 30px; border-radius: 60px; background: #faf6f0; color: #2d2418; text-decoration: none; font: italic 600 19px var(--rj-font-heading, 'Playfair Display', serif); box-shadow: 0 0 0 4px rgba(20,16,11,.5), 0 0 0 5px var(--rj-primary, #c9a961); transition: color .4s, transform .3s; }
     #{{ $uid }} .lbh-btn::before { content: ''; position: absolute; z-index: -1; left: -10%; top: 100%; width: 120%; height: 260%; border-radius: 42%; background: var(--rj-secondary, #8b2635); transition: top .6s, transform 1.2s; }
     #{{ $uid }} .lbh-btn:is(:hover, :focus-visible) { color: #faf6f0; transform: translateY(-3px); }
@@ -133,7 +143,6 @@
         el.className = 'lbh-leaf';
         el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 100 100"><path fill="${colors[i % colors.length]}" d="M50 4C80 22 92 52 50 84C8 52 20 22 50 4Z"/><path stroke="#3a2416" stroke-width="2" fill="none" d="M50 14V98M50 40L68 30M50 56L30 44M50 68L66 56"/></svg>`;
         layer.appendChild(el);
-        // ilk 8 yarpaq sakit halda da yavaş-yavaş tökülür
         return { el, x: rand(-.05, 1), y: rand(-.1, 1), delay: rand(0, .4), spin: rand(-400, 400), phase: rand(0, 6), idle: i < 8 };
     });
     const scatter = Array.from(chars, () => ({ x: rand(-45, 45), y: rand(-45, 30), r: rand(-200, 200) }));
@@ -150,7 +159,6 @@
         const target = clamp(-box.top / Math.max(1, box.height - h));
         smooth += (target - smooth) * .09;
 
-        // 1) hərflər dağılır
         const s = clamp((smooth - .05) / .55);
         chars.forEach((ch, i) => {
             const k = scatter[i];
@@ -161,7 +169,6 @@
         fade.style.transform = `translateY(${smooth * 160}px)`;
         fade.style.visibility = smooth > .3 ? 'hidden' : 'visible';
 
-        // 2) yarpaq küləyi
         leaves.forEach(l => {
             const t = clamp((smooth - .1 - l.delay) / .45);
             let x, y;
@@ -176,7 +183,6 @@
             l.el.style.transform = `translate(${x}px, ${y}px) rotate(${l.spin * t + time / 40 * (l.spin > 0 ? 1 : -1)}deg) rotateX(${time / 12 + l.phase * 60}deg)`;
         });
 
-        // 3) şəkil tağlı pəncərəyə çevrilib yığılır
         const a = clamp((smooth - .5) / .5);
         win.style.clipPath = `inset(${a * 30}% ${a * 38}% ${a * 12}% ${a * 38}% round ${a * 50}vw ${a * 50}vw 0 0)`;
         win.style.opacity = 1 - clamp((smooth - .85) / .15);

@@ -35,18 +35,6 @@ class LeBistroHeroWidget extends BaseWidget
     {
         return [
             [
-                'name' => 'bg_image',
-                'type' => 'media',
-                'label' => __('Background Image'),
-                'default' => '',
-            ],
-            [
-                'name' => 'bg_image_url',
-                'type' => 'text',
-                'label' => __('Background Image (External URL)'),
-                'default' => '',
-            ],
-            [
                 'name' => 'overlay_opacity',
                 'type' => 'number',
                 'label' => __('Overlay Darkness (0-100)'),
@@ -83,10 +71,10 @@ class LeBistroHeroWidget extends BaseWidget
                 'default' => '#reservation',
             ],
             [
-                'name' => 'image_1_url',
-                'type' => 'text',
-                'label' => __('Image 1 URL'),
-                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797814168/01.webp',
+                'name' => 'image_1',
+                'type' => 'media',
+                'label' => __('Image 1'),
+                'default' => '',
             ],
             [
                 'name' => 'image_1_position',
@@ -102,10 +90,10 @@ class LeBistroHeroWidget extends BaseWidget
                 'default' => __('Signature Dishes'),
             ],
             [
-                'name' => 'image_2_url',
-                'type' => 'text',
-                'label' => __('Image 2 URL'),
-                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797814168/03.webp',
+                'name' => 'image_2',
+                'type' => 'media',
+                'label' => __('Image 2'),
+                'default' => '',
             ],
             [
                 'name' => 'image_2_position',
@@ -121,10 +109,10 @@ class LeBistroHeroWidget extends BaseWidget
                 'default' => __('Fine Wines'),
             ],
             [
-                'name' => 'image_3_url',
-                'type' => 'text',
-                'label' => __('Image 3 URL'),
-                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797814168/02.webp',
+                'name' => 'image_3',
+                'type' => 'media',
+                'label' => __('Image 3'),
+                'default' => '',
             ],
             [
                 'name' => 'image_3_position',
