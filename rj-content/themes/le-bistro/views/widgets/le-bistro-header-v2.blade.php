@@ -293,8 +293,32 @@
     .rj-lb3.is-open .rj-lb3-ico-close { display: block; }
     .rj-lb3 a:focus-visible, .rj-lb3 button:focus-visible { outline: 2px solid var(--rj-primary, #c9a961); outline-offset: 2px; }
 
-    /* ---- Tablet and mobile: menu moves into a panel (breakpoint matches the script below) ---- */
-    @media (max-width: 1280px) {
+    /* ---- Laptops (1025px - 1366px): the full menu stays visible, spacing just gets tighter so everything fits ---- */
+    @media (min-width: 1025px) and (max-width: 1366px) {
+        .rj-lb3-inner { padding: 0 20px; gap: 14px; }
+        .rj-lb3-link { --lb3-link-x: 8px; font-size: 11.5px; letter-spacing: 1.1px; }
+        .rj-lb3-actions { gap: 8px; }
+        .rj-lb3-btn { padding: 0 16px; font-size: 11px; letter-spacing: .1em; max-width: 190px; }
+        .rj-lb3-lang-btn { padding: 0 10px; }
+        .rj-lb3-logo img { max-width: 150px; }
+    }
+    @media (min-width: 1025px) and (max-width: 1180px) {
+        .rj-lb3-inner { padding: 0 16px; gap: 10px; }
+        .rj-lb3-link { --lb3-link-x: 6px; font-size: 11px; letter-spacing: .7px; }
+        .rj-lb3-btn { padding: 0 13px; letter-spacing: .06em; }
+        .rj-lb3-head-btn .rj-lb3-btn-ico { display: none; }
+        .rj-lb3-logo img { max-width: 130px; }
+    }
+    /* Safety net, set by the script: if a long menu still does not fit, tighten it a bit more (laptops only) */
+    .rj-lb3.is-tight .rj-lb3-link { --lb3-link-x: 5px; font-size: 10.5px; letter-spacing: .4px; }
+    .rj-lb3.is-tight .rj-lb3-btn { padding: 0 12px; letter-spacing: .04em; }
+    .rj-lb3.is-tight .rj-lb3-head-btn .rj-lb3-btn-ico { display: none; }
+    .rj-lb3.is-tighter .rj-lb3-inner { gap: 8px; padding: 0 12px; }
+    .rj-lb3.is-tighter .rj-lb3-link { --lb3-link-x: 4px; letter-spacing: .2px; }
+    .rj-lb3.is-tighter .rj-lb3-lang-code, .rj-lb3.is-tighter .rj-lb3-lang-chev { display: none; }
+
+    /* ---- Tablet and mobile (1024px and below): menu moves into a panel (breakpoint matches the script below) ---- */
+    @media (max-width: 1024px) {
         .rj-lb3 { --lb3-logo: 40px; --lb3-pad: 14px; --lb3-full: 68px; }
         .rj-lb3.is-stuck { --lb3-logo: 34px; --lb3-pad: 17px; }
         .rj-lb3-inner { gap: 16px; padding: 0 20px; }
@@ -339,7 +363,24 @@
     if (!header) return;
 
     var root = document.documentElement;
-    var mq = window.matchMedia('(max-width: 1280px)');
+    var nav = header.querySelector('.rj-lb3-nav');
+    /* Burger menu only on tablet and mobile. Keep this number equal to the max-width in the CSS above. */
+    var mq = window.matchMedia('(max-width: 1024px)');
+
+    /* Laptops: if a long menu does not fit in one line, tighten the spacing in two steps. */
+    var fit = function () {
+        header.classList.remove('is-tight', 'is-tighter');
+        if (mq.matches || !nav) return;
+        var over = function () { return nav.scrollWidth > nav.clientWidth + 1; };
+        if (over()) {
+            header.classList.add('is-tight');
+            if (over()) header.classList.add('is-tighter');
+        }
+    };
+    var fitTimer;
+    window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fit, 80); });
+    window.addEventListener('load', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
     /* Shrink the logo on scroll. Two thresholds, so the state can't flicker around one value. */
     var ticking = false;
@@ -414,8 +455,10 @@
         if (header.classList.contains('is-open')) setOpen(false);
     });
 
-    var onBreakpoint = function () { if (!mq.matches) setOpen(false); };
+    var onBreakpoint = function () { if (!mq.matches) setOpen(false); fit(); };
     if (mq.addEventListener) mq.addEventListener('change', onBreakpoint);
     else if (mq.addListener) mq.addListener(onBreakpoint);
+
+    fit();
 })();
 </script>
