@@ -12,6 +12,14 @@ class CheckForUpdates
 {
     public function handle(Request $request, Closure $next): Response
     {
+        if ($request->segment(1) !== 'admin') {
+            return $next($request);
+        }
+
+        if ($request->ajax() || $request->expectsJson()) {
+            return $next($request);
+        }
+
         if ((string) rj_get_option('auto_check', '1') !== '1') {
             return $next($request);
         }
