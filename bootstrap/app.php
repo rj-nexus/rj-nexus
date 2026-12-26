@@ -81,6 +81,21 @@ return Application::configure(basePath: dirname(__DIR__))
                 return redirect()->guest(route('login'));
             }
 
+            if ($e instanceof \Illuminate\Validation\ValidationException) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'message' => $e->getMessage(),
+                        'errors' => $e->errors(),
+                    ], $e->status);
+                }
+
+                $except = ['flag', 'password', 'password_confirmation', '_token', '_method'];
+
+                return back()
+                    ->withErrors($e->errors())
+                    ->withInput($request->except($except));
+            }
+
             if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
                 $statusCode = $e->getStatusCode();
 
