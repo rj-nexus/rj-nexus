@@ -10,7 +10,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Stable-brightgreen)
 ![Release](https://img.shields.io/badge/Release-RJ%20CORE%201-10b981)
-[![Version](https://img.shields.io/badge/Version-v1.13.1-blue)](https://github.com/rj-nexus/rj-nexus/releases)
+[![Version](https://img.shields.io/badge/Version-v1.14.0-blue)](https://github.com/rj-nexus/rj-nexus/releases)
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
@@ -37,11 +37,11 @@
 
 ## معلومات عامة
 
-الإصدار الحالي: **v1.13.1**. تُنشر المزايا الجديدة والإصلاحات والقائمة الكاملة بالتغييرات لكل إصدار في [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) وفي [سجل التغييرات](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md).
+الإصدار الحالي: **v1.14.0**. تُنشر المزايا الجديدة والإصلاحات والقائمة الكاملة بالتغييرات لكل إصدار في [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) وفي [سجل التغييرات](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md).
 
 | | |
 |---|---|
-| **الإصدار الحالي** | [v1.13.1](https://github.com/rj-nexus/rj-nexus/releases) |
+| **الإصدار الحالي** | [v1.14.0](https://github.com/rj-nexus/rj-nexus/releases) |
 | **ما الجديد** | [الإصدارات](https://github.com/rj-nexus/rj-nexus/releases) و[سجل التغييرات](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) |
 | **الرخصة** | MIT |
 | **الموقع الرسمي** | [rjnexus.org](https://rjnexus.org) |

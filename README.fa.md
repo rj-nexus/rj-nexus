@@ -10,7 +10,7 @@
 
 ![Status](https://img.shields.io/badge/Status-Stable-brightgreen)
 ![Release](https://img.shields.io/badge/Release-RJ%20CORE%201-10b981)
-[![Version](https://img.shields.io/badge/Version-v1.13.1-blue)](https://github.com/rj-nexus/rj-nexus/releases)
+[![Version](https://img.shields.io/badge/Version-v1.14.0-blue)](https://github.com/rj-nexus/rj-nexus/releases)
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
@@ -37,11 +37,11 @@
 
 ## اطلاعات کلی
 
-نسخه فعلی: **v1.13.1**. قابلیت‌های جدید، رفع اشکال‌ها و فهرست کامل تغییرات هر نسخه در [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) و [Changelog](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) منتشر می‌شود.
+نسخه فعلی: **v1.14.0**. قابلیت‌های جدید، رفع اشکال‌ها و فهرست کامل تغییرات هر نسخه در [GitHub Releases](https://github.com/rj-nexus/rj-nexus/releases) و [Changelog](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) منتشر می‌شود.
 
 | | |
 |---|---|
-| **نسخه فعلی** | [v1.13.1](https://github.com/rj-nexus/rj-nexus/releases) |
+| **نسخه فعلی** | [v1.14.0](https://github.com/rj-nexus/rj-nexus/releases) |
 | **تازه‌ها** | [Releases](https://github.com/rj-nexus/rj-nexus/releases) و [Changelog](https://github.com/rj-nexus/rj-nexus/blob/main/CHANGELOG.md) |
 | **مجوز** | MIT |
 | **وب‌سایت رسمی** | [rjnexus.org](https://rjnexus.org) |
