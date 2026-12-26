@@ -4,7 +4,6 @@
 
 @section('content')
 @php
-    // ---- Page-local colors (edit here only; core theme tokens are not used or changed) ----
     $defaultColor = '#c9a961';
     $palette = ['#c9a961', '#7c3aed', '#ef4444', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#3b82f6', '#ec4899', '#64748b'];
 
@@ -12,7 +11,7 @@
         $hex = trim((string) $hex);
         return preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $hex) ? $hex : $defaultColor;
     };
-    // Readable text color (dark/white) on top of a tag color
+
     $inkOn = function ($hex) {
         $h = ltrim($hex, '#');
         if (strlen($h) === 3) {
@@ -22,13 +21,45 @@
         return $lum > 0.62 ? '#1c1917' : '#ffffff';
     };
 
+    $rjFlagUrl = function (string $code) {
+        static $cache = [];
+        if (array_key_exists($code, $cache)) {
+            return $cache[$code];
+        }
+
+        $names = array_values(array_unique(array_filter([
+            $code,
+            strtolower($code),
+            str_replace('_', '-', strtolower($code)),
+            strtolower(preg_split('/[-_]/', $code)[0] ?? ''),
+        ])));
+
+        foreach ($names as $n) {
+            foreach (['svg', 'webp', 'png', 'jpg', 'jpeg', 'gif', 'avif'] as $e) {
+                if (file_exists(public_path("images/flags/{$n}.{$e}"))) {
+                    return $cache[$code] = asset("images/flags/{$n}.{$e}");
+                }
+            }
+        }
+
+        return $cache[$code] = null;
+    };
+
+    $activeLangs = array_map(fn ($code) => [
+        'code' => $code,
+        'name' => rj_lang_name($code),
+        'flag' => $rjFlagUrl($code),
+    ], array_values($locales ?? []));
+
+    $baseLocale = config('app.base_locale', 'en');
+    $baseLang = in_array($baseLocale, $locales ?? [], true) ? $baseLocale : ($activeLangs[0]['code'] ?? $baseLocale);
+
     $totalTags  = $tags->count();
     $activeTags = $tags->where('is_active', true)->count();
 @endphp
 
 <div id="lbt" class="lbt">
 
-    {{-- ================= Header ================= --}}
     <div class="lbt-head">
         <div class="lbt-head-l">
             <a href="{{ route('admin.le-bistro.menu') }}" class="lbt-back" aria-label="{{ __('Back') }}">
@@ -39,7 +70,7 @@
                 <p>{{ __('Create tags to label your menu items (Halal, Spicy, Vegan, etc.).') }}</p>
             </div>
         </div>
-        <button type="button" class="lbt-btn lbt-btn-primary" data-open-create>
+        <button type="button" class="lbt-btn lbt-btn-primary lbt-head-add" data-open-create>
             <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             {{ __('Add Tag') }}
         </button>
@@ -62,7 +93,6 @@
         </div>
     @endif
 
-    {{-- ================= List ================= --}}
     @if ($tags->isEmpty())
         <div class="lbt-panel lbt-empty">
             <div class="lbt-empty-ic">
@@ -104,7 +134,7 @@
                     <div class="lbt-card-top">
                         <div class="lbt-ava">
                             @if ($tag->icon)
-                                <img src="{{ asset($tag->icon) }}" alt="">
+                                <img src="{{ asset($tag->icon) }}" alt="" loading="lazy">
                             @else
                                 <span>{{ mb_strtoupper(mb_substr($tag->name(), 0, 1)) }}</span>
                             @endif
@@ -144,57 +174,88 @@
         </div>
     @endif
 
-    {{-- ================= Create / Edit modal ================= --}}
+    <button type="button" class="lbt-fab" data-open-create aria-label="{{ __('Add Tag') }}">
+        <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+    </button>
+
     <div id="tagModal" class="lbt-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="lbt-sheet">
             <div class="lbt-sheet-head">
+                <button type="button" class="lbt-sheet-back" data-close aria-label="{{ __('Close') }}">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m12 19-7-7 7-7"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5"/></svg>
+                </button>
                 <h3 id="modalTitle">{{ __('Create Tag') }}</h3>
                 <button type="button" class="lbt-x" data-close aria-label="{{ __('Close') }}">
                     <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            <form id="tagForm" method="POST" enctype="multipart/form-data" class="lbt-form">
+            <form id="tagForm" method="POST" enctype="multipart/form-data" class="lbt-form" novalidate>
                 @csrf
                 <div id="methodField"></div>
 
                 <div class="lbt-sheet-body">
 
-                    {{-- Live preview --}}
                     <div class="lbt-preview">
                         <span class="lbt-preview-l">{{ __('Preview') }}</span>
                         <span class="lbt-pill" id="lbtPreview" style="--tc: {{ $defaultColor }}; --tc-ink: #ffffff;"><i></i><b id="lbtPreviewText">{{ __('Tag') }}</b></span>
                     </div>
 
-                    {{-- Translations --}}
                     <div class="lbt-field">
                         <label class="lbt-label">{{ __('Translations') }}</label>
-                        <div class="lbt-tabs" id="localeTabs">
-                            @foreach ($locales as $index => $locale)
-                                <button type="button" class="{{ $index === 0 ? 'is-active' : '' }}" data-locale="{{ $locale }}">{{ strtoupper($locale) }}</button>
-                            @endforeach
+
+                        <div class="lbt-langbar" id="lbtLangbar" @if (count($activeLangs) < 2) hidden @endif>
+                            <button type="button" class="lbt-lang-arrow lbt-lang-arrow-l" id="lbtLangL" hidden aria-label="{{ __('Previous') }}">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+                            </button>
+
+                            <div class="lbt-lang-tabs" id="lbtLangTabs" role="tablist">
+                                @foreach ($activeLangs as $lang)
+                                    <button type="button" role="tab"
+                                            class="lbt-lang-btn {{ $lang['code'] === $baseLang ? 'is-active' : '' }}"
+                                            data-locale="{{ $lang['code'] }}"
+                                            aria-selected="{{ $lang['code'] === $baseLang ? 'true' : 'false' }}"
+                                            title="{{ $lang['name'] }}">
+                                        @if ($lang['flag'])
+                                            <img src="{{ $lang['flag'] }}" alt="" class="lbt-lang-flag" loading="lazy" draggable="false">
+                                        @else
+                                            <span class="lbt-lang-flag lbt-lang-flag-ph">{{ strtoupper(substr($lang['code'], 0, 2)) }}</span>
+                                        @endif
+                                        <span class="lbt-lang-name">{{ $lang['name'] }}</span>
+                                        <span class="lbt-lang-code">{{ strtoupper($lang['code']) }}</span>
+                                        @if ($lang['code'] === $baseLang)
+                                            <span class="lbt-lang-base" title="{{ __('Default language') }}"></span>
+                                        @endif
+                                    </button>
+                                @endforeach
+                            </div>
+
+                            <button type="button" class="lbt-lang-arrow lbt-lang-arrow-r" id="lbtLangR" hidden aria-label="{{ __('Next') }}">
+                                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+                            </button>
                         </div>
 
                         <div class="lbt-panes">
-                            @foreach ($locales as $index => $locale)
-                                <div class="lbt-pane {{ $index === 0 ? '' : 'is-hidden' }}" data-pane="{{ $locale }}">
+                            @foreach ($activeLangs as $lang)
+                                @php $isBase = $lang['code'] === $baseLang; @endphp
+                                <div class="lbt-pane {{ $isBase ? '' : 'is-hidden' }}" data-pane="{{ $lang['code'] }}">
                                     <label class="lbt-label-s">
                                         {{ __('Tag Name') }}
-                                        @if ($index === 0) <span class="lbt-req">*</span>
-                                        @else <span class="lbt-hint">({{ __('Leave empty to use base language') }})</span> @endif
+                                        <span class="lbt-lang-label">({{ strtoupper($lang['code']) }})</span>
+                                        @if ($isBase) <span class="lbt-req">*</span>
+                                        @else <span class="lbt-hint">{{ __('Leave empty to use base language') }}</span> @endif
                                     </label>
                                     <input type="text"
-                                           name="translations[{{ $locale }}][name]"
+                                           name="translations[{{ $lang['code'] }}][name]"
                                            data-name-input
+                                           data-locale="{{ $lang['code'] }}"
                                            class="lbt-input"
-                                           {{ $index === 0 ? 'required' : '' }}
-                                           placeholder="{{ $index === 0 ? __('Enter name in') . ' ' . $locale : __('Optional') }}">
+                                           placeholder="{{ $isBase ? __('Enter name in') . ' ' . $lang['name'] : __('Optional') }}">
                                 </div>
                             @endforeach
                         </div>
                     </div>
 
-                    {{-- Color --}}
                     <div class="lbt-field">
                         <label class="lbt-label">{{ __('Color') }}</label>
                         <div class="lbt-swatches" id="lbtSwatches">
@@ -209,7 +270,6 @@
                         <p class="lbt-help">{{ __('Used for the tag badge background.') }}</p>
                     </div>
 
-                    {{-- Icon --}}
                     <div class="lbt-field">
                         <label class="lbt-label">{{ __('Icon') }}</label>
                         <div id="iconPreview" class="lbt-iconprev" hidden>
@@ -225,7 +285,6 @@
                         <input type="file" id="iconInput" name="icon" class="lbt-hide" accept="image/*">
                     </div>
 
-                    {{-- Active --}}
                     <div class="lbt-toggle-row">
                         <div>
                             <span class="lbt-label">{{ __('Active') }}</span>
@@ -247,7 +306,6 @@
         </div>
     </div>
 
-    {{-- ================= Delete confirm ================= --}}
     <div id="lbtConfirm" class="lbt-modal lbt-modal-sm" role="alertdialog" aria-modal="true">
         <div class="lbt-sheet lbt-sheet-sm">
             <div class="lbt-confirm-body">
@@ -269,11 +327,12 @@
 </div>
 
 <style>
-    /* ================= Page-local design tokens (the only place colors live) ================= */
     .lbt {
         --lbt-primary: #7c3aed;
         --lbt-primary-hover: #6d28d9;
         --lbt-accent: #c9a961;
+        --lbt-accent-ink: #8a6d2b;
+        --lbt-base: #ec4899;
         --lbt-danger: #dc2626;
         --lbt-success: #16a34a;
 
@@ -283,16 +342,20 @@
         --lbt-surface: #faf8f4;
         --lbt-card: #ffffff;
 
+        --lbt-bottom-nav: 68px;
         --lbt-radius: 16px;
+
         color: var(--lbt-ink);
         padding-bottom: 48px;
+        max-width: 100%;
+        overflow-x: clip;
     }
     .lbt *, .lbt *::before, .lbt *::after { box-sizing: border-box; }
     .lbt [hidden] { display: none !important; }
+    .lbt svg { flex-shrink: 0; }
     .lbt-hide { display: none; }
     html.lbt-lock, html.lbt-lock body { overflow: hidden; }
 
-    /* ---------- Header ---------- */
     .lbt-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
     .lbt-head-l { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .lbt-back { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--lbt-surface); color: var(--lbt-muted); transition: .2s; }
@@ -305,8 +368,7 @@
         .lbt-head-t h2 { font-size: 26px; }
     }
 
-    /* ---------- Buttons ---------- */
-    .lbt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border: 1px solid transparent; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: .2s; -webkit-tap-highlight-color: transparent; }
+    .lbt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border: 1px solid transparent; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: .2s; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
     .lbt-btn-primary { background: var(--lbt-primary); color: #fff; box-shadow: 0 8px 18px -10px var(--lbt-primary); }
     .lbt-btn-primary:hover { background: var(--lbt-primary-hover); }
     .lbt-btn-ghost { background: #fff; border-color: var(--lbt-line); color: var(--lbt-ink); }
@@ -314,37 +376,35 @@
     .lbt-btn-danger { background: var(--lbt-danger); color: #fff; }
     .lbt-btn-danger:hover { filter: brightness(.92); }
 
-    /* ---------- Alerts ---------- */
-    .lbt-alert { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; font-size: 14px; }
-    .lbt-alert svg { flex-shrink: 0; margin-top: 1px; }
+    .lbt-alert { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 16px; padding: 12px 14px; border-radius: 12px; font-size: 14px; overflow-wrap: anywhere; }
+    .lbt-alert svg { margin-top: 1px; }
     .lbt-alert ul { margin: 0; padding: 0; list-style: none; }
     .lbt-alert li + li { margin-top: 4px; }
     .lbt-alert-ok { background: color-mix(in srgb, var(--lbt-success) 10%, #fff); color: #166534; border: 1px solid color-mix(in srgb, var(--lbt-success) 25%, #fff); }
     .lbt-alert-err { background: color-mix(in srgb, var(--lbt-danger) 8%, #fff); color: #991b1b; border: 1px solid color-mix(in srgb, var(--lbt-danger) 22%, #fff); }
 
-    /* ---------- Toolbar ---------- */
     .lbt-toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
     .lbt-search { position: relative; flex: 1; }
     .lbt-search svg { position: absolute; inset-inline-start: 13px; top: 50%; transform: translateY(-50%); color: var(--lbt-muted); pointer-events: none; }
     .lbt-search input { width: 100%; padding: 11px 14px 11px 40px; border: 1px solid var(--lbt-line); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: var(--lbt-ink); outline: 0; transition: .2s; }
     .lbt-search input:focus { border-color: var(--lbt-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lbt-accent) 22%, transparent); }
     .lbt-seg { display: flex; padding: 4px; border-radius: 12px; background: var(--lbt-surface); border: 1px solid var(--lbt-line); }
-    .lbt-seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--lbt-muted); cursor: pointer; white-space: nowrap; transition: .2s; }
+    .lbt-seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--lbt-muted); cursor: pointer; white-space: nowrap; transition: .2s; }
     .lbt-seg button b { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--lbt-ink) 7%, transparent); }
     .lbt-seg button.is-active { background: #fff; color: var(--lbt-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
     @media (min-width: 640px) {
         .lbt-toolbar { flex-direction: row; align-items: center; }
         .lbt-search { max-width: 360px; }
         .lbt-seg { margin-inline-start: auto; }
-        .lbt-seg button { flex: none; }
+        .lbt-seg button { flex: none; padding: 8px 12px; }
         .lbt-search input { font-size: 14px; }
     }
 
-    /* ---------- Cards ---------- */
-    .lbt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .lbt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; }
     .lbt-card {
         position: relative;
         display: flex; flex-direction: column; gap: 14px;
+        min-width: 0;
         padding: 16px;
         border: 1px solid var(--lbt-line);
         border-radius: var(--lbt-radius);
@@ -364,10 +424,10 @@
     .lbt-meta code { display: block; margin-top: 2px; font-size: 12px; color: var(--lbt-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lbt-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .lbt-acts form { margin: 0; }
-    .lbt-icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 10px; background: var(--lbt-surface); color: var(--lbt-muted); cursor: pointer; transition: .2s; -webkit-tap-highlight-color: transparent; }
-    .lbt-icon-btn:hover { background: color-mix(in srgb, var(--lbt-accent) 16%, #fff); color: #8a6d2b; }
+    .lbt-icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--lbt-surface); color: var(--lbt-muted); cursor: pointer; transition: .2s; -webkit-tap-highlight-color: transparent; }
+    .lbt-icon-btn:hover { background: color-mix(in srgb, var(--lbt-accent) 16%, #fff); color: var(--lbt-accent-ink); }
     .lbt-icon-danger:hover { background: color-mix(in srgb, var(--lbt-danger) 10%, #fff); color: var(--lbt-danger); }
-    @media (hover: hover) and (min-width: 768px) {
+    @media (hover: hover) and (min-width: 1025px) {
         .lbt-icon-btn { width: 32px; height: 32px; }
         .lbt-acts { opacity: 0; transition: opacity .2s; }
         .lbt-card:hover .lbt-acts, .lbt-card:focus-within .lbt-acts { opacity: 1; }
@@ -380,12 +440,10 @@
     .lbt-state.is-on { color: var(--lbt-success); }
     .lbt-state.is-on i { background: var(--lbt-success); }
 
-    /* Tag badge (same look as on the frontend) */
     .lbt-pill { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--tc) 16%, #fff); color: color-mix(in srgb, var(--tc) 55%, #1c1917); font-size: 13px; font-weight: 700; }
     .lbt-pill i { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); }
     .lbt-pill b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* ---------- Empty ---------- */
     .lbt-panel { border: 1px solid var(--lbt-line); border-radius: var(--lbt-radius); background: #fff; }
     .lbt-empty { padding: 48px 20px; text-align: center; }
     .lbt-empty-ic { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 50%; background: var(--lbt-surface); color: #b8ad98; }
@@ -394,70 +452,87 @@
     .lbt-noresult { margin-top: 14px; }
     .lbt-noresult p { margin-bottom: 0; }
 
-    /* ---------- Modal (bottom sheet on mobile) ---------- */
-    .lbt-modal { position: fixed; inset: 0; z-index: 110; display: none; align-items: flex-end; justify-content: center; background: rgba(28, 25, 23, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .lbt-fab { display: none; }
+
+    .lbt-modal { position: fixed; inset: 0; z-index: 110; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(28, 25, 23, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
     .lbt-modal.is-open { display: flex; }
     .lbt-modal-sm { z-index: 120; }
-    .lbt-sheet { display: flex; flex-direction: column; width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .4); overflow: hidden; animation: lbt-up .28s cubic-bezier(.22, 1, .36, 1); }
+    .lbt-sheet { display: flex; flex-direction: column; width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; background: #fff; border-radius: 22px; box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .4); overflow: hidden; animation: lbt-up .28s cubic-bezier(.22, 1, .36, 1); }
     .lbt-sheet-sm { max-width: 440px; }
     @keyframes lbt-up { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
-    @media (min-width: 640px) {
-        .lbt-modal { align-items: center; padding: 16px; }
-        .lbt-sheet { border-radius: 22px; }
-    }
+
     .lbt-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--lbt-line); }
-    .lbt-sheet-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
+    .lbt-sheet-head h3 { margin: 0; flex: 1; min-width: 0; font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lbt-sheet-back { display: none; }
     .lbt-x { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--lbt-surface); color: var(--lbt-muted); cursor: pointer; }
     .lbt-x:hover { color: var(--lbt-ink); }
     .lbt-form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-    .lbt-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px; display: flex; flex-direction: column; gap: 20px; }
-    .lbt-sheet-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--lbt-line); background: var(--lbt-surface); }
-    @media (min-width: 640px) {
-        .lbt-sheet-foot { display: flex; justify-content: flex-end; padding-bottom: 14px; }
-    }
+    .lbt-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 18px 20px; display: flex; flex-direction: column; gap: 20px; }
+    .lbt-sheet-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--lbt-line); background: var(--lbt-surface); }
 
-    /* Preview */
     .lbt-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px dashed var(--lbt-line); border-radius: 14px; background: var(--lbt-surface); }
     .lbt-preview-l { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--lbt-muted); }
     .lbt-preview .lbt-pill { min-width: 0; }
 
-    /* Fields */
-    .lbt-field { display: flex; flex-direction: column; gap: 10px; }
+    .lbt-field { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     .lbt-label { display: block; font-size: 14px; font-weight: 700; }
     .lbt-label-s { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #44403c; }
+    .lbt-lang-label { font-weight: 400; color: var(--lbt-accent-ink); margin-inline-start: 2px; }
     .lbt-req { color: var(--lbt-danger); }
     .lbt-hint { font-weight: 400; font-size: 12px; color: var(--lbt-muted); margin-inline-start: 4px; }
     .lbt-help { display: block; margin: 0; font-size: 12px; color: var(--lbt-muted); }
     .lbt-input { width: 100%; padding: 11px 14px; border: 1px solid var(--lbt-line); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: var(--lbt-ink); outline: 0; transition: .2s; }
     .lbt-input:focus { border-color: var(--lbt-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lbt-accent) 22%, transparent); }
+    .lbt-input.is-invalid { border-color: var(--lbt-danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lbt-danger) 18%, transparent); }
     .lbt-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; color: var(--lbt-muted); }
     @media (min-width: 640px) { .lbt-input { font-size: 14px; } }
 
-    /* Locale tabs */
-    .lbt-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-    .lbt-tabs::-webkit-scrollbar { display: none; }
-    .lbt-tabs button { flex-shrink: 0; padding: 8px 16px; border: 1px solid var(--lbt-line); border-radius: 999px; background: #fff; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--lbt-muted); cursor: pointer; transition: .2s; }
-    .lbt-tabs button:hover { border-color: var(--lbt-accent); color: #8a6d2b; }
-    .lbt-tabs button.is-active { background: var(--lbt-accent); border-color: var(--lbt-accent); color: #fff; box-shadow: 0 6px 14px -8px var(--lbt-accent); }
+    .lbt-langbar { position: relative; min-width: 0; border-bottom: 2px solid var(--lbt-line); }
+    .lbt-lang-tabs {
+        position: relative;
+        display: flex;
+        gap: 4px;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        cursor: grab;
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%);
+    }
+    .lbt-lang-tabs::-webkit-scrollbar { display: none; }
+    .lbt-lang-tabs:active { cursor: grabbing; }
+    .lbt-lang-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; font: inherit; font-size: 13px; font-weight: 600; color: var(--lbt-muted); cursor: pointer; transition: color .2s, border-color .2s; flex-shrink: 0; white-space: nowrap; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .lbt-lang-btn:hover { color: var(--lbt-ink); }
+    .lbt-lang-btn.is-active { color: var(--lbt-accent-ink); border-bottom-color: var(--lbt-accent); }
+    .lbt-lang-flag { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08); }
+    .lbt-lang-flag-ph { display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; background: #e7e5e4; color: var(--lbt-muted); }
+    .lbt-lang-code { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: .6; }
+    .lbt-lang-base { width: 6px; height: 6px; border-radius: 50%; background: var(--lbt-base); display: inline-block; flex-shrink: 0; }
+    .lbt-lang-arrow { position: absolute; top: 50%; transform: translateY(-58%); z-index: 3; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--lbt-line); background: #fff; color: #57534e; box-shadow: 0 2px 6px rgba(15, 23, 42, .12); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color .2s, border-color .2s; }
+    .lbt-lang-arrow:hover { color: var(--lbt-accent-ink); border-color: var(--lbt-accent); }
+    .lbt-lang-arrow-l { left: 0; }
+    .lbt-lang-arrow-r { right: 0; }
+
     .lbt-panes { padding: 14px; border: 1px solid var(--lbt-line); border-radius: 14px; background: var(--lbt-surface); }
     .lbt-pane.is-hidden { display: none; }
 
-    /* Color */
-    .lbt-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
-    .lbt-sw { position: relative; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--sw); cursor: pointer; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
+    .lbt-swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+    .lbt-sw { position: relative; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--sw); cursor: pointer; transition: transform .15s; -webkit-tap-highlight-color: transparent; }
     .lbt-sw:hover { transform: scale(1.12); }
     .lbt-sw.is-active::after { content: ""; position: absolute; inset: -4px; border: 2px solid var(--sw); border-radius: 50%; }
     .lbt-colorrow { display: flex; align-items: center; gap: 10px; }
     .lbt-color { flex-shrink: 0; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
 
-    /* Icon */
     .lbt-iconprev { position: relative; width: 96px; height: 96px; border: 1px solid var(--lbt-line); border-radius: 16px; overflow: hidden; background: var(--lbt-surface); }
     .lbt-iconprev img { width: 100%; height: 100%; object-fit: cover; }
-    .lbt-iconprev-x { position: absolute; top: 6px; inset-inline-end: 6px; display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--lbt-danger); color: #fff; cursor: pointer; }
+    .lbt-iconprev-x { position: absolute; top: 6px; inset-inline-end: 6px; display: grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--lbt-danger); color: #fff; cursor: pointer; }
     .lbt-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px; border: 2px dashed var(--lbt-line); border-radius: 14px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: var(--lbt-muted); cursor: pointer; transition: .2s; }
-    .lbt-drop:hover { border-color: var(--lbt-accent); background: color-mix(in srgb, var(--lbt-accent) 6%, #fff); color: #8a6d2b; }
+    .lbt-drop:hover { border-color: var(--lbt-accent); background: color-mix(in srgb, var(--lbt-accent) 6%, #fff); color: var(--lbt-accent-ink); }
 
-    /* Toggle */
     .lbt-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; border: 1px solid var(--lbt-line); border-radius: 14px; background: var(--lbt-surface); }
     .lbt-switch { position: relative; flex-shrink: 0; width: 48px; height: 28px; cursor: pointer; }
     .lbt-switch input[type="checkbox"] { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
@@ -468,11 +543,64 @@
     [dir="rtl"] .lbt-switch input:checked + span::after { transform: translateX(-20px); }
     .lbt-switch input:focus-visible + span { box-shadow: 0 0 0 3px color-mix(in srgb, var(--lbt-accent) 30%, transparent); }
 
-    /* Confirm */
     .lbt-confirm-body { display: flex; align-items: flex-start; gap: 14px; padding: 22px 20px; }
     .lbt-confirm-ic { flex-shrink: 0; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: color-mix(in srgb, var(--lbt-danger) 10%, #fff); color: var(--lbt-danger); }
     .lbt-confirm-body h3 { margin: 0; font-size: 17px; font-weight: 800; }
     .lbt-confirm-body p { margin: 6px 0 0; font-size: 14px; color: var(--lbt-muted); overflow-wrap: anywhere; }
+
+    @media (max-width: 1024px) {
+        .lbt { padding-bottom: calc(var(--lbt-bottom-nav) + 96px + env(safe-area-inset-bottom, 0px)); }
+        .lbt-head-add { display: none; }
+
+        .lbt-fab {
+            position: fixed;
+            right: 16px;
+            bottom: calc(18px + var(--lbt-bottom-nav) + env(safe-area-inset-bottom, 0px));
+            z-index: 900;
+            width: 58px;
+            height: 58px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--lbt-primary);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 8px 20px color-mix(in srgb, var(--lbt-primary) 40%, transparent), 0 2px 6px rgba(15, 23, 42, .2);
+            -webkit-tap-highlight-color: transparent;
+            transition: transform .2s ease, background .2s ease;
+        }
+        .lbt-fab:active { transform: scale(.94); background: var(--lbt-primary-hover); }
+
+        .lbt-modal { z-index: 1000; padding: 0; align-items: stretch; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .lbt-sheet {
+            max-width: none;
+            max-height: none;
+            height: 100%;
+            border-radius: 0;
+            box-shadow: none;
+            padding-bottom: var(--lbt-bottom-nav);
+        }
+        .lbt-sheet-head { padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+        .lbt-sheet-head h3 { text-align: center; }
+        .lbt-sheet-back { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: var(--lbt-surface); color: #44403c; cursor: pointer; flex-shrink: 0; }
+        .lbt-x { visibility: hidden; flex-shrink: 0; }
+        .lbt-sheet-body { padding: 16px; }
+        .lbt-sheet-foot { display: grid; grid-template-columns: 1fr 1fr; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 14px rgba(15, 23, 42, .06); }
+        .lbt-sheet-foot .lbt-btn { padding: 13px 16px; font-size: 15px; }
+
+        .lbt-modal-sm { z-index: 1010; align-items: flex-end; padding: 0 12px calc(var(--lbt-bottom-nav) + 12px + env(safe-area-inset-bottom, 0px)); background: rgba(28, 25, 23, .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+        .lbt-sheet-sm { height: auto; padding-bottom: 0; border-radius: 22px; box-shadow: 0 20px 50px -10px rgba(0, 0, 0, .45); }
+        .lbt-sheet-sm .lbt-sheet-foot { box-shadow: none; }
+    }
+
+    @media (max-width: 640px) {
+        .lbt-lang-name { display: none; }
+        .lbt-lang-btn { padding: 11px 12px; }
+        .lbt-lang-arrow { display: none; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
         .lbt * { animation: none !important; transition-duration: .01ms !important; }
@@ -484,7 +612,8 @@
     var root = document.getElementById('lbt');
     if (!root) return;
 
-    var LOCALES = @js($locales);
+    var LOCALES = @js(array_values($locales ?? []));
+    var BASE = @js($baseLang);
     var STORE_URL = @js(route('admin.le-bistro.tags.store'));
     var DEFAULT_COLOR = @js($defaultColor);
     var T = {
@@ -502,30 +631,38 @@
     var preview = $('lbtPreview');
     var previewText = $('lbtPreviewText');
     var iconInput = $('iconInput');
-    var currentLocale = LOCALES[0];
+    var langTabs = $('lbtLangTabs');
+    var arrowL = $('lbtLangL');
+    var arrowR = $('lbtLangR');
 
     function lockPage() {
         var open = root.querySelector('.lbt-modal.is-open');
         document.documentElement.classList.toggle('lbt-lock', !!open);
     }
 
-    /* ---------- colors / preview ---------- */
     function inkOn(hex) {
         var h = hex.replace('#', '');
         if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
         var lum = (0.299 * parseInt(h.substr(0, 2), 16) + 0.587 * parseInt(h.substr(2, 2), 16) + 0.114 * parseInt(h.substr(4, 2), 16)) / 255;
         return lum > 0.62 ? '#1c1917' : '#ffffff';
     }
+
     function updatePreview() {
         var inputs = form.querySelectorAll('[data-name-input]');
         var name = '';
-        for (var i = 0; i < inputs.length; i++) {
-            if (inputs[i].value.trim()) { name = inputs[i].value.trim(); break; }
+        var baseInput = form.querySelector('input[name="translations[' + BASE + '][name]"]');
+        if (baseInput && baseInput.value.trim()) {
+            name = baseInput.value.trim();
+        } else {
+            for (var i = 0; i < inputs.length; i++) {
+                if (inputs[i].value.trim()) { name = inputs[i].value.trim(); break; }
+            }
         }
         previewText.textContent = name || T.tag;
         preview.style.setProperty('--tc', picker.value);
         preview.style.setProperty('--tc-ink', inkOn(picker.value));
     }
+
     function setColor(hex) {
         picker.value = hex;
         colorText.value = hex;
@@ -535,18 +672,70 @@
         updatePreview();
     }
 
-    /* ---------- locale tabs ---------- */
-    function switchLocale(locale) {
-        currentLocale = locale;
-        root.querySelectorAll('#localeTabs button').forEach(function (b) {
-            b.classList.toggle('is-active', b.dataset.locale === locale);
+    function updateBar() {
+        if (!langTabs) return;
+        var canL = langTabs.scrollLeft > 2;
+        var canR = langTabs.scrollLeft + langTabs.clientWidth < langTabs.scrollWidth - 2;
+        arrowL.hidden = !canL;
+        arrowR.hidden = !canR;
+        langTabs.style.setProperty('--fl', canL ? '28px' : '0px');
+        langTabs.style.setProperty('--fr', canR ? '28px' : '0px');
+    }
+
+    function goBar(dir) {
+        langTabs.scrollBy({ left: dir * Math.max(140, langTabs.clientWidth * 0.6), behavior: 'smooth' });
+    }
+
+    function revealActive(smooth) {
+        var a = langTabs.querySelector('.lbt-lang-btn.is-active');
+        if (!a) return;
+        langTabs.scrollTo({
+            left: Math.max(0, a.offsetLeft - langTabs.clientWidth / 2 + a.offsetWidth / 2),
+            behavior: smooth ? 'smooth' : 'auto'
+        });
+    }
+
+    function switchLocale(locale, smooth) {
+        langTabs.querySelectorAll('.lbt-lang-btn').forEach(function (b) {
+            var on = b.dataset.locale === locale;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
         });
         root.querySelectorAll('.lbt-pane').forEach(function (p) {
             p.classList.toggle('is-hidden', p.dataset.pane !== locale);
         });
+        revealActive(smooth);
     }
 
-    /* ---------- icon ---------- */
+    var drag = { down: false, moved: false, sx: 0, sl: 0 };
+
+    langTabs.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        drag.down = true;
+        drag.moved = false;
+        drag.sx = e.pageX;
+        drag.sl = langTabs.scrollLeft;
+    });
+    langTabs.addEventListener('mousemove', function (e) {
+        if (!drag.down) return;
+        var dx = e.pageX - drag.sx;
+        if (Math.abs(dx) > 5) drag.moved = true;
+        if (drag.moved) {
+            e.preventDefault();
+            langTabs.scrollLeft = drag.sl - dx;
+        }
+    });
+    langTabs.addEventListener('mouseleave', function () { drag.down = false; });
+    window.addEventListener('mouseup', function () { drag.down = false; });
+    langTabs.addEventListener('scroll', updateBar, { passive: true });
+    arrowL.addEventListener('click', function () { goBar(-1); });
+    arrowR.addEventListener('click', function () { goBar(1); });
+
+    if (window.ResizeObserver) {
+        new ResizeObserver(updateBar).observe(langTabs);
+    }
+    window.addEventListener('resize', updateBar);
+
     function showIcon(src) {
         $('iconPreviewImg').src = src;
         $('iconPreview').hidden = false;
@@ -566,33 +755,44 @@
         r.readAsDataURL(f);
     });
 
-    /* ---------- modal ---------- */
+    function clearInvalid() {
+        form.querySelectorAll('.is-invalid').forEach(function (el) { el.classList.remove('is-invalid'); });
+    }
+
     function openModal() {
         modal.classList.add('is-open');
         lockPage();
+        requestAnimationFrame(function () {
+            updateBar();
+            revealActive(false);
+        });
     }
     function closeModal() {
         modal.classList.remove('is-open');
         lockPage();
     }
+
     function openCreate() {
         $('modalTitle').textContent = T.create;
         $('submitText').textContent = T.create;
         $('methodField').innerHTML = '';
         form.action = STORE_URL;
         form.reset();
+        clearInvalid();
         $('isActive').checked = true;
         removeIcon();
         setColor(DEFAULT_COLOR);
-        switchLocale(LOCALES[0]);
+        switchLocale(BASE, false);
         openModal();
     }
+
     function openEdit(tag) {
         $('modalTitle').textContent = T.edit;
         $('submitText').textContent = T.update;
         $('methodField').innerHTML = '<input type="hidden" name="_method" value="PUT">';
         form.action = STORE_URL.replace(/\/+$/, '') + '/' + tag.id;
         form.reset();
+        clearInvalid();
 
         $('isActive').checked = !!tag.is_active;
         if (tag.icon_url) showIcon(tag.icon_url); else removeIcon();
@@ -605,11 +805,10 @@
         });
 
         setColor(tag.color || DEFAULT_COLOR);
-        switchLocale(LOCALES[0]);
+        switchLocale(BASE, false);
         openModal();
     }
 
-    /* ---------- delete confirm ---------- */
     var confirmEl = $('lbtConfirm');
     var pendingForm = null;
     function openConfirm(f) {
@@ -624,7 +823,6 @@
         lockPage();
     }
 
-    /* ---------- search / filter ---------- */
     var activeFilter = 'all';
     function applyFilter() {
         var q = ($('lbtSearch') ? $('lbtSearch').value : '').trim().toLowerCase();
@@ -638,7 +836,6 @@
         if (none) none.hidden = shown !== 0;
     }
 
-    /* ---------- events ---------- */
     root.addEventListener('click', function (e) {
         var t = e.target;
 
@@ -650,8 +847,11 @@
         if (t.closest('[data-close]')) return closeModal();
         if (t === modal) return closeModal();
 
-        var tab = t.closest('#localeTabs button');
-        if (tab) return switchLocale(tab.dataset.locale);
+        var tab = t.closest('.lbt-lang-btn');
+        if (tab) {
+            if (drag.moved) { drag.moved = false; return; }
+            return switchLocale(tab.dataset.locale, true);
+        }
 
         var sw = t.closest('.lbt-sw');
         if (sw) return setColor(sw.dataset.color);
@@ -679,7 +879,18 @@
         if (f) { e.preventDefault(); openConfirm(f); }
     });
 
+    form.addEventListener('submit', function (e) {
+        var base = form.querySelector('input[name="translations[' + BASE + '][name]"]');
+        if (base && !base.value.trim()) {
+            e.preventDefault();
+            switchLocale(BASE, true);
+            base.classList.add('is-invalid');
+            base.focus();
+        }
+    });
+
     form.addEventListener('input', function (e) {
+        if (e.target.classList && e.target.classList.contains('is-invalid')) e.target.classList.remove('is-invalid');
         if (e.target.matches('[data-name-input]')) updatePreview();
     });
     picker.addEventListener('input', function () { setColor(picker.value); });
@@ -693,7 +904,14 @@
         else closeModal();
     });
 
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 1024 && !modal.classList.contains('is-open') && !confirmEl.classList.contains('is-open')) {
+            document.documentElement.classList.remove('lbt-lock');
+        }
+    });
+
     setColor(DEFAULT_COLOR);
+    updateBar();
 })();
 </script>
 @endsection
