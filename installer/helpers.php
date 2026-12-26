@@ -26,6 +26,7 @@ function rj_languages(): array
         'hu' => 'Magyar',
         'hy' => 'Հայերեն',
         'id' => 'Bahasa Indonesia',
+        'is' => 'Íslenska',
         'it' => 'Italiano',
         'ja' => '日本語',
         'jv' => 'Basa Jawa',
@@ -528,7 +529,7 @@ function rj_install_run(?string $sqlContent = null): array
 
         file_put_contents(RJ_LOCK, json_encode([
             'installed_at' => date('c'),
-            'version' => '1.13.1',
+            'version' => '1.13.0',
             'lang' => $lang,
         ], JSON_PRETTY_PRINT));
 
