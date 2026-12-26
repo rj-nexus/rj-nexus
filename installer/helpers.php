@@ -292,11 +292,11 @@ function rj_artisan(array $args): array
     if ($command === 'storage:link') {
         $link = RJ_ROOT . '/public/storage';
         $target = RJ_ROOT . '/storage/app/public';
-        
+
         if (!is_dir($target)) {
             @mkdir($target, 0755, true);
         }
-        
+
         if (!file_exists($link)) {
             if (function_exists('symlink')) {
                 @symlink($target, $link);
@@ -535,6 +535,12 @@ function rj_install_run(?string $sqlContent = null): array
         rj_artisan(['config:clear']);
         rj_artisan(['cache:clear']);
         rj_artisan(['optimize:clear']);
+
+        $cc = rj_artisan(['config:cache']);
+        $log[] = $cc['code'] === 0 ? 'config cached' : 'config cache warning: ' . substr($cc['out'], 0, 200);
+
+        $vc = rj_artisan(['view:cache']);
+        $log[] = $vc['code'] === 0 ? 'views cached' : 'view cache warning: ' . substr($vc['out'], 0, 200);
 
         rj_log(implode(' | ', $log));
 
