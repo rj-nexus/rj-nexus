@@ -23,7 +23,7 @@ class LeBistroConceptWidget extends BaseWidget
 
     public function category(): string
     {
-    return 'le-bistro';
+        return 'le-bistro';
     }
 
     public function description(): string
@@ -61,9 +61,9 @@ class LeBistroConceptWidget extends BaseWidget
             ],
             [
                 'name' => 'block_1_image',
-                'type' => 'text',
-                'label' => __('Block 1 Image URL'),
-                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797816603/concept01.webp',
+                'type' => 'media',
+                'label' => __('Block 1 Image'),
+                'default' => '',
             ],
 
             [
@@ -80,9 +80,9 @@ class LeBistroConceptWidget extends BaseWidget
             ],
             [
                 'name' => 'block_2_image',
-                'type' => 'text',
-                'label' => __('Block 2 Image URL'),
-                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797816603/concept02.webp',
+                'type' => 'media',
+                'label' => __('Block 2 Image'),
+                'default' => '',
             ],
 
             [
@@ -99,8 +99,8 @@ class LeBistroConceptWidget extends BaseWidget
             ],
             [
                 'name' => 'block_3_image',
-                'type' => 'text',
-                'label' => __('Block 3 Image URL (Optional)'),
+                'type' => 'media',
+                'label' => __('Block 3 Image (Optional)'),
                 'default' => '',
             ],
         ];
