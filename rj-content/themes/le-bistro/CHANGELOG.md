@@ -1,3 +1,9 @@
+## [1.2.1] - 2026-12-26
+
+### Fixed
+
+- **Duplicate Blog Cards:** Removed a duplicated `<article>` and `@once` style block in `partials/loop-card.blade.php` that caused every post on the Blog archive page to render twice. Each post now renders a single card as expected.
+
 ## [1.2.0] - 2026-12-26
 
 ### Added
