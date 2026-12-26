@@ -51,6 +51,19 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                \App\Console\Commands\CheckUpdates::class,
+                \App\Console\Commands\ExportDefaultContent::class,
+                \App\Console\Commands\ExportThemeDemoCommand::class,
+                \App\Console\Commands\ExtractTranslationsCommand::class,
+                \App\Console\Commands\GenerateAiContext::class,
+                \App\Console\Commands\RjExportDemoCommand::class,
+                \App\Console\Commands\RunAutoBackupCommand::class,
+                \App\Console\Commands\TestRoutesCommand::class,
+            ]);
+        }
+
         config(['app.base_locale' => config('app.locale', 'en')]);
 
         if (Schema::hasTable('rj_options')) {
@@ -101,7 +114,7 @@ class AppServiceProvider extends ServiceProvider
         Tag::observe(ActivityLogObserver::class);
         Menu::observe(ActivityLogObserver::class);
         Role::observe(ActivityLogObserver::class);
-        
+
         Comment::observe(CommentObserver::class);
 
         if (class_exists(\Spatie\ResponseCache\Facades\ResponseCache::class)) {
@@ -148,7 +161,6 @@ class AppServiceProvider extends ServiceProvider
         });
 
         if (Schema::hasTable('rj_options')) {
-            // DÜZƏLİŞ EDİLMİŞ MAİL AYARLARI
             $mailDriver = rj_get_option('mail_driver', 'smtp');
 
             if ($mailDriver) {
@@ -161,7 +173,7 @@ class AppServiceProvider extends ServiceProvider
                         Config::set('mail.mailers.smtp.port', rj_get_option('mail_port', 587));
                         Config::set('mail.mailers.smtp.username', rj_get_option('mail_username'));
                         Config::set('mail.mailers.smtp.password', rj_get_option('mail_password'));
-                        
+
                         $encryption = rj_get_option('mail_encryption');
                         if ($encryption === 'null') $encryption = null;
                         Config::set('mail.mailers.smtp.encryption', $encryption);
@@ -189,7 +201,7 @@ class AppServiceProvider extends ServiceProvider
             if (class_exists(\Spatie\ResponseCache\Facades\ResponseCache::class)) {
                 $isEnabled = rj_get_option('response_cache_enabled', '0') === '1';
                 Config::set('responsecache.enabled', $isEnabled);
-                
+
                 $lifetimeSeconds = (int) rj_get_option('response_cache_lifetime', 3600);
                 Config::set('responsecache.cache.lifetime_in_seconds', $lifetimeSeconds);
             }
