@@ -55,7 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
-            \App\Http\Middleware\CheckForUpdates::class, // <-- YENİ ƏLAVƏ EDİLDİ
+            \App\Http\Middleware\CheckForUpdates::class,
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\CheckMaintenanceMode::class,
             \App\Http\Middleware\InjectRtlDirection::class,
@@ -81,11 +81,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 return redirect()->guest(route('login'));
             }
 
-            // Tema daxilində xəta səhifəsi (404, 403, 419 və s.) varsa, onu göstər
             if ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface) {
                 $statusCode = $e->getStatusCode();
-                
-                // Əgər tema daxilində bu status kodu üçün fayl varsa (məs: theme::errors.404)
+
                 if (view()->exists("theme::errors.{$statusCode}")) {
                     return response()->view("theme::errors.{$statusCode}", [
                         'exception' => $e,
@@ -105,4 +103,15 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
             }
         });
-    })->create();
+    })
+    ->withCommands([
+        \App\Console\Commands\CheckUpdates::class,
+        \App\Console\Commands\ExportDefaultContent::class,
+        \App\Console\Commands\ExportThemeDemoCommand::class,
+        \App\Console\Commands\ExtractTranslationsCommand::class,
+        \App\Console\Commands\GenerateAiContext::class,
+        \App\Console\Commands\RjExportDemoCommand::class,
+        \App\Console\Commands\RunAutoBackupCommand::class,
+        \App\Console\Commands\TestRoutesCommand::class,
+    ])
+    ->create();
