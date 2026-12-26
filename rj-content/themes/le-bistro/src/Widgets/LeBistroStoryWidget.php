@@ -54,8 +54,8 @@ class LeBistroStoryWidget extends BaseWidget
             ],
             [
                 'name' => 'phrase_1_image',
-                'type' => 'text',
-                'label' => __('Phrase 1 Inline Image URL (Optional)'),
+                'type' => 'media',
+                'label' => __('Phrase 1 Inline Image (Optional)'),
                 'default' => '',
             ],
             [
@@ -72,9 +72,9 @@ class LeBistroStoryWidget extends BaseWidget
             ],
             [
                 'name' => 'phrase_2_image',
-                'type' => 'text',
-                'label' => __('Phrase 2 Inline Image URL (Optional)'),
-                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819808/story1.webp',
+                'type' => 'media',
+                'label' => __('Phrase 2 Inline Image (Optional)'),
+                'default' => '',
             ],
             [
                 'name' => 'phrase_2_image_alt',
@@ -90,9 +90,9 @@ class LeBistroStoryWidget extends BaseWidget
             ],
             [
                 'name' => 'phrase_3_image',
-                'type' => 'text',
-                'label' => __('Phrase 3 Inline Image URL (Optional)'),
-                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819810/story2.webp',
+                'type' => 'media',
+                'label' => __('Phrase 3 Inline Image (Optional)'),
+                'default' => '',
             ],
             [
                 'name' => 'phrase_3_image_alt',
@@ -108,8 +108,8 @@ class LeBistroStoryWidget extends BaseWidget
             ],
             [
                 'name' => 'phrase_4_image',
-                'type' => 'text',
-                'label' => __('Phrase 4 Inline Image URL (Optional)'),
+                'type' => 'media',
+                'label' => __('Phrase 4 Inline Image (Optional)'),
                 'default' => '',
             ],
             [
@@ -126,9 +126,9 @@ class LeBistroStoryWidget extends BaseWidget
             ],
             [
                 'name' => 'phrase_5_image',
-                'type' => 'text',
-                'label' => __('Phrase 5 Inline Image URL (Optional)'),
-                'default' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819812/story3.webp',
+                'type' => 'media',
+                'label' => __('Phrase 5 Inline Image (Optional)'),
+                'default' => '',
             ],
             [
                 'name' => 'phrase_5_image_alt',
@@ -141,6 +141,18 @@ class LeBistroStoryWidget extends BaseWidget
                 'type' => 'text',
                 'label' => __('Phrase 6 Text'),
                 'default' => 'to whoever\'s still here.',
+            ],
+            [
+                'name' => 'phrase_6_image',
+                'type' => 'media',
+                'label' => __('Phrase 6 Inline Image (Optional)'),
+                'default' => '',
+            ],
+            [
+                'name' => 'phrase_6_image_alt',
+                'type' => 'text',
+                'label' => __('Phrase 6 Image Alt Text'),
+                'default' => '',
             ],
             [
                 'name' => 'quote_close',
