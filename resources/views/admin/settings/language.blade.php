@@ -1,6 +1,9 @@
 @extends('admin.settings.layout')
 
 @section('settings')
+@php
+    $langList = collect($data['locales'])->map(fn ($l) => [$l, rj_lang_name($l)])->values();
+@endphp
 <style>
     /* ===== Toggle switch (pure CSS, does not rely on Tailwind peer variants) ===== */
     .rj-sw { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
@@ -44,9 +47,16 @@
             </span>
         </div>
 
+        {{-- Search --}}
+        <div class="px-4 sm:px-6 py-3 border-b border-gray-100">
+            <input type="search" x-model="q" placeholder="{{ __('Search languages...') }}" aria-label="{{ __('Search languages...') }}"
+                   class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm py-2.5 sm:py-2">
+        </div>
+
         <div class="divide-y divide-gray-100">
             @foreach ($data['locales'] as $loc)
-                <div class="px-4 sm:px-6 py-4 hover:bg-gray-50/60 transition" x-data="{ nameOpen: false, flagOpen: false }">
+                <div class="px-4 sm:px-6 py-4 hover:bg-gray-50/60 transition" x-data="{ nameOpen: false, flagOpen: false }"
+                     x-show="matches(q, @js($loc), @js(rj_lang_name($loc)))">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
 
                         {{-- Flag + name --}}
@@ -139,6 +149,10 @@
             @endforeach
         </div>
 
+        {{-- No results --}}
+        <p x-cloak x-show="!@js($langList).some(l => matches(q, l[0], l[1]))"
+           class="px-4 sm:px-6 py-6 text-center text-sm text-gray-400">{{ __('No languages found.') }}</p>
+
         {{-- Add language --}}
         <div class="px-4 sm:px-6 py-4 border-t border-gray-100 bg-gray-50">
             <form method="POST" action="{{ route('admin.settings.language.add') }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
@@ -166,13 +180,19 @@
             @csrf
             @method('PUT')
 
+            {{-- Search (no name attribute, so it is not submitted) --}}
+            <div class="px-4 sm:px-6 pt-4">
+                <input type="search" x-model="fq" @keydown.enter.prevent placeholder="{{ __('Search languages...') }}" aria-label="{{ __('Search languages...') }}"
+                       class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm py-2.5 sm:py-2">
+            </div>
+
             <div class="p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
                 @foreach ($data['locales'] as $loc)
                     @php
                         $isChecked = in_array($loc, $data['frontend_locales'] ?? [], true);
                         $flag = rj_lang_flag_url($loc);
                     @endphp
-                    <label class="rj-lc">
+                    <label class="rj-lc" x-show="matches(fq, @js($loc), @js(rj_lang_name($loc)))">
                         <input type="checkbox" name="frontend_locales[]" value="{{ $loc }}" {{ $isChecked ? 'checked' : '' }}>
 
                         {{-- selected state overlay (shown via CSS :checked) --}}
@@ -206,6 +226,9 @@
                     </label>
                 @endforeach
             </div>
+
+            <p x-cloak x-show="!@js($langList).some(l => matches(fq, l[0], l[1]))"
+               class="px-4 sm:px-6 pb-6 text-center text-sm text-gray-400">{{ __('No languages found.') }}</p>
 
             <div class="px-4 sm:px-6 py-4 border-t border-gray-100 bg-gray-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
                 <p class="text-xs text-gray-500">{{ __('If none are selected, only the default language will be available in the frontend switcher.') }}</p>
@@ -389,6 +412,20 @@
 <script>
 function languageSettings() {
     return {
+        q: '',   // installed languages search
+        fq: '',  // frontend languages search
+
+        norm(s) {
+            return String(s).toLocaleLowerCase('az')
+                .replace(/ə/g, 'e').replace(/ı/g, 'i')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        },
+
+        matches(query, code, name) {
+            const t = this.norm(query.trim());
+            return !t || this.norm(code).includes(t) || this.norm(name).includes(t);
+        },
+
         confirm: {
             show: false,
             title: '',
