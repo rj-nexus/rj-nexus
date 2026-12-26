@@ -1,3 +1,13 @@
+## [1.10.3] - 2026-12-26
+
+### Added
+
+- **Text Field Editor Mode:** Text fields now support a choice between **Text Edit** and **Rich Editor** modes, allowing plain text or WYSIWYG-style content editing directly from the widget settings.
+
+### Changed
+
+- **URL Input UI Refinement:** Improved the user interface for URL insertion sections across widgets — cleaner input layout, better spacing, and clearer controls for adding and managing links.
+
 ## [v1.13.0] - 2026-12-20
 
 ### 📱 Mobile Update
