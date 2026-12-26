@@ -3,7 +3,14 @@
 @section('title', __('Plugins'))
 
 @section('content')
-<div class="space-y-4 sm:space-y-6" x-data="{ uploadOpen: false, uploading: false, search: '', selected: [], bulkAction: '' }">
+<div class="space-y-4 sm:space-y-6"
+     x-data="{
+        uploadOpen: false, uploading: false, search: '', selected: [], bulkAction: '',
+        items: @js($plugins->mapWithKeys(fn ($p) => [$p->slug => mb_strtolower($p->name . ' ' . $p->slug)])),
+        matches(slug) { return this.items[slug].includes(this.search.trim().toLowerCase()) },
+        get visible() { return Object.keys(this.items).filter(s => this.matches(s)) }
+     }"
+     x-init="$watch('search', () => selected = selected.filter(s => matches(s)))">
 
     {{-- Gizli Kütləvi Əməliyyat Forması --}}
     <form method="POST" action="{{ route('admin.plugins.bulk') }}" id="bulk-action-form" class="hidden">
@@ -106,7 +113,9 @@
                     <option value="delete">{{ __('Delete') }}</option>
                 </select>
 
-                <button type="button" @click="if(bulkAction) document.getElementById('bulk-action-form').submit()" class="px-3.5 py-2 rounded-lg bg-gray-900 text-white text-xs font-medium hover:bg-gray-800 transition">
+                <button type="button" :disabled="!bulkAction"
+                        @click="if (bulkAction !== 'delete' || confirm(@js(__('Delete selected plugins?')))) document.getElementById('bulk-action-form').submit()"
+                        class="px-3.5 py-2 rounded-lg bg-gray-900 text-white text-xs font-medium hover:bg-gray-800 transition disabled:opacity-50">
                     {{ __('Apply') }}
                 </button>
             </div>
@@ -114,8 +123,8 @@
             {{-- Mobile: select all --}}
             <label class="md:hidden flex items-center gap-3 px-4 py-2.5 bg-gray-50 border-b border-gray-100 cursor-pointer">
                 <input type="checkbox"
-                       @change="selected = $event.target.checked ? {{ $plugins->pluck('slug')->toJson() }} : []"
-                       :checked="selected.length === {{ $plugins->count() }} && {{ $plugins->count() }} > 0"
+                       @change="selected = $event.target.checked ? visible : []"
+                       :checked="visible.length > 0 && selected.length === visible.length"
                        class="w-5 h-5 rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
                 <span class="text-xs font-medium text-gray-600">{{ __('Select all') }}</span>
             </label>
@@ -176,10 +185,14 @@
                 }
             @endphp
 
+            <p x-show="visible.length === 0" x-cloak class="p-10 text-center text-sm text-gray-500">
+                {{ __('No plugins match your search.') }}
+            </p>
+
             {{-- Mobile: card list --}}
             <div class="md:hidden divide-y divide-gray-100">
                 @foreach ($plugins as $plugin)
-                    <div x-show="search === '' || @js(strtolower($plugin->name . ' ' . $plugin->slug)).includes(search.toLowerCase())" class="p-4">
+                    <div x-show="matches(@js($plugin->slug))" class="p-4">
                         <div class="flex items-start gap-3">
                             <input type="checkbox" value="{{ $plugin->slug }}" x-model="selected"
                                    class="mt-2.5 w-5 h-5 flex-shrink-0 rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
@@ -190,7 +203,7 @@
 
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-start justify-between gap-2">
-                                    <a href="{{ route('admin.plugins.show', $plugin) }}" class="text-sm font-semibold text-gray-900 hover:text-rj-purple truncate">
+                                    <a href="{{ route('admin.plugins.show', $plugin) }}" class="min-w-0 text-sm font-semibold text-gray-900 hover:text-rj-purple truncate">
                                         {{ $plugin->name }}
                                     </a>
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium flex-shrink-0 {{ $rows[$plugin->id]['statusClass'] }}">
@@ -199,7 +212,7 @@
                                 </div>
 
                                 <div class="text-xs text-gray-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                                    <code class="font-mono truncate">{{ $plugin->slug }}</code>
+                                    <code class="font-mono truncate max-w-full">{{ $plugin->slug }}</code>
                                     <span class="text-gray-300">·</span>
                                     <span class="font-mono">{{ $plugin->version }}</span>
                                     @if ($rows[$plugin->id]['isInstalledBeta'])
@@ -223,14 +236,14 @@
             </div>
 
             {{-- Desktop / tablet: table --}}
-            <div class="hidden md:block overflow-x-auto">
+            <div x-show="visible.length > 0" class="hidden md:block overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 border-b border-gray-100">
                         <tr>
                             <th class="w-10 px-4 py-3">
                                 <input type="checkbox"
-                                       @change="selected = $event.target.checked ? {{ $plugins->pluck('slug')->toJson() }} : []"
-                                       :checked="selected.length === {{ $plugins->count() }} && {{ $plugins->count() }} > 0"
+                                       @change="selected = $event.target.checked ? visible : []"
+                                       :checked="visible.length > 0 && selected.length === visible.length"
                                        class="rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
                             </th>
                             <th class="text-start font-medium text-gray-600 px-4 py-3">{{ __('Plugin') }}</th>
@@ -242,8 +255,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach ($plugins as $plugin)
-                            <tr x-show="search === '' || @js(strtolower($plugin->name . ' ' . $plugin->slug)).includes(search.toLowerCase())"
-                                class="hover:bg-gray-50/50 transition">
+                            <tr x-show="matches(@js($plugin->slug))" class="hover:bg-gray-50/50 transition">
                                 <td class="px-4 py-3 align-top">
                                     <input type="checkbox" value="{{ $plugin->slug }}" x-model="selected"
                                            class="rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
@@ -342,7 +354,7 @@
                             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-2 rounded-lg bg-gradient-to-r from-rj-purple to-rj-pink text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-60">
                         <svg x-show="!uploading" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                         <svg x-show="uploading" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"/></svg>
-                        <span x-text="uploading ? '{{ __('Uploading...') }}' : '{{ __('Upload') }}'"></span>
+                        <span x-text="uploading ? @js(__('Uploading...')) : @js(__('Upload'))"></span>
                     </button>
                 </div>
             </form>
