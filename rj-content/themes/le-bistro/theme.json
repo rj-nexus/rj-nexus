@@ -122,6 +122,18 @@
                     "background_video": { "type": "text", "label": "Background Video URL", "default": "" }
                 }
             },
+            "menu_hero": {
+                "label": "Menu Page Hero",
+                "icon": "book",
+                "controls": {
+                    "menu_hero_ghost_title": { "type": "text", "label": "Ghost Title", "default": "Menu" },
+                    "menu_hero_script_title": { "type": "text", "label": "Script Subtitle", "default": "Le Menu" },
+                    "menu_hero_left_title": { "type": "text", "label": "Left Heading", "default": "Explore our carefully curated dishes" },
+                    "menu_hero_left_text": { "type": "textarea", "label": "Left Paragraph", "default": "Every plate tells a story — crafted with seasonal ingredients, rooted in French bistro tradition, and served with warmth." },
+                    "menu_hero_right_text_1": { "type": "textarea", "label": "Right Paragraph 1", "default": "We work with local producers and trusted roasters to bring you honest, flavourful food. From our signature blends to daily specials, each item is prepared with care by our kitchen team." },
+                    "menu_hero_right_text_2": { "type": "textarea", "label": "Right Paragraph 2", "default": "Coffee is not your cup of tea? Try our white drinks — chai, matcha — our teas, fresh drinks and selected juices." }
+                }
+            },
             "header": {
                 "label": "Header",
                 "icon": "header",
