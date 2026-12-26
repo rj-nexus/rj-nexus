@@ -131,22 +131,21 @@
             </svg>
         </div>
 
-        <div class="lb-ghost-title">Menu</div>
-        <div class="lb-script-subtitle">Le Menu</div>
+        <div class="lb-ghost-title">{{ rj_theme_mod('menu_hero_ghost_title', 'Menu') }}</div>
+        <div class="lb-script-subtitle">{{ rj_theme_mod('menu_hero_script_title', 'Le Menu') }}</div>
 
         <div class="lb-hero-intro">
             <div>
-                <h3>{{ __('Explore our carefully curated dishes') }}</h3>
-                <p>{{ __('Every plate tells a story — crafted with seasonal ingredients, rooted in French bistro tradition, and served with warmth.') }}</p>
+                <h3>{{ rj_theme_mod('menu_hero_left_title', __('Explore our carefully curated dishes')) }}</h3>
+                <p>{{ rj_theme_mod('menu_hero_left_text', __('Every plate tells a story — crafted with seasonal ingredients, rooted in French bistro tradition, and served with warmth.')) }}</p>
             </div>
             <div>
-                <p>{{ __('We work with local producers and trusted roasters to bring you honest, flavourful food. From our signature blends to daily specials, each item is prepared with care by our kitchen team.') }}</p>
-                <p>{{ __('Coffee is not your cup of tea? Try our white drinks — chai, matcha — our teas, fresh drinks and selected juices.') }}</p>
+                <p>{{ rj_theme_mod('menu_hero_right_text_1', __('We work with local producers and trusted roasters to bring you honest, flavourful food. From our signature blends to daily specials, each item is prepared with care by our kitchen team.')) }}</p>
+                <p>{{ rj_theme_mod('menu_hero_right_text_2', __('Coffee is not your cup of tea? Try our white drinks — chai, matcha — our teas, fresh drinks and selected juices.')) }}</p>
             </div>
         </div>
     </section>
 
-{{-- Kateqoriya zolağı --}}
 <nav class="lb-nav" aria-label="{{ __('Categories') }}" hidden>
     <button type="button" class="lb-nav-arrow" data-dir="-1" aria-label="{{ __('Previous') }}">‹</button>
     <div class="lb-nav-track"></div>
@@ -180,7 +179,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     var current = -1, dragged = false;
 
-    // saytın yapışqan header-i varsa, zolaq onun altında dayanır
     function headerHeight() {
         var h = document.querySelector('header');
         if (!h) return 0;
@@ -222,7 +220,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // kompüterdə siçanla tutub sürüşdürmək
     var startX = null, startLeft = 0;
     track.addEventListener('pointerdown', function (e) {
         dragged = false;
