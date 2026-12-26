@@ -26,7 +26,7 @@
         }
     }
     if ($logoUrl === '') {
-        $logoUrl = asset('images/logo-white.svg');
+        $logoUrl = 'https://cdn.jsdelivr.net/gh/rj-nexus/le-bistro@main/assets/logo.png';
     }
 
     $fallbacks = [
