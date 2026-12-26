@@ -1,12 +1,22 @@
-## [1.10.3] - 2026-12-26
+## [v1.13.1] - 2026-12-26
 
 ### Added
 
-- **Text Field Editor Mode:** Text fields now support a choice between **Text Edit** and **Rich Editor** modes, allowing plain text or WYSIWYG-style content editing directly from the widget settings.
+- **RJ Builder Mobile/Tablet Notice:** Added a clear notification on Post Create, Post Edit, and the Sidebar RJ Builder edit entry when opened on mobile or tablet viewports — explains that RJ Builder screen size is not supported on these devices instead of failing silently.
+- **Sidebar Theme Category:** Theme management now has its own dedicated sidebar category alongside Plugins instead of being nested under the Plugin section — clearer separation between plugins and themes.
 
 ### Changed
 
-- **URL Input UI Refinement:** Improved the user interface for URL insertion sections across widgets — cleaner input layout, better spacing, and clearer controls for adding and managing links.
+- **Sidebar UI:** Refined sidebar layout, spacing, and visual hierarchy across all admin sections.
+- **Plugins Page UI:** Polished the Plugins listing page — improved spacing, alignment, and overall visual clarity.
+
+### Perf
+
+- **General Optimizations:** Various performance improvements across the admin panel.
+
+### Notes
+
+- RJ Builder is maintained as a separate system with its own changelog. Builder-side updates for this release are documented in `resources/views/rjbuilder/CHANGELOG.md`.
 
 ## [v1.13.0] - 2026-12-20
 
