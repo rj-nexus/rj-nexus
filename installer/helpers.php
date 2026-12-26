@@ -6,6 +6,7 @@ function rj_languages(): array
     return [
         'en' => 'English',
         'az' => 'Azərbaycan',
+        'az_IR' => 'تۆرکجه (ایران)',
         'am' => 'አማርኛ',
         'ar' => 'العربية',
         'bn' => 'বাংলা',
@@ -13,6 +14,7 @@ function rj_languages(): array
         'cs' => 'Čeština',
         'cy' => 'Cymraeg',
         'de' => 'Deutsch',
+        'de_CH' => 'Deutsch (Schweiz)',
         'el' => 'Ελληνικά',
         'es' => 'Español',
         'eu' => 'Euskara',
@@ -40,6 +42,7 @@ function rj_languages(): array
         'mr' => 'मराठी',
         'my' => 'မြန်မာ',
         'nl' => 'Nederlands',
+        'nl_BE' => 'Nederlands (België)',
         'pa' => 'ਪੰਜਾਬੀ',
         'pl' => 'Polski',
         'ps' => 'پښتو',
@@ -60,6 +63,7 @@ function rj_languages(): array
         'vi' => 'Tiếng Việt',
         'yo' => 'Yorùbá',
         'zh' => '中文',
+        'zh_TW' => '中文 (繁體)',
         'zu' => 'isiZulu',
         'he' => 'עברית',
         'th' => 'ไทย',
@@ -68,7 +72,7 @@ function rj_languages(): array
 
 function rj_rtl_languages(): array
 {
-    return ['ar', 'fa', 'ur', 'ku', 'ps'];
+    return ['ar', 'az_IR', 'fa', 'ur', 'ku', 'ps'];
 }
 
 function rj_is_rtl(?string $lang = null): bool
