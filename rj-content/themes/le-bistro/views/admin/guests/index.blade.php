@@ -971,6 +971,11 @@ x-init="initForm(); $watch('sheetOpen', v => { document.documentElement.style.ov
 
     /* ===== Planşet və telefon: forma ekranı tam örtən aşağıdan açılan səhifədir ===== */
     @media (max-width: 1024px) {
+        :root {
+            /* Alt naviqasiya barının hündürlüyü (lazım gələrsə bu dəyəri dəyişin) */
+            --lb-gc-bottom-nav: 68px;
+        }
+
         .lb-gc-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
         .lb-gc-list { max-height: none; }
         .lb-gc-head-add { display: none; }
@@ -1023,9 +1028,12 @@ x-init="initForm(); $watch('sheetOpen', v => { document.documentElement.style.ov
             bottom: 0;
             z-index: 6;
             margin: 8px -16px 0;
-            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+            padding: 12px 16px;
+            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
             background: #fff;
             box-shadow: 0 -6px 14px rgba(15, 23, 42, .06);
+            /* Alt naviqasiya barı ilə üst-üstə düşməməsi üçün onun hündürlüyü qədər yuxarı qaldırılır */
+            bottom: var(--lb-gc-bottom-nav);
         }
 
         .lb-gc-form-actions .lb-gc-btn { flex: 1; padding: 13px 16px; font-size: 15px; }
@@ -1033,7 +1041,6 @@ x-init="initForm(); $watch('sheetOpen', v => { document.documentElement.style.ov
         .lb-gc-fab {
             position: fixed;
             right: 16px;
-            bottom: calc(18px + env(safe-area-inset-bottom, 0px));
             z-index: 900;
             width: 58px;
             height: 58px;
@@ -1049,6 +1056,8 @@ x-init="initForm(); $watch('sheetOpen', v => { document.documentElement.style.ov
             box-shadow: 0 8px 20px rgba(79, 70, 229, .4), 0 2px 6px rgba(15, 23, 42, .2);
             -webkit-tap-highlight-color: transparent;
             transition: transform .2s ease, background .2s ease;
+            /* FAB alt naviqasiya barının üstündə qalır */
+            bottom: calc(18px + var(--lb-gc-bottom-nav) + env(safe-area-inset-bottom, 0px));
         }
 
         .lb-gc-fab:active { transform: scale(.94); background: #4338ca; }
@@ -1056,7 +1065,7 @@ x-init="initForm(); $watch('sheetOpen', v => { document.documentElement.style.ov
     }
 
     @media (max-width: 640px) {
-        .lb-gc { padding: 12px 12px 92px; }
+        .lb-gc { padding: 12px 12px calc(96px + env(safe-area-inset-bottom, 0px)); }
         .lb-gc-h2 { font-size: 19px; }
         .lb-gc-header { margin-bottom: 14px; }
         .lb-gc-tabs { margin-bottom: 14px; }
