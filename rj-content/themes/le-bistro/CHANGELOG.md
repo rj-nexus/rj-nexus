@@ -5,10 +5,19 @@
 #### New Widgets
 
 - **Hero Logo** (`le-bistro-hero-logo`) — Cinematic hero variant with a centered **logo image** instead of text. Full animations preserved: 5s slideshow, falling leaves particles, sticky stage, scroll-triggered clip-path and button drop. Dark wine-colored CTA button with cream hover fill, per-slot Cloudinary fallback for 3 background images, and a 3-step logo fallback chain (media picker → global site logo → CDN default)
+- **Book a Table** (`le-bistro-book`) — Reservation hero widget with a live booking board on the left (animated slot availability, pulsing "Live" indicator, real-time clock) and interactive booking options on the right (date picker, guest counter, time chips, seating zone chips). Includes Call, WhatsApp, and Email booking channels with auto-filled reservation summary
+- **Header V2** (`le-bistro-header-v2`) — Slim alternative header with a unified wine-and-gold action dock: 360 Tour button (wine gradient, animated shine), language switcher with flag chips, and CTA pill. Sticky state with hairline gradient accent, uppercase tracked nav links with animated underline, hysteresis scroll detection, and mobile full-screen menu
+- **Custom Hero** (`le-bistro-custom-hero`) — Fullscreen hero with the animated **Merci Baku** emblem (arched frame, sun rays, star, M monogram) intertwined with an SVG woman holding a glass of wine (breathing glass sway, wine wave, aroma lines, sparkles). Includes staggered word-by-word heading reveal, mouse-tilt parallax, and a subtitle below the brand
 
 #### Widget Enhancements
 
-- **Rate Us** — Integrated statement-style hero header above the platform grid: architectural sketch background, large script title, two-column text (bold italic left heading + right paragraph), with a `show_hero` toggle to disable the header and show only the review cards. Schema gained `show_hero`, `script_title`, `left_heading`, `right_intro`, `sketch_color` fields
+- **Rate Us** — Integrated statement-style hero header above the platform grid: architectural sketch background, large script title, two-column text (bold italic left heading + right paragraph), with a `show_hero` toggle to disable the header and show only the review cards. Schema gained `show_hero`, `script_title`, `left_heading`, `right_intro`, `sketch_color` fields. Default copy localized for the Icherisheher restaurant ("Breakfast every day from 9am to 2pm at the door of Icherisheher" + short paragraph). The redundant `title` / `subtitle` fields and bottom header block were removed — "Rate Us" now lives in the script heading at the top
+- **Header** — Registered alongside Header V2; both remain available for existing builder layouts (no data loss for existing instances)
+
+#### Customizer
+
+- **Menu Page Hero** (`menu_hero` section) — New customizer section with 6 controls: `menu_hero_ghost_title`, `menu_hero_script_title`, `menu_hero_left_title`, `menu_hero_left_text`, `menu_hero_right_text_1`, `menu_hero_right_text_2`
+- **Blog Single** — Added `watermark_text` (hero background script text) and `read_story_text` (CTA pill label) controls to the existing `blog_single` section
 
 ### Changed
 
@@ -23,10 +32,20 @@ All image inputs across widgets converted from raw URL text fields to **media pi
 | **Story** | `phrase_1_image` … `phrase_6_image` (text → media) | Per-phrase: `story1.webp` (phrase 2), `story2.webp` (phrase 3), `story3.webp` (phrase 5) |
 | **Hero Logo** | `logo`, `image_1`, `image_2`, `image_3` (all media) | Logo → site logo → CDN; images → `logo-hero1/2/3.webp` |
 
-#### Removed Dead Schema Fields
+#### Theme Mods Wired Into Views
+
+- **`views/templates/menu.blade.php`** — Hero texts (`ghost_title`, `script_title`, `left_title`, `left_text`, `right_text_1`, `right_text_2`) now read from `rj_theme_mod(..., 'menu_hero')` with the previous strings kept as fallback defaults
+- **`views/single-post.blade.php`** — Watermark script text and "Read the story" CTA pill label now read from `rj_theme_mod(..., 'blog_single')` with fallback defaults
+
+#### Service Provider
+
+- **`LeBistroServiceProvider`** — Imported and registered three new widgets: `LeBistroBookWidget`, `LeBistroHeaderV2Widget`, `LeBistroCustomHeroWidget`
+
+### Removed Dead Schema Fields
 
 - **Hero** — `image_1_caption`, `image_2_caption`, `image_3_caption` (were not rendered in the view)
 - **Hero** — `bg_image`, `bg_image_url` (unused)
+- **Rate Us** — `title` and `subtitle` controls (redundant with the script heading block at the top)
 
 ### Fixed
 
@@ -40,8 +59,7 @@ All image inputs across widgets converted from raw URL text fields to **media pi
 - **No data loss:** existing widget settings using the old URL fields retain their values (same field names, just `type` changed from `text` to `media`). Cloudinary fallback URLs are hardcoded per-slot in the view
 - **Backward compatibility:** older widget instances continue to render. If an admin had a Cloudinary URL in `image_1_url`, that value is now orphaned — the media picker will be empty and the fallback will show instead. Re-select the image via the picker to override
 - **Migration note:** because the field name changed (`image_1_url` → `image_1`), old saved settings with URLs will silently fall back to Cloudinary defaults. If admins had custom URLs, they need to re-select via media picker
-
----
+- **Rate Us title/subtitle removal:** existing widgets that had a custom `title` or `subtitle` saved in DB will silently ignore those values (fields no longer exist in schema). The "Rate Us" wording now comes from `script_title`
 
 ## [1.1.0] - 2026-12-26
 
