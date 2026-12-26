@@ -105,13 +105,6 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withCommands([
-        \App\Console\Commands\CheckUpdates::class,
-        \App\Console\Commands\ExportDefaultContent::class,
-        \App\Console\Commands\ExportThemeDemoCommand::class,
-        \App\Console\Commands\ExtractTranslationsCommand::class,
-        \App\Console\Commands\GenerateAiContext::class,
-        \App\Console\Commands\RjExportDemoCommand::class,
-        \App\Console\Commands\RunAutoBackupCommand::class,
-        \App\Console\Commands\TestRoutesCommand::class,
+        __DIR__.'/../app/Console/Commands',
     ])
     ->create();

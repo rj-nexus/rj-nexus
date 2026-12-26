@@ -17,29 +17,34 @@ class ExtractTranslationsCommand extends Command
 
         $this->info("Scanning project for translation strings...");
 
-        $directories = [
+        $directories = array_filter([
             app_path(),
             resource_path('views'),
             base_path('routes'),
-        ];
+            base_path('rj-content'),
+            base_path('installer'),
+        ], fn ($dir) => File::isDirectory($dir));
 
         $strings = [];
 
         $patterns = [
-            '/__\(\s*[\'"]([^\'"]+)[\'"]\s*\)/',
-            '/trans\(\s*[\'"]([^\'"]+)[\'"]\s*\)/',
-            '/@lang\(\s*[\'"]([^\'"]+)[\'"]\s*\)/',
+            '/__\(\s*[\'"]([^\'"]+)[\'"]/',
+            '/trans\(\s*[\'"]([^\'"]+)[\'"]/',
+            '/@lang\(\s*[\'"]([^\'"]+)[\'"]/',
+            '/Lang::get\(\s*[\'"]([^\'"]+)[\'"]/',
         ];
 
         foreach ($directories as $directory) {
-            if (!File::exists($directory)) {
-                continue;
-            }
-
             $files = File::allFiles($directory);
 
             foreach ($files as $file) {
-                if (!in_array($file->getExtension(), ['php', 'blade.php'])) {
+                $name = $file->getFilename();
+
+                if (!str_ends_with($name, '.php') && !str_ends_with($name, '.blade.php')) {
+                    continue;
+                }
+
+                if (str_contains($file->getPathname(), DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR)) {
                     continue;
                 }
 
@@ -48,7 +53,10 @@ class ExtractTranslationsCommand extends Command
                 foreach ($patterns as $pattern) {
                     if (preg_match_all($pattern, $content, $matches)) {
                         foreach ($matches[1] as $string) {
-                            $strings[trim($string)] = trim($string);
+                            $string = trim($string);
+                            if ($string !== '') {
+                                $strings[$string] = $string;
+                            }
                         }
                     }
                 }
@@ -63,6 +71,7 @@ class ExtractTranslationsCommand extends Command
         }
 
         $merged = array_merge($existing, $strings);
+        ksort($merged);
 
         File::put($langPath, json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
