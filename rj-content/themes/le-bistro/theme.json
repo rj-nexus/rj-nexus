@@ -110,7 +110,9 @@
                 "controls": {
                     "show_featured_image": { "type": "toggle", "label": "Show Featured Image", "default": true },
                     "show_related_posts": { "type": "toggle", "label": "Show Related Posts", "default": true },
-                    "background_video": { "type": "text", "label": "Background Video URL", "default": "" }
+                    "background_video": { "type": "text", "label": "Background Video URL", "default": "" },
+                    "watermark_text": { "type": "text", "label": "Hero Watermark Text", "default": "Our Stories" },
+                    "read_story_text": { "type": "text", "label": "Read Story Button Text", "default": "Read the story" }
                 }
             },
             "single_page": {
