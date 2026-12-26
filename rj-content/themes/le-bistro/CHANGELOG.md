@@ -1,3 +1,12 @@
+## [1.2.2] - 2026-12-26
+
+### Changed
+- Header widget (Le Bistro): the burger menu now appears only on tablet and mobile (1024px and below). Laptops and small MacBook screens keep the full menu.
+
+### Improved
+- Header widget: spacing, font size and button padding are tightened on laptop widths (1025–1366px) so the menu, 360 Tour, language and Book a Table fit in one line.
+- Header widget: if a long menu still doesn't fit on a laptop, it is tightened automatically.
+
 ## [1.2.1] - 2026-12-26
 
 ### Fixed
