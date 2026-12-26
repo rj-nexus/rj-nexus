@@ -1,4 +1,47 @@
-# Changelog
+## [1.2.0] - 2026-12-26
+
+### Added
+
+#### New Widgets
+
+- **Hero Logo** (`le-bistro-hero-logo`) — Cinematic hero variant with a centered **logo image** instead of text. Full animations preserved: 5s slideshow, falling leaves particles, sticky stage, scroll-triggered clip-path and button drop. Dark wine-colored CTA button with cream hover fill, per-slot Cloudinary fallback for 3 background images, and a 3-step logo fallback chain (media picker → global site logo → CDN default)
+
+#### Widget Enhancements
+
+- **Rate Us** — Integrated statement-style hero header above the platform grid: architectural sketch background, large script title, two-column text (bold italic left heading + right paragraph), with a `show_hero` toggle to disable the header and show only the review cards. Schema gained `show_hero`, `script_title`, `left_heading`, `right_intro`, `sketch_color` fields
+
+### Changed
+
+#### Media Picker Migration (URL → Media)
+
+All image inputs across widgets converted from raw URL text fields to **media picker** (`type: media`) with **per-item Cloudinary fallbacks**. Behavior: if a media is selected in the picker → it is used; if empty → the fallback URL kicks in per-slot. Existing Cloudinary demo URLs remain as fallbacks, not removed.
+
+| Widget | Changed fields | Fallback |
+|---|---|---|
+| **Hero** | `image_1_url`, `image_2_url`, `image_3_url` → `image_1`, `image_2`, `image_3` | Per-slot: `01.webp`, `03.webp`, `02.webp` |
+| **Concept** | `block_1_image`, `block_2_image`, `block_3_image` (text → media) | Per-block: `concept01.webp`, `concept02.webp` (block 3 none) |
+| **Story** | `phrase_1_image` … `phrase_6_image` (text → media) | Per-phrase: `story1.webp` (phrase 2), `story2.webp` (phrase 3), `story3.webp` (phrase 5) |
+| **Hero Logo** | `logo`, `image_1`, `image_2`, `image_3` (all media) | Logo → site logo → CDN; images → `logo-hero1/2/3.webp` |
+
+#### Removed Dead Schema Fields
+
+- **Hero** — `image_1_caption`, `image_2_caption`, `image_3_caption` (were not rendered in the view)
+- **Hero** — `bg_image`, `bg_image_url` (unused)
+
+### Fixed
+
+- **XSS hardening** across all media-driven widgets — `javascript:`, `data:`, and `vbscript:` URLs are rejected at `$resolveMedia` level
+- **Media path normalization** — unified `$resolveMedia` closure across Hero, Concept, Story, Hero Logo, and other widgets: handles `http(s)://`, `media/`, `storage/`, `uploads/`, `assets/`, `rj-content/`, `images/` prefixes, and falls back to `Storage::url()` for other paths
+- **Per-slot fallbacks** (Hero, Concept, Story, Hero Logo) — previously a single fallback block fired only when *all* slots were empty; now each slot has its own independent fallback, so partial selections still render correctly
+- **Hero Logo default CDN URL** — `asset('images/logo-white.svg')` → `https://cdn.jsdelivr.net/gh/rj-nexus/le-bistro@main/assets/logo.png` (theme is not under `public/`, so `asset()` failed)
+
+### Notes
+
+- **No data loss:** existing widget settings using the old URL fields retain their values (same field names, just `type` changed from `text` to `media`). Cloudinary fallback URLs are hardcoded per-slot in the view
+- **Backward compatibility:** older widget instances continue to render. If an admin had a Cloudinary URL in `image_1_url`, that value is now orphaned — the media picker will be empty and the fallback will show instead. Re-select the image via the picker to override
+- **Migration note:** because the field name changed (`image_1_url` → `image_1`), old saved settings with URLs will silently fall back to Cloudinary defaults. If admins had custom URLs, they need to re-select via media picker
+
+---
 
 ## [1.1.0] - 2026-12-26
 
