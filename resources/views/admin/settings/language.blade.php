@@ -32,7 +32,6 @@
 
 <div class="space-y-4 sm:space-y-6" x-data="languageSettings()">
 
-__SEARCH__
     {{-- ============ INSTALLED LANGUAGES ============ --}}
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="px-4 sm:px-6 py-4 sm:py-5 border-b border-gray-100 flex items-center justify-between gap-3 sm:gap-4">
