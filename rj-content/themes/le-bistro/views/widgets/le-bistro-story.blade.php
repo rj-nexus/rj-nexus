@@ -1,7 +1,20 @@
 @php
     $uid = 'lbstory_' . substr(md5(uniqid('', true)), 0, 8);
 
-    // Rəng təyin olunmayıbsa: fon #f0c988, yazı tünd qəhvəyi
+    $resolveMedia = function (string $media): string {
+        $media = trim($media);
+        if ($media === '' || preg_match('#^\s*(javascript|data|vbscript):#i', $media)) return '';
+        if (preg_match('#^(https?:)?//#i', $media)) return $media;
+
+        $path = ltrim($media, '/');
+
+        if (\Illuminate\Support\Str::startsWith($path, ['media/', 'storage/', 'uploads/', 'assets/', 'rj-content/', 'images/'])) {
+            return asset($path);
+        }
+
+        return \Illuminate\Support\Facades\Storage::url($path);
+    };
+
     $bg = trim((string) ($settings['bg_color'] ?? '')) ?: '#f0c988';
     $color = trim((string) ($settings['text_color'] ?? '')) ?: '#3d2418';
 
@@ -10,14 +23,24 @@
     $quoteClose = $settings['quote_close'] ?? '”';
     $attribution = trim((string) ($settings['attribution'] ?? 'THE OWNER, CAFÉ TROEBEL'));
 
-    // Şəkil öz cümləsindən SONRA gəlir, "after" isə şəkildən sonrakı durğu işarəsidir
+    $fallbacks = [
+        1 => '',
+        2 => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819808/story1.webp',
+        3 => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819810/story2.webp',
+        4 => '',
+        5 => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797819812/story3.webp',
+        6 => '',
+    ];
+
     $phrases = [];
     for ($i = 1; $i <= 6; $i++) {
         $text = trim((string) ($settings["phrase_{$i}_text"] ?? ''));
         if ($text !== '') {
+            $mediaUrl = $resolveMedia((string) ($settings["phrase_{$i}_image"] ?? ''));
+            $url = $mediaUrl !== '' ? $mediaUrl : ($fallbacks[$i] ?? '');
             $phrases[] = [
                 'text'  => $text,
-                'image' => trim((string) ($settings["phrase_{$i}_image"] ?? '')),
+                'image' => $url,
                 'alt'   => trim((string) ($settings["phrase_{$i}_image_alt"] ?? '')),
                 'after' => trim((string) ($settings["phrase_{$i}_after"] ?? '')),
             ];
@@ -58,7 +81,6 @@
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap');
 
-    /* Bölmənin hündürlüyü scroll məsafəsini təyin edir */
     #{{ $uid }} { position: relative; height: 280vh; background: var(--bg); color: var(--ink); }
     #{{ $uid }} .lbs-stage { position: sticky; top: 0; height: 100vh; height: 100svh; box-sizing: border-box; padding: var(--lbs-top, 80px) 24px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; text-align: center; }
     #{{ $uid }} .lbs-small { font-size: 12px; font-weight: 600; letter-spacing: .12em; opacity: .7; }
@@ -87,7 +109,6 @@
         ticking = false;
         const box = root.getBoundingClientRect();
         const p = Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - window.innerHeight)));
-        // Sonda qısa fasilə qalır ki, tam sitat oxunsun
         const shown = Math.round(Math.min(1, p / .88) * tokens.length);
         tokens.forEach((t, i) => t.classList.toggle('is-on', i < shown));
     };
