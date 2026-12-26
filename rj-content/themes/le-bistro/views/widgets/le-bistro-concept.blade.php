@@ -3,20 +3,41 @@
     $heading = trim((string) ($settings['heading'] ?? 'Concept'));
     $eyebrow = trim((string) ($settings['eyebrow'] ?? ''));
 
+    $resolveMedia = function (string $media): string {
+        $media = trim($media);
+        if ($media === '' || preg_match('#^\s*(javascript|data|vbscript):#i', $media)) return '';
+        if (preg_match('#^(https?:)?//#i', $media)) return $media;
+
+        $path = ltrim($media, '/');
+
+        if (\Illuminate\Support\Str::startsWith($path, ['media/', 'storage/', 'uploads/', 'assets/', 'rj-content/', 'images/'])) {
+            return asset($path);
+        }
+
+        return \Illuminate\Support\Facades\Storage::url($path);
+    };
+
+    $fallbacks = [
+        1 => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797816603/concept01.webp',
+        2 => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797816603/concept02.webp',
+    ];
+
     $blocks = [];
     for ($i = 1; $i <= 3; $i++) {
+        $mediaUrl = $resolveMedia((string) ($settings["block_{$i}_image"] ?? ''));
+        $url = $mediaUrl !== '' ? $mediaUrl : ($fallbacks[$i] ?? '');
         $b = [
             'title' => trim((string) ($settings["block_{$i}_title"] ?? '')),
             'text'  => trim((string) ($settings["block_{$i}_text"] ?? '')),
-            'image' => trim((string) ($settings["block_{$i}_image"] ?? '')),
+            'image' => $url,
         ];
         if (implode('', $b) !== '') $blocks[] = $b;
     }
 
     if (empty($blocks)) {
         $blocks = [
-            ['title' => __('Our Philosophy'), 'text' => __('A few steps from the Grand Boulevards, Le Bistro welcomes you into a warm corner of Paris, where good food and unhurried evenings come first.'), 'image' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797816603/concept01.webp'],
-            ['title' => __('Our Ingredients'), 'text' => __('Every morning our chef selects the finest produce from local markets. Seasonal, organic and full of flavor, each ingredient is chosen with care.'), 'image' => 'https://res.cloudinary.com/mgwzqwew/image/upload/v1797816603/concept02.webp'],
+            ['title' => __('Our Philosophy'), 'text' => __('A few steps from the Grand Boulevards, Le Bistro welcomes you into a warm corner of Paris, where good food and unhurried evenings come first.'), 'image' => $fallbacks[1]],
+            ['title' => __('Our Ingredients'), 'text' => __('Every morning our chef selects the finest produce from local markets. Seasonal, organic and full of flavor, each ingredient is chosen with care.'), 'image' => $fallbacks[2]],
         ];
     }
 @endphp
@@ -40,7 +61,6 @@
                 @endforeach
             </div>
 
-            {{-- Şəffaf qədəh --}}
             <svg class="lbc-glass" viewBox="0 0 120 260" aria-hidden="true">
                 <defs>
                     <clipPath id="{{ $uid }}_bowl"><path d="M34 20H86C100 70 96 128 60 134C24 128 20 70 34 20Z"/></clipPath>
