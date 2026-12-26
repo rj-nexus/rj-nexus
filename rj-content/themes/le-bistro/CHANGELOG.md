@@ -1,3 +1,23 @@
+## [1.2.3] - 2026-12-26
+
+### Fixed
+- Language tabs scroll issues in admin forms (categories, items, tags, guests)
+- Language flag icons not displaying correctly in admin views
+- Tags section: language flags and language names now both display correctly
+
+### Improved
+- UI polish across Le Bistro admin views:
+  - `admin/menu/categories/create.blade.php`
+  - `admin/menu/categories/edit.blade.php`
+  - `admin/menu/items/create.blade.php`
+  - `admin/menu/items/edit.blade.php`
+  - `admin/menu/tags/index.blade.php`
+  - `admin/menu/dashboard.blade.php`
+  - `admin/guests/index.blade.php`
+  - `admin/menu.blade.php`
+- Mobile responsiveness improved for all above admin views
+- Better layout and spacing on small screens
+
 ## [1.2.2] - 2026-12-26
 
 ### Changed
