@@ -1,4 +1,12 @@
-## [v1.13.1] - 2026-12-26
+## [1.14.2] - 2026-12-26
+
+### Improved
+- Media picker optimized for mobile devices
+- Sidebar Setting improved for mobile
+- Sidebar Setting: sidebar settings adapted for mobile layout
+- Sidebar Setting → Language section: language search logic added in this version
+
+## [v1.14.0] - 2026-12-26
 
 ### Added
 
@@ -18,7 +26,7 @@
 
 - RJ Builder is maintained as a separate system with its own changelog. Builder-side updates for this release are documented in `resources/views/rjbuilder/CHANGELOG.md`.
 
-## [v1.13.0] - 2026-12-20
+## [v1.13.1] - 2026-12-20
 
 ### 📱 Mobile Update
 The admin panel and the installer are now optimized for mobile devices, together with UI improvements, new languages and bug fixes.
