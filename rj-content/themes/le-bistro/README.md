@@ -6,7 +6,7 @@
 
 Parisian elegance, hand-drawn line art and scroll-driven storytelling for bistros, cafés and fine dining.
 
-![Version](https://img.shields.io/badge/version-1.2.0-B05C3A)
+![Version](https://img.shields.io/badge/version-1.2.1-B05C3A)
 ![RJ Nexus](https://img.shields.io/badge/RJ%20Nexus-%E2%89%A5%201.13-B05C3A)
 ![PHP](https://img.shields.io/badge/PHP-%E2%89%A5%208.2-777BB4)
 ![License](https://img.shields.io/badge/license-AGPL--3.0-2D2418)
