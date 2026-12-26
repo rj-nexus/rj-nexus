@@ -6,6 +6,21 @@
 @php
     $apps = [
         [
+            'id' => 'rj-id',
+            'name' => 'RJ ID',
+            'tag' => __('One identity for every RJ product'),
+            'desc' => __('A universal account and security layer for the whole RJ ecosystem — sign in once, verify everywhere, and keep your account protected on any device.'),
+            'platforms' => [__('Mobile'), __('PC')],
+            'color' => '#34d399',
+            'features' => [
+                __('Single sign-in across all RJ products'),
+                __('Built-in two-factor authentication (2FA)'),
+                __('Works on mobile and desktop'),
+                __('Recovery codes and device management'),
+            ],
+            'icon' => 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+        ],
+        [
             'id' => 'nexus-app',
             'name' => 'RJ Nexus App',
             'tag' => __('Your site, in your pocket'),
@@ -121,10 +136,11 @@
         position: absolute; left: 50%; top: 50%; border-radius: 9999px; border: 1px dashed rgba(190, 200, 255, .22);
         width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); animation: ap-spin var(--t) linear infinite;
     }
-    .ap-orbit.o1 { --d: 42%; --t: 18s; }
-    .ap-orbit.o2 { --d: 62%; --t: 26s; animation-direction: reverse; }
-    .ap-orbit.o3 { --d: 82%; --t: 36s; }
-    .ap-orbit.o4 { --d: 100%; --t: 48s; animation-direction: reverse; }
+    .ap-orbit.o1 { --d: 38%; --t: 18s; }
+    .ap-orbit.o2 { --d: 54%; --t: 26s; animation-direction: reverse; }
+    .ap-orbit.o3 { --d: 70%; --t: 36s; }
+    .ap-orbit.o4 { --d: 86%; --t: 48s; animation-direction: reverse; }
+    .ap-orbit.o5 { --d: 100%; --t: 60s; }
     @keyframes ap-spin { to { transform: rotate(360deg); } }
     .ap-planet {
         position: absolute; left: 50%; top: 0; width: 46px; height: 46px; margin: -23px 0 0 -23px; border: 0; padding: 0; cursor: pointer;
@@ -195,7 +211,7 @@
         <span class="ap-badge"><i></i>{{ __('Coming soon') }}</span>
         <h1 class="ap-title">RJ Apps</h1>
         <p class="ap-lead">
-            {{ __('The RJ Nexus ecosystem is growing beyond the browser. Four apps are planned for mobile and desktop, built to work together around your site.') }}
+            {{ __('The RJ Nexus ecosystem is growing beyond the browser. Five apps are planned for mobile and desktop, built to work together around your site.') }}
         </p>
 
         <div class="ap-stage" aria-label="{{ __('Planned apps') }}">
