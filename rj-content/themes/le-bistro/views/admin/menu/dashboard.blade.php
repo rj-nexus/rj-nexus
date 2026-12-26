@@ -1,351 +1,1093 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Le Bistro Menu')
+@section('title', __('Guests'))
 
 @section('content')
-<div class="space-y-6" x-data="{ activeTab: 'items' }">
+@php
+    $rjFlagUrl = function (string $code) {
+        static $cache = [];
+        if (array_key_exists($code, $cache)) {
+            return $cache[$code];
+        }
 
-    {{-- Header --}}
-    <div class="flex items-center justify-between gap-4 flex-wrap">
+        $names = array_values(array_unique(array_filter([
+            $code,
+            strtolower($code),
+            str_replace('_', '-', strtolower($code)),
+            strtolower(preg_split('/[-_]/', $code)[0] ?? ''),
+        ])));
+
+        foreach ($names as $n) {
+            foreach (['svg', 'webp', 'png', 'jpg', 'jpeg', 'gif', 'avif'] as $e) {
+                if (file_exists(public_path("images/flags/{$n}.{$e}"))) {
+                    return $cache[$code] = asset("images/flags/{$n}.{$e}");
+                }
+            }
+        }
+
+        return $cache[$code] = null;
+    };
+
+    $activeLangs = array_map(fn ($code) => [
+        'code' => $code,
+        'name' => rj_lang_name($code),
+        'flag' => $rjFlagUrl($code),
+    ], $locales ?? []);
+
+    $baseLocale = config('app.base_locale', 'en');
+    $baseLangForJs = in_array($baseLocale, $locales ?? [], true) ? $baseLocale : ($activeLangs[0]['code'] ?? $baseLocale);
+
+    // Vahid ikon dəsti (24x24, nazik xətt). İstifadə: {!! $svg('users') !!}
+    $icons = [
+        'users'        => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'user'         => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        'user-plus'    => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+        'globe'        => '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+        'circle-plus'  => '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+        'plus'         => '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        'trash'        => '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+        'x'            => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        'check'        => '<path d="M20 6 9 17l-5-5"/>',
+        'alert'        => '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        'chev-left'    => '<path d="m15 18-6-6 6-6"/>',
+        'chev-right'   => '<path d="m9 18 6-6-6-6"/>',
+        'arrow-left'   => '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+        'upload'       => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+    ];
+
+    $svg = fn (string $name, $w = 1.8) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' . $w . '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($icons[$name] ?? '') . '</svg>';
+@endphp
+
+<div class="lb-gc" x-data="{
+    activeTab: @js(request('tab', 'guests')),
+    editingGuestId: null,
+    editingCountryId: null,
+    sheetOpen: false,
+    activeLang: @js($baseLangForJs),
+    baseLocale: @js($baseLangForJs),
+    langs: {{ Js::from($activeLangs) }},
+    guests: {{ Js::from($guests->map(fn($g) => [
+        'id' => $g->id,
+        'translations' => $g->translations->map(fn($t) => ['locale' => $t->locale, 'name' => $t->name, 'role' => $t->role, 'quote' => $t->quote, 'meta' => $t->meta])->values(),
+        'country_id' => $g->country_id,
+        'sort_order' => $g->sort_order,
+        'is_active' => (bool) $g->is_active,
+        'photo' => $g->photo ? (str_starts_with($g->photo, 'http') ? $g->photo : asset($g->photo)) : '',
+        'photo_raw' => $g->photo ?? '',
+        'media' => $g->media->map(fn($m) => [
+            'id' => $m->id,
+            'type' => $m->type,
+            'url' => $m->url,
+            'sort_order' => $m->sort_order,
+            'source' => 'url',
+            'display_url' => ($m->type === 'image' || $m->type === 'video') ? (str_starts_with($m->url, 'http') ? $m->url : asset($m->url)) : $m->url,
+        ])->values(),
+    ])) }},
+    countries: {{ Js::from($countries->map(fn($c) => [
+        'id' => $c->id,
+        'name' => $c->name,
+        'flag' => $c->flag,
+        'flag_url' => $c->flag && (str_starts_with($c->flag, 'images/') || str_starts_with($c->flag, 'http')) ? (str_starts_with($c->flag, 'http') ? $c->flag : asset($c->flag)) : '',
+        'sort_order' => $c->sort_order,
+        'is_active' => (bool) $c->is_active,
+        'guests_count' => $c->guests->count(),
+    ])) }},
+    gForm: { translations: [], country_id: '', sort_order: 0, is_active: true },
+    mediaList: [],
+    showAddMedia: false,
+    newMediaType: 'image',
+    newMediaSource: 'url',
+    newMediaUrl: '',
+    newMediaFile: null,
+    newMediaFileName: '',
+    dragIndex: null,
+    cForm: { name: '', flag_file: null, flag_preview: '', sort_order: 0, is_active: true },
+
+    initForm() {
+        this.gForm.translations = this.langs.map(l => ({ locale: l.code, name: '', role: '', quote: '', meta: '' }));
+        this.gForm.country_id = '';
+        this.gForm.sort_order = 0;
+        this.gForm.is_active = true;
+        this.mediaList = [];
+    },
+
+    isMobile() {
+        return window.matchMedia('(max-width: 1024px)').matches;
+    },
+
+    // Telefonda və planşetdə forma ekranı tam örtən aşağıdan açılan səhifə kimi açılır
+    openSheet(name) {
+        if (!this.isMobile()) return;
+        this.sheetOpen = true;
+        this.$nextTick(() => {
+            const el = this.$refs[name];
+            if (el) el.scrollTop = 0;
+        });
+    },
+
+    closeSheet() {
+        this.sheetOpen = false;
+    },
+
+    switchTab(tab) {
+        this.activeTab = tab;
+        this.sheetOpen = false;
+    },
+
+    newGuest() {
+        this.editingGuestId = null;
+        this.initForm();
+        this.openSheet('guestPanel');
+    },
+
+    openGuest(id) {
+        const g = this.guests.find(x => x.id === id);
+        if (!g) return;
+        this.editingGuestId = id;
+        this.gForm.translations = this.langs.map(l => {
+            const t = g.translations.find(x => x.locale === l.code);
+            return {
+                locale: l.code,
+                name: t?.name || '',
+                role: t?.role || '',
+                quote: t?.quote || '',
+                meta: t?.meta || ''
+            };
+        });
+        this.gForm.country_id = g.country_id || '';
+        this.gForm.sort_order = g.sort_order;
+        this.gForm.is_active = g.is_active;
+        this.mediaList = JSON.parse(JSON.stringify(g.media || []));
+        this.showAddMedia = false;
+        this.openSheet('guestPanel');
+    },
+
+    addMedia() {
+        if (this.mediaList.length >= 5) {
+            alert(@js(__('Maximum 5 media items allowed.')));
+            return;
+        }
+
+        let url = this.newMediaUrl.trim();
+        let displayUrl = url;
+        let source = 'url';
+        let file = null;
+
+        if (this.newMediaSource === 'file') {
+            if (!this.newMediaFile) {
+                alert(@js(__('Please select a file.')));
+                return;
+            }
+            source = 'file';
+            file = this.newMediaFile;
+            url = this.newMediaFileName;
+            displayUrl = URL.createObjectURL(this.newMediaFile);
+        } else if (!url) {
+            alert(@js(__('Please enter a URL.')));
+            return;
+        }
+
+        this.mediaList.push({
+            id: null,
+            type: this.newMediaType,
+            source: source,
+            url: url,
+            file: file,
+            display_url: displayUrl,
+            sort_order: this.mediaList.length
+        });
+
+        this.newMediaUrl = '';
+        this.newMediaFile = null;
+        this.newMediaFileName = '';
+        this.showAddMedia = false;
+    },
+
+    onFileSelect(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        this.newMediaFile = f;
+        this.newMediaFileName = f.name;
+        e.target.value = '';
+    },
+
+    removeMedia(index) {
+        this.mediaList.splice(index, 1);
+        this.mediaList.forEach((m, i) => m.sort_order = i);
+    },
+
+    moveMedia(index, dir) {
+        const to = index + dir;
+        if (to < 0 || to >= this.mediaList.length) return;
+        const item = this.mediaList.splice(index, 1)[0];
+        this.mediaList.splice(to, 0, item);
+        this.mediaList.forEach((m, i) => m.sort_order = i);
+    },
+
+    dragStart(index) {
+        this.dragIndex = index;
+    },
+
+    dragOver(e, index) {
+        e.preventDefault();
+        if (this.dragIndex === null || this.dragIndex === index) return;
+        const item = this.mediaList.splice(this.dragIndex, 1)[0];
+        this.mediaList.splice(index, 0, item);
+        this.dragIndex = index;
+    },
+
+    dragEnd() {
+        this.dragIndex = null;
+        this.mediaList.forEach((m, i) => m.sort_order = i);
+    },
+
+    prepareMediaJson() {
+        return JSON.stringify(this.mediaList.map(m => ({
+            type: m.type,
+            source: m.source || 'url',
+            url: m.source === 'file' ? '' : (m.url || '')
+        })));
+    },
+
+    prepareMediaForm() {
+        const form = this.$refs.guestForm;
+        if (!form) return;
+
+        form.querySelectorAll('input[data-media-file]').forEach(el => el.remove());
+
+        this.mediaList.forEach((m, index) => {
+            if (m.source === 'file' && m.file instanceof File) {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.name = 'media_files[' + index + ']';
+                input.setAttribute('data-media-file', String(index));
+                input.style.display = 'none';
+
+                const dt = new DataTransfer();
+                dt.items.add(m.file);
+                input.files = dt.files;
+
+                form.appendChild(input);
+            }
+        });
+    },
+
+    handleSubmit(e) {
+        document.getElementById('media_json_guest').value = this.prepareMediaJson();
+        this.prepareMediaForm();
+    },
+
+    guestThumb(g) {
+        if (!g) return '';
+        if (g.photo) return g.photo;
+        if (g.media && g.media.length > 0) return g.media[0].display_url;
+        return '';
+    },
+
+    newCountry() {
+        this.editingCountryId = null;
+        this.cForm = { name: '', flag_file: null, flag_preview: '', sort_order: 0, is_active: true };
+        this.openSheet('countryPanel');
+    },
+
+    openCountry(id) {
+        const c = this.countries.find(x => x.id === id);
+        if (!c) return;
+        this.editingCountryId = id;
+        this.cForm = {
+            name: c.name,
+            flag_file: null,
+            flag_preview: c.flag_url || '',
+            sort_order: c.sort_order,
+            is_active: c.is_active
+        };
+        this.openSheet('countryPanel');
+    },
+
+    onFlagSelect(e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        this.cForm.flag_file = f;
+        const r = new FileReader();
+        r.onload = ev => { this.cForm.flag_preview = ev.target.result; };
+        r.readAsDataURL(f);
+    }
+}"
+x-init="initForm(); $watch('sheetOpen', v => { document.documentElement.style.overflow = (v && isMobile()) ? 'hidden' : ''; })"
+@keydown.escape.window="closeSheet()"
+@resize.window.debounce.150ms="if (!isMobile()) { sheetOpen = false; document.documentElement.style.overflow = ''; }">
+
+    <div class="lb-gc-header">
         <div>
-            <h2 class="text-2xl font-bold text-gray-900">Le Bistro Menu</h2>
-            <p class="text-sm text-gray-500 mt-1">{{ __('Manage your restaurant menu, categories, and tags.') }}</p>
+            <h2 class="lb-gc-h2">{{ __('Guests') }}</h2>
+            <p class="lb-gc-sub">{{ __('Manage testimonials and countries') }}</p>
         </div>
-        <div class="flex items-center gap-3 flex-wrap">
-            <a href="{{ route('admin.le-bistro.menu.create') }}"
-               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white text-sm font-semibold hover:opacity-90 transition shadow-md"
-               style="background-color: #c9a961;">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                {{ __('Add Dish') }}
-            </a>
-            <a href="{{ route('admin.le-bistro.categories.create') }}"
-               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white text-sm font-semibold hover:opacity-90 transition shadow-md"
-               style="background-color: #8b2635;">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z"/></svg>
-                {{ __('Add Group') }}
-            </a>
-            <a href="{{ route('admin.le-bistro.tags.index') }}"
-               class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-white text-sm font-semibold hover:opacity-90 transition shadow-md"
-               style="background-color: #7c3aed;">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/></svg>
-                {{ __('Add Label') }}
-            </a>
-        </div>
+    </div>
+
+    <div class="lb-gc-tabs" role="tablist">
+        <button type="button" role="tab" @click="switchTab('guests')" :aria-selected="activeTab === 'guests'" :class="activeTab === 'guests' ? 'lb-gc-tab-active' : ''" class="lb-gc-tab">
+            {!! $svg('users') !!}
+            <span class="lb-gc-tab-text">{{ __('Guests') }}</span>
+            <span class="lb-gc-tab-count" x-text="guests.length"></span>
+        </button>
+        <button type="button" role="tab" @click="switchTab('countries')" :aria-selected="activeTab === 'countries'" :class="activeTab === 'countries' ? 'lb-gc-tab-active' : ''" class="lb-gc-tab">
+            {!! $svg('globe') !!}
+            <span class="lb-gc-tab-text">{{ __('Countries') }}</span>
+            <span class="lb-gc-tab-count" x-text="countries.length"></span>
+        </button>
     </div>
 
     @if(session('success'))
-        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 px-4 py-3 rounded-r-lg flex items-center gap-3" role="alert">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-            <span class="text-sm font-medium">{{ session('success') }}</span>
+        <div class="lb-gc-alert">
+            {!! $svg('check', 2.2) !!}
+            <span>{{ session('success') }}</span>
         </div>
     @endif
 
-    {{-- Stats Cards --}}
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 hover:shadow-md transition">
-            <div class="flex items-center justify-between mb-2">
-                <div class="w-10 h-10 rounded-lg bg-[#c9a961]/10 flex items-center justify-center">
-                    <svg class="w-5 h-5 text-[#c9a961]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
-                </div>
-            </div>
-            <div class="text-2xl font-bold text-gray-900">{{ $stats['items'] }}</div>
-            <div class="text-xs text-gray-500 mt-1">{{ __('Menu Items') }}</div>
+    @if(session('error'))
+        <div class="lb-gc-alert lb-gc-alert-error">
+            {!! $svg('alert') !!}
+            <span>{{ session('error') }}</span>
         </div>
+    @endif
 
-        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 hover:shadow-md transition">
-            <div class="flex items-center justify-between mb-2">
-                <div class="w-10 h-10 rounded-lg bg-[#8b2635]/10 flex items-center justify-center">
-                    <svg class="w-5 h-5 text-[#8b2635]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
-                </div>
-            </div>
-            <div class="text-2xl font-bold text-gray-900">{{ $stats['categories'] }}</div>
-            <div class="text-xs text-gray-500 mt-1">{{ __('Categories') }}</div>
+    @if($errors->any())
+        <div class="lb-gc-alert lb-gc-alert-error">
+            {!! $svg('alert') !!}
+            <span>{{ $errors->first() }}</span>
         </div>
+    @endif
 
-        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 hover:shadow-md transition">
-            <div class="flex items-center justify-between mb-2">
-                <div class="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-                    <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
-                </div>
-            </div>
-            <div class="text-2xl font-bold text-gray-900">{{ $stats['tags'] }}</div>
-            <div class="text-xs text-gray-500 mt-1">{{ __('Tags') }}</div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 hover:shadow-md transition">
-            <div class="flex items-center justify-between mb-2">
-                <div class="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                    <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                </div>
-            </div>
-            <div class="text-2xl font-bold text-gray-900">{{ $stats['available'] }}</div>
-            <div class="text-xs text-gray-500 mt-1">{{ __('Available') }}</div>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 hover:shadow-md transition">
-            <div class="flex items-center justify-between mb-2">
-                <div class="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                    <svg class="w-5 h-5 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                </div>
-            </div>
-            <div class="text-2xl font-bold text-gray-900">{{ $stats['featured'] }}</div>
-            <div class="text-xs text-gray-500 mt-1">{{ __('Featured') }}</div>
-        </div>
-    </div>
-
-    {{-- Tabs --}}
-    <div class="bg-white rounded-lg shadow-sm border border-gray-100">
-        <div class="border-b border-gray-100 px-6">
-            <nav class="flex gap-1 -mb-px">
-                <button type="button" @click="activeTab = 'items'"
-                        :class="activeTab === 'items' ? 'border-[#c9a961] text-[#c9a961]' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
-                        class="px-4 py-3 border-b-2 text-sm font-medium transition">
-                    {{ __('Menu Items') }}
+    {{-- ===== Guests ===== --}}
+    <div x-show="activeTab === 'guests'" class="lb-gc-grid">
+        <div class="lb-gc-panel">
+            <div class="lb-gc-panel-head">
+                <h3>{{ __('Guests List') }}</h3>
+                <button type="button" @click="newGuest()" class="lb-gc-btn lb-gc-btn-primary lb-gc-head-add">
+                    {!! $svg('user-plus') !!}
+                    {{ __('Add Guest') }}
                 </button>
-                <button type="button" @click="activeTab = 'categories'"
-                        :class="activeTab === 'categories' ? 'border-[#c9a961] text-[#c9a961]' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
-                        class="px-4 py-3 border-b-2 text-sm font-medium transition">
-                    {{ __('Categories') }}
-                </button>
-                <button type="button" @click="activeTab = 'tags'"
-                        :class="activeTab === 'tags' ? 'border-[#c9a961] text-[#c9a961]' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
-                        class="px-4 py-3 border-b-2 text-sm font-medium transition">
-                    {{ __('Tags') }}
-                </button>
-            </nav>
-        </div>
+            </div>
 
-        {{-- Items Tab --}}
-        <div x-show="activeTab === 'items'" class="p-6">
-            @if($recentItems->isEmpty())
-                <div class="text-center py-12">
-                    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
-                    <h3 class="text-lg font-medium text-gray-900 mb-1">{{ __('No menu items yet') }}</h3>
-                    <p class="text-gray-500 mb-6">{{ __('Get started by creating your first dish or drink.') }}</p>
-                    <a href="{{ route('admin.le-bistro.menu.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#c9a961] text-white text-sm font-medium hover:bg-[#b89850] transition">
-                        {{ __('Create First Item') }}
-                    </a>
-                </div>
-            @else
-                <div class="space-y-3">
-                    @foreach($recentItems as $item)
-                        <div class="flex items-center gap-4 p-4 border border-gray-100 rounded-lg hover:bg-gray-50 transition group">
-                            @if($item->image)
-                                <img src="{{ asset($item->image) }}" alt="" class="w-14 h-14 rounded-lg object-cover border border-gray-200">
-                            @else
-                                <div class="w-14 h-14 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 flex-shrink-0">
-                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z"/></svg>
-                                </div>
-                            @endif
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <h4 class="text-sm font-semibold text-gray-900 truncate">{{ $item->name() }}</h4>
-                                    @if($item->is_featured)
-                                        <svg class="w-4 h-4 text-amber-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                    @endif
-                                </div>
-                                <div class="flex items-center gap-2 mt-1">
-                                    @if($item->category)
-                                        <span class="text-xs text-gray-500">{{ $item->category->name() }}</span>
-                                        <span class="text-gray-300">·</span>
-                                    @endif
-                                    @if($item->calories)
-                                        <span class="text-xs text-gray-500">{{ $item->calories }} kcal</span>
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="text-right flex-shrink-0">
-                                <div class="text-sm font-bold text-gray-900">${{ number_format($item->price, 2) }}</div>
-                                @if($item->is_available)
-                                    <span class="inline-flex items-center gap-1 mt-1 text-xs text-green-600">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> {{ __('Available') }}
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 mt-1 text-xs text-gray-400">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> {{ __('Hidden') }}
-                                    </span>
-                                @endif
-                            </div>
-                            <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                                <a href="{{ route('admin.le-bistro.menu.edit', $item) }}" class="p-2 text-gray-400 hover:text-[#c9a961] hover:bg-[#c9a961]/10 rounded-lg transition" title="{{ __('Edit') }}">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                </a>
-                                <form method="POST" action="{{ route('admin.le-bistro.menu.destroy', $item) }}" onsubmit="return confirm('{{ __('Are you sure you want to delete this item?') }}')" class="inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="{{ __('Delete') }}">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
-                                    </button>
-                                </form>
-                            </div>
+            <div class="lb-gc-list">
+                @forelse($guests as $guest)
+                    <div class="lb-gc-item" tabindex="0" role="button"
+                         :class="editingGuestId === {{ $guest->id }} ? 'lb-gc-item-active' : ''"
+                         @click="openGuest({{ $guest->id }})"
+                         @keydown.enter.self.prevent="openGuest({{ $guest->id }})">
+                        <div class="lb-gc-thumb">
+                            <template x-if="guestThumb(guests.find(g => g.id === {{ $guest->id }}))">
+                                <img :src="guestThumb(guests.find(g => g.id === {{ $guest->id }}))" alt="" loading="lazy">
+                            </template>
+                            <template x-if="!guestThumb(guests.find(g => g.id === {{ $guest->id }}))">
+                                {!! $svg('user', 1.5) !!}
+                            </template>
                         </div>
-                    @endforeach
-                </div>
-                <div class="mt-6 text-center">
-                    <a href="{{ route('admin.le-bistro.menu.create') }}" class="text-sm text-[#c9a961] hover:text-[#8b2635] font-medium transition">
-                        {{ __('Add More Items') }} →
-                    </a>
-                </div>
-            @endif
-        </div>
-
-        {{-- Categories Tab --}}
-        <div x-show="activeTab === 'categories'" class="p-6">
-            @if($categories->isEmpty())
-                <div class="text-center py-12">
-                    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>
-                    <h3 class="text-lg font-medium text-gray-900 mb-1">{{ __('No categories yet') }}</h3>
-                    <p class="text-gray-500 mb-6">{{ __('Create your first category to organize menu items.') }}</p>
-                    <a href="{{ route('admin.le-bistro.categories.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#c9a961] text-white text-sm font-medium hover:bg-[#b89850] transition">
-                        {{ __('Create First Category') }}
-                    </a>
-                </div>
-            @else
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    @foreach($categories as $category)
-                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition group">
-                            <div class="flex items-start justify-between mb-3">
-                                @if($category->icon)
-                                    <img src="{{ asset($category->icon) }}" alt="" class="w-12 h-12 rounded-lg object-cover">
-                                @else
-                                    <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
-                                    </div>
-                                @endif
-                                <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                                    <a href="{{ route('admin.le-bistro.categories.edit', $category) }}" class="p-1.5 text-gray-400 hover:text-[#c9a961] hover:bg-[#c9a961]/10 rounded-lg transition" title="{{ __('Edit') }}">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                    </a>
-                                    <form method="POST" action="{{ route('admin.le-bistro.categories.destroy', $category) }}" onsubmit="return confirm('{{ __('Are you sure you want to delete this category?') }}')" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="{{ __('Delete') }}">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                            <h3 class="text-base font-semibold text-gray-900 mb-1">{{ $category->name() }}</h3>
-                            @if($category->description())
-                                <p class="text-sm text-gray-500 mb-3 line-clamp-2">{{ $category->description() }}</p>
-                            @endif
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="text-gray-500">
-                                    {{ $category->items->count() }} {{ __('items') }}
+                        <div class="lb-gc-info">
+                            <div class="lb-gc-name-row">
+                                <h4>{{ $guest->name() }}</h4>
+                                <span class="lb-gc-badge {{ $guest->is_active ? 'lb-gc-badge-on' : 'lb-gc-badge-off' }}">
+                                    {{ $guest->is_active ? __('Active') : __('Inactive') }}
                                 </span>
-                                @if($category->is_active)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-green-50 text-green-700">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> {{ __('Active') }}
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-50 text-gray-600">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> {{ __('Inactive') }}
-                                    </span>
-                                @endif
                             </div>
+                            @if($guest->role())<p class="lb-gc-role">{{ $guest->role() }}</p>@endif
+                            @if($guest->country)
+                                <div class="lb-gc-country">
+                                    @if($guest->country->flag && (str_starts_with($guest->country->flag, 'images/') || str_starts_with($guest->country->flag, 'http')))
+                                        <img src="{{ str_starts_with($guest->country->flag, 'http') ? $guest->country->flag : asset($guest->country->flag) }}" alt="" class="lb-gc-flag-img" loading="lazy">
+                                    @elseif($guest->country->flag)
+                                        <span class="lb-gc-flag-emoji">{{ $guest->country->flag }}</span>
+                                    @endif
+                                    <span class="lb-gc-country-name">{{ $guest->country->name }}</span>
+                                </div>
+                            @endif
                         </div>
-                    @endforeach
-                </div>
-                <div class="mt-6 text-center">
-                    <a href="{{ route('admin.le-bistro.categories.create') }}" class="text-sm text-[#c9a961] hover:text-[#8b2635] font-medium transition">
-                        {{ __('Add More Categories') }} →
-                    </a>
-                </div>
-            @endif
+                        <div class="lb-gc-item-actions" @click.stop>
+                            <form method="POST" action="{{ route('admin.le-bistro.guests.destroy', $guest) }}" onsubmit="return confirm(@js(__('Delete this guest?')))">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="lb-gc-icon-btn lb-gc-icon-danger" title="{{ __('Delete') }}" aria-label="{{ __('Delete') }}">
+                                    {!! $svg('trash') !!}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <div class="lb-gc-empty">{{ __('No guests yet. Add your first one!') }}</div>
+                @endforelse
+            </div>
         </div>
 
-        {{-- Tags Tab --}}
-        <div x-show="activeTab === 'tags'" class="p-6">
-            @if($tags->isEmpty())
-                <div class="text-center py-12">
-                    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
-                    <h3 class="text-lg font-medium text-gray-900 mb-1">{{ __('No tags yet') }}</h3>
-                    <p class="text-gray-500 mb-6">{{ __('Create tags to label your menu items.') }}</p>
-                    <a href="{{ route('admin.le-bistro.tags.index') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium hover:opacity-90 transition" style="background-color: #7c3aed;">
-                        {{ __('Create First Tag') }}
-                    </a>
+        <div class="lb-gc-panel lb-gc-form-panel" :class="sheetOpen ? 'is-sheet-open' : ''" x-ref="guestPanel">
+            <div class="lb-gc-form-head">
+                <button type="button" class="lb-gc-sheet-back" @click="closeSheet()" aria-label="{{ __('Close') }}">
+                    {!! $svg('arrow-left') !!}
+                </button>
+                <h3 x-text="editingGuestId ? @js(__('Edit Guest')) : @js(__('Add New Guest'))"></h3>
+                <button type="button" @click="newGuest()" class="lb-gc-icon-btn lb-gc-desk-only" x-show="editingGuestId" aria-label="{{ __('Close') }}">
+                    {!! $svg('x') !!}
+                </button>
+            </div>
+
+            <form x-ref="guestForm"
+                  :action="editingGuestId ? @js(url('admin/le-bistro/guests')) + '/' + editingGuestId : @js(url('admin/le-bistro/guests'))"
+                  method="POST" enctype="multipart/form-data" class="lb-gc-form" @submit="handleSubmit($event)">
+                @csrf
+                <template x-if="editingGuestId"><input type="hidden" name="_method" value="PUT"></template>
+
+                <div class="lb-gc-langbar" x-show="langs.length > 1"
+                     x-data="{
+                        canL: false,
+                        canR: false,
+                        down: false,
+                        moved: false,
+                        sx: 0,
+                        sl: 0,
+                        el() { return this.$refs.langTabs; },
+                        update() {
+                            const e = this.el();
+                            if (!e) return;
+                            this.canL = e.scrollLeft > 2;
+                            this.canR = e.scrollLeft + e.clientWidth < e.scrollWidth - 2;
+                            e.style.setProperty('--fl', this.canL ? '28px' : '0px');
+                            e.style.setProperty('--fr', this.canR ? '28px' : '0px');
+                        },
+                        go(dir) {
+                            const e = this.el();
+                            if (!e) return;
+                            e.scrollBy({ left: dir * Math.max(140, e.clientWidth * 0.6), behavior: 'smooth' });
+                        },
+                        reveal() {
+                            this.$nextTick(() => {
+                                const e = this.el();
+                                const a = e ? e.querySelector('.lb-gc-lang-active') : null;
+                                if (!e || !a) return;
+                                e.scrollTo({ left: Math.max(0, a.offsetLeft - e.clientWidth / 2 + a.offsetWidth / 2), behavior: 'smooth' });
+                            });
+                        },
+                        start(ev) {
+                            if (ev.button !== 0) return;
+                            this.down = true;
+                            this.moved = false;
+                            this.sx = ev.pageX;
+                            this.sl = this.el().scrollLeft;
+                        },
+                        drag(ev) {
+                            if (!this.down) return;
+                            const dx = ev.pageX - this.sx;
+                            if (Math.abs(dx) > 5) this.moved = true;
+                            if (this.moved) {
+                                ev.preventDefault();
+                                this.el().scrollLeft = this.sl - dx;
+                            }
+                        },
+                        stop() { this.down = false; },
+                        pick(code) {
+                            if (this.moved) { this.moved = false; return; }
+                            activeLang = code;
+                        }
+                     }"
+                     x-init="update(); $watch('activeLang', () => reveal()); reveal(); if (window.ResizeObserver) { new ResizeObserver(() => update()).observe($refs.langTabs); }"
+                     @mouseup.window="stop()">
+
+                    <button type="button" class="lb-gc-lang-arrow lb-gc-lang-arrow-l" x-show="canL" x-cloak @click="go(-1)" aria-label="{{ __('Previous') }}">
+                        {!! $svg('chev-left', 2.4) !!}
+                    </button>
+
+                    <div class="lb-gc-lang-tabs" x-ref="langTabs" role="tablist"
+                         @scroll.passive="update()"
+                         @mousedown="start($event)"
+                         @mousemove="drag($event)"
+                         @mouseleave="stop()">
+                        <template x-for="lang in langs" :key="lang.code">
+                            <button type="button" role="tab"
+                                    :aria-selected="activeLang === lang.code"
+                                    :title="lang.name"
+                                    @click="pick(lang.code)"
+                                    :class="activeLang === lang.code ? 'lb-gc-lang-active' : ''"
+                                    class="lb-gc-lang-btn">
+                                <template x-if="lang.flag">
+                                    <img :src="lang.flag" alt="" class="lb-gc-lang-flag" loading="lazy" draggable="false">
+                                </template>
+                                <template x-if="!lang.flag">
+                                    <span class="lb-gc-lang-flag lb-gc-lang-flag-ph" x-text="lang.code.slice(0, 2).toUpperCase()"></span>
+                                </template>
+                                <span class="lb-gc-lang-name" x-text="lang.name"></span>
+                                <span class="lb-gc-lang-code" x-text="lang.code.toUpperCase()"></span>
+                                <template x-if="lang.code === baseLocale">
+                                    <span class="lb-gc-lang-base" title="{{ __('Default language') }}"></span>
+                                </template>
+                            </button>
+                        </template>
+                    </div>
+
+                    <button type="button" class="lb-gc-lang-arrow lb-gc-lang-arrow-r" x-show="canR" x-cloak @click="go(1)" aria-label="{{ __('Next') }}">
+                        {!! $svg('chev-right', 2.4) !!}
+                    </button>
                 </div>
-            @else
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    @foreach($tags as $tag)
-                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition group">
-                            <div class="flex items-start justify-between mb-3">
-                                <div class="flex items-center gap-3">
-                                    @if($tag->icon)
-                                        <img src="{{ asset($tag->icon) }}" alt="" class="w-10 h-10 rounded-lg object-cover">
-                                    @else
-                                        <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-lg" style="background-color: {{ $tag->color }}">
-                                            {{ strtoupper(substr($tag->name(), 0, 1)) }}
+
+                <template x-for="trans in gForm.translations" :key="trans.locale">
+                    <div x-show="trans.locale === activeLang" class="lb-gc-trans">
+                        <div class="lb-gc-field">
+                            <label>
+                                {{ __('Name') }}
+                                <template x-if="trans.locale === baseLocale"><b class="lb-gc-req">*</b></template>
+                                <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small>
+                            </label>
+                            <input type="text" :name="'translations[' + trans.locale + '][name]'" x-model="trans.name" :required="trans.locale === baseLocale">
+                        </div>
+                        <div class="lb-gc-field">
+                            <label>{{ __('Role') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + trans.locale + '][role]'" x-model="trans.role" placeholder="{{ __('e.g. Regular since 2019') }}">
+                        </div>
+                        <div class="lb-gc-field">
+                            <label>{{ __('Quote') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
+                            <textarea :name="'translations[' + trans.locale + '][quote]'" rows="3" x-model="trans.quote" placeholder="{{ __('Guest testimonial') }}"></textarea>
+                        </div>
+                        <div class="lb-gc-field">
+                            <label>{{ __('Meta') }} <small class="lb-gc-lang-label" x-text="'(' + trans.locale.toUpperCase() + ')'"></small></label>
+                            <input type="text" :name="'translations[' + trans.locale + '][meta]'" x-model="trans.meta" placeholder="{{ __('e.g. Every Tuesday') }}">
+                        </div>
+                    </div>
+                </template>
+
+                <div class="lb-gc-field">
+                    <label>{{ __('Country') }}</label>
+                    <select name="country_id" x-model="gForm.country_id">
+                        <option value="">{{ __('-- Select Country --') }}</option>
+                        <template x-for="country in countries" :key="country.id">
+                            <option :value="country.id" x-text="country.name"></option>
+                        </template>
+                    </select>
+                </div>
+
+                <div class="lb-gc-field-row">
+                    <div class="lb-gc-field">
+                        <label>{{ __('Sort Order') }}</label>
+                        <input type="number" name="sort_order" x-model="gForm.sort_order" inputmode="numeric">
+                    </div>
+                    <div class="lb-gc-field">
+                        <label>{{ __('Active') }}</label>
+                        <label class="lb-gc-toggle">
+                            <input type="hidden" name="is_active" value="0">
+                            <input type="checkbox" name="is_active" value="1" x-model="gForm.is_active">
+                            <span class="lb-gc-toggle-track"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="lb-gc-gallery">
+                    <div class="lb-gc-gallery-head">
+                        <label class="lb-gc-gallery-label">{{ __('Media Gallery') }}</label>
+                        <span class="lb-gc-gallery-count" x-text="mediaList.length + '/5'"></span>
+                    </div>
+
+                    <div class="lb-gc-gallery-list">
+                        <template x-for="(media, index) in mediaList" :key="index">
+                            <div class="lb-gc-gallery-item"
+                                 :class="dragIndex === index ? 'lb-gc-gallery-dragging' : ''"
+                                 draggable="true"
+                                 @dragstart="dragStart(index)"
+                                 @dragover.prevent="dragOver($event, index)"
+                                 @dragend="dragEnd()">
+                                <div class="lb-gc-gallery-thumb">
+                                    <template x-if="media.type === 'image'">
+                                        <img :src="media.display_url" alt="" loading="lazy">
+                                    </template>
+                                    <template x-if="media.type === 'video'">
+                                        <video :src="media.display_url" muted playsinline preload="metadata"></video>
+                                    </template>
+                                    <template x-if="media.type === 'youtube' || media.type === 'vimeo'">
+                                        <div class="lb-gc-gallery-embed">
+                                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                                            <span x-text="media.type"></span>
                                         </div>
-                                    @endif
-                                    <div>
-                                        <h3 class="text-base font-semibold text-gray-900">{{ $tag->name() }}</h3>
-                                        <span class="text-xs text-gray-500">{{ $tag->slug }}</span>
-                                    </div>
+                                    </template>
                                 </div>
-                                <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                                    <a href="{{ route('admin.le-bistro.tags.index') }}" onclick="setTimeout(() => { const btn = document.querySelector('button[onclick*=openEditModal]'); if(btn) btn.click(); }, 100);" class="p-1.5 text-gray-400 hover:text-[#c9a961] hover:bg-[#c9a961]/10 rounded-lg transition" title="{{ __('Edit') }}">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                                    </a>
-                                    <form method="POST" action="{{ route('admin.le-bistro.tags.destroy', $tag) }}" onsubmit="return confirm('{{ __('Are you sure you want to delete this tag?') }}')" class="inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="{{ __('Delete') }}">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
-                                        </button>
-                                    </form>
+                                <div class="lb-gc-gallery-info">
+                                    <span class="lb-gc-gallery-order" x-text="'#' + (index + 1)"></span>
+                                    <span class="lb-gc-gallery-type" x-text="media.source === 'file' ? @js(__('File')) : media.type"></span>
                                 </div>
+                                <div class="lb-gc-gallery-move">
+                                    <button type="button" @click="moveMedia(index, -1)" :disabled="index === 0" title="{{ __('Move left') }}" aria-label="{{ __('Move left') }}">
+                                        {!! $svg('chev-left', 2.6) !!}
+                                    </button>
+                                    <button type="button" @click="moveMedia(index, 1)" :disabled="index === mediaList.length - 1" title="{{ __('Move right') }}" aria-label="{{ __('Move right') }}">
+                                        {!! $svg('chev-right', 2.6) !!}
+                                    </button>
+                                </div>
+                                <button type="button" @click="removeMedia(index)" class="lb-gc-gallery-remove" title="{{ __('Remove') }}" aria-label="{{ __('Remove') }}">
+                                    {!! $svg('x', 2.4) !!}
+                                </button>
                             </div>
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="text-gray-500">
-                                    {{ $tag->items->count() }} {{ __('items') }}
-                                </span>
-                                @if($tag->is_active)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded" style="background-color: {{ $tag->color }}20; color: {{ $tag->color }};">
-                                        <span class="w-1.5 h-1.5 rounded-full" style="background-color: {{ $tag->color }}"></span> {{ __('Active') }}
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-50 text-gray-600">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span> {{ __('Inactive') }}
-                                    </span>
-                                @endif
-                            </div>
+                        </template>
+
+                        <div x-show="mediaList.length === 0" class="lb-gc-gallery-empty">
+                            {{ __('No media items yet. Add up to 5 photos or videos.') }}
                         </div>
-                    @endforeach
+                    </div>
+
+                    <div x-show="mediaList.length < 5">
+                        <button type="button" @click="showAddMedia = !showAddMedia" class="lb-gc-btn lb-gc-btn-secondary lb-gc-btn-block">
+                            {!! $svg('plus') !!}
+                            <span x-text="showAddMedia ? @js(__('Hide')) : @js(__('Add Media'))"></span>
+                        </button>
+
+                        <div x-show="showAddMedia" class="lb-gc-gallery-add" x-transition>
+                            <div class="lb-gc-radio-row">
+                                <label><input type="radio" value="url" x-model="newMediaSource"> {{ __('URL') }}</label>
+                                <label><input type="radio" value="file" x-model="newMediaSource"> {{ __('File') }}</label>
+                            </div>
+                            <div class="lb-gc-field-row">
+                                <div class="lb-gc-field">
+                                    <label>{{ __('Type') }}</label>
+                                    <select x-model="newMediaType">
+                                        <option value="image">{{ __('Image') }}</option>
+                                        <option value="video">{{ __('Video') }}</option>
+                                        <option value="youtube">YouTube</option>
+                                        <option value="vimeo">Vimeo</option>
+                                    </select>
+                                </div>
+                                <div class="lb-gc-field" x-show="newMediaSource === 'url'">
+                                    <label>{{ __('URL') }}</label>
+                                    <input type="text" x-model="newMediaUrl" inputmode="url" :placeholder="newMediaType === 'youtube' ? 'https://youtube.com/watch?v=...' : newMediaType === 'vimeo' ? 'https://vimeo.com/...' : 'https://...'">
+                                </div>
+                            </div>
+                            <div class="lb-gc-field" x-show="newMediaSource === 'file'">
+                                <label>{{ __('File') }}</label>
+                                <div class="lb-gc-dropzone" @click="$refs.galleryFile.click()">
+                                    {!! $svg('upload', 1.6) !!}
+                                    <span x-text="newMediaFileName || @js(__('Click to select file'))"></span>
+                                </div>
+                                <input type="file" x-ref="galleryFile" class="lb-gc-hidden" accept="image/*,video/*" @change="onFileSelect($event)">
+                            </div>
+                            <button type="button" @click="addMedia()" class="lb-gc-btn lb-gc-btn-primary">
+                                {{ __('Add to Gallery') }}
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <div class="mt-6 text-center">
-                    <a href="{{ route('admin.le-bistro.tags.index') }}" class="text-sm text-[#7c3aed] hover:opacity-80 font-medium transition">
-                        {{ __('Manage All Tags') }} →
-                    </a>
+
+                <input type="hidden" id="media_json_guest" name="media_json" value="[]">
+
+                <div class="lb-gc-form-actions">
+                    <button type="button" @click="newGuest()" class="lb-gc-btn lb-gc-desk-only" x-show="editingGuestId">{{ __('Cancel') }}</button>
+                    <button type="button" @click="closeSheet()" class="lb-gc-btn lb-gc-mob-only">{{ __('Cancel') }}</button>
+                    <button type="submit" class="lb-gc-btn lb-gc-btn-primary">
+                        <span x-text="editingGuestId ? @js(__('Update Guest')) : @js(__('Add Guest'))"></span>
+                    </button>
                 </div>
-            @endif
+            </form>
         </div>
     </div>
 
-    {{-- Info Banner --}}
-    <div class="bg-gradient-to-r from-[#c9a961] to-[#8b2635] rounded-lg p-6 text-white">
-        <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-lg bg-white/20 flex items-center justify-center flex-shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18"/></svg>
+    {{-- ===== Countries ===== --}}
+    <div x-show="activeTab === 'countries'" class="lb-gc-grid">
+        <div class="lb-gc-panel">
+            <div class="lb-gc-panel-head">
+                <h3>{{ __('Countries') }}</h3>
+                <button type="button" @click="newCountry()" class="lb-gc-btn lb-gc-btn-primary lb-gc-head-add">
+                    {!! $svg('circle-plus') !!}
+                    {{ __('Add Country') }}
+                </button>
             </div>
-            <div class="flex-1">
-                <h3 class="text-lg font-bold mb-1">{{ __('Le Bistro Menu System') }}</h3>
-                <p class="text-sm text-white/80 mb-3">{{ __('Create a beautiful, multi-language menu for your restaurant. Add dishes, organize by categories, and tag items with special labels like Halal, Vegan, or Spicy.') }}</p>
-                <div class="flex flex-wrap gap-2">
-                    <a href="{{ route('admin.le-bistro.menu.create') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#8b2635] text-xs font-semibold hover:bg-white/90 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                        {{ __('New Item') }}
-                    </a>
-                    <a href="{{ route('admin.le-bistro.categories.create') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/20 text-white text-xs font-semibold hover:bg-white/30 transition">
-                        {{ __('Manage Categories') }}
-                    </a>
-                    <a href="{{ route('admin.le-bistro.tags.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/20 text-white text-xs font-semibold hover:bg-white/30 transition">
-                        {{ __('Manage Tags') }}
-                    </a>
-                </div>
+
+            <div class="lb-gc-list">
+                @forelse($countries as $country)
+                    <div class="lb-gc-item" tabindex="0" role="button"
+                         :class="editingCountryId === {{ $country->id }} ? 'lb-gc-item-active' : ''"
+                         @click="openCountry({{ $country->id }})"
+                         @keydown.enter.self.prevent="openCountry({{ $country->id }})">
+                        <div class="lb-gc-thumb">
+                            @if($country->flag && (str_starts_with($country->flag, 'images/') || str_starts_with($country->flag, 'http')))
+                                <img src="{{ str_starts_with($country->flag, 'http') ? $country->flag : asset($country->flag) }}" alt="" loading="lazy">
+                            @elseif($country->flag)
+                                <span style="font-size: 22px;">{{ $country->flag }}</span>
+                            @else
+                                {!! $svg('globe', 1.5) !!}
+                            @endif
+                        </div>
+                        <div class="lb-gc-info">
+                            <div class="lb-gc-name-row">
+                                <h4>{{ $country->name }}</h4>
+                                <span class="lb-gc-badge {{ $country->is_active ? 'lb-gc-badge-on' : 'lb-gc-badge-off' }}">
+                                    {{ $country->is_active ? __('Active') : __('Inactive') }}
+                                </span>
+                            </div>
+                            <p class="lb-gc-role">{{ $country->guests->count() }} {{ __('guests') }}</p>
+                        </div>
+                        <div class="lb-gc-item-actions" @click.stop>
+                            <form method="POST" action="{{ route('admin.le-bistro.countries.destroy', $country) }}" onsubmit="return confirm(@js(__('Delete this country?')))">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="lb-gc-icon-btn lb-gc-icon-danger" title="{{ __('Delete') }}" aria-label="{{ __('Delete') }}">
+                                    {!! $svg('trash') !!}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <div class="lb-gc-empty">{{ __('No countries yet. Add your first one!') }}</div>
+                @endforelse
             </div>
         </div>
+
+        <div class="lb-gc-panel lb-gc-form-panel" :class="sheetOpen ? 'is-sheet-open' : ''" x-ref="countryPanel">
+            <div class="lb-gc-form-head">
+                <button type="button" class="lb-gc-sheet-back" @click="closeSheet()" aria-label="{{ __('Close') }}">
+                    {!! $svg('arrow-left') !!}
+                </button>
+                <h3 x-text="editingCountryId ? @js(__('Edit Country')) : @js(__('Add New Country'))"></h3>
+                <button type="button" @click="newCountry()" class="lb-gc-icon-btn lb-gc-desk-only" x-show="editingCountryId" aria-label="{{ __('Close') }}">
+                    {!! $svg('x') !!}
+                </button>
+            </div>
+
+            <form :action="editingCountryId ? @js(url('admin/le-bistro/countries')) + '/' + editingCountryId : @js(url('admin/le-bistro/countries'))"
+                  method="POST" enctype="multipart/form-data" class="lb-gc-form">
+                @csrf
+                <template x-if="editingCountryId"><input type="hidden" name="_method" value="PUT"></template>
+
+                <div class="lb-gc-field">
+                    <label>{{ __('Country Name') }} <b class="lb-gc-req">*</b></label>
+                    <input type="text" name="name" x-model="cForm.name" required>
+                </div>
+
+                <div class="lb-gc-field">
+                    <label>{{ __('Flag Image') }}</label>
+                    <div class="lb-gc-current" x-show="cForm.flag_preview">
+                        <img :src="cForm.flag_preview" alt="" class="lb-gc-flag-preview">
+                        <span class="lb-gc-current-hint">{{ __('Upload a new file to replace it') }}</span>
+                    </div>
+                    <div class="lb-gc-dropzone" @click="$refs.flagFile.click()">
+                        {!! $svg('upload', 1.6) !!}
+                        <span>{{ __('Click to upload flag image') }}</span>
+                    </div>
+                    <input type="file" name="flag_image" x-ref="flagFile" class="lb-gc-hidden" accept="image/png,image/jpeg,image/webp,image/svg+xml" @change="onFlagSelect($event)">
+                </div>
+
+                <div class="lb-gc-field-row">
+                    <div class="lb-gc-field">
+                        <label>{{ __('Sort Order') }}</label>
+                        <input type="number" name="sort_order" x-model="cForm.sort_order" inputmode="numeric">
+                    </div>
+                    <div class="lb-gc-field">
+                        <label>{{ __('Active') }}</label>
+                        <label class="lb-gc-toggle">
+                            <input type="hidden" name="is_active" value="0">
+                            <input type="checkbox" name="is_active" value="1" x-model="cForm.is_active">
+                            <span class="lb-gc-toggle-track"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="lb-gc-form-actions">
+                    <button type="button" @click="newCountry()" class="lb-gc-btn lb-gc-desk-only" x-show="editingCountryId">{{ __('Cancel') }}</button>
+                    <button type="button" @click="closeSheet()" class="lb-gc-btn lb-gc-mob-only">{{ __('Cancel') }}</button>
+                    <button type="submit" class="lb-gc-btn lb-gc-btn-primary">
+                        <span x-text="editingCountryId ? @js(__('Update Country')) : @js(__('Add Country'))"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
+
+    {{-- Telefonda sağ aşağıda "əlavə et" düyməsi --}}
+    <button type="button" class="lb-gc-fab" x-show="!sheetOpen" x-cloak
+            @click="activeTab === 'guests' ? newGuest() : newCountry()"
+            :aria-label="activeTab === 'guests' ? @js(__('Add Guest')) : @js(__('Add Country'))">
+        <template x-if="activeTab === 'guests'">{!! $svg('user-plus', 2) !!}</template>
+        <template x-if="activeTab === 'countries'">{!! $svg('circle-plus', 2) !!}</template>
+    </button>
 
 </div>
+
+<style>
+    .lb-gc { padding: 24px; max-width: 100%; overflow-x: clip; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1f2937; }
+    .lb-gc *, .lb-gc *::before, .lb-gc *::after { box-sizing: border-box; }
+    .lb-gc [x-cloak] { display: none !important; }
+    .lb-gc svg { flex-shrink: 0; }
+    .lb-gc-h2 { font-size: 22px; font-weight: 700; margin: 0; }
+    .lb-gc-sub { font-size: 13px; color: #6b7280; margin: 4px 0 0; }
+    .lb-gc-header { margin-bottom: 20px; }
+
+    .lb-gc-tabs { display: flex; gap: 4px; border-bottom: 2px solid #e5e7eb; margin-bottom: 20px; overflow-x: auto; scrollbar-width: none; }
+    .lb-gc-tabs::-webkit-scrollbar { display: none; }
+    .lb-gc-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -2px; font-size: 14px; font-weight: 600; color: #6b7280; cursor: pointer; transition: all .2s; white-space: nowrap; flex-shrink: 0; }
+    .lb-gc-tab:hover { color: #374151; }
+    .lb-gc-tab svg { width: 18px; height: 18px; }
+    .lb-gc-tab-active { color: #4f46e5; border-bottom-color: #4f46e5; }
+    .lb-gc-tab-count { display: inline-block; background: #eef2ff; color: #4f46e5; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; }
+    .lb-gc-tab-active .lb-gc-tab-count { background: #4f46e5; color: #fff; }
+
+    .lb-gc-alert { display: flex; align-items: flex-start; gap: 10px; background: #ecfdf5; border-left: 4px solid #10b981; color: #065f46; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 20px; font-size: 14px; overflow-wrap: anywhere; }
+    .lb-gc-alert svg { width: 18px; height: 18px; margin-top: 1px; }
+    .lb-gc-alert-error { background: #fef2f2; border-left-color: #ef4444; color: #991b1b; }
+
+    .lb-gc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
+
+    .lb-gc-panel { min-width: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
+    .lb-gc-form-panel { padding: 24px; }
+    .lb-gc-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .lb-gc-panel-head h3 { font-size: 15px; font-weight: 700; margin: 0; }
+    .lb-gc-list { display: flex; flex-direction: column; gap: 10px; max-height: 640px; overflow-y: auto; }
+    .lb-gc-item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer; transition: border-color .2s, background .2s; outline: none; -webkit-tap-highlight-color: transparent; }
+    .lb-gc-item:hover, .lb-gc-item:focus-visible { border-color: #a5b4fc; background: #eef2ff; }
+    .lb-gc-item-active { border-color: #4f46e5 !important; background: #eef2ff !important; }
+    .lb-gc-thumb { width: 48px; height: 48px; border-radius: 10px; background: #f3f4f6; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #9ca3af; }
+    .lb-gc-thumb svg { width: 22px; height: 22px; }
+    .lb-gc-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .lb-gc-info { flex: 1; min-width: 0; }
+    .lb-gc-info h4 { font-size: 14px; font-weight: 600; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-gc-name-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .lb-gc-role { font-size: 12px; color: #6b7280; margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-gc-country { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #9ca3af; margin-top: 4px; min-width: 0; }
+    .lb-gc-country-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-gc-flag-emoji { font-size: 14px; flex-shrink: 0; }
+    .lb-gc-flag-img { width: 16px; height: 12px; object-fit: cover; border-radius: 2px; flex-shrink: 0; }
+    .lb-gc-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; flex-shrink: 0; }
+    .lb-gc-badge-on { background: #ecfdf5; color: #047857; }
+    .lb-gc-badge-off { background: #f3f4f6; color: #6b7280; }
+    .lb-gc-item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .lb-gc-icon-btn { width: 36px; height: 36px; border: none; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #9ca3af; transition: all .2s; }
+    .lb-gc-icon-btn svg { width: 18px; height: 18px; }
+    .lb-gc-icon-btn:hover { background: #f3f4f6; color: #374151; }
+    .lb-gc-icon-danger:hover { background: #fef2f2; color: #ef4444; }
+    .lb-gc-empty { text-align: center; color: #9ca3af; font-size: 13px; padding: 32px 12px; }
+
+    .lb-gc-form-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #e5e7eb; }
+    .lb-gc-form-head h3 { font-size: 16px; font-weight: 700; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-gc-sheet-back { display: none; }
+    .lb-gc-mob-only { display: none; }
+    .lb-gc-form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .lb-gc-trans { display: flex; flex-direction: column; gap: 14px; }
+    .lb-gc-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .lb-gc-field label { font-size: 13px; font-weight: 600; color: #374151; }
+    .lb-gc-field small { font-size: 11px; color: #9ca3af; }
+    .lb-gc-req { color: #ef4444; }
+    .lb-gc-lang-label { font-weight: 400; color: #4f46e5; margin-left: 4px; }
+    .lb-gc-field input[type="text"], .lb-gc-field input[type="number"], .lb-gc-field input[type="url"],
+    .lb-gc-field textarea, .lb-gc-field select {
+        width: 100%; max-width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+        font-size: 13px; font-family: inherit; color: #1f2937; background: #fff;
+        transition: border-color .2s, box-shadow .2s; outline: none;
+    }
+    .lb-gc-field input:focus, .lb-gc-field textarea:focus, .lb-gc-field select:focus {
+        border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, .12);
+    }
+    .lb-gc-field textarea { resize: vertical; }
+    .lb-gc-field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+
+    .lb-gc-toggle { position: relative; display: inline-flex; cursor: pointer; align-self: flex-start; }
+    .lb-gc-toggle input[type="checkbox"] { position: absolute; opacity: 0; width: 0; height: 0; }
+    .lb-gc-toggle-track { position: relative; width: 44px; height: 24px; background: #d1d5db; border-radius: 99px; transition: background .25s; }
+    .lb-gc-toggle-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .25s; }
+    .lb-gc-toggle input:checked + .lb-gc-toggle-track { background: #4f46e5; }
+    .lb-gc-toggle input:checked + .lb-gc-toggle-track::after { transform: translateX(20px); }
+
+    .lb-gc-langbar { position: relative; min-width: 0; border-bottom: 2px solid #e5e7eb; }
+    .lb-gc-lang-tabs {
+        position: relative;
+        display: flex;
+        gap: 4px;
+        min-width: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        cursor: grab;
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 var(--fl, 0px), #000 calc(100% - var(--fr, 0px)), transparent 100%);
+    }
+    .lb-gc-lang-tabs::-webkit-scrollbar { display: none; }
+    .lb-gc-lang-tabs:active { cursor: grabbing; }
+    .lb-gc-lang-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; transition: color .2s, border-color .2s; flex-shrink: 0; white-space: nowrap; user-select: none; }
+    .lb-gc-lang-btn:hover { color: #374151; }
+    .lb-gc-lang-active { color: #4f46e5; border-bottom-color: #4f46e5; }
+    .lb-gc-lang-flag { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08); }
+    .lb-gc-lang-flag-ph { display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; background: #e5e7eb; color: #6b7280; }
+    .lb-gc-lang-code { font-size: 10px; font-weight: 700; text-transform: uppercase; opacity: 0.6; }
+    .lb-gc-lang-base { width: 6px; height: 6px; border-radius: 50%; background: #ec4899; display: inline-block; flex-shrink: 0; }
+    .lb-gc-lang-arrow { position: absolute; top: 50%; transform: translateY(-58%); z-index: 3; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid #e5e7eb; background: #fff; color: #4b5563; box-shadow: 0 2px 6px rgba(15, 23, 42, .12); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: color .2s, border-color .2s; }
+    .lb-gc-lang-arrow:hover { color: #4f46e5; border-color: #a5b4fc; }
+    .lb-gc-lang-arrow svg { width: 14px; height: 14px; }
+    .lb-gc-lang-arrow-l { left: 0; }
+    .lb-gc-lang-arrow-r { right: 0; }
+
+    .lb-gc-radio-row { display: flex; flex-wrap: wrap; gap: 14px; }
+    .lb-gc-radio-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #374151; cursor: pointer; }
+    .lb-gc-radio-row input[type="radio"] { width: 16px; height: 16px; accent-color: #4f46e5; }
+    .lb-gc-dropzone { border: 2px dashed #d1d5db; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; color: #9ca3af; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all .2s; background: #fff; overflow-wrap: anywhere; }
+    .lb-gc-dropzone:hover { border-color: #4f46e5; color: #4f46e5; background: #eef2ff; }
+    .lb-gc-dropzone svg { width: 26px; height: 26px; }
+    .lb-gc-hidden { display: none; }
+    .lb-gc-current { display: flex; align-items: center; gap: 10px; padding: 8px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }
+    .lb-gc-current img, .lb-gc-current video { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: #000; }
+    .lb-gc-current .lb-gc-flag-preview { width: 60px; height: 40px; object-fit: cover; }
+    .lb-gc-current-hint { font-size: 11px; color: #9ca3af; }
+
+    .lb-gc-form-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
+    .lb-gc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 18px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; white-space: nowrap; }
+    .lb-gc-btn:hover { background: #f9fafb; }
+    .lb-gc-btn svg { width: 16px; height: 16px; }
+    .lb-gc-btn-primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .lb-gc-btn-primary:hover { background: #4338ca; }
+    .lb-gc-btn-secondary { background: #f9fafb; border-color: #d1d5db; }
+    .lb-gc-btn-secondary:hover { background: #f3f4f6; }
+    .lb-gc-btn-block { width: 100%; margin-top: 12px; }
+
+    .lb-gc-gallery { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .lb-gc-gallery-head { display: flex; align-items: center; justify-content: space-between; }
+    .lb-gc-gallery-label { font-size: 13px; font-weight: 600; color: #374151; }
+    .lb-gc-gallery-count { font-size: 12px; font-weight: 700; color: #4f46e5; background: #eef2ff; padding: 2px 10px; border-radius: 99px; }
+    .lb-gc-gallery-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; min-height: 40px; }
+    .lb-gc-gallery-item { position: relative; aspect-ratio: 1 / 1; border: 2px solid #e5e7eb; border-radius: 8px; overflow: hidden; background: #fff; cursor: grab; transition: border-color .2s, transform .2s; }
+    .lb-gc-gallery-item:hover { border-color: #4f46e5; }
+    .lb-gc-gallery-item:active { cursor: grabbing; }
+    .lb-gc-gallery-dragging { opacity: 0.5; border-color: #4f46e5; transform: scale(1.05); }
+    .lb-gc-gallery-thumb { width: 100%; height: 100%; }
+    .lb-gc-gallery-thumb img, .lb-gc-gallery-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lb-gc-gallery-embed { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: #1a1611; color: #c9a961; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+    .lb-gc-gallery-embed svg { width: 24px; height: 24px; }
+    .lb-gc-gallery-info { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0, 0, 0, 0.75); color: #fff; padding: 3px 6px; font-size: 10px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+    .lb-gc-gallery-order { font-weight: 700; color: #c9a961; }
+    .lb-gc-gallery-type { text-transform: capitalize; opacity: 0.9; }
+    .lb-gc-gallery-remove { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: none; background: rgba(239, 68, 68, 0.95); color: #fff; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s, transform .2s; }
+    .lb-gc-gallery-remove:hover { background: #dc2626; transform: scale(1.1); }
+    .lb-gc-gallery-remove svg { width: 13px; height: 13px; }
+    .lb-gc-gallery-move { position: absolute; top: 4px; left: 4px; display: none; gap: 3px; }
+    .lb-gc-gallery-move button { width: 26px; height: 26px; padding: 0; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.95); color: #374151; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .lb-gc-gallery-move button:disabled { opacity: 0.35; cursor: default; }
+    .lb-gc-gallery-move svg { width: 13px; height: 13px; }
+    .lb-gc-gallery-empty { grid-column: 1 / -1; text-align: center; color: #9ca3af; font-size: 12px; padding: 16px; border: 1px dashed #d1d5db; border-radius: 8px; background: #fff; }
+    .lb-gc-gallery-add { margin-top: 12px; padding: 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Telefonda sağ aşağıdakı "əlavə et" düyməsi (masaüstündə gizlidir) */
+    .lb-gc-fab { display: none; }
+
+    @media (hover: none), (max-width: 1024px) {
+        .lb-gc-gallery-move { display: flex; }
+    }
+
+    /* ===== Planşet və telefon: forma ekranı tam örtən aşağıdan açılan səhifədir ===== */
+    @media (max-width: 1024px) {
+        .lb-gc-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+        .lb-gc-list { max-height: none; }
+        .lb-gc-head-add { display: none; }
+        .lb-gc-desk-only { display: none !important; }
+        .lb-gc-mob-only { display: inline-flex; }
+
+        .lb-gc-form-panel {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: #fff;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            transform: translateY(100%);
+            visibility: hidden;
+            transition: transform .3s ease, visibility 0s linear .3s;
+        }
+
+        .lb-gc-form-panel.is-sheet-open {
+            transform: none;
+            visibility: visible;
+            transition: transform .3s ease, visibility 0s;
+        }
+
+        .lb-gc-form-head {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            margin: 0;
+            padding: 10px 12px;
+            padding-top: calc(10px + env(safe-area-inset-top, 0px));
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .lb-gc-sheet-back { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: none; border-radius: 10px; background: #f3f4f6; color: #374151; cursor: pointer; flex-shrink: 0; }
+        .lb-gc-sheet-back svg { width: 20px; height: 20px; }
+        .lb-gc-form-head h3 { text-align: center; padding-right: 40px; }
+
+        .lb-gc-form { flex: 1; padding: 16px; padding-bottom: 8px; }
+
+        .lb-gc-form-actions {
+            position: sticky;
+            bottom: 0;
+            z-index: 6;
+            margin: 8px -16px 0;
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+            background: #fff;
+            box-shadow: 0 -6px 14px rgba(15, 23, 42, .06);
+        }
+
+        .lb-gc-form-actions .lb-gc-btn { flex: 1; padding: 13px 16px; font-size: 15px; }
+
+        .lb-gc-fab {
+            position: fixed;
+            right: 16px;
+            bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+            z-index: 900;
+            width: 58px;
+            height: 58px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #4f46e5;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, .4), 0 2px 6px rgba(15, 23, 42, .2);
+            -webkit-tap-highlight-color: transparent;
+            transition: transform .2s ease, background .2s ease;
+        }
+
+        .lb-gc-fab:active { transform: scale(.94); background: #4338ca; }
+        .lb-gc-fab svg { width: 26px; height: 26px; }
+    }
+
+    @media (max-width: 640px) {
+        .lb-gc { padding: 12px 12px 92px; }
+        .lb-gc-h2 { font-size: 19px; }
+        .lb-gc-header { margin-bottom: 14px; }
+        .lb-gc-tabs { margin-bottom: 14px; }
+        .lb-gc-tab { flex: 1; justify-content: center; padding: 12px 10px; font-size: 14px; }
+        .lb-gc-panel { padding: 12px; }
+        .lb-gc-panel-head { margin-bottom: 12px; }
+        .lb-gc-item { padding: 12px 10px; gap: 12px; }
+        .lb-gc-thumb { width: 52px; height: 52px; }
+        .lb-gc-info h4 { font-size: 15px; }
+        .lb-gc-icon-btn { width: 44px; height: 44px; }
+        .lb-gc-icon-btn svg { width: 20px; height: 20px; }
+        .lb-gc-field-row { grid-template-columns: minmax(0, 1fr); }
+        .lb-gc-field input[type="text"], .lb-gc-field input[type="number"], .lb-gc-field input[type="url"],
+        .lb-gc-field textarea, .lb-gc-field select { font-size: 16px; padding: 12px; }
+        .lb-gc-btn { padding: 12px 16px; font-size: 14px; }
+        .lb-gc-lang-name { display: none; }
+        .lb-gc-lang-btn { padding: 11px 12px; }
+        .lb-gc-lang-arrow { display: none; }
+        .lb-gc-gallery { padding: 12px; }
+        .lb-gc-gallery-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .lb-gc-dropzone { padding: 18px; }
+    }
+
+    @media (max-width: 380px) {
+        .lb-gc-gallery-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .lb-gc-badge { display: none; }
+        .lb-gc-tab-text { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .lb-gc-form-panel, .lb-gc-form-panel.is-sheet-open, .lb-gc-fab { transition: none; }
+    }
+</style>
 @endsection
