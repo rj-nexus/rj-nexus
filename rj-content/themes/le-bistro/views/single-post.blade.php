@@ -8,8 +8,6 @@
 <style>
 .rj-frontend-main{--ink:#2a2522;--soft:#85776d;--coral:#d9626d;--line:rgba(42,37,34,.14);--serif:'Cormorant Garamond',Georgia,serif;background:linear-gradient(180deg,#f4e8dc 0,#fbf7f3 520px);color:var(--ink);font:300 16px/1.8 'Inter',system-ui,sans-serif}
 .rj-single-container{max-width:980px;margin:0 auto;padding:32px 20px 64px}
-
-/* başlıq */
 .rj-single-header{text-align:center;max-width:720px;margin:0 auto 24px}
 .rj-single-breadcrumb,.rj-single-meta{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;font-size:12px;letter-spacing:.08em;color:var(--soft)}
 .rj-single-breadcrumb a{color:inherit;text-decoration:none}
@@ -20,8 +18,6 @@
 .rj-single-meta svg{width:14px;height:14px;stroke-width:1.2}
 .rj-single-meta-cat,.rj-single-tag{border:1px solid var(--line);border-radius:999px;padding:3px 16px;color:var(--ink);text-decoration:none;transition:.3s}
 .rj-single-meta-cat:hover,.rj-single-tag:hover{border-color:var(--coral);color:var(--coral)}
-
-/* məqalə: qutu yoxdur, rahat oxu sütunu */
 .rj-single-grid{display:block}
 .rj-single-card{max-width:720px;margin:0 auto}
 .rj-single-hero{margin:0 0 28px}
@@ -42,8 +38,6 @@
 .rj-single-nav-label{font-size:12px;color:var(--soft)}
 .rj-single-nav-title{font:400 23px/1.3 var(--serif);transition:color .3s}
 .rj-single-nav-item:hover .rj-single-nav-title{color:var(--coral)}
-
-/* rəylər */
 .rj-comments-wrap{margin-top:80px}
 .rj-comments-heading,.rj-comment-form-box h3,.rj-widget-title,h3[style]{font:300 34px/1.2 var(--serif)!important;margin:0 0 28px!important}
 .rj-comments-count{font-size:18px;color:var(--coral);margin-left:8px}
@@ -64,8 +58,6 @@
 .rj-submit-btn{background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:12px 36px;font:400 13px 'Inter',sans-serif;cursor:pointer;transition:.3s}
 .rj-submit-btn:hover{background:var(--ink);color:#fbf7f3}
 .rj-alert{padding:12px 0;border-block:1px solid var(--line);margin-bottom:24px}
-
-/* sidebar aşağıda, üç incə sütun */
 .rj-sidebar{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:48px;margin-top:96px;padding-top:56px;border-top:1px solid var(--line)}
 .rj-widget-title{font-size:27px!important}
 .rj-search-form{display:flex;align-items:center}
@@ -78,11 +70,8 @@
 .rj-recent-date{display:block;font-size:11px;color:var(--soft)}
 .rj-recent-date svg{display:none}
 .rj-recent-title{font:400 19px/1.25 var(--serif);color:var(--ink);text-decoration:none}
-
 @media(max-width:900px){.rj-single-hero{margin-inline:0}.rj-single-hero img{height:420px}}
 @media(max-width:600px){.rj-form-row,.rj-single-nav{grid-template-columns:1fr}.rj-next{text-align:left}.rj-comment-children{margin-left:16px}.rj-single-hero img{height:340px}}
-
-/* köhnə qutu stillərini sıfırla */
 .rj-single-card,.rj-widget{background:none;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible}
 .rj-single-nav-item,.rj-comment-body,.rj-comment-form-box,.rj-cat-list a{background:none;border-width:0;border-radius:0;padding-inline:0}
 .rj-cat-list a{border-bottom:1px solid var(--line)}
@@ -92,8 +81,6 @@
 .rj-sidebar .rj-widget{min-width:0}
 .rj-related{margin-top:96px;text-align:center}
 .rj-related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:32px;text-align:left}
-
-/* yığcam ölçülər */
 .rj-single-content h2,.rj-single-content h3,.rj-single-content h4{margin:32px 0 12px}
 .rj-single-content h3{font-size:22px}
 .rj-single-content img{max-height:420px;object-fit:contain}
@@ -105,8 +92,6 @@
 .rj-recent-thumb{width:48px;height:56px}
 .rj-recent-title{font-size:17px}
 .rj-related{margin-top:48px}
-
-/* narin üslub */
 .rj-frontend-main{--ink:#2b1a12;--coral:#c1653d;--serif:'Barlow Condensed',sans-serif;background:#fff9f7;font-family:'Barlow',sans-serif;overflow:clip;scroll-behavior:smooth}
 .rj-single-header{position:relative;isolation:isolate;max-width:940px;text-align:left;padding-top:24px;margin-bottom:32px}
 .rj-script{position:absolute;z-index:-1;left:-8px;top:-8px;font:400 clamp(90px,15vw,180px)/1 'Allura',cursive;color:#f1dccd;white-space:nowrap;animation:rj-write 2.4s cubic-bezier(.6,0,.3,1) both}
@@ -142,6 +127,16 @@
     $showImage = filter_var(rj_theme_mod('show_featured_image', true, 'blog_single'), FILTER_VALIDATE_BOOLEAN);
     $showRelated = filter_var(rj_theme_mod('show_related_posts', true, 'blog_single'), FILTER_VALIDATE_BOOLEAN);
 
+    $watermarkText = rj_theme_mod('watermark_text', '', 'blog_single');
+    if (trim((string) $watermarkText) === '') {
+        $watermarkText = __('Our Stories');
+    }
+
+    $readStoryText = rj_theme_mod('read_story_text', '', 'blog_single');
+    if (trim((string) $readStoryText) === '') {
+        $readStoryText = __('Read the story');
+    }
+
     try {
         $sidebarCategories = \App\Models\Category::take(10)->get();
         $sidebarRecent = \App\Models\Post::where('type', 'post')->where('status', 'published')->where('id', '!=', $post->id)->orderByDesc('published_at')->take(3)->get();
@@ -173,7 +168,7 @@
     <i class="rj-progress" aria-hidden="true"></i>
     <div class="rj-single-container">
         <header class="rj-single-header">
-            <span class="rj-script" aria-hidden="true">{{ trim((string) rj_theme_mod('watermark_text', '', 'blog_single')) ?: __('Our Stories') }}</span>
+            <span class="rj-script" aria-hidden="true">{{ $watermarkText }}</span>
             <nav class="rj-single-breadcrumb">
                 <a href="{{ url('/' . $locale) }}">{{ __('Home') }}</a><span>/</span>
                 <a href="{{ $blogUrl }}">{{ __('Blog') }}</a>
@@ -194,7 +189,7 @@
                                 <a href="{{ $termUrl($post->categories->first(), 'category') }}">{{ $post->categories->first()->name }}</a>
                             @endif
                         </div>
-                        <a class="rj-pill" href="#rj-story">{{ __('Read the story') }}</a>
+                        <a class="rj-pill" href="#rj-story">{{ $readStoryText }}</a>
                     </div>
                 </div>
             </div>
