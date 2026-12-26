@@ -71,7 +71,6 @@ class ExtractTranslationsCommand extends Command
         }
 
         $merged = array_merge($existing, $strings);
-        ksort($merged);
 
         File::put($langPath, json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
