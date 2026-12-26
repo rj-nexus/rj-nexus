@@ -36,12 +36,33 @@
 
     $baseLocale = config('app.base_locale', 'en');
     $baseLangForJs = in_array($baseLocale, $locales ?? [], true) ? $baseLocale : ($activeLangs[0]['code'] ?? $baseLocale);
+
+    // Vahid ikon dəsti (24x24, nazik xətt). İstifadə: {!! $svg('users') !!}
+    $icons = [
+        'users'        => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'user'         => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        'user-plus'    => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+        'globe'        => '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+        'circle-plus'  => '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+        'plus'         => '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        'trash'        => '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+        'x'            => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        'check'        => '<path d="M20 6 9 17l-5-5"/>',
+        'alert'        => '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        'chev-left'    => '<path d="m15 18-6-6 6-6"/>',
+        'chev-right'   => '<path d="m9 18 6-6-6-6"/>',
+        'arrow-left'   => '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+        'upload'       => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+    ];
+
+    $svg = fn (string $name, $w = 1.8) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' . $w . '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($icons[$name] ?? '') . '</svg>';
 @endphp
 
 <div class="lb-gc" x-data="{
     activeTab: @js(request('tab', 'guests')),
     editingGuestId: null,
     editingCountryId: null,
+    sheetOpen: false,
     activeLang: @js($baseLangForJs),
     baseLocale: @js($baseLangForJs),
     langs: {{ Js::from($activeLangs) }},
@@ -90,18 +111,33 @@
         this.mediaList = [];
     },
 
-    focusPanel(name) {
-        if (window.innerWidth > 1024) return;
+    isMobile() {
+        return window.matchMedia('(max-width: 1024px)').matches;
+    },
+
+    // Telefonda və planşetdə forma ekranı tam örtən aşağıdan açılan səhifə kimi açılır
+    openSheet(name) {
+        if (!this.isMobile()) return;
+        this.sheetOpen = true;
         this.$nextTick(() => {
             const el = this.$refs[name];
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (el) el.scrollTop = 0;
         });
+    },
+
+    closeSheet() {
+        this.sheetOpen = false;
+    },
+
+    switchTab(tab) {
+        this.activeTab = tab;
+        this.sheetOpen = false;
     },
 
     newGuest() {
         this.editingGuestId = null;
         this.initForm();
-        this.focusPanel('guestPanel');
+        this.openSheet('guestPanel');
     },
 
     openGuest(id) {
@@ -123,7 +159,7 @@
         this.gForm.is_active = g.is_active;
         this.mediaList = JSON.parse(JSON.stringify(g.media || []));
         this.showAddMedia = false;
-        this.focusPanel('guestPanel');
+        this.openSheet('guestPanel');
     },
 
     addMedia() {
@@ -251,7 +287,7 @@
     newCountry() {
         this.editingCountryId = null;
         this.cForm = { name: '', flag_file: null, flag_preview: '', sort_order: 0, is_active: true };
-        this.focusPanel('countryPanel');
+        this.openSheet('countryPanel');
     },
 
     openCountry(id) {
@@ -265,7 +301,7 @@
             sort_order: c.sort_order,
             is_active: c.is_active
         };
-        this.focusPanel('countryPanel');
+        this.openSheet('countryPanel');
     },
 
     onFlagSelect(e) {
@@ -276,7 +312,10 @@
         r.onload = ev => { this.cForm.flag_preview = ev.target.result; };
         r.readAsDataURL(f);
     }
-}" x-init="initForm()">
+}"
+x-init="initForm(); $watch('sheetOpen', v => { document.documentElement.style.overflow = (v && isMobile()) ? 'hidden' : ''; })"
+@keydown.escape.window="closeSheet()"
+@resize.window.debounce.150ms="if (!isMobile()) { sheetOpen = false; document.documentElement.style.overflow = ''; }">
 
     <div class="lb-gc-header">
         <div>
@@ -285,46 +324,47 @@
         </div>
     </div>
 
-    <div class="lb-gc-tabs">
-        <button type="button" @click="activeTab = 'guests'" :class="activeTab === 'guests' ? 'lb-gc-tab-active' : ''" class="lb-gc-tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-1.13a4 4 0 10-4-4 4 4 0 004 4zm6-4a3 3 0 11-3-3"/></svg>
-            {{ __('Guests') }}
+    <div class="lb-gc-tabs" role="tablist">
+        <button type="button" role="tab" @click="switchTab('guests')" :aria-selected="activeTab === 'guests'" :class="activeTab === 'guests' ? 'lb-gc-tab-active' : ''" class="lb-gc-tab">
+            {!! $svg('users') !!}
+            <span class="lb-gc-tab-text">{{ __('Guests') }}</span>
             <span class="lb-gc-tab-count" x-text="guests.length"></span>
         </button>
-        <button type="button" @click="activeTab = 'countries'" :class="activeTab === 'countries' ? 'lb-gc-tab-active' : ''" class="lb-gc-tab">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            {{ __('Countries') }}
+        <button type="button" role="tab" @click="switchTab('countries')" :aria-selected="activeTab === 'countries'" :class="activeTab === 'countries' ? 'lb-gc-tab-active' : ''" class="lb-gc-tab">
+            {!! $svg('globe') !!}
+            <span class="lb-gc-tab-text">{{ __('Countries') }}</span>
             <span class="lb-gc-tab-count" x-text="countries.length"></span>
         </button>
     </div>
 
     @if(session('success'))
         <div class="lb-gc-alert">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            {!! $svg('check', 2.2) !!}
             <span>{{ session('success') }}</span>
         </div>
     @endif
 
     @if(session('error'))
         <div class="lb-gc-alert lb-gc-alert-error">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            {!! $svg('alert') !!}
             <span>{{ session('error') }}</span>
         </div>
     @endif
 
     @if($errors->any())
         <div class="lb-gc-alert lb-gc-alert-error">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            {!! $svg('alert') !!}
             <span>{{ $errors->first() }}</span>
         </div>
     @endif
 
+    {{-- ===== Guests ===== --}}
     <div x-show="activeTab === 'guests'" class="lb-gc-grid">
         <div class="lb-gc-panel">
             <div class="lb-gc-panel-head">
                 <h3>{{ __('Guests List') }}</h3>
-                <button type="button" @click="newGuest()" class="lb-gc-btn lb-gc-btn-primary">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <button type="button" @click="newGuest()" class="lb-gc-btn lb-gc-btn-primary lb-gc-head-add">
+                    {!! $svg('user-plus') !!}
                     {{ __('Add Guest') }}
                 </button>
             </div>
@@ -340,7 +380,7 @@
                                 <img :src="guestThumb(guests.find(g => g.id === {{ $guest->id }}))" alt="" loading="lazy">
                             </template>
                             <template x-if="!guestThumb(guests.find(g => g.id === {{ $guest->id }}))">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                                {!! $svg('user', 1.5) !!}
                             </template>
                         </div>
                         <div class="lb-gc-info">
@@ -366,7 +406,7 @@
                             <form method="POST" action="{{ route('admin.le-bistro.guests.destroy', $guest) }}" onsubmit="return confirm(@js(__('Delete this guest?')))">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="lb-gc-icon-btn lb-gc-icon-danger" title="{{ __('Delete') }}" aria-label="{{ __('Delete') }}">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                                    {!! $svg('trash') !!}
                                 </button>
                             </form>
                         </div>
@@ -377,11 +417,14 @@
             </div>
         </div>
 
-        <div class="lb-gc-panel lb-gc-form-panel" x-ref="guestPanel">
+        <div class="lb-gc-panel lb-gc-form-panel" :class="sheetOpen ? 'is-sheet-open' : ''" x-ref="guestPanel">
             <div class="lb-gc-form-head">
+                <button type="button" class="lb-gc-sheet-back" @click="closeSheet()" aria-label="{{ __('Close') }}">
+                    {!! $svg('arrow-left') !!}
+                </button>
                 <h3 x-text="editingGuestId ? @js(__('Edit Guest')) : @js(__('Add New Guest'))"></h3>
-                <button type="button" @click="newGuest()" class="lb-gc-icon-btn" x-show="editingGuestId" aria-label="{{ __('Close') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                <button type="button" @click="newGuest()" class="lb-gc-icon-btn lb-gc-desk-only" x-show="editingGuestId" aria-label="{{ __('Close') }}">
+                    {!! $svg('x') !!}
                 </button>
             </div>
 
@@ -447,7 +490,7 @@
                      @mouseup.window="stop()">
 
                     <button type="button" class="lb-gc-lang-arrow lb-gc-lang-arrow-l" x-show="canL" x-cloak @click="go(-1)" aria-label="{{ __('Previous') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        {!! $svg('chev-left', 2.4) !!}
                     </button>
 
                     <div class="lb-gc-lang-tabs" x-ref="langTabs" role="tablist"
@@ -478,7 +521,7 @@
                     </div>
 
                     <button type="button" class="lb-gc-lang-arrow lb-gc-lang-arrow-r" x-show="canR" x-cloak @click="go(1)" aria-label="{{ __('Next') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        {!! $svg('chev-right', 2.4) !!}
                     </button>
                 </div>
 
@@ -520,7 +563,7 @@
                 <div class="lb-gc-field-row">
                     <div class="lb-gc-field">
                         <label>{{ __('Sort Order') }}</label>
-                        <input type="number" name="sort_order" x-model="gForm.sort_order">
+                        <input type="number" name="sort_order" x-model="gForm.sort_order" inputmode="numeric">
                     </div>
                     <div class="lb-gc-field">
                         <label>{{ __('Active') }}</label>
@@ -555,7 +598,7 @@
                                     </template>
                                     <template x-if="media.type === 'youtube' || media.type === 'vimeo'">
                                         <div class="lb-gc-gallery-embed">
-                                            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                                             <span x-text="media.type"></span>
                                         </div>
                                     </template>
@@ -566,14 +609,14 @@
                                 </div>
                                 <div class="lb-gc-gallery-move">
                                     <button type="button" @click="moveMedia(index, -1)" :disabled="index === 0" title="{{ __('Move left') }}" aria-label="{{ __('Move left') }}">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                                        {!! $svg('chev-left', 2.6) !!}
                                     </button>
                                     <button type="button" @click="moveMedia(index, 1)" :disabled="index === mediaList.length - 1" title="{{ __('Move right') }}" aria-label="{{ __('Move right') }}">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                        {!! $svg('chev-right', 2.6) !!}
                                     </button>
                                 </div>
                                 <button type="button" @click="removeMedia(index)" class="lb-gc-gallery-remove" title="{{ __('Remove') }}" aria-label="{{ __('Remove') }}">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                    {!! $svg('x', 2.4) !!}
                                 </button>
                             </div>
                         </template>
@@ -585,7 +628,7 @@
 
                     <div x-show="mediaList.length < 5">
                         <button type="button" @click="showAddMedia = !showAddMedia" class="lb-gc-btn lb-gc-btn-secondary lb-gc-btn-block">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            {!! $svg('plus') !!}
                             <span x-text="showAddMedia ? @js(__('Hide')) : @js(__('Add Media'))"></span>
                         </button>
 
@@ -606,13 +649,13 @@
                                 </div>
                                 <div class="lb-gc-field" x-show="newMediaSource === 'url'">
                                     <label>{{ __('URL') }}</label>
-                                    <input type="text" x-model="newMediaUrl" :placeholder="newMediaType === 'youtube' ? 'https://youtube.com/watch?v=...' : newMediaType === 'vimeo' ? 'https://vimeo.com/...' : 'https://...'">
+                                    <input type="text" x-model="newMediaUrl" inputmode="url" :placeholder="newMediaType === 'youtube' ? 'https://youtube.com/watch?v=...' : newMediaType === 'vimeo' ? 'https://vimeo.com/...' : 'https://...'">
                                 </div>
                             </div>
                             <div class="lb-gc-field" x-show="newMediaSource === 'file'">
                                 <label>{{ __('File') }}</label>
                                 <div class="lb-gc-dropzone" @click="$refs.galleryFile.click()">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                                    {!! $svg('upload', 1.6) !!}
                                     <span x-text="newMediaFileName || @js(__('Click to select file'))"></span>
                                 </div>
                                 <input type="file" x-ref="galleryFile" class="lb-gc-hidden" accept="image/*,video/*" @change="onFileSelect($event)">
@@ -627,7 +670,8 @@
                 <input type="hidden" id="media_json_guest" name="media_json" value="[]">
 
                 <div class="lb-gc-form-actions">
-                    <button type="button" @click="newGuest()" class="lb-gc-btn" x-show="editingGuestId">{{ __('Cancel') }}</button>
+                    <button type="button" @click="newGuest()" class="lb-gc-btn lb-gc-desk-only" x-show="editingGuestId">{{ __('Cancel') }}</button>
+                    <button type="button" @click="closeSheet()" class="lb-gc-btn lb-gc-mob-only">{{ __('Cancel') }}</button>
                     <button type="submit" class="lb-gc-btn lb-gc-btn-primary">
                         <span x-text="editingGuestId ? @js(__('Update Guest')) : @js(__('Add Guest'))"></span>
                     </button>
@@ -636,12 +680,13 @@
         </div>
     </div>
 
+    {{-- ===== Countries ===== --}}
     <div x-show="activeTab === 'countries'" class="lb-gc-grid">
         <div class="lb-gc-panel">
             <div class="lb-gc-panel-head">
                 <h3>{{ __('Countries') }}</h3>
-                <button type="button" @click="newCountry()" class="lb-gc-btn lb-gc-btn-primary">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <button type="button" @click="newCountry()" class="lb-gc-btn lb-gc-btn-primary lb-gc-head-add">
+                    {!! $svg('circle-plus') !!}
                     {{ __('Add Country') }}
                 </button>
             </div>
@@ -658,7 +703,7 @@
                             @elseif($country->flag)
                                 <span style="font-size: 22px;">{{ $country->flag }}</span>
                             @else
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                {!! $svg('globe', 1.5) !!}
                             @endif
                         </div>
                         <div class="lb-gc-info">
@@ -674,7 +719,7 @@
                             <form method="POST" action="{{ route('admin.le-bistro.countries.destroy', $country) }}" onsubmit="return confirm(@js(__('Delete this country?')))">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="lb-gc-icon-btn lb-gc-icon-danger" title="{{ __('Delete') }}" aria-label="{{ __('Delete') }}">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                                    {!! $svg('trash') !!}
                                 </button>
                             </form>
                         </div>
@@ -685,11 +730,14 @@
             </div>
         </div>
 
-        <div class="lb-gc-panel lb-gc-form-panel" x-ref="countryPanel">
+        <div class="lb-gc-panel lb-gc-form-panel" :class="sheetOpen ? 'is-sheet-open' : ''" x-ref="countryPanel">
             <div class="lb-gc-form-head">
+                <button type="button" class="lb-gc-sheet-back" @click="closeSheet()" aria-label="{{ __('Close') }}">
+                    {!! $svg('arrow-left') !!}
+                </button>
                 <h3 x-text="editingCountryId ? @js(__('Edit Country')) : @js(__('Add New Country'))"></h3>
-                <button type="button" @click="newCountry()" class="lb-gc-icon-btn" x-show="editingCountryId" aria-label="{{ __('Close') }}">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                <button type="button" @click="newCountry()" class="lb-gc-icon-btn lb-gc-desk-only" x-show="editingCountryId" aria-label="{{ __('Close') }}">
+                    {!! $svg('x') !!}
                 </button>
             </div>
 
@@ -710,7 +758,7 @@
                         <span class="lb-gc-current-hint">{{ __('Upload a new file to replace it') }}</span>
                     </div>
                     <div class="lb-gc-dropzone" @click="$refs.flagFile.click()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                        {!! $svg('upload', 1.6) !!}
                         <span>{{ __('Click to upload flag image') }}</span>
                     </div>
                     <input type="file" name="flag_image" x-ref="flagFile" class="lb-gc-hidden" accept="image/png,image/jpeg,image/webp,image/svg+xml" @change="onFlagSelect($event)">
@@ -719,7 +767,7 @@
                 <div class="lb-gc-field-row">
                     <div class="lb-gc-field">
                         <label>{{ __('Sort Order') }}</label>
-                        <input type="number" name="sort_order" x-model="cForm.sort_order">
+                        <input type="number" name="sort_order" x-model="cForm.sort_order" inputmode="numeric">
                     </div>
                     <div class="lb-gc-field">
                         <label>{{ __('Active') }}</label>
@@ -732,7 +780,8 @@
                 </div>
 
                 <div class="lb-gc-form-actions">
-                    <button type="button" @click="newCountry()" class="lb-gc-btn" x-show="editingCountryId">{{ __('Cancel') }}</button>
+                    <button type="button" @click="newCountry()" class="lb-gc-btn lb-gc-desk-only" x-show="editingCountryId">{{ __('Cancel') }}</button>
+                    <button type="button" @click="closeSheet()" class="lb-gc-btn lb-gc-mob-only">{{ __('Cancel') }}</button>
                     <button type="submit" class="lb-gc-btn lb-gc-btn-primary">
                         <span x-text="editingCountryId ? @js(__('Update Country')) : @js(__('Add Country'))"></span>
                     </button>
@@ -741,12 +790,21 @@
         </div>
     </div>
 
+    {{-- Telefonda sağ aşağıda "əlavə et" düyməsi --}}
+    <button type="button" class="lb-gc-fab" x-show="!sheetOpen" x-cloak
+            @click="activeTab === 'guests' ? newGuest() : newCountry()"
+            :aria-label="activeTab === 'guests' ? @js(__('Add Guest')) : @js(__('Add Country'))">
+        <template x-if="activeTab === 'guests'">{!! $svg('user-plus', 2) !!}</template>
+        <template x-if="activeTab === 'countries'">{!! $svg('circle-plus', 2) !!}</template>
+    </button>
+
 </div>
 
 <style>
     .lb-gc { padding: 24px; max-width: 100%; overflow-x: clip; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1f2937; }
     .lb-gc *, .lb-gc *::before, .lb-gc *::after { box-sizing: border-box; }
     .lb-gc [x-cloak] { display: none !important; }
+    .lb-gc svg { flex-shrink: 0; }
     .lb-gc-h2 { font-size: 22px; font-weight: 700; margin: 0; }
     .lb-gc-sub { font-size: 13px; color: #6b7280; margin: 4px 0 0; }
     .lb-gc-header { margin-bottom: 20px; }
@@ -755,23 +813,23 @@
     .lb-gc-tabs::-webkit-scrollbar { display: none; }
     .lb-gc-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -2px; font-size: 14px; font-weight: 600; color: #6b7280; cursor: pointer; transition: all .2s; white-space: nowrap; flex-shrink: 0; }
     .lb-gc-tab:hover { color: #374151; }
-    .lb-gc-tab svg { width: 16px; height: 16px; }
+    .lb-gc-tab svg { width: 18px; height: 18px; }
     .lb-gc-tab-active { color: #4f46e5; border-bottom-color: #4f46e5; }
     .lb-gc-tab-count { display: inline-block; background: #eef2ff; color: #4f46e5; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; }
     .lb-gc-tab-active .lb-gc-tab-count { background: #4f46e5; color: #fff; }
 
     .lb-gc-alert { display: flex; align-items: flex-start; gap: 10px; background: #ecfdf5; border-left: 4px solid #10b981; color: #065f46; padding: 12px 16px; border-radius: 0 8px 8px 0; margin-bottom: 20px; font-size: 14px; overflow-wrap: anywhere; }
-    .lb-gc-alert svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+    .lb-gc-alert svg { width: 18px; height: 18px; margin-top: 1px; }
     .lb-gc-alert-error { background: #fef2f2; border-left-color: #ef4444; color: #991b1b; }
 
     .lb-gc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
 
-    .lb-gc-panel { min-width: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; scroll-margin-top: 80px; }
-    .lb-gc-form-panel { --pad: 24px; padding: var(--pad); }
+    .lb-gc-panel { min-width: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
+    .lb-gc-form-panel { padding: 24px; }
     .lb-gc-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
     .lb-gc-panel-head h3 { font-size: 15px; font-weight: 700; margin: 0; }
     .lb-gc-list { display: flex; flex-direction: column; gap: 10px; max-height: 640px; overflow-y: auto; }
-    .lb-gc-item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer; transition: border-color .2s, background .2s; outline: none; }
+    .lb-gc-item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 10px; cursor: pointer; transition: border-color .2s, background .2s; outline: none; -webkit-tap-highlight-color: transparent; }
     .lb-gc-item:hover, .lb-gc-item:focus-visible { border-color: #a5b4fc; background: #eef2ff; }
     .lb-gc-item-active { border-color: #4f46e5 !important; background: #eef2ff !important; }
     .lb-gc-thumb { width: 48px; height: 48px; border-radius: 10px; background: #f3f4f6; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #9ca3af; }
@@ -789,14 +847,16 @@
     .lb-gc-badge-on { background: #ecfdf5; color: #047857; }
     .lb-gc-badge-off { background: #f3f4f6; color: #6b7280; }
     .lb-gc-item-actions { display: flex; gap: 4px; flex-shrink: 0; }
-    .lb-gc-icon-btn { width: 32px; height: 32px; border: none; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #9ca3af; transition: all .2s; }
-    .lb-gc-icon-btn svg { width: 16px; height: 16px; }
+    .lb-gc-icon-btn { width: 36px; height: 36px; border: none; background: transparent; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #9ca3af; transition: all .2s; }
+    .lb-gc-icon-btn svg { width: 18px; height: 18px; }
     .lb-gc-icon-btn:hover { background: #f3f4f6; color: #374151; }
     .lb-gc-icon-danger:hover { background: #fef2f2; color: #ef4444; }
     .lb-gc-empty { text-align: center; color: #9ca3af; font-size: 13px; padding: 32px 12px; }
 
     .lb-gc-form-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid #e5e7eb; }
-    .lb-gc-form-head h3 { font-size: 16px; font-weight: 700; margin: 0; }
+    .lb-gc-form-head h3 { font-size: 16px; font-weight: 700; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-gc-sheet-back { display: none; }
+    .lb-gc-mob-only { display: none; }
     .lb-gc-form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .lb-gc-trans { display: flex; flex-direction: column; gap: 14px; }
     .lb-gc-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
@@ -856,7 +916,7 @@
 
     .lb-gc-radio-row { display: flex; flex-wrap: wrap; gap: 14px; }
     .lb-gc-radio-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #374151; cursor: pointer; }
-    .lb-gc-radio-row input[type="radio"] { width: 15px; height: 15px; accent-color: #4f46e5; }
+    .lb-gc-radio-row input[type="radio"] { width: 16px; height: 16px; accent-color: #4f46e5; }
     .lb-gc-dropzone { border: 2px dashed #d1d5db; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; color: #9ca3af; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: all .2s; background: #fff; overflow-wrap: anywhere; }
     .lb-gc-dropzone:hover { border-color: #4f46e5; color: #4f46e5; background: #eef2ff; }
     .lb-gc-dropzone svg { width: 26px; height: 26px; }
@@ -867,9 +927,9 @@
     .lb-gc-current-hint { font-size: 11px; color: #9ca3af; }
 
     .lb-gc-form-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
-    .lb-gc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; white-space: nowrap; }
+    .lb-gc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 18px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; color: #374151; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; white-space: nowrap; }
     .lb-gc-btn:hover { background: #f9fafb; }
-    .lb-gc-btn svg { width: 14px; height: 14px; }
+    .lb-gc-btn svg { width: 16px; height: 16px; }
     .lb-gc-btn-primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
     .lb-gc-btn-primary:hover { background: #4338ca; }
     .lb-gc-btn-secondary { background: #f9fafb; border-color: #d1d5db; }
@@ -892,65 +952,142 @@
     .lb-gc-gallery-info { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0, 0, 0, 0.75); color: #fff; padding: 3px 6px; font-size: 10px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
     .lb-gc-gallery-order { font-weight: 700; color: #c9a961; }
     .lb-gc-gallery-type { text-transform: capitalize; opacity: 0.9; }
-    .lb-gc-gallery-remove { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: none; background: rgba(239, 68, 68, 0.95); color: #fff; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s, transform .2s; }
+    .lb-gc-gallery-remove { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border: none; background: rgba(239, 68, 68, 0.95); color: #fff; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s, transform .2s; }
     .lb-gc-gallery-remove:hover { background: #dc2626; transform: scale(1.1); }
-    .lb-gc-gallery-remove svg { width: 12px; height: 12px; }
+    .lb-gc-gallery-remove svg { width: 13px; height: 13px; }
     .lb-gc-gallery-move { position: absolute; top: 4px; left: 4px; display: none; gap: 3px; }
-    .lb-gc-gallery-move button { width: 24px; height: 24px; padding: 0; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.95); color: #374151; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .lb-gc-gallery-move button { width: 26px; height: 26px; padding: 0; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.95); color: #374151; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .lb-gc-gallery-move button:disabled { opacity: 0.35; cursor: default; }
-    .lb-gc-gallery-move svg { width: 12px; height: 12px; }
+    .lb-gc-gallery-move svg { width: 13px; height: 13px; }
     .lb-gc-gallery-empty { grid-column: 1 / -1; text-align: center; color: #9ca3af; font-size: 12px; padding: 16px; border: 1px dashed #d1d5db; border-radius: 8px; background: #fff; }
     .lb-gc-gallery-add { margin-top: 12px; padding: 12px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Telefonda sağ aşağıdakı "əlavə et" düyməsi (masaüstündə gizlidir) */
+    .lb-gc-fab { display: none; }
 
     @media (hover: none), (max-width: 1024px) {
         .lb-gc-gallery-move { display: flex; }
     }
 
+    /* ===== Planşet və telefon: forma ekranı tam örtən aşağıdan açılan səhifədir ===== */
     @media (max-width: 1024px) {
         .lb-gc-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
         .lb-gc-list { max-height: none; }
+        .lb-gc-head-add { display: none; }
+        .lb-gc-desk-only { display: none !important; }
+        .lb-gc-mob-only { display: inline-flex; }
+
+        .lb-gc-form-panel {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: #fff;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            transform: translateY(100%);
+            visibility: hidden;
+            transition: transform .3s ease, visibility 0s linear .3s;
+        }
+
+        .lb-gc-form-panel.is-sheet-open {
+            transform: none;
+            visibility: visible;
+            transition: transform .3s ease, visibility 0s;
+        }
+
+        .lb-gc-form-head {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            margin: 0;
+            padding: 10px 12px;
+            padding-top: calc(10px + env(safe-area-inset-top, 0px));
+            background: #fff;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .lb-gc-sheet-back { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: none; border-radius: 10px; background: #f3f4f6; color: #374151; cursor: pointer; flex-shrink: 0; }
+        .lb-gc-sheet-back svg { width: 20px; height: 20px; }
+        .lb-gc-form-head h3 { text-align: center; padding-right: 40px; }
+
+        .lb-gc-form { flex: 1; padding: 16px; padding-bottom: 8px; }
+
         .lb-gc-form-actions {
             position: sticky;
             bottom: 0;
             z-index: 6;
-            margin: 0 calc(var(--pad) * -1) calc(var(--pad) * -1);
-            padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom, 0px));
+            margin: 8px -16px 0;
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
             background: #fff;
-            border-radius: 0 0 12px 12px;
             box-shadow: 0 -6px 14px rgba(15, 23, 42, .06);
         }
+
+        .lb-gc-form-actions .lb-gc-btn { flex: 1; padding: 13px 16px; font-size: 15px; }
+
+        .lb-gc-fab {
+            position: fixed;
+            right: 16px;
+            bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+            z-index: 900;
+            width: 58px;
+            height: 58px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #4f46e5;
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, .4), 0 2px 6px rgba(15, 23, 42, .2);
+            -webkit-tap-highlight-color: transparent;
+            transition: transform .2s ease, background .2s ease;
+        }
+
+        .lb-gc-fab:active { transform: scale(.94); background: #4338ca; }
+        .lb-gc-fab svg { width: 26px; height: 26px; }
     }
 
     @media (max-width: 640px) {
-        .lb-gc { padding: 12px; }
+        .lb-gc { padding: 12px 12px 92px; }
         .lb-gc-h2 { font-size: 19px; }
         .lb-gc-header { margin-bottom: 14px; }
         .lb-gc-tabs { margin-bottom: 14px; }
-        .lb-gc-tab { flex: 1; justify-content: center; padding: 11px 12px; font-size: 13px; }
+        .lb-gc-tab { flex: 1; justify-content: center; padding: 12px 10px; font-size: 14px; }
         .lb-gc-panel { padding: 12px; }
-        .lb-gc-form-panel { --pad: 14px; }
-        .lb-gc-panel-head { flex-wrap: wrap; }
-        .lb-gc-item { padding: 10px; gap: 10px; }
-        .lb-gc-thumb { width: 44px; height: 44px; }
-        .lb-gc-icon-btn { width: 40px; height: 40px; }
-        .lb-gc-icon-btn svg { width: 18px; height: 18px; }
+        .lb-gc-panel-head { margin-bottom: 12px; }
+        .lb-gc-item { padding: 12px 10px; gap: 12px; }
+        .lb-gc-thumb { width: 52px; height: 52px; }
+        .lb-gc-info h4 { font-size: 15px; }
+        .lb-gc-icon-btn { width: 44px; height: 44px; }
+        .lb-gc-icon-btn svg { width: 20px; height: 20px; }
         .lb-gc-field-row { grid-template-columns: minmax(0, 1fr); }
         .lb-gc-field input[type="text"], .lb-gc-field input[type="number"], .lb-gc-field input[type="url"],
-        .lb-gc-field textarea, .lb-gc-field select { font-size: 16px; padding: 11px 12px; }
-        .lb-gc-btn { padding: 11px 16px; font-size: 14px; }
-        .lb-gc-form-actions .lb-gc-btn { flex: 1; }
+        .lb-gc-field textarea, .lb-gc-field select { font-size: 16px; padding: 12px; }
+        .lb-gc-btn { padding: 12px 16px; font-size: 14px; }
         .lb-gc-lang-name { display: none; }
-        .lb-gc-lang-btn { padding: 10px 12px; }
-        .lb-gc-lang-arrow { width: 30px; height: 30px; }
+        .lb-gc-lang-btn { padding: 11px 12px; }
+        .lb-gc-lang-arrow { display: none; }
         .lb-gc-gallery { padding: 12px; }
         .lb-gc-gallery-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .lb-gc-dropzone { padding: 16px; }
-        .lb-gc-form-head h3 { font-size: 15px; }
+        .lb-gc-dropzone { padding: 18px; }
     }
 
     @media (max-width: 380px) {
         .lb-gc-gallery-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .lb-gc-badge { display: none; }
+        .lb-gc-tab-text { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .lb-gc-form-panel, .lb-gc-form-panel.is-sheet-open, .lb-gc-fab { transition: none; }
     }
 </style>
 @endsection
