@@ -4,7 +4,7 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    'version' => '1.14.3',
+    'version' => '1.14.4',
 
     'env' => env('APP_ENV', 'production'),
 
