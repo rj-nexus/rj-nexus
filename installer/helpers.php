@@ -348,16 +348,21 @@ function rj_artisan(array $args): array
         $kernel->bootstrap();
 
         $parameters = ['command' => $command];
+
         for ($i = 1; $i < count($args); $i++) {
             $arg = $args[$i];
+
             if (str_starts_with($arg, '--')) {
                 $opt = substr($arg, 2);
+
                 if (str_contains($opt, '=')) {
                     [$k, $v] = explode('=', $opt, 2);
-                    $parameters[$k] = $v;
+                    $parameters['--' . $k] = $v;
                 } else {
-                    $parameters[$opt] = true;
+                    $parameters['--' . $opt] = true;
                 }
+            } else {
+                $parameters[] = $arg;
             }
         }
 
