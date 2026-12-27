@@ -1,77 +1,189 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Models;
 
-use App\Http\Controllers\Controller;
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
+use PragmaRX\Google2FA\Google2FA;
 
-class UserController extends Controller
+class User extends Authenticatable implements MustVerifyEmail
 {
-    public function index()
+    use HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'role',
+        'status',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+    ];
+
+    protected function casts(): array
     {
-        $users = User::latest()->paginate(20);
-        return view('admin.users.index', compact('users'));
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
+            'kyc_verified_at' => 'datetime',
+        ];
     }
 
-    public function create()
+    public function roles()
     {
-        return view('admin.users.create');
+        return $this->belongsToMany(Role::class, 'rj_user_role', 'user_id', 'role_id');
     }
 
-    public function store(Request $request)
+    public function isAdmin(): bool
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', Password::defaults()],
-            'role' => ['required', 'in:admin,user'],
-            'status' => ['required', 'in:active,inactive'],
-        ]);
-
-        $data['password'] = Hash::make($data['password']);
-
-        User::create($data);
-
-        return redirect()->route('admin.users.index')->with('success', __('User created.'));
-    }
-
-    public function edit(User $user)
-    {
-        return view('admin.users.edit', compact('user'));
-    }
-
-    public function update(Request $request, User $user)
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'password' => ['nullable', Password::defaults()],
-            'role' => ['required', 'in:admin,user'],
-            'status' => ['required', 'in:active,inactive'],
-        ]);
-
-        if (!empty($data['password'])) {
-            $data['password'] = Hash::make($data['password']);
-        } else {
-            unset($data['password']);
+        if (in_array($this->role, ['admin', 'super-admin', 'super_admin'], true)) {
+            return true;
         }
 
-        $user->update($data);
-
-        return redirect()->route('admin.users.index')->with('success', __('User updated.'));
+        return $this->hasRole('super-admin') || $this->hasRole('admin');
     }
 
-    public function destroy(User $user)
+    public function isActive(): bool
     {
-        if ($user->id === auth()->id()) {
-            return back()->with('error', __('You cannot delete yourself.'));
+        return $this->status === 'active';
+    }
+
+    public function hasRole(string $slug): bool
+    {
+        if ($this->relationLoaded('roles')) {
+            return $this->roles->contains('slug', $slug);
         }
 
-        $user->delete();
+        return $this->roles()->where('slug', $slug)->exists();
+    }
 
-        return redirect()->route('admin.users.index')->with('success', __('User deleted.'));
+    public function hasAnyRole(array $slugs): bool
+    {
+        if ($this->relationLoaded('roles')) {
+            return $this->roles->whereIn('slug', $slugs)->isNotEmpty();
+        }
+
+        return $this->roles()->whereIn('slug', $slugs)->exists();
+    }
+
+    public function hasPermission(string $slug): bool
+    {
+        if ($this->hasRole('super-admin')) {
+            return true;
+        }
+
+        if (in_array($this->role, ['admin', 'super-admin', 'super_admin'], true)) {
+            return true;
+        }
+
+        $roles = $this->relationLoaded('roles') ? $this->roles : $this->roles()->with('permissions')->get();
+
+        foreach ($roles as $role) {
+            if ($role->hasPermission($slug)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function assignRole(string|int|Role $role): void
+    {
+        $id = $role instanceof Role ? $role->id : (is_int($role) ? $role : Role::where('slug', $role)->value('id'));
+
+        if (!$id) {
+            return;
+        }
+
+        if (!$this->roles()->where('role_id', $id)->exists()) {
+            $this->roles()->attach($id);
+            $this->load('roles');
+        }
+    }
+
+    public function removeRole(string|int|Role $role): void
+    {
+        $id = $role instanceof Role ? $role->id : (is_int($role) ? $role : Role::where('slug', $role)->value('id'));
+
+        if (!$id) {
+            return;
+        }
+
+        $this->roles()->detach($id);
+        $this->load('roles');
+    }
+
+    public function syncRoles(array $ids): void
+    {
+        $this->roles()->sync($ids);
+        $this->load('roles');
+    }
+
+    public function kycVerifications()
+    {
+        return $this->hasMany(KycVerification::class);
+    }
+
+    public function latestKyc()
+    {
+        return $this->hasOne(KycVerification::class)->latestOfMany();
+    }
+
+    public function hasEnabledTwoFactorAuthentication(): bool
+    {
+        return !is_null($this->two_factor_secret) && !is_null($this->two_factor_confirmed_at);
+    }
+
+    public function generateTwoFactorSecret(): void
+    {
+        if ($this->two_factor_secret) {
+            return;
+        }
+
+        $this->forceFill([
+            'two_factor_secret' => app(Google2FA::class)->generateSecretKey(),
+        ])->save();
+    }
+
+    public function generateRecoveryCodes(): void
+    {
+        if (! $this->hasEnabledTwoFactorAuthentication()) {
+            return;
+        }
+
+        $this->forceFill([
+            'two_factor_recovery_codes' => collect(range(1, 8))->map(function () {
+                return Str::random(10) . '-' . Str::random(10);
+            })->all(),
+        ])->save();
+    }
+
+    public function confirmTwoFactorAuthentication(): void
+    {
+        $this->forceFill([
+            'two_factor_confirmed_at' => now(),
+        ])->save();
+
+        $this->generateRecoveryCodes();
+    }
+
+    public function disableTwoFactorAuthentication(): void
+    {
+        $this->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
+        ])->save();
     }
 }
