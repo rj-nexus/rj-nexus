@@ -1,3 +1,14 @@
+## v1.14.3 — 2026-12-27
+
+### Fixed
+- Fixed `Target [Spatie\ResponseCache\Serializers\Serializer] is not instantiable` error on frontend pages
+- Fixed `responsecache:clear` Artisan command not being registered
+- Registered `Spatie\ResponseCache\ResponseCacheServiceProvider` in `bootstrap/providers.php` so the package loads reliably on every install (previously depended on auto-discovery, which could fail after a fresh bootstrap)
+
+### Upgrade Instructions
+- After updating, go to **Admin Panel → Settings → Cache → Response Cache** and select **Full page HTML cache** to enable full-page caching
+- If the cache was already enabled before this update, it will resume automatically once the provider is registered — no manual reconfiguration needed
+
 ## [1.14.2] - 2026-12-26
 
 ### Improved
