@@ -1,3 +1,14 @@
+## v1.14.4 — 2026-12-27
+
+### Fixed
+- Fixed `migrate failed: The "force" argument does not exist.` error during installer's Standard Install step on hosting environments where `exec()` is disabled
+- Fixed `db:seed` and `DemoSeeder` artisan calls failing with the same "argument does not exist" error
+- Corrected `rj_artisan()` in `installer/helpers.php` so `--force`, `--no-interaction`, and `--class=...` options are passed to Laravel's `ArrayInput` with the `--` prefix, allowing Symfony Console to recognize them as options instead of positional arguments
+
+### Upgrade Instructions
+- No action required for existing installations — this fix only affects the installer wizard (`installer/helpers.php`)
+- If you are reinstalling or distributing the updated ZIP, make sure `installer/helpers.php` is replaced with the new version before running the wizard
+
 ## v1.14.3 — 2026-12-27
 
 ### Fixed
