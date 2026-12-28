@@ -49,70 +49,71 @@
         <div class="cc-grid">
             <div class="cc-side">
                 <div class="cc-card">
-                <div class="cc-langbar">
-                    <button type="button" class="cc-arrow" x-show="overflow" x-cloak :disabled="!canL" @click="go(-1)" aria-label="{{ __('Previous') }}">‹</button>
+                    <div class="cc-langbar">
+                        <button type="button" class="cc-arrow" x-show="overflow" x-cloak :disabled="!canL" @click="go(-1)" aria-label="{{ __('Previous') }}">‹</button>
 
-                    <div class="cc-tabs" x-ref="tabs" role="tablist"
-                         @scroll.passive="update()"
-                         @wheel="wheel($event)"
-                         @pointerdown="start($event)"
-                         @pointermove.window="drag($event)"
-                         @pointerup.window="down = false"
-                         @pointercancel.window="down = false"
-                         @click.capture="if (moved) { $event.stopPropagation(); moved = false }"
-                         @dragstart.prevent>
-                        @foreach($localeList as $locale)
-                            @php($flag = $flagUrl($locale))
-                            <button type="button" role="tab" class="cc-tab" data-tab="{{ $locale }}"
-                                    @click="activeTab = @js($locale)"
-                                    :class="{ 'on': activeTab === @js($locale) }"
-                                    :aria-selected="activeTab === @js($locale)">
-                                @if($flag)
-                                    <img src="{{ $flag }}" alt="" class="cc-flag">
-                                @else
-                                    <span class="cc-flag">{{ strtoupper(substr($locale, 0, 2)) }}</span>
-                                @endif
-                                <span>{{ rj_lang_name($locale) }}</span>
-                                <small>{{ strtoupper($locale) }}</small>
-                                @if ($errors->has("translations.{$locale}.name") || $errors->has("translations.{$locale}.description"))
-                                    <i class="cc-dot"></i>
-                                @endif
-                            </button>
-                        @endforeach
+                        <div class="cc-tabs" x-ref="tabs" role="tablist"
+                             @scroll.passive="update()"
+                             @wheel="wheel($event)"
+                             @pointerdown="start($event)"
+                             @pointermove.window="drag($event)"
+                             @pointerup.window="down = false"
+                             @pointercancel.window="down = false"
+                             @click.capture="if (moved) { $event.stopPropagation(); moved = false }"
+                             @dragstart.prevent>
+                            @foreach($localeList as $locale)
+                                @php($flag = $flagUrl($locale))
+                                <button type="button" role="tab" class="cc-tab" data-tab="{{ $locale }}"
+                                        @click="activeTab = @js($locale)"
+                                        :class="{ 'on': activeTab === @js($locale) }"
+                                        :aria-selected="activeTab === @js($locale)">
+                                    @if($flag)
+                                        <img src="{{ $flag }}" alt="" class="cc-flag">
+                                    @else
+                                        <span class="cc-flag">{{ strtoupper(substr($locale, 0, 2)) }}</span>
+                                    @endif
+                                    <span>{{ rj_lang_name($locale) }}</span>
+                                    <small>{{ strtoupper($locale) }}</small>
+                                    @if ($errors->has("translations.{$locale}.name") || $errors->has("translations.{$locale}.description") || $errors->has("translations.{$locale}.ingredients") || $errors->has("translations.{$locale}.allergens") || $errors->has("translations.{$locale}.preparation"))
+                                        <i class="cc-dot"></i>
+                                    @endif
+                                </button>
+                            @endforeach
+                        </div>
+
+                        <button type="button" class="cc-arrow" x-show="overflow" x-cloak :disabled="!canR" @click="go(1)" aria-label="{{ __('Next') }}">›</button>
                     </div>
 
-                    <button type="button" class="cc-arrow" x-show="overflow" x-cloak :disabled="!canR" @click="go(1)" aria-label="{{ __('Next') }}">›</button>
-                </div>
-
-                @foreach($localeList as $locale)
-                    @php($trans = $item->translations->firstWhere('locale', $locale))
-                    <div x-show="activeTab === @js($locale)" x-cloak class="cc-fields">
-                        <label>
-                            <span>{{ __('Name') }} @if ($locale === $requiredLocale)<b>*</b>@endif</span>
-                            <input type="text" name="translations[{{ $locale }}][name]" value="{{ old("translations.{$locale}.name", $trans?->name) }}"
-                                   data-locale="{{ $locale }}" @if ($locale === $requiredLocale) data-required="1" @endif>
-                            @error("translations.{$locale}.name")<em>{{ $message }}</em>@enderror
-                        </label>
-                        <label>
-                            <span>{{ __('Description') }}</span>
-                            <textarea name="translations[{{ $locale }}][description]" rows="4">{{ old("translations.{$locale}.description", $trans?->description) }}</textarea>
-                            @error("translations.{$locale}.description")<em>{{ $message }}</em>@enderror
-                        </label>
-                    </div>
-                @endforeach
-            </div>
-
-                <div class="cc-card cc-fields">
-                    <h3>{{ __('Details & Ingredients') }}</h3>
-                    @foreach([
-                        ['ingredients', __('Ingredients'), __('e.g. Tomato, Basil, Mozzarella...'), 3],
-                        ['allergens', __('Allergens'), __('e.g. Gluten, Dairy, Nuts...'), 2],
-                        ['preparation', __('Preparation Notes'), __('Chef notes, serving suggestions...'), 2],
-                    ] as [$field, $label, $hint, $rows])
-                        <label>
-                            <span>{{ $label }}</span>
-                            <textarea name="{{ $field }}" rows="{{ $rows }}" placeholder="{{ $hint }}">{{ old($field, $item->$field) }}</textarea>
-                        </label>
+                    @foreach($localeList as $locale)
+                        @php($trans = $item->translations->firstWhere('locale', $locale))
+                        <div x-show="activeTab === @js($locale)" x-cloak class="cc-fields">
+                            <label>
+                                <span>{{ __('Name') }} @if ($locale === $requiredLocale)<b>*</b>@endif</span>
+                                <input type="text" name="translations[{{ $locale }}][name]" value="{{ old("translations.{$locale}.name", $trans?->name) }}"
+                                       data-locale="{{ $locale }}" @if ($locale === $requiredLocale) data-required="1" @endif>
+                                @error("translations.{$locale}.name")<em>{{ $message }}</em>@enderror
+                            </label>
+                            <label>
+                                <span>{{ __('Description') }}</span>
+                                <textarea name="translations[{{ $locale }}][description]" rows="3">{{ old("translations.{$locale}.description", $trans?->description) }}</textarea>
+                                @error("translations.{$locale}.description")<em>{{ $message }}</em>@enderror
+                            </label>
+                            <label>
+                                <span>{{ __('Ingredients') }}</span>
+                                <textarea name="translations[{{ $locale }}][ingredients]" rows="3" placeholder="{{ __('e.g. Tomato, Basil, Mozzarella...') }}">{{ old("translations.{$locale}.ingredients", $trans?->ingredients ?? $item->ingredients($locale)) }}</textarea>
+                                @error("translations.{$locale}.ingredients")<em>{{ $message }}</em>@enderror
+                            </label>
+                            <label>
+                                <span>{{ __('Allergens') }}</span>
+                                <textarea name="translations[{{ $locale }}][allergens]" rows="2" placeholder="{{ __('e.g. Gluten, Dairy, Nuts...') }}">{{ old("translations.{$locale}.allergens", $trans?->allergens ?? $item->allergens($locale)) }}</textarea>
+                                @error("translations.{$locale}.allergens")<em>{{ $message }}</em>@enderror
+                            </label>
+                            <label>
+                                <span>{{ __('Preparation Notes') }}</span>
+                                <textarea name="translations[{{ $locale }}][preparation]" rows="2" placeholder="{{ __('Chef notes, serving suggestions...') }}">{{ old("translations.{$locale}.preparation", $trans?->preparation ?? $item->preparation($locale)) }}</textarea>
+                                @error("translations.{$locale}.preparation")<em>{{ $message }}</em>@enderror
+                            </label>
+                        </div>
                     @endforeach
                 </div>
             </div>
@@ -203,7 +204,6 @@
 </div>
 
 <style>
-    /* Alt navbarın hündürlüyü: sizdə fərqlidirsə, yalnız --cc-nav dəyərini dəyişin */
     .cc { --cc-nav: 0px; --cc-gold: #8a6d2f; display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 100%; min-width: 0; color: #1f2937; }
     .cc *, .cc *::before, .cc *::after { box-sizing: border-box; }
     .cc [x-cloak] { display: none !important; }
@@ -221,7 +221,6 @@
     .cc .cc-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .cc .cc-card { min-width: 0; background: #fff; border: 1px solid #e8e6e1; border-radius: 14px; }
 
-    /* contain: dillər nə qədər çox olsa da səhifəni genişləndirmir, siyahı öz içində sürüşür */
     .cc .cc-langbar { contain: inline-size; display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px; border-bottom: 1px solid #e8e6e1; }
     .cc .cc-tabs { position: relative; display: flex; flex: 1 1 0; min-width: 0; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; cursor: grab; user-select: none; }
     .cc .cc-tabs::-webkit-scrollbar { display: none; }
@@ -305,14 +304,12 @@ function menuItemEditForm(initialTab, initialImage) {
             const tab = e.querySelector('[data-tab="' + this.activeTab + '"]');
             if (tab) e.scrollTo({ left: tab.offsetLeft - (e.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
         },
-        // PC: siçan çarxı ilə sağa-sola
         wheel(ev) {
             if (!this.overflow || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
             if ((ev.deltaY < 0 && !this.canL) || (ev.deltaY > 0 && !this.canR)) return;
             ev.preventDefault();
             this.$refs.tabs.scrollLeft += ev.deltaY;
         },
-        // PC: siçanla tutub çəkmək (toxunuşda brauzerin öz sürüşməsi işləyir)
         start(ev) {
             this.moved = false;
             if (ev.pointerType !== 'mouse' || ev.button !== 0) return;
