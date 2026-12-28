@@ -253,6 +253,17 @@ document.addEventListener('DOMContentLoaded', function () {
         $splitList = function ($text) {
             return array_values(array_filter(array_map('trim', preg_split('/[,;·\n]+/u', (string) $text))));
         };
+
+        $currencySymbol = (string) rj_theme_mod('currency_symbol', '€');
+        $currencyPosition = (string) rj_theme_mod('currency_position', 'after');
+        $currencyDecimals = max(0, min(3, (int) rj_theme_mod('currency_decimals', 2)));
+
+        $money = function ($value) use ($currencySymbol, $currencyPosition, $currencyDecimals) {
+            $formatted = number_format((float) $value, $currencyDecimals);
+            return $currencyPosition === 'before'
+                ? $currencySymbol . $formatted
+                : $formatted . $currencySymbol;
+        };
     @endphp
 
     @forelse($categories as $category)
@@ -304,9 +315,9 @@ document.addEventListener('DOMContentLoaded', function () {
                                 <div class="lb-item-price-group">
                                     <span class="lb-price-variant">
                                         @if($item->old_price)
-                                            <span style="text-decoration: line-through; opacity: 0.5; font-size: 12px;">{{ number_format($item->old_price, 2) }}€</span>
+                                            <span style="text-decoration: line-through; opacity: 0.5; font-size: 12px;">{{ $money($item->old_price) }}</span>
                                         @endif
-                                        <span class="amount">{{ number_format($item->price, 2) }}€</span>
+                                        <span class="amount">{{ $money($item->price) }}</span>
                                     </span>
                                 </div>
                             </div>
@@ -334,7 +345,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     <div class="lb-pop-ph">{{ $initial }}</div>
                                 @endif
                                 <div class="lb-pop-price">
-                                    @if($item->old_price)<s>{{ number_format($item->old_price, 2) }}€</s>@endif {{ number_format($item->price, 2) }}€
+                                    @if($item->old_price)<s>{{ $money($item->old_price) }}</s>@endif {{ $money($item->price) }}
                                 </div>
                             </div>
 
