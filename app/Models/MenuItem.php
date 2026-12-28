@@ -125,25 +125,32 @@ class MenuItem extends Model
     public function resolvedUrl(): string
     {
         $locale = app()->getLocale();
-        $raw = null;
 
         if ($this->type === 'page' && $this->object_id) {
             $page = Post::find($this->object_id);
-            if ($page) {
-                $raw = '/' . $page->slug;
+
+            if ($page && $page->public_url) {
+                return $page->public_url;
             }
         } elseif ($this->type === 'post' && $this->object_id) {
             $post = Post::find($this->object_id);
-            if ($post) {
-                $raw = '/blog/' . $post->slug;
+
+            if ($post && $post->public_url) {
+                return $post->public_url;
             }
-        } elseif ($this->type === 'category' && $this->object_id) {
+        }
+
+        $raw = null;
+
+        if ($this->type === 'category' && $this->object_id) {
             $cat = Category::find($this->object_id);
+
             if ($cat) {
                 $raw = '/blog?term=' . $cat->slug . '&taxonomy=category';
             }
         } elseif ($this->type === 'tag' && $this->object_id) {
             $tag = Tag::find($this->object_id);
+
             if ($tag) {
                 $raw = '/blog?term=' . $tag->slug . '&taxonomy=tag';
             }
