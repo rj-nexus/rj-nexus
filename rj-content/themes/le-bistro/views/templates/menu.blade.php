@@ -5,7 +5,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Dancing+Script:wght@700&family=Inter:wght@400;500;600&display=swap">
     <style>
-        :root{--lb-bg:#faf6f0;--lb-ink:#2d2418;--lb-ghost:#e8d5c4;--lb-accent:#b05c3a;--lb-gold:#c9a961;--lb-font-display:'Playfair Display',serif;--lb-font-script:'Dancing Script',cursive;--lb-font-body:'Inter',sans-serif}
+        :root{--lb-bg:#faf6f0;--lb-ink:#2d2418;--lb-ghost:#e8d5c4;--lb-accent:#b05c3a;--lb-gold:#c9a961;--lb-wine:#8b2635;--lb-font-display:'Playfair Display',serif;--lb-font-script:'Dancing Script',cursive;--lb-font-body:'Inter',sans-serif}
         html.lb-lock{overflow:hidden}
         .lb-menu-main{background:var(--lb-bg);color:var(--lb-ink);font-family:var(--lb-font-body)}
         .lb-menu-hero{position:relative;padding:clamp(44px,8vh,96px) clamp(20px,5vw,80px) clamp(12px,2.5vh,28px);text-align:center;overflow:hidden}
@@ -55,7 +55,10 @@
         .lb-menu-item:hover .lb-item-thumb,.lb-menu-item.is-active .lb-item-thumb{transform:scale(1.07) rotate(-3deg)}
         .lb-menu-item:hover .lb-item-thumb img,.lb-menu-item.is-active .lb-item-thumb img{transform:scale(1.12)}
         .lb-item-body{flex:1;min-width:0}
-        .lb-item-source{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8b7355;margin-bottom:8px;font-weight:500}
+        .lb-item-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+        .lb-item-source{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8b7355;font-weight:500}
+        .lb-item-recommended{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border-radius:999px;background:var(--lb-wine);color:#faf6f0;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1.4;white-space:nowrap}
+        .lb-item-recommended svg{width:10px;height:10px;fill:currentColor;flex-shrink:0}
         .lb-item-main{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:10px;flex-wrap:wrap}
         .lb-item-heading{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
         .lb-item-name{font:italic 700 clamp(18px,1.6vw,24px) var(--lb-font-display);margin:0;line-height:1.15}
@@ -80,6 +83,7 @@
         .lb-pop-price{position:absolute;right:20px;bottom:-16px;z-index:3;padding:6px 16px;border-radius:999px;background:var(--lb-accent);color:var(--lb-bg);font:700 18px var(--lb-font-display);box-shadow:0 8px 20px rgba(176,92,58,.35)}
         .lb-pop-price s{opacity:.6;font-weight:400;font-size:13px;margin-right:6px}
         .lb-pop-main{padding:30px 22px 24px}
+        .lb-pop-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
         .lb-pop-cat{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--lb-accent);font-weight:600}
         .lb-pop-title{font:italic 700 27px/1.15 var(--lb-font-display);margin:6px 0 12px}
         .lb-pop-desc{font-size:13.5px;line-height:1.7;opacity:.85;margin-top:14px}
@@ -281,7 +285,15 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
 
                         <div class="lb-item-body">
-                            <span class="lb-item-source">{{ $categoryName }}</span>
+                            <div class="lb-item-meta">
+                                <span class="lb-item-source">{{ $categoryName }}</span>
+                                @if($item->is_recommended)
+                                    <span class="lb-item-recommended">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.1L12 17.3l-6.3 4L7.4 14.2 2 9.5l7.1-.6L12 2z"/></svg>
+                                        {{ __('Recommended') }}
+                                    </span>
+                                @endif
+                            </div>
                             <div class="lb-item-main">
                                 <div class="lb-item-heading">
                                     <h3 class="lb-item-name">{{ $itemName }}</h3>
@@ -327,7 +339,15 @@ document.addEventListener('DOMContentLoaded', function () {
                             </div>
 
                             <div class="lb-pop-main">
-                                <span class="lb-pop-cat">{{ $categoryName }}</span>
+                                <div class="lb-pop-meta">
+                                    <span class="lb-pop-cat">{{ $categoryName }}</span>
+                                    @if($item->is_recommended)
+                                        <span class="lb-item-recommended">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.1L12 17.3l-6.3 4L7.4 14.2 2 9.5l7.1-.6L12 2z"/></svg>
+                                            {{ __('Recommended') }}
+                                        </span>
+                                    @endif
+                                </div>
                                 <h4 class="lb-pop-title">{{ $itemName }}</h4>
 
                                 @if($item->tags->count())
