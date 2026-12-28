@@ -56,11 +56,13 @@
         .lb-menu-item:hover .lb-item-thumb img,.lb-menu-item.is-active .lb-item-thumb img{transform:scale(1.12)}
         .lb-item-body{flex:1;min-width:0}
         .lb-item-source{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8b7355;margin-bottom:8px;font-weight:500}
-        .lb-item-main{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:10px;flex-wrap:wrap}
-        .lb-item-name{font:italic 700 clamp(18px,1.6vw,24px) var(--lb-font-display);flex:1}
+        .lb-item-main{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+        .lb-item-heading{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+        .lb-item-name{font:italic 700 clamp(18px,1.6vw,24px) var(--lb-font-display);margin:0;line-height:1.15}
+        .lb-item-weight{font-size:12px;color:#8b7355;letter-spacing:.02em}
         .lb-item-price-group{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
         .lb-price-variant{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#8b7355}
-        .lb-price-variant .amount{font-weight:700;font-size:16px;color:var(--lb-ink)}
+        .lb-price-variant .amount{font-weight:700;font-size:18px;color:var(--lb-ink)}
         .lb-item-desc{font-size:13px;line-height:1.6;opacity:.75;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
         .lb-item-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
         .lb-tag{font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:12px}
@@ -281,11 +283,13 @@ document.addEventListener('DOMContentLoaded', function () {
                         <div class="lb-item-body">
                             <span class="lb-item-source">{{ $categoryName }}</span>
                             <div class="lb-item-main">
-                                <h3 class="lb-item-name">{{ $itemName }}</h3>
-                                <div class="lb-item-price-group">
+                                <div class="lb-item-heading">
+                                    <h3 class="lb-item-name">{{ $itemName }}</h3>
                                     @if($item->weight)
-                                        <span class="lb-price-variant"><span>{{ $item->weight }}g</span></span>
+                                        <span class="lb-item-weight">{{ $item->weight }}g</span>
                                     @endif
+                                </div>
+                                <div class="lb-item-price-group">
                                     <span class="lb-price-variant">
                                         @if($item->old_price)
                                             <span style="text-decoration: line-through; opacity: 0.5; font-size: 12px;">{{ number_format($item->old_price, 2) }}€</span>
