@@ -87,7 +87,10 @@ class RoleController extends Controller
             'level' => 'nullable|integer|min:0|max:100',
             'permissions' => 'nullable|array',
             'permissions.*' => 'integer|exists:rj_permissions,id',
+            'permissions_present' => 'nullable|boolean',
         ]);
+
+        $isSystemRole = $this->isSystemRole($role);
 
         $role->update([
             'name' => $validated['name'],
@@ -96,12 +99,10 @@ class RoleController extends Controller
             'level' => $validated['level'] ?? $role->level,
         ]);
 
-        if (array_key_exists('permissions', $validated)) {
-            if ($role->slug === 'super-admin') {
-                $role->syncPermissions(Permission::pluck('id')->toArray());
-            } else {
-                $role->syncPermissions($validated['permissions'] ?? []);
-            }
+        if ($isSystemRole) {
+            $role->syncPermissions(Permission::pluck('id')->toArray());
+        } elseif ($request->boolean('permissions_present') || array_key_exists('permissions', $validated)) {
+            $role->syncPermissions($validated['permissions'] ?? []);
         }
 
         if ($request->expectsJson()) {
@@ -113,7 +114,7 @@ class RoleController extends Controller
 
     public function destroy(Role $role)
     {
-        if ($role->is_system) {
+        if ($this->isSystemRole($role)) {
             $message = __('System roles cannot be deleted.');
 
             if (request()->expectsJson()) {
@@ -186,5 +187,10 @@ class RoleController extends Controller
                 'assigned' => in_array($u->id, $assignedIds, true),
             ]),
         ]);
+    }
+
+    protected function isSystemRole(Role $role): bool
+    {
+        return $role->is_system || $role->level >= 90 || $role->slug === 'super-admin';
     }
 }
