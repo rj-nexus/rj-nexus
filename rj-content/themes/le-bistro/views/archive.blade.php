@@ -3,15 +3,15 @@
 @push('styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Antonio:wght@400;700&family=Instrument+Serif&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Noto+Serif+Display:wght@400;900&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --pe-ink: #1a1a1a;
             --pe-coral: #ff7b85;
             --pe-sand: #e7d5c3;
-            --pe-font-display: 'Abril Fatface', 'Playfair Display', serif;
-            --pe-font-label: 'Antonio', 'Oswald', sans-serif;
-            --pe-font-title: 'Instrument Serif', Georgia, serif;
+            --pe-font-display: 'Noto Serif Display', 'Noto Serif', serif;
+            --pe-font-label: 'Roboto Condensed', 'Arial Narrow', sans-serif;
+            --pe-font-title: 'Noto Serif Display', Georgia, serif;
             --pe-font-body: 'Inter', system-ui, sans-serif;
         }
         .pe-main {
@@ -74,9 +74,9 @@
         .pe-hero-title {
             margin: 0;
             font-family: var(--pe-font-display);
-            font-weight: 400;
-            font-size: clamp(120px, 21vw, 420px);
-            line-height: .82;
+            font-weight: 900;
+            font-size: clamp(100px, 19vw, 380px);
+            line-height: 1;
             letter-spacing: -0.02em;
             display: flex;
             justify-content: center;
@@ -92,7 +92,7 @@
         .pe-hero-sub {
             position: relative;
             z-index: 3;
-            margin: -.08em 0 0;
+            margin: 0;
             font-family: var(--pe-font-label);
             font-weight: 700;
             font-size: clamp(36px, 5.2vw, 96px);
@@ -273,7 +273,7 @@
 
             <div class="pe-hero-text">
                 <h1 class="pe-hero-title" aria-label="{{ __('Blog') }}">
-                    @foreach(mb_str_split(__('Blog')) as $i => $ch)
+                    @foreach(preg_match('/^[\p{Latin}\p{Cyrillic}\p{Greek}\s]+$/u', __('Blog')) ? mb_str_split(__('Blog')) : [__('Blog')] as $i => $ch)
                         <span style="--i:{{ $i }}" aria-hidden="true">{{ $ch }}</span>
                     @endforeach
                 </h1>
