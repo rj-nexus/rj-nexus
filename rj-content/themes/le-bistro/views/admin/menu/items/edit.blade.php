@@ -180,7 +180,7 @@
 
                 <div class="cc-card cc-fields">
                     <h3>{{ __('Settings') }}</h3>
-                    @foreach(['is_available' => __('Available'), 'is_featured' => __('Featured')] as $field => $label)
+                    @foreach(['is_available' => __('Available'), 'is_featured' => __('Featured'), 'is_recommended' => __('Recommended')] as $field => $label)
                         <label class="cc-check">
                             <span>{{ $label }}</span>
                             <input type="hidden" name="{{ $field }}" value="0">
