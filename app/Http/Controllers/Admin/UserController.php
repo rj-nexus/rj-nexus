@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -12,13 +13,16 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::latest()->paginate(20);
+        $users = User::with('roles')->latest()->paginate(20);
+
         return view('admin.users.index', compact('users'));
     }
 
     public function create()
     {
-        return view('admin.users.create');
+        $roles = Role::ordered()->get();
+
+        return view('admin.users.create', compact('roles'));
     }
 
     public function store(Request $request)
@@ -27,20 +31,34 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', Password::defaults()],
-            'role' => ['required', 'in:admin,user'],
+            'role' => ['nullable', 'in:admin,user'],
             'status' => ['required', 'in:active,inactive'],
+            'roles' => ['nullable', 'array'],
+            'roles.*' => ['integer', 'exists:rj_roles,id'],
         ]);
 
-        $data['password'] = Hash::make($data['password']);
+        $roleIds = $data['roles'] ?? [];
+        $legacyRole = $this->resolveLegacyRole($roleIds, $data['role'] ?? null);
 
-        User::create($data);
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+            'role' => $legacyRole,
+            'status' => $data['status'],
+        ]);
+
+        $user->syncRoles($roleIds);
 
         return redirect()->route('admin.users.index')->with('success', __('User created.'));
     }
 
     public function edit(User $user)
     {
-        return view('admin.users.edit', compact('user'));
+        $user->load('roles');
+        $roles = Role::ordered()->get();
+
+        return view('admin.users.edit', compact('user', 'roles'));
     }
 
     public function update(Request $request, User $user)
@@ -49,9 +67,19 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'password' => ['nullable', Password::defaults()],
-            'role' => ['required', 'in:admin,user'],
+            'role' => ['nullable', 'in:admin,user'],
             'status' => ['required', 'in:active,inactive'],
+            'roles' => ['nullable', 'array'],
+            'roles.*' => ['integer', 'exists:rj_roles,id'],
         ]);
+
+        $roleIds = $request->has('roles') ? ($data['roles'] ?? []) : null;
+
+        if ($roleIds !== null) {
+            $data['role'] = $this->resolveLegacyRole($roleIds, $data['role'] ?? $user->role);
+        } elseif (empty($data['role'])) {
+            $data['role'] = $user->role;
+        }
 
         if (!empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
@@ -59,7 +87,13 @@ class UserController extends Controller
             unset($data['password']);
         }
 
+        unset($data['roles']);
+
         $user->update($data);
+
+        if ($roleIds !== null) {
+            $user->syncRoles($roleIds);
+        }
 
         return redirect()->route('admin.users.index')->with('success', __('User updated.'));
     }
@@ -70,8 +104,25 @@ class UserController extends Controller
             return back()->with('error', __('You cannot delete yourself.'));
         }
 
+        $user->roles()->detach();
         $user->delete();
 
         return redirect()->route('admin.users.index')->with('success', __('User deleted.'));
+    }
+
+    protected function resolveLegacyRole(array $roleIds, ?string $fallback): string
+    {
+        if (!empty($roleIds)) {
+            $hasAdmin = Role::whereIn('id', $roleIds)
+                ->where(function ($q) {
+                    $q->whereIn('slug', ['super-admin', 'admin'])
+                        ->orWhere('level', '>=', 90);
+                })
+                ->exists();
+
+            return $hasAdmin ? 'admin' : 'user';
+        }
+
+        return $fallback ?: 'user';
     }
 }
