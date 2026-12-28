@@ -71,14 +71,17 @@ class UserController extends Controller
             'status' => ['required', 'in:active,inactive'],
             'roles' => ['nullable', 'array'],
             'roles.*' => ['integer', 'exists:rj_roles,id'],
+            'roles_present' => ['nullable', 'boolean'],
         ]);
 
-        $roleIds = $request->has('roles') ? ($data['roles'] ?? []) : null;
+        $hasRolesInput = $request->boolean('roles_present') || $request->has('roles');
 
-        if ($roleIds !== null) {
-            $data['role'] = $this->resolveLegacyRole($roleIds, $data['role'] ?? $user->role);
-        } elseif (empty($data['role'])) {
-            $data['role'] = $user->role;
+        if ($hasRolesInput) {
+            $roleIds = $data['roles'] ?? [];
+            $data['role'] = $this->resolveLegacyRole($roleIds, null);
+        } else {
+            $roleIds = null;
+            $data['role'] = $data['role'] ?? $user->role;
         }
 
         if (!empty($data['password'])) {
@@ -87,7 +90,7 @@ class UserController extends Controller
             unset($data['password']);
         }
 
-        unset($data['roles']);
+        unset($data['roles'], $data['roles_present']);
 
         $user->update($data);
 
@@ -110,7 +113,7 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', __('User deleted.'));
     }
 
-    protected function resolveLegacyRole(array $roleIds, ?string $fallback): string
+    protected function resolveLegacyRole(array $roleIds, ?string $fallback = null): string
     {
         if (!empty($roleIds)) {
             $hasAdmin = Role::whereIn('id', $roleIds)
