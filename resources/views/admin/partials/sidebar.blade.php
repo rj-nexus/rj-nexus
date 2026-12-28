@@ -1,3 +1,83 @@
+@php
+    $rj_sidebarPermMap = [
+        'admin.dashboard' => 'dashboard.view',
+        'admin.posts' => 'posts.view|posts.create|posts.edit|posts.delete|posts.publish',
+        'admin.pages' => 'pages.view|pages.create|pages.edit|pages.delete',
+        'admin.media' => 'media.view|media.upload|media.delete',
+        'admin.comments' => 'comments.view|comments.moderate|comments.delete',
+        'admin.themes' => 'themes.manage',
+        'admin.menus' => 'menus.manage',
+        'admin.appearance' => 'themes.manage|menus.manage|templates.manage|builder.use|fonts.manage',
+        'admin.widgets' => 'builder.use|templates.manage',
+        'admin.rjbuilder' => 'builder.use',
+        'admin.template-library' => 'templates.manage',
+        'admin.global-widgets' => 'builder.use|templates.manage',
+        'admin.custom-fonts' => 'fonts.manage',
+        'admin.custom-icons' => 'templates.manage|fonts.manage|builder.use',
+        'admin.plugins' => 'plugins.manage',
+        'admin.ai' => 'settings.manage',
+        'admin.users' => 'users.manage',
+        'admin.roles' => 'roles.manage',
+        'admin.permissions' => 'roles.manage',
+        'admin.support' => 'dashboard.view',
+        'admin.tools' => 'backups.manage|logs.view|settings.manage|updates.manage',
+        'admin.updates' => 'updates.manage',
+        'admin.settings' => 'settings.manage',
+        'admin.about' => 'dashboard.view',
+        'admin.notifications' => 'dashboard.view',
+        'admin.activity-log' => 'logs.view',
+        'admin.revisions' => 'posts.edit|pages.edit',
+        'admin.kyc' => 'users.manage',
+        'admin.newsletter' => 'settings.manage',
+        'admin.post-types' => 'settings.manage',
+        'admin.taxonomies' => 'settings.manage',
+        'admin.terms' => 'settings.manage',
+        'admin.custom-fields' => 'settings.manage',
+    ];
+
+    $rj_sidebarCan = function (?string $route) use ($rj_sidebarPermMap): bool {
+        if (!$route) {
+            return true;
+        }
+
+        $user = auth()->user();
+        if (!$user) {
+            return false;
+        }
+
+        foreach ($rj_sidebarPermMap as $prefix => $perms) {
+            if ($route === $prefix || str_starts_with($route, $prefix . '.')) {
+                foreach (array_filter(array_map('trim', explode('|', $perms))) as $p) {
+                    if ($user->hasPermission($p)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        return true;
+    };
+
+    $rj_sidebarFilterItem = function ($item) use ($rj_sidebarCan) {
+        if (!empty($item['children'])) {
+            $item['children'] = array_values(array_filter(
+                $item['children'],
+                fn($c) => $rj_sidebarCan($c['route'] ?? null)
+            ));
+
+            return empty($item['children']) ? null : $item;
+        }
+
+        return $rj_sidebarCan($item['route'] ?? null) ? $item : null;
+    };
+
+    $navSections = array_values(array_filter(array_map(function ($section) use ($rj_sidebarFilterItem) {
+        $section['items'] = array_values(array_filter(array_map($rj_sidebarFilterItem, $section['items'] ?? [])));
+        return $section;
+    }, $navSections), fn($s) => !empty($s['items'])));
+@endphp
+
 <aside class="rj-aside hidden lg:flex w-64 h-screen sticky top-0 self-start z-50 bg-gradient-to-b from-rj-dark-1 via-rj-dark-2 to-rj-dark-1 text-gray-300 flex-shrink-0 flex-col">
     <div class="h-20 flex items-center justify-center px-5 border-b border-white/5 flex-shrink-0 relative">
         <a href="{{ route('admin.dashboard') }}" class="hover:opacity-90 transition inline-flex items-center">
@@ -16,13 +96,11 @@
             @if (!empty($section['items']))
 
                 @if ($section['title'])
-                    {{-- Titled group (Themes / Plugins ...) --}}
                     <div class="{{ $rj_renderedSections > 0 ? 'pt-3 mt-3 border-t border-white/5' : '' }}">
                         <div class="px-3 mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                             {{ $section['title'] }}
                         </div>
                 @elseif ($rj_renderedSections > 0)
-                    {{-- Untitled section that follows another one: divider so it does not look like part of the previous group --}}
                     <div class="pt-3 mt-3 border-t border-white/5" role="separator"></div>
                 @endif
 
