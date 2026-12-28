@@ -54,6 +54,41 @@ class LeBistroMenuItem extends Model
         return $t?->description ?? '';
     }
 
+    public function ingredients(?string $locale = null): string
+    {
+        return $this->translatedField('ingredients', $locale);
+    }
+
+    public function allergens(?string $locale = null): string
+    {
+        return $this->translatedField('allergens', $locale);
+    }
+
+    public function preparation(?string $locale = null): string
+    {
+        return $this->translatedField('preparation', $locale);
+    }
+
+    protected function translatedField(string $field, ?string $locale = null): string
+    {
+        $locale = $locale ?? app()->getLocale();
+        $base = config('app.base_locale', config('app.locale', 'en'));
+
+        $t = $this->translations->firstWhere('locale', $locale);
+        if ($t && !empty($t->{$field})) {
+            return (string) $t->{$field};
+        }
+
+        if ($locale !== $base) {
+            $baseT = $this->translations->firstWhere('locale', $base);
+            if ($baseT && !empty($baseT->{$field})) {
+                return (string) $baseT->{$field};
+            }
+        }
+
+        return (string) ($this->attributes[$field] ?? '');
+    }
+
     public static function uniqueSlug(string $name, ?int $ignoreId = null): string
     {
         $base = Str::slug($name);
