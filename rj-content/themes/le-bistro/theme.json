@@ -124,6 +124,15 @@
                     "background_video": { "type": "text", "label": "Background Video URL", "default": "" }
                 }
             },
+            "menu_general": {
+                "label": "Menu General",
+                "icon": "book",
+                "controls": {
+                    "currency_symbol": { "type": "text", "label": "Currency Symbol", "default": "€" },
+                    "currency_position": { "type": "select", "label": "Currency Position", "default": "after", "options": { "after": "After (12.00€)", "before": "Before (€12.00)" } },
+                    "currency_decimals": { "type": "range", "label": "Decimal Places", "default": 2, "min": 0, "max": 3, "step": 1 }
+                }
+            },
             "menu_hero": {
                 "label": "Menu Page Hero",
                 "icon": "book",
