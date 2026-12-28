@@ -16,9 +16,7 @@ class AdminMiddleware
 
         $user = auth()->user();
 
-        $role = $user->role ?? null;
-
-        if (!in_array($role, ['admin', 'super-admin', 'super_admin'], true)) {
+        if (!$user->isAdmin()) {
             abort(403, 'Unauthorized. Admin access required.');
         }
 
