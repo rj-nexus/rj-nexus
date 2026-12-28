@@ -36,9 +36,12 @@
             </div>
         @else
 
-            {{-- Mobile: card list (actions always visible, no hover on touch) --}}
             <div class="md:hidden divide-y divide-gray-100">
                 @foreach ($users as $user)
+                    @php
+                        $userRoles = $user->roles;
+                        $hasRoles = $userRoles->isNotEmpty();
+                    @endphp
                     <div class="p-4">
                         <div class="flex items-start gap-3">
                             <div class="w-10 h-10 rounded-full bg-gradient-to-br from-rj-purple/20 to-rj-pink/20 text-rj-purple flex items-center justify-center text-sm font-bold flex-shrink-0 border border-rj-purple/10">
@@ -65,7 +68,19 @@
                         </div>
 
                         <div class="mt-3 flex items-center flex-wrap gap-2">
-                            @if($user->role === 'admin')
+                            @if ($hasRoles)
+                                @foreach ($userRoles as $role)
+                                    @php $isAdminRole = in_array($role->slug, ['super-admin', 'admin'], true) || $role->level >= 90; @endphp
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg {{ $isAdminRole ? 'bg-rj-purple/10 text-rj-purple border-rj-purple/20' : 'bg-blue-50 text-blue-700 border-blue-100' }} text-[11px] font-semibold border">
+                                        @if ($isAdminRole)
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                        @else
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                        @endif
+                                        {{ $role->name }}
+                                    </span>
+                                @endforeach
+                            @elseif($user->role === 'admin')
                                 <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-rj-purple/10 text-rj-purple text-[11px] font-semibold border border-rj-purple/20">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                                     {{ __('Administrator') }}
@@ -95,7 +110,6 @@
                 @endforeach
             </div>
 
-            {{-- Desktop / tablet: table --}}
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-sm text-start">
                     <thead class="bg-gray-50/80 border-b border-gray-200 text-xs uppercase text-gray-500 font-semibold">
@@ -109,6 +123,10 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach ($users as $user)
+                            @php
+                                $userRoles = $user->roles;
+                                $hasRoles = $userRoles->isNotEmpty();
+                            @endphp
                             <tr class="hover:bg-gray-50/50 transition group">
 
                                 <td class="px-4 lg:px-6 py-4">
@@ -124,7 +142,21 @@
                                 </td>
 
                                 <td class="px-4 lg:px-6 py-4">
-                                    @if($user->role === 'admin')
+                                    @if ($hasRoles)
+                                        <div class="flex flex-wrap gap-1.5">
+                                            @foreach ($userRoles as $role)
+                                                @php $isAdminRole = in_array($role->slug, ['super-admin', 'admin'], true) || $role->level >= 90; @endphp
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg {{ $isAdminRole ? 'bg-rj-purple/10 text-rj-purple border-rj-purple/20' : 'bg-blue-50 text-blue-700 border-blue-100' }} text-xs font-semibold border">
+                                                    @if ($isAdminRole)
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                                    @else
+                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                                    @endif
+                                                    {{ $role->name }}
+                                                </span>
+                                            @endforeach
+                                        </div>
+                                    @elseif($user->role === 'admin')
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rj-purple/10 text-rj-purple text-xs font-semibold border border-rj-purple/20">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                                             {{ __('Administrator') }}
@@ -156,7 +188,6 @@
                                 </td>
 
                                 <td class="px-4 lg:px-6 py-4 text-end">
-                                    {{-- Hover-reveal only on devices that actually hover; tablets keep it visible --}}
                                     <div class="flex items-center justify-end gap-2 opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                                         <a href="{{ route('admin.users.edit', $user) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-gray-500 hover:bg-rj-purple/10 hover:text-rj-purple transition" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -184,7 +215,6 @@
         </div>
     @endif
 
-    {{-- Delete modal: bottom sheet on mobile, centered modal on desktop --}}
     <div x-show="deleteModalOpen" x-cloak class="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true"
          @keydown.escape.window="deleteModalOpen = false">
         <div x-show="deleteModalOpen" x-transition.opacity @click="deleteModalOpen = false" class="absolute inset-0 bg-gray-900/60 backdrop-blur-sm"></div>
