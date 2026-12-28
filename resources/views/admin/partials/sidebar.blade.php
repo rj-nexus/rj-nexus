@@ -59,7 +59,23 @@
         return true;
     };
 
-    $rj_sidebarFilterItem = function ($item) use ($rj_sidebarCan) {
+    // Alt menyusu olmayan bəndlərdə route açarı yoxdur, URL-dən tapırıq
+    $rj_urlRoutes = [];
+    foreach ([
+        'admin.dashboard', 'admin.rjbuilder.index', 'admin.users.index',
+        'admin.newsletter.index', 'admin.kyc.index', 'admin.updates.index',
+        'admin.services.index', 'admin.settings.index', 'admin.apps.index',
+        'admin.about.index',
+    ] as $name) {
+        $rj_urlRoutes[route($name)] = $name;
+    }
+    foreach ($pluginMenuRoots as $root) {
+        if (!empty($root['route'])) {
+            $rj_urlRoutes[$resolveUrl($root)] = $root['route'];
+        }
+    }
+
+    $rj_sidebarFilterItem = function ($item) use ($rj_sidebarCan, $rj_urlRoutes) {
         if (!empty($item['children'])) {
             $item['children'] = array_values(array_filter(
                 $item['children'],
@@ -69,13 +85,57 @@
             return empty($item['children']) ? null : $item;
         }
 
-        return $rj_sidebarCan($item['route'] ?? null) ? $item : null;
+        $route = $item['route'] ?? ($rj_urlRoutes[$item['url'] ?? ''] ?? null);
+
+        return $rj_sidebarCan($route) ? $item : null;
     };
 
-    $navSections = array_values(array_filter(array_map(function ($section) use ($rj_sidebarFilterItem) {
+    // Mobil tabların adları (Dashboard, Posts, Media, Appearance) filtrdən əvvəl götürülür
+    $rj_tabLabels = [];
+    foreach ([0, 1, 3, 5] as $ix) {
+        $rj_tabLabels[] = $navSections[0]['items'][$ix]['label'] ?? null;
+    }
+
+    $rj_filtered = array_map(function ($section) use ($rj_sidebarFilterItem) {
         $section['items'] = array_values(array_filter(array_map($rj_sidebarFilterItem, $section['items'] ?? [])));
         return $section;
-    }, $navSections), fn($s) => !empty($s['items'])));
+    }, $navSections);
+
+    $rj_mobTabs = [];
+    foreach ($rj_filtered[0]['items'] as $item) {
+        if (in_array($item['label'], $rj_tabLabels, true)) {
+            $rj_mobTabs[] = $mobMap($item);
+        }
+    }
+
+    $rj_mobSections = array_map(fn($s) => [
+        'title' => $s['title'],
+        'items' => array_map($mobMap, $s['items']),
+    ], $rj_filtered);
+
+    $rj_canNotif = $rj_sidebarCan('admin.notifications.index');
+
+    $rj_allowedUrls = [route('admin.profile.edit')];
+    if ($rj_canNotif) {
+        $rj_allowedUrls[] = route('admin.notifications.index');
+    }
+    foreach ($rj_filtered as $section) {
+        foreach ($section['items'] as $item) {
+            if (!empty($item['url'])) {
+                $rj_allowedUrls[] = $item['url'];
+            }
+            foreach ($item['children'] ?? [] as $child) {
+                $rj_allowedUrls[] = $child['url'] ?? '';
+            }
+        }
+    }
+
+    $rj_searchIndex = array_values(array_filter(
+        $searchIndex,
+        fn($s) => in_array($s['url'], $rj_allowedUrls, true)
+    ));
+
+    $navSections = array_values(array_filter($rj_filtered, fn($s) => !empty($s['items'])));
 @endphp
 
 <aside class="rj-aside hidden lg:flex w-64 h-screen sticky top-0 self-start z-50 bg-gradient-to-b from-rj-dark-1 via-rj-dark-2 to-rj-dark-1 text-gray-300 flex-shrink-0 flex-col">
@@ -221,3 +281,33 @@
         </a>
     </div>
 </aside>
+
+@unless ($rj_canNotif)
+    <style>
+        .rj-sh-q[href="{{ route('admin.notifications.index') }}"],
+        .rj-pop > a[href="{{ route('admin.notifications.index') }}"] { display: none !important; }
+    </style>
+@endunless
+
+<script>
+    // Layout-dakı mobil menyu və axtarış məlumatını icazəyə görə süzülmüş siyahı ilə əvəz edir
+    document.addEventListener('alpine:init', () => {
+        const original = window.rjAdminShell;
+        if (!original) return;
+
+        window.rjAdminShell = () => {
+            const shell = original();
+            shell.mobTabs = @js($rj_mobTabs);
+            shell.mobSections = @js($rj_mobSections);
+            shell.menuIndex = @js($rj_searchIndex);
+
+            const loadRecent = shell.loadRecent;
+            shell.loadRecent = function () {
+                loadRecent.call(this);
+                this.recent = this.recent.filter(r => this.menuIndex.some(m => m.url === r.url));
+            };
+
+            return shell;
+        };
+    }, { once: true });
+</script>
