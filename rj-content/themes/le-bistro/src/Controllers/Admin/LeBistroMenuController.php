@@ -112,6 +112,7 @@ class LeBistroMenuController extends Controller
             'weight' => 'nullable|integer|min:0',
             'is_available' => 'boolean',
             'is_featured' => 'boolean',
+            'is_recommended' => 'boolean',
             'sort_order' => 'integer',
             'tags' => 'nullable|array',
             'tags.*' => 'exists:lb_menu_tags,id',
@@ -156,6 +157,7 @@ class LeBistroMenuController extends Controller
             'weight' => $validated['weight'] ?? null,
             'is_available' => $request->boolean('is_available', true),
             'is_featured' => $request->boolean('is_featured', false),
+            'is_recommended' => $request->boolean('is_recommended', false),
             'sort_order' => $validated['sort_order'] ?? 0,
             'image' => $this->handleImageUpload($request),
         ]);
@@ -208,6 +210,7 @@ class LeBistroMenuController extends Controller
             'weight' => 'nullable|integer|min:0',
             'is_available' => 'boolean',
             'is_featured' => 'boolean',
+            'is_recommended' => 'boolean',
             'sort_order' => 'integer',
             'tags' => 'nullable|array',
             'tags.*' => 'exists:lb_menu_tags,id',
@@ -256,6 +259,7 @@ class LeBistroMenuController extends Controller
             'weight' => $validated['weight'] ?? null,
             'is_available' => $request->boolean('is_available', true),
             'is_featured' => $request->boolean('is_featured', false),
+            'is_recommended' => $request->boolean('is_recommended', false),
             'sort_order' => $validated['sort_order'] ?? 0,
             'image' => $this->handleImageUpload($request, $item->image),
         ]);
