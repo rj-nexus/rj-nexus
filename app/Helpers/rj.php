@@ -517,14 +517,6 @@ if (!function_exists('rj_social_providers')) {
 }
 
 if (!function_exists('rj_social_regions')) {
-    /**
-     * Regions used to group social login providers.
-     *
-     * - `cc`    : ISO 3166-1 alpha-2 code of the embedded fallback SVG flag (null = globe).
-     * - `files` : file names (without extension) looked up in public/images/flags/.
-     *
-     * Render the icon with {!! rj_social_region_icon($key) !!}. No emoji is used anywhere.
-     */
     function rj_social_regions(): array
     {
         return [
@@ -539,9 +531,6 @@ if (!function_exists('rj_social_regions')) {
 }
 
 if (!function_exists('rj_globe_svg')) {
-    /**
-     * Colored "Earth" icon as inline SVG (no emoji, no external requests).
-     */
     function rj_globe_svg(int $size = 20): string
     {
         $size = max(8, $size);
@@ -559,10 +548,6 @@ if (!function_exists('rj_globe_svg')) {
 }
 
 if (!function_exists('rj_flag_svg_inner')) {
-    /**
-     * Hand-drawn SVG flags (viewBox 0 0 640 480), embedded so no internet access is needed.
-     * Supported: ru, cn, kr, jp, ir.
-     */
     function rj_flag_svg_inner(string $cc): ?string
     {
         $star = 'M0 -1L.2245 -.309L.951 -.309L.363 .118L.588 .809L0 .382L-.588 .809L-.363 .118L-.951 -.309L-.2245 -.309Z';
@@ -625,12 +610,6 @@ if (!function_exists('rj_flag_svg_inner')) {
 }
 
 if (!function_exists('rj_social_region_icon')) {
-    /**
-     * Returns ready-to-print HTML (use with {!! !!}) for a social region icon.
-     *
-     * 1. If a file exists in public/images/flags/ (svg, png, webp...) it is used as <img>.
-     * 2. Otherwise an embedded inline SVG is used (colored globe for "global", flag for countries).
-     */
     function rj_social_region_icon(string $region, int $size = 20): string
     {
         $regions = rj_social_regions();
@@ -710,13 +689,13 @@ if (!function_exists('rj_menu_tree')) {
                 'items' => $roots->map(function ($item) {
                     return [
                         'id' => $item->id,
-                        'label' => $item->label,
+                        'label' => $item->labelFor(),
                         'url' => $item->resolvedUrl(),
                         'target' => $item->target,
                         'children' => $item->children->sortBy('sort_order')->values()->map(function ($child) {
                             return [
                                 'id' => $child->id,
-                                'label' => $child->label,
+                                'label' => $child->labelFor(),
                                 'url' => $child->resolvedUrl(),
                                 'target' => $child->target,
                                 'children' => [],
@@ -1040,7 +1019,6 @@ if (!function_exists('rj_is_rtl')) {
     function rj_is_rtl(?string $locale = null): bool
     {
         $locale = $locale ?: app()->getLocale();
-        // ps (Pashto) added: it is written right-to-left like ar/fa/he/ur.
         $rtlLocales = ['ar', 'fa', 'he', 'ur', 'yi', 'ps'];
 
         return in_array(strtolower(substr($locale, 0, 2)), $rtlLocales, true);
@@ -1085,7 +1063,6 @@ if (!function_exists('rj_set_env')) {
             return false;
         }
 
-        // Values with spaces or "#" must be quoted, otherwise .env breaks.
         if ($value !== '' && !preg_match('/^(["\']).*\1$/s', $value) && preg_match('/[\s#]/', $value)) {
             $value = '"' . addcslashes($value, '"\\') . '"';
         }
@@ -1100,7 +1077,6 @@ if (!function_exists('rj_set_env')) {
             $pattern = '/^' . preg_quote($key, '/') . '=.*/m';
 
             if (preg_match($pattern, $content)) {
-                // preg_replace_callback: a plain replacement string would treat "$1" or "\\" in the value as backreferences.
                 $newContent = preg_replace_callback(
                     $pattern,
                     fn () => $key . '=' . $value,
