@@ -16,6 +16,7 @@ use LeBistro\Widgets\LeBistroSeasonHeroWidget;
 use LeBistro\Widgets\LeBistroHoursWidget;
 use LeBistro\Widgets\LeBistroGlassesWidget;
 use LeBistro\Widgets\LeBistroStoryCardWidget;
+use LeBistro\Widgets\LeBistroStoryCardV2Widget;
 use LeBistro\Widgets\LeBistroVideoHeroWidget;
 use LeBistro\Widgets\LeBistroVideoHeroV2Widget;
 use LeBistro\Widgets\LeBistroGuestsWidget;
@@ -71,6 +72,7 @@ class LeBistroServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Widgets/LeBistroHoursWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroGlassesWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroStoryCardWidget.php';
+        require_once __DIR__ . '/Widgets/LeBistroStoryCardV2Widget.php';
         require_once __DIR__ . '/Widgets/LeBistroVideoHeroWidget.php';
         require_once __DIR__ . '/Widgets/LeBistroVideoHeroV2Widget.php';
         require_once __DIR__ . '/Widgets/LeBistroGuestsWidget.php';
@@ -170,6 +172,7 @@ class LeBistroServiceProvider extends ServiceProvider
                 new LeBistroHoursWidget(),
                 new LeBistroGlassesWidget(),
                 new LeBistroStoryCardWidget(),
+                new LeBistroStoryCardV2Widget(),
                 new LeBistroVideoHeroWidget(),
                 new LeBistroVideoHeroV2Widget(),
                 new LeBistroGuestsWidget(),
