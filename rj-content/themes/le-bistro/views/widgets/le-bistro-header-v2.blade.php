@@ -39,14 +39,14 @@
     $logoY = max(20, min(70, (float) ($settings['logo_y'] ?? 44)));
 
     $ratio = max(1.0, min(3.0, (float) ($settings['scene_ratio'] ?? 1.75)));
-    $start = max(88, min(94, (float) ($settings['card_start'] ?? 90))) / 100;
+    $start = max(30, min(90, (float) ($settings['card_start'] ?? 62))) / 100;
     $cardW = max(70, min(100, (float) ($settings['card_width'] ?? 92)));
     $cardFull = filter_var($settings['card_full_width'] ?? true, FILTER_VALIDATE_BOOLEAN);
 
     $bgTop = $settings['bg_color_top'] ?? '#faf6f0';
-    $bgBottom = $settings['bg_color_bottom'] ?? '#7c2a22';
+    $bgBottom = $settings['bg_color_bottom'] ?? '#b05c3a';
     $textColor = $settings['text_color'] ?? '#faf6f0';
-    $sketchClr = $settings['sketch_color'] ?? '#c6a466';
+    $sketchClr = $settings['sketch_color'] ?? '#e8d5c4';
 
     $leftH = $inline($settings['left_heading'] ?? '');
     $rightT = $rich($settings['right_text'] ?? '');
@@ -56,10 +56,102 @@
         $linkU = '#';
     }
 
-    $svg = $sketch === '' ? '<path d="M290 500 V225 C290 120 400 70 500 12 C600 70 710 120 710 225 V500"/><path d="M314 500 V230 C314 138 410 92 500 40 C590 92 686 138 686 230 V500"/><path d="M290 260 H314 M686 260 H710"/><path d="M290 305 H314 M686 305 H710"/><path d="M290 350 H314 M686 350 H710"/><path d="M290 395 H314 M686 395 H710"/><path d="M290 440 H314 M686 440 H710"/><path d="M70 430 V120 Q125 100 180 120 V430 M180 170 L222 188 V430"/><path d="M70 145 Q125 133 180 145"/><path d="M70 170 Q125 158 180 170"/><path d="M70 195 Q125 183 180 195"/><path d="M70 220 Q125 208 180 220"/><path d="M70 245 Q125 233 180 245"/><path d="M70 270 Q125 258 180 270"/><path d="M70 295 Q125 283 180 295"/><path d="M70 320 Q125 308 180 320"/><path d="M70 345 Q125 333 180 345"/><path d="M70 370 Q125 358 180 370"/><path d="M70 395 Q125 383 180 395"/><path d="M70 420 Q125 408 180 420"/><path d="M66 120 V102 H84 V112 H102 V98 H122 V108 H142 V100 H162 V114 H184 V122"/><path d="M740 430 V270 H870 V430 M752 270 V250 H858 V270"/><path d="M752 250 C740 185 790 170 805 130 C820 170 870 185 858 250 M805 130 V108"/><path d="M775 430 V345 Q775 315 805 298 Q835 315 835 345 V430"/><path d="M900 430 V150 H930 V430 M890 150 H940 M896 150 V128 H934 V150 M900 128 Q900 105 915 92 Q930 105 930 128 M915 92 V72"/><path d="M900 200 H930"/><path d="M900 250 H930"/><path d="M900 300 H930"/><path d="M900 350 H930"/><path style="fill:var(--sc-bg)" d="M18 500 V430 V414 H28.2 L28.9 404 L39.1 414 V430 H52.0 V414 H62.2 L62.9 404 L73.1 414 V430 H86.0 V414 H96.2 L96.9 404 L107.1 414 V430 H120.0 V414 H130.2 L130.9 404 L141.1 414 V430 H154.0 V414 H164.2 L164.9 404 L175.1 414 V430 H188.0 V414 H198.2 L198.9 404 L209.1 414 V430 H222.0 V414 H232.2 L232.9 404 L243.1 414 V430 H256.0 V414 H266.2 L266.9 404 L277.1 414 V430 H290.0 V500"/><path d="M18 465 H290"/><path d="M52.0 430 v35"/><path d="M86.0 465 v35"/><path d="M120.0 430 v35"/><path d="M154.0 465 v35"/><path d="M188.0 430 v35"/><path d="M222.0 465 v35"/><path d="M256.0 430 v35"/><path style="fill:var(--sc-bg)" d="M710 500 V430 V414 H720.2 L720.9 404 L731.1 414 V430 H744.0 V414 H754.2 L754.9 404 L765.1 414 V430 H778.0 V414 H788.2 L788.9 404 L799.1 414 V430 H812.0 V414 H822.2 L822.9 404 L833.1 414 V430 H846.0 V414 H856.2 L856.9 404 L867.1 414 V430 H880.0 V414 H890.2 L890.9 404 L901.1 414 V430 H914.0 V414 H924.2 L924.9 404 L935.1 414 V430 H948.0 V414 H958.2 L958.9 404 L969.1 414 V430 H982.0 V500"/><path d="M710 465 H982"/><path d="M744.0 430 v35"/><path d="M778.0 465 v35"/><path d="M812.0 430 v35"/><path d="M846.0 465 v35"/><path d="M880.0 430 v35"/><path d="M914.0 465 v35"/><path d="M948.0 430 v35"/><path d="M18 500 H982"/>' : '';
+    $svg = '';
+    if ($sketch === '') {
+        $rnd = fn ($i) => fmod(abs(sin($i * 12.9898 + 3.1) * 43758.5453), 1) - 0.5;
+        $n = fn ($v) => number_format($v, 1, '.', '');
+        $p = [];
+
+        $block = function ($x, $y, $w, $h, $i) use ($rnd, $n, &$p) {
+            $p[] = '<rect x="' . $n($x + $rnd($i + 1) * 3) . '" y="' . $n($y + $rnd($i + 2) * 3)
+                . '" width="' . $n($w + $rnd($i + 3) * 4) . '" height="' . $n($h + $rnd($i + 4) * 4)
+                . '" rx="9" transform="rotate(' . $n($rnd($i) * 2.4) . ' ' . $n($x + $w / 2) . ' ' . $n($y + $h / 2) . ')"/>';
+        };
+
+        $pillar = function ($x0, $x1, $y0, $seed) use ($rnd, $block) {
+            $y = $y0;
+            $i = $seed;
+            while ($y < 540) {
+                $h = 58 + 28 * ($rnd($i) + 0.5);
+                $w = $x1 - $x0;
+                if ($rnd($i + 7) > -0.1) {
+                    $cut = $x0 + $w * (0.36 + 0.3 * ($rnd($i + 9) + 0.5));
+                    $block($x0, $y, $cut - $x0 - 3, $h - 6, $i * 3);
+                    $block($cut + 3, $y, $x1 - $cut - 3, $h - 6, $i * 3 + 1);
+                } else {
+                    $block($x0, $y, $w, $h - 6, $i * 3);
+                }
+                $y += $h;
+                $i += 2;
+            }
+        };
+
+        $pillar(18, 168, 125, 1);
+        $pillar(832, 982, 22, 40);
+
+        $cx = 500;
+        $cy = 300;
+        $arc = fn ($rx, $ry, $yb) => 'M' . ($cx - $rx) . ' ' . $yb . ' V' . $cy . ' A' . $rx . ' ' . $ry . ' 0 0 1 ' . ($cx + $rx) . ' ' . $cy . ' V' . $yb;
+        $p[] = '<path d="' . $arc(295, 240, 400) . '"/>';
+        $p[] = '<path d="' . $arc(335, 280, 540) . '"/>';
+
+        for ($k = 1; $k < 17; $k++) {
+            $t = M_PI * $k / 17 + $rnd($k + 20) * 0.03;
+            $p[] = '<path d="M' . $n($cx - 295 * cos($t)) . ' ' . $n($cy - 240 * sin($t))
+                . ' L' . $n($cx - 335 * cos($t)) . ' ' . $n($cy - 280 * sin($t)) . '"/>';
+        }
+
+        foreach ([325, 355, 385] as $yy) {
+            $p[] = '<path d="M205 ' . $yy . ' H165 M795 ' . $yy . ' H835"/>';
+        }
+
+        $p[] = '<rect x="258" y="140" width="150" height="170" rx="4"/>';
+        $p[] = '<path d="M258 195 H408 M258 250 H408"/>';
+        $p[] = '<circle cx="288" cy="178" r="9"/><rect x="330" y="170" width="22" height="25" rx="3"/><path d="M382 195 V172 M382 182 Q372 176 370 166 M382 182 Q392 176 394 166"/>';
+        $p[] = '<rect x="285" y="226" width="24" height="24" rx="3"/><circle cx="352" cy="236" r="12"/><rect x="376" y="222" width="20" height="28" rx="3"/>';
+        $p[] = '<circle cx="290" cy="283" r="10"/><rect x="334" y="270" width="26" height="25" rx="3"/>';
+
+        $p[] = '<rect x="630" y="140" width="76" height="262" rx="3"/>';
+        $p[] = '<rect x="642" y="152" width="52" height="120" rx="2"/>';
+        for ($k = 0; $k < 8; $k++) {
+            $p[] = '<path d="M' . (640 + $k * 9) . ' 400 L' . (672 + $k * 9) . ' 340"/>';
+        }
+
+        $p[] = '<rect x="726" y="160" width="52" height="60" rx="3"/><path d="M734 176 H770 M734 188 H764 M734 200 H768"/>';
+        $p[] = '<rect x="726" y="240" width="52" height="56" rx="3"/><path d="M734 256 H770 M734 268 H762 M734 280 H768"/>';
+
+        $p[] = '<path d="M205 400 H795 M205 414 H795"/>';
+        for ($x = 380; $x <= 690; $x += 13) {
+            $p[] = '<path d="M' . $x . ' 398 V420"/>';
+        }
+
+        foreach ([340, 400, 505, 575, 655] as $k => $sx) {
+            $p[] = '<ellipse cx="' . $sx . '" cy="362" rx="16" ry="6"/>';
+            $p[] = '<path d="M' . ($sx - 11) . ' 367 L' . ($sx - 14) . ' 400 M' . ($sx + 11) . ' 367 L' . ($sx + 14) . ' 400"/>';
+            if ($k % 2 === 0) {
+                $p[] = '<path d="M' . ($sx - 14) . ' 360 Q' . $sx . ' 338 ' . ($sx + 14) . ' 360"/>';
+            }
+        }
+
+        $p[] = '<ellipse cx="450" cy="372" rx="34" ry="8"/><path d="M450 380 V400 M446 364 L448 346 H452 L454 364 M450 346 V332 M450 332 Q444 328 442 322 M450 332 Q456 328 458 322"/>';
+        $p[] = '<ellipse cx="598" cy="350" rx="30" ry="7"/><path d="M598 357 V400 M598 343 V326 M598 330 Q592 326 590 320 M598 330 Q604 326 606 320"/>';
+
+        $p[] = '<path d="M432 452 L610 452 L630 500 L412 500 Z"/><path d="M444 462 L598 462 L612 492 L428 492 Z"/>';
+
+        $cube = function ($x, $y, $i) use ($rnd, $n, &$p) {
+            $p[] = '<rect x="' . $n($x) . '" y="' . $n($y) . '" width="14" height="14" rx="2" transform="rotate(' . $n($rnd($i) * 50) . ' ' . $n($x + 7) . ' ' . $n($y + 7) . ')"/>';
+        };
+        foreach ([[330, 468], [352, 428], [702, 470]] as $g => $pos) {
+            foreach ([[0, 0], [17, 5], [7, 17], [-11, 13]] as $m => $off) {
+                $cube($pos[0] + $off[0], $pos[1] + $off[1], $g * 10 + $m + 60);
+            }
+        }
+
+        $svg = implode('', $p);
+    }
 @endphp
 
-<section class="rj-lb-storycard{{ $cardFull ? ' is-full' : '' }}" id="{{ $uid }}" style="background-color: {{ $bgTop }}; --sc-bg: {{ $bgTop }}; --ratio: {{ $ratio }}; --start: {{ $start }}; --cardw: {{ $cardW }}%;">
+<section class="rj-lb-storycard{{ $cardFull ? ' is-full' : '' }}" id="{{ $uid }}" style="background-color: {{ $bgTop }}; --ratio: {{ $ratio }}; --start: {{ $start }}; --cardw: {{ $cardW }}%;">
     <script>document.currentScript.parentNode.classList.add('anim');</script>
 
     <div class="rj-lb-sc-stage">
