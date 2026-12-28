@@ -85,13 +85,41 @@ class MenuItem extends Model
     {
         $locale = $locale ?: app()->getLocale();
 
-        if ($locale === config('app.locale')) {
-            return $this->label;
+        if ($locale !== config('app.locale')) {
+            $t = $this->translations[$locale] ?? null;
+
+            if ($t) {
+                return $t;
+            }
         }
 
-        $t = $this->translations[$locale] ?? null;
+        if ($this->object_id) {
+            if ($this->type === 'page' || $this->type === 'post') {
+                $post = Post::find($this->object_id);
 
-        return $t ?: $this->label;
+                if ($post) {
+                    $title = $post->title;
+
+                    if ($title !== '') {
+                        return $title;
+                    }
+                }
+            } elseif ($this->type === 'category') {
+                $cat = Category::find($this->object_id);
+
+                if ($cat && !empty($cat->name)) {
+                    return $cat->name;
+                }
+            } elseif ($this->type === 'tag') {
+                $tag = Tag::find($this->object_id);
+
+                if ($tag && !empty($tag->name)) {
+                    return $tag->name;
+                }
+            }
+        }
+
+        return $this->label;
     }
 
     public function resolvedUrl(): string
