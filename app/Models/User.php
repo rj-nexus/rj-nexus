@@ -17,6 +17,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
+        'role',
+        'status',
     ];
 
     protected $hidden = [
@@ -38,14 +40,94 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class, 'rj_user_role', 'user_id', 'role_id');
+    }
+
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        if (in_array($this->role, ['admin', 'super-admin', 'super_admin'], true)) {
+            return true;
+        }
+
+        return $this->hasRole('super-admin') || $this->hasRole('admin');
     }
 
     public function isActive(): bool
     {
         return $this->status === 'active';
+    }
+
+    public function hasRole(string $slug): bool
+    {
+        if ($this->relationLoaded('roles')) {
+            return $this->roles->contains('slug', $slug);
+        }
+
+        return $this->roles()->where('slug', $slug)->exists();
+    }
+
+    public function hasAnyRole(array $slugs): bool
+    {
+        if ($this->relationLoaded('roles')) {
+            return $this->roles->whereIn('slug', $slugs)->isNotEmpty();
+        }
+
+        return $this->roles()->whereIn('slug', $slugs)->exists();
+    }
+
+    public function hasPermission(string $slug): bool
+    {
+        if ($this->hasRole('super-admin')) {
+            return true;
+        }
+
+        if (in_array($this->role, ['admin', 'super-admin', 'super_admin'], true)) {
+            return true;
+        }
+
+        $roles = $this->relationLoaded('roles') ? $this->roles : $this->roles()->with('permissions')->get();
+
+        foreach ($roles as $role) {
+            if ($role->hasPermission($slug)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function assignRole(string|int|Role $role): void
+    {
+        $id = $role instanceof Role ? $role->id : (is_int($role) ? $role : Role::where('slug', $role)->value('id'));
+
+        if (!$id) {
+            return;
+        }
+
+        if (!$this->roles()->where('role_id', $id)->exists()) {
+            $this->roles()->attach($id);
+            $this->load('roles');
+        }
+    }
+
+    public function removeRole(string|int|Role $role): void
+    {
+        $id = $role instanceof Role ? $role->id : (is_int($role) ? $role : Role::where('slug', $role)->value('id'));
+
+        if (!$id) {
+            return;
+        }
+
+        $this->roles()->detach($id);
+        $this->load('roles');
+    }
+
+    public function syncRoles(array $ids): void
+    {
+        $this->roles()->sync($ids);
+        $this->load('roles');
     }
 
     public function kycVerifications()
