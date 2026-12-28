@@ -4,10 +4,11 @@
 
 @section('content')
 @php
-    $rolePermissionIds = old('permissions', $role->permissions->pluck('id')->toArray());
+    $rolePermissionIds = array_map('intval', old('permissions', $role->permissions->pluck('id')->toArray()));
+    $isSystemRole = $role->level >= 90 || $role->slug === 'super-admin';
 @endphp
 
-<div class="max-w-5xl mx-auto space-y-6" x-data="roleEditForm(@js($rolePermissionIds))">
+<div class="max-w-5xl mx-auto space-y-6" x-data="roleEditForm(@js($rolePermissionIds), @js($isSystemRole))">
 
     <div class="flex items-center justify-between gap-3 mb-2">
         <div class="flex items-center gap-3">
@@ -19,9 +20,9 @@
                 <p class="text-sm text-gray-500 mt-1">{{ $role->name }}</p>
             </div>
         </div>
-        
-        @if ($role->level < 90)
-            <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" onsubmit="return confirm('{{ __('Are you sure you want to delete this role? This cannot be undone.') }}')">
+
+        @if (!$isSystemRole)
+            <form method="POST" action="{{ route('admin.roles.destroy', $role) }}" onsubmit="return confirm(@js(__('Are you sure you want to delete this role? This cannot be undone.')))">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-sm font-medium hover:bg-red-100 transition">
@@ -42,9 +43,16 @@
         </div>
     @endif
 
+    @if ($isSystemRole)
+        <div class="bg-amber-50 border-l-4 border-amber-400 text-amber-900 px-4 py-3 rounded-r-lg text-sm">
+            {{ __('This is a system role. It always has all permissions and cannot be deleted.') }}
+        </div>
+    @endif
+
     <form method="POST" action="{{ route('admin.roles.update', $role) }}">
         @csrf
         @method('PUT')
+        <input type="hidden" name="permissions_present" value="1">
 
         <div class="space-y-6">
 
@@ -52,20 +60,20 @@
                 <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                     <h3 class="text-sm font-bold text-gray-900">{{ __('Role Details') }}</h3>
                 </div>
-                
+
                 <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('Role Name') }} <span class="text-red-500">*</span></label>
                         <input type="text" name="name" value="{{ old('name', $role->name) }}" required
-                               class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm {{ $role->level >= 90 ? 'bg-gray-100 cursor-not-allowed' : '' }}"
-                               {{ $role->level >= 90 ? 'readonly' : '' }}>
+                               class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm {{ $isSystemRole ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                               {{ $isSystemRole ? 'readonly' : '' }}>
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('Slug') }} <span class="text-red-500">*</span></label>
                         <input type="text" name="slug" value="{{ old('slug', $role->slug) }}" required
-                               class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm font-mono {{ $role->level >= 90 ? 'bg-gray-100 cursor-not-allowed' : '' }}"
-                               {{ $role->level >= 90 ? 'readonly' : '' }}>
+                               class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm font-mono {{ $isSystemRole ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                               {{ $isSystemRole ? 'readonly' : '' }}>
                         <p class="text-xs text-gray-500 mt-1">{{ __('Unique identifier used in code.') }}</p>
                     </div>
 
@@ -74,12 +82,12 @@
                         <textarea name="description" rows="2"
                                   class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">{{ old('description', $role->description) }}</textarea>
                     </div>
-                    
+
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('Level') }}</label>
-                        <input type="number" name="level" value="{{ old('level', $role->level) }}" min="1" max="89"
-                               class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm {{ $role->level >= 90 ? 'bg-gray-100 cursor-not-allowed' : '' }}"
-                               {{ $role->level >= 90 ? 'readonly' : '' }}>
+                        <input type="number" name="level" value="{{ old('level', $role->level) }}" min="1" max="{{ $isSystemRole ? 100 : 89 }}"
+                               class="w-full px-3 py-2 rounded-lg border border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm {{ $isSystemRole ? 'bg-gray-100 cursor-not-allowed' : '' }}"
+                               {{ $isSystemRole ? 'readonly' : '' }}>
                         <p class="text-xs text-gray-500 mt-1">{{ __('Hierarchy level. Super Admin is 100.') }}</p>
                     </div>
                 </div>
@@ -88,11 +96,13 @@
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
                     <h3 class="text-sm font-bold text-gray-900">{{ __('Permissions') }}</h3>
-                    <div class="flex items-center gap-2">
-                        <button type="button" @click="selectAll()" class="text-xs font-medium text-rj-purple hover:underline">{{ __('Select All') }}</button>
-                        <span class="text-gray-300">|</span>
-                        <button type="button" @click="deselectAll()" class="text-xs font-medium text-gray-500 hover:underline">{{ __('Deselect All') }}</button>
-                    </div>
+                    @if (!$isSystemRole)
+                        <div class="flex items-center gap-2">
+                            <button type="button" @click="selectAll()" class="text-xs font-medium text-rj-purple hover:underline">{{ __('Select All') }}</button>
+                            <span class="text-gray-300">|</span>
+                            <button type="button" @click="deselectAll()" class="text-xs font-medium text-gray-500 hover:underline">{{ __('Deselect All') }}</button>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="p-6 space-y-6">
@@ -102,18 +112,21 @@
                                 <span class="text-xs font-bold text-gray-700 uppercase tracking-wide">
                                     {{ $groupLabels[$group] ?? ucfirst($group) }}
                                 </span>
-                                <button type="button" @click="toggleGroup('{{ $group }}')" class="text-[10px] font-medium text-gray-500 hover:text-gray-800">
-                                    {{ __('Toggle Group') }}
-                                </button>
+                                @if (!$isSystemRole)
+                                    <button type="button" @click="toggleGroup('{{ $group }}')" class="text-[10px] font-medium text-gray-500 hover:text-gray-800">
+                                        {{ __('Toggle Group') }}
+                                    </button>
+                                @endif
                             </div>
-                            
+
                             <div class="p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                                 @foreach ($groupPermissions as $permission)
-                                    <label class="flex items-start gap-2.5 p-2 rounded hover:bg-gray-50 cursor-pointer transition">
+                                    <label class="flex items-start gap-2.5 p-2 rounded {{ $isSystemRole ? '' : 'hover:bg-gray-50 cursor-pointer' }} transition">
                                         <input type="checkbox" name="permissions[]" value="{{ $permission->id }}"
-                                               x-model="selectedPermissions"
+                                               x-model.number="selectedPermissions"
                                                data-group="{{ $group }}"
-                                               {{ in_array($permission->id, $rolePermissionIds) ? 'checked' : '' }}
+                                               {{ $isSystemRole || in_array($permission->id, $rolePermissionIds, true) ? 'checked' : '' }}
+                                               {{ $isSystemRole ? 'disabled' : '' }}
                                                class="mt-0.5 w-4 h-4 rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
                                         <div>
                                             <div class="text-sm font-medium text-gray-900">{{ $permission->name }}</div>
@@ -143,42 +156,38 @@
 </div>
 
 <script>
-function roleEditForm(initialPermissions) {
+function roleEditForm(initialPermissions, isSystemRole) {
     return {
-        selectedPermissions: initialPermissions.map(id => parseInt(id)),
+        isSystemRole: isSystemRole,
+        selectedPermissions: (initialPermissions || []).map(id => parseInt(id)),
 
         selectAll() {
+            if (this.isSystemRole) return;
             const checkboxes = document.querySelectorAll('input[name="permissions[]"]');
+            const ids = [];
             checkboxes.forEach(cb => {
-                cb.checked = true;
-                const val = parseInt(cb.value);
-                if (!this.selectedPermissions.includes(val)) {
-                    this.selectedPermissions.push(val);
-                }
+                ids.push(parseInt(cb.value));
             });
+            this.selectedPermissions = ids;
         },
 
         deselectAll() {
-            const checkboxes = document.querySelectorAll('input[name="permissions[]"]');
-            checkboxes.forEach(cb => {
-                cb.checked = false;
-            });
+            if (this.isSystemRole) return;
             this.selectedPermissions = [];
         },
 
         toggleGroup(group) {
+            if (this.isSystemRole) return;
             const checkboxes = document.querySelectorAll(`input[data-group="${group}"]`);
-            const anyUnchecked = Array.from(checkboxes).some(cb => !cb.checked);
-            
-            checkboxes.forEach(cb => {
-                cb.checked = anyUnchecked;
-                const val = parseInt(cb.value);
-                if (anyUnchecked) {
+            const values = Array.from(checkboxes).map(cb => parseInt(cb.value));
+            const anyUnchecked = Array.from(checkboxes).some(cb => !this.selectedPermissions.includes(parseInt(cb.value)));
+            if (anyUnchecked) {
+                values.forEach(val => {
                     if (!this.selectedPermissions.includes(val)) this.selectedPermissions.push(val);
-                } else {
-                    this.selectedPermissions = this.selectedPermissions.filter(id => id !== val);
-                }
-            });
+                });
+            } else {
+                this.selectedPermissions = this.selectedPermissions.filter(id => !values.includes(id));
+            }
         }
     };
 }
