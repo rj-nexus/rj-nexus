@@ -12,7 +12,7 @@ class LeBistroMenuItem extends Model
     protected $fillable = [
         'category_id', 'slug', 'image', 'price', 'old_price',
         'calories', 'weight', 'ingredients', 'allergens', 'preparation',
-        'is_available', 'is_featured', 'sort_order',
+        'is_available', 'is_featured', 'is_recommended', 'sort_order',
     ];
 
     protected $casts = [
@@ -22,6 +22,7 @@ class LeBistroMenuItem extends Model
         'weight' => 'integer',
         'is_available' => 'boolean',
         'is_featured' => 'boolean',
+        'is_recommended' => 'boolean',
         'sort_order' => 'integer',
     ];
 
@@ -38,6 +39,11 @@ class LeBistroMenuItem extends Model
     public function tags()
     {
         return $this->belongsToMany(LeBistroMenuTag::class, 'lb_menu_item_tag', 'item_id', 'tag_id');
+    }
+
+    public function scopeRecommended($query)
+    {
+        return $query->where('is_recommended', true);
     }
 
     public function name(?string $locale = null): string
