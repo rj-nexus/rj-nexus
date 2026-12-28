@@ -1,3 +1,12 @@
+## [1.14.6] - 2026-12-29
+
+### Fixed
+- **Menus:** `MenuItem::labelFor()` now compares against `base_locale` instead of `app.locale`, so custom link translations render correctly on the frontend when `app.locale` differs from `base_locale`.
+
+### Added
+- **Le Bistro (Menu):** `ingredients`, `allergens`, and `preparation` are now translatable per locale via `lb_menu_item_translations`. Migration copies existing base-locale values; accessors fall back to legacy columns for unedited items.
+- **Le Bistro (Admin):** Ingredients, allergens, and preparation fields moved from the shared "Details & Ingredients" card into each language tab on menu item create/edit forms.
+
 ## [1.14.5] - 2026-12-29
 
 ### Fixed
