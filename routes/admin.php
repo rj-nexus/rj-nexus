@@ -70,7 +70,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::delete('/disable', [TwoFactorController::class, 'disable'])->name('disable')->middleware('throttle:otp');
     });
 
-    Route::resource('users', UserController::class)->except(['show'])->middleware('throttle:60,1');
+    Route::resource('users', UserController::class)->except(['show'])->middleware(['throttle:60,1', 'permission:users.manage']);
 
     Route::prefix('kyc')->name('kyc.')->middleware('throttle:60,1')->group(function () {
         Route::get('/', [KycController::class, 'index'])->name('index');
@@ -85,7 +85,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/send', [NewsletterController::class, 'sendBulk'])->name('send');
     });
 
-    Route::prefix('posts')->name('posts.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('posts')->name('posts.')->middleware(['throttle:60,1', 'permission:posts.view|posts.create|posts.edit|posts.delete|posts.publish|categories.view|categories.manage|tags.view|tags.manage'])->group(function () {
         Route::get('/', [PostController::class, 'index'])->name('index');
         Route::get('/create', [PostController::class, 'create'])->name('create');
         Route::post('/', [PostController::class, 'store'])->name('store');
@@ -124,7 +124,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/{post}', [PostController::class, 'show'])->name('show');
     });
 
-    Route::prefix('pages')->name('pages.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('pages')->name('pages.')->middleware(['throttle:60,1', 'permission:pages.view|pages.create|pages.edit|pages.delete'])->group(function () {
         Route::get('/', [PostController::class, 'index'])->name('index')->defaults('type', 'page');
         Route::get('/create', [PostController::class, 'create'])->name('create')->defaults('type', 'page');
         Route::post('/', [PostController::class, 'store'])->name('store');
@@ -151,7 +151,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/{post}', [PostController::class, 'show'])->name('show');
     });
 
-    Route::middleware('throttle:120,1')->group(function () {
+    Route::middleware(['throttle:120,1', 'permission:media.view|media.upload|media.delete'])->group(function () {
         Route::get('/media', [MediaController::class, 'index'])->name('media.index');
         Route::get('/media/picker', [MediaController::class, 'picker'])->name('media.picker');
         Route::get('/media/create', [MediaController::class, 'create'])->name('media.create');
@@ -168,7 +168,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::redirect('/appearance/menus', '/admin/menus')->name('appearance.menus');
     Route::redirect('/appearance/themes', '/admin/themes')->name('appearance.themes');
 
-    Route::prefix('menus')->name('menus.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('menus')->name('menus.')->middleware(['throttle:60,1', 'permission:menus.manage'])->group(function () {
         Route::get('/', [MenuController::class, 'index'])->name('index');
         Route::post('/', [MenuController::class, 'store'])->name('store');
         Route::post('/locations', [MenuController::class, 'addLocation'])->name('locations.store');
@@ -197,7 +197,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         return redirect()->route('admin.themes.customizer', $theme);
     })->name('appearance.customize');
 
-    Route::middleware('throttle:60,1')->group(function () {
+    Route::middleware(['throttle:60,1', 'permission:templates.manage|themes.manage|builder.use|fonts.manage'])->group(function () {
         Route::get('/appearance/widgets', [AppearanceWidgetsController::class, 'index'])->name('appearance.widgets');
         Route::post('/appearance/widgets/bulk', [AppearanceWidgetsController::class, 'bulk'])->name('appearance.widgets.bulk');
         Route::post('/appearance/widgets/{id}/toggle', [AppearanceWidgetsController::class, 'toggle'])->name('appearance.widgets.toggle');
@@ -248,11 +248,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     });
 
     Route::view('/tools', 'admin.coming-soon')->name('tools.index');
-    
-    // YENİ: MARKETING POST GENERATOR ROUTE
+
     Route::get('/tools/marketing', [MarketingController::class, 'index'])->name('tools.marketing');
 
-    Route::middleware('throttle:60,1')->group(function () {
+    Route::middleware(['throttle:60,1', 'permission:updates.manage|backups.manage|logs.view'])->group(function () {
         Route::get('/tools/import', [ToolsImportController::class, 'index'])->name('tools.import');
         Route::post('/tools/import/preview', [ToolsImportController::class, 'preview'])->name('tools.import.preview');
         Route::post('/tools/import/run', [ToolsImportController::class, 'run'])->name('tools.import.run');
@@ -281,7 +280,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/tools/diagnostics', [ToolsDiagnosticsController::class, 'index'])->name('tools.diagnostics');
     });
 
-    Route::prefix('rjbuilder')->name('rjbuilder.')->middleware('throttle:120,1')->group(function () {
+    Route::prefix('rjbuilder')->name('rjbuilder.')->middleware(['throttle:120,1', 'permission:builder.use'])->group(function () {
         Route::get('/', [BuilderController::class, 'index'])->name('index');
         Route::get('/create', [BuilderController::class, 'create'])->name('create');
         Route::post('/', [BuilderController::class, 'store'])->name('store');
@@ -308,13 +307,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/{template}/popup-settings', [BuilderController::class, 'updatePopupSettings'])->name('popup-settings');
     });
 
-    Route::prefix('template-library')->name('template-library.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('template-library')->name('template-library.')->middleware(['throttle:60,1', 'permission:templates.manage'])->group(function () {
         Route::post('/export-multiple', [\App\Http\Controllers\Admin\TemplateLibraryController::class, 'exportMultiple'])->name('export-multiple');
         Route::post('/import', [\App\Http\Controllers\Admin\TemplateLibraryController::class, 'import'])->name('import');
         Route::post('/preview', [\App\Http\Controllers\Admin\TemplateLibraryController::class, 'preview'])->name('preview');
     });
 
-    Route::prefix('global-widgets')->name('global-widgets.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('global-widgets')->name('global-widgets.')->middleware(['throttle:60,1', 'permission:builder.use|templates.manage'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\GlobalWidgetController::class, 'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\Admin\GlobalWidgetController::class, 'store'])->name('store');
         Route::get('/options', [\App\Http\Controllers\Admin\GlobalWidgetController::class, 'options'])->name('options');
@@ -324,14 +323,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/{globalWidget}/duplicate', [\App\Http\Controllers\Admin\GlobalWidgetController::class, 'duplicate'])->name('duplicate');
     });
 
-    Route::prefix('custom-fonts')->name('custom-fonts.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('custom-fonts')->name('custom-fonts.')->middleware(['throttle:60,1', 'permission:fonts.manage'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\CustomFontController::class, 'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\Admin\CustomFontController::class, 'store'])->name('store');
         Route::put('/{customFont}', [\App\Http\Controllers\Admin\CustomFontController::class, 'update'])->name('update');
         Route::delete('/{customFont}', [\App\Http\Controllers\Admin\CustomFontController::class, 'destroy'])->name('destroy');
     });
 
-    Route::prefix('custom-icons')->name('custom-icons.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('custom-icons')->name('custom-icons.')->middleware(['throttle:60,1', 'permission:templates.manage|fonts.manage|builder.use'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\CustomIconController::class, 'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\Admin\CustomIconController::class, 'store'])->name('store');
         Route::post('/bulk', [\App\Http\Controllers\Admin\CustomIconController::class, 'storeBulk'])->name('bulk');
@@ -340,7 +339,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::delete('/{customIcon}', [\App\Http\Controllers\Admin\CustomIconController::class, 'destroy'])->name('destroy');
     });
 
-    Route::prefix('comments')->name('comments.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('comments')->name('comments.')->middleware(['throttle:60,1', 'permission:comments.view|comments.moderate|comments.delete'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\CommentController::class, 'index'])->name('index');
         Route::get('/pending', [\App\Http\Controllers\Admin\CommentController::class, 'index'])->name('pending')->defaults('status_filter', 'pending');
         Route::get('/approved', [\App\Http\Controllers\Admin\CommentController::class, 'index'])->name('approved')->defaults('status_filter', 'approved');
@@ -405,7 +404,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/{customField}/duplicate', [\App\Http\Controllers\Admin\CustomFieldController::class, 'duplicate'])->name('duplicate');
     });
 
-    Route::prefix('roles')->name('roles.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('roles')->name('roles.')->middleware(['throttle:60,1', 'permission:roles.manage'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\RoleController::class, 'index'])->name('index');
         Route::get('/create', [\App\Http\Controllers\Admin\RoleController::class, 'create'])->name('create');
         Route::post('/', [\App\Http\Controllers\Admin\RoleController::class, 'store'])->name('store');
@@ -418,7 +417,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/{role}/users', [\App\Http\Controllers\Admin\RoleController::class, 'users'])->name('users');
     });
 
-    Route::prefix('permissions')->name('permissions.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('permissions')->name('permissions.')->middleware(['throttle:60,1', 'permission:roles.manage'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\PermissionController::class, 'index'])->name('index');
         Route::post('/', [\App\Http\Controllers\Admin\PermissionController::class, 'store'])->name('store');
         Route::post('/sync', [\App\Http\Controllers\Admin\PermissionController::class, 'sync'])->name('sync');
@@ -429,7 +428,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::delete('/{permission}', [\App\Http\Controllers\Admin\PermissionController::class, 'destroy'])->name('destroy');
     });
 
-    Route::prefix('revisions')->name('revisions.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('revisions')->name('revisions.')->middleware(['throttle:60,1', 'permission:posts.edit|pages.edit'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\RevisionController::class, 'index'])->name('index');
         Route::post('/prune', [\App\Http\Controllers\Admin\RevisionController::class, 'prune'])->name('prune');
         Route::get('/{revision}', [\App\Http\Controllers\Admin\RevisionController::class, 'show'])->name('show');
@@ -451,7 +450,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::delete('/{notification}', [\App\Http\Controllers\Admin\NotificationController::class, 'destroy'])->name('destroy');
     });
 
-    Route::prefix('activity-log')->name('activity-log.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('activity-log')->name('activity-log.')->middleware(['throttle:60,1', 'permission:logs.view'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\ActivityLogController::class, 'index'])->name('index');
         Route::post('/clear', [\App\Http\Controllers\Admin\ActivityLogController::class, 'clear'])->name('clear');
         Route::post('/bulk', [\App\Http\Controllers\Admin\ActivityLogController::class, 'bulk'])->name('bulk');
@@ -459,7 +458,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::delete('/{activityLog}', [\App\Http\Controllers\Admin\ActivityLogController::class, 'destroy'])->name('destroy');
     });
 
-    Route::prefix('plugins')->name('plugins.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('plugins')->name('plugins.')->middleware(['throttle:60,1', 'permission:plugins.manage'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\PluginController::class, 'index'])->name('index');
         Route::get('/browse', [\App\Http\Controllers\Admin\PluginController::class, 'browse'])->name('browse');
         Route::post('/install-github', [\App\Http\Controllers\Admin\PluginController::class, 'installFromGitHub'])->name('install-github');
@@ -483,7 +482,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::put('/{plugin}/settings', [\App\Http\Controllers\Admin\PluginController::class, 'updateSettings'])->name('settings.update');
     });
 
-    Route::prefix('themes')->name('themes.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('themes')->name('themes.')->middleware(['throttle:60,1', 'permission:themes.manage'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\ThemeController::class, 'index'])->name('index');
         Route::get('/browse', [\App\Http\Controllers\Admin\ThemeController::class, 'browse'])->name('browse');
         Route::post('/install-github', [\App\Http\Controllers\Admin\ThemeController::class, 'installFromGitHub'])->name('install-github');
@@ -501,7 +500,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/{theme}/customizer/import-demo', [\App\Http\Controllers\Admin\ThemeController::class, 'importDemo'])->name('customizer.import-demo');
     });
 
-    Route::prefix('widgets')->name('widgets.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('widgets')->name('widgets.')->middleware(['throttle:60,1', 'permission:builder.use|templates.manage'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Admin\UploadedWidgetController::class, 'index'])->name('index');
         Route::post('/upload', [\App\Http\Controllers\Admin\UploadedWidgetController::class, 'upload'])->name('upload');
         Route::post('/bulk', [\App\Http\Controllers\Admin\UploadedWidgetController::class, 'bulk'])->name('bulk');
@@ -512,7 +511,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::delete('/{widget}', [\App\Http\Controllers\Admin\UploadedWidgetController::class, 'destroy'])->name('destroy');
     });
 
-    Route::middleware('throttle:60,1')->group(function () {
+    Route::middleware(['throttle:60,1', 'permission:updates.manage'])->group(function () {
         Route::get('/updates', [UpdatesController::class, 'index'])->name('updates.index');
         Route::post('/updates/check', [UpdatesController::class, 'check'])->name('updates.check');
         Route::put('/updates', [UpdatesController::class, 'update'])->name('updates.update');
@@ -520,7 +519,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/updates/progress', [UpdatesController::class, 'progress'])->name('updates.progress');
     });
 
-    Route::prefix('settings')->name('settings.')->middleware('throttle:60,1')->group(function () {
+    Route::prefix('settings')->name('settings.')->middleware(['throttle:60,1', 'permission:settings.manage'])->group(function () {
         Route::get('/', [SettingsController::class, 'index'])->name('index');
         Route::get('/general', [SettingsController::class, 'general'])->name('general');
         Route::put('/general', [SettingsController::class, 'updateGeneral'])->name('general.update');
