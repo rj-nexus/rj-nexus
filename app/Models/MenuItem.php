@@ -84,8 +84,9 @@ class MenuItem extends Model
     public function labelFor(?string $locale = null): string
     {
         $locale = $locale ?: app()->getLocale();
+        $base = config('app.base_locale', config('app.locale'));
 
-        if ($locale !== config('app.locale')) {
+        if ($locale !== $base) {
             $t = $this->translations[$locale] ?? null;
 
             if ($t) {
