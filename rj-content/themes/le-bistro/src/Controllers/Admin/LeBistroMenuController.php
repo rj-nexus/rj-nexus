@@ -65,10 +65,6 @@ class LeBistroMenuController extends Controller
         return 'images/le-bistro/items/' . $name;
     }
 
-    // ==========================================
-    // DASHBOARD
-    // ==========================================
-
     public function menu()
     {
         $stats = [
@@ -95,10 +91,6 @@ class LeBistroMenuController extends Controller
         return view('le-bistro::admin.menu.dashboard', compact('stats', 'recentItems', 'categories', 'tags'));
     }
 
-    // ==========================================
-    // MENU ITEMS
-    // ==========================================
-
     public function createItem()
     {
         $categories = LeBistroMenuCategory::where('is_active', true)->orderBy('sort_order')->get();
@@ -118,9 +110,6 @@ class LeBistroMenuController extends Controller
             'old_price' => 'nullable|numeric|min:0',
             'calories' => 'nullable|integer|min:0',
             'weight' => 'nullable|integer|min:0',
-            'ingredients' => 'nullable|string',
-            'allergens' => 'nullable|string',
-            'preparation' => 'nullable|string',
             'is_available' => 'boolean',
             'is_featured' => 'boolean',
             'sort_order' => 'integer',
@@ -132,16 +121,22 @@ class LeBistroMenuController extends Controller
         foreach ($locales as $locale) {
             $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
             $rules["translations.{$locale}.description"] = 'nullable|string';
+            $rules["translations.{$locale}.ingredients"] = 'nullable|string';
+            $rules["translations.{$locale}.allergens"] = 'nullable|string';
+            $rules["translations.{$locale}.preparation"] = 'nullable|string';
         }
 
         $validated = $request->validate($rules);
 
         $baseName = null;
-        $baseDesc = null;
+        $baseData = ['description' => null, 'ingredients' => null, 'allergens' => null, 'preparation' => null];
         foreach ($locales as $locale) {
             if (!empty($validated['translations'][$locale]['name'])) {
                 $baseName = $validated['translations'][$locale]['name'];
-                $baseDesc = $validated['translations'][$locale]['description'] ?? null;
+                $baseData['description'] = $validated['translations'][$locale]['description'] ?? null;
+                $baseData['ingredients'] = $validated['translations'][$locale]['ingredients'] ?? null;
+                $baseData['allergens'] = $validated['translations'][$locale]['allergens'] ?? null;
+                $baseData['preparation'] = $validated['translations'][$locale]['preparation'] ?? null;
                 break;
             }
         }
@@ -159,9 +154,6 @@ class LeBistroMenuController extends Controller
             'old_price' => $validated['old_price'] ?? null,
             'calories' => $validated['calories'] ?? null,
             'weight' => $validated['weight'] ?? null,
-            'ingredients' => $validated['ingredients'] ?? null,
-            'allergens' => $validated['allergens'] ?? null,
-            'preparation' => $validated['preparation'] ?? null,
             'is_available' => $request->boolean('is_available', true),
             'is_featured' => $request->boolean('is_featured', false),
             'sort_order' => $validated['sort_order'] ?? 0,
@@ -169,16 +161,21 @@ class LeBistroMenuController extends Controller
         ]);
 
         foreach ($locales as $locale) {
-            $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) $name = $baseName;
+            $data = $validated['translations'][$locale] ?? [];
 
-            $desc = $validated['translations'][$locale]['description'] ?? null;
-            if (empty($desc)) $desc = $baseDesc;
+            $name = !empty($data['name']) ? $data['name'] : $baseName;
+            $desc = !empty($data['description']) ? $data['description'] : $baseData['description'];
+            $ingr = !empty($data['ingredients']) ? $data['ingredients'] : $baseData['ingredients'];
+            $alle = !empty($data['allergens']) ? $data['allergens'] : $baseData['allergens'];
+            $prep = !empty($data['preparation']) ? $data['preparation'] : $baseData['preparation'];
 
             $item->translations()->create([
                 'locale' => $locale,
                 'name' => $name,
                 'description' => $desc,
+                'ingredients' => $ingr,
+                'allergens' => $alle,
+                'preparation' => $prep,
             ]);
         }
 
@@ -209,9 +206,6 @@ class LeBistroMenuController extends Controller
             'old_price' => 'nullable|numeric|min:0',
             'calories' => 'nullable|integer|min:0',
             'weight' => 'nullable|integer|min:0',
-            'ingredients' => 'nullable|string',
-            'allergens' => 'nullable|string',
-            'preparation' => 'nullable|string',
             'is_available' => 'boolean',
             'is_featured' => 'boolean',
             'sort_order' => 'integer',
@@ -223,23 +217,32 @@ class LeBistroMenuController extends Controller
         foreach ($locales as $locale) {
             $rules["translations.{$locale}.name"] = 'nullable|string|max:255';
             $rules["translations.{$locale}.description"] = 'nullable|string';
+            $rules["translations.{$locale}.ingredients"] = 'nullable|string';
+            $rules["translations.{$locale}.allergens"] = 'nullable|string';
+            $rules["translations.{$locale}.preparation"] = 'nullable|string';
         }
 
         $validated = $request->validate($rules);
 
         $baseName = null;
-        $baseDesc = null;
+        $baseData = ['description' => null, 'ingredients' => null, 'allergens' => null, 'preparation' => null];
         foreach ($locales as $locale) {
             if (!empty($validated['translations'][$locale]['name'])) {
                 $baseName = $validated['translations'][$locale]['name'];
-                $baseDesc = $validated['translations'][$locale]['description'] ?? null;
+                $baseData['description'] = $validated['translations'][$locale]['description'] ?? null;
+                $baseData['ingredients'] = $validated['translations'][$locale]['ingredients'] ?? null;
+                $baseData['allergens'] = $validated['translations'][$locale]['allergens'] ?? null;
+                $baseData['preparation'] = $validated['translations'][$locale]['preparation'] ?? null;
                 break;
             }
         }
 
         if (!$baseName) {
             $baseName = $item->name();
-            $baseDesc = $item->description();
+            $baseData['description'] = $item->description() ?: null;
+            $baseData['ingredients'] = $item->ingredients() ?: null;
+            $baseData['allergens'] = $item->allergens() ?: null;
+            $baseData['preparation'] = $item->preparation() ?: null;
         }
 
         $slug = LeBistroMenuItem::uniqueSlug($baseName, $item->id);
@@ -251,9 +254,6 @@ class LeBistroMenuController extends Controller
             'old_price' => $validated['old_price'] ?? null,
             'calories' => $validated['calories'] ?? null,
             'weight' => $validated['weight'] ?? null,
-            'ingredients' => $validated['ingredients'] ?? null,
-            'allergens' => $validated['allergens'] ?? null,
-            'preparation' => $validated['preparation'] ?? null,
             'is_available' => $request->boolean('is_available', true),
             'is_featured' => $request->boolean('is_featured', false),
             'sort_order' => $validated['sort_order'] ?? 0,
@@ -261,15 +261,23 @@ class LeBistroMenuController extends Controller
         ]);
 
         foreach ($locales as $locale) {
-            $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) $name = $baseName;
+            $data = $validated['translations'][$locale] ?? [];
 
-            $desc = $validated['translations'][$locale]['description'] ?? null;
-            if (empty($desc)) $desc = $baseDesc;
+            $name = !empty($data['name']) ? $data['name'] : $baseName;
+            $desc = !empty($data['description']) ? $data['description'] : $baseData['description'];
+            $ingr = !empty($data['ingredients']) ? $data['ingredients'] : $baseData['ingredients'];
+            $alle = !empty($data['allergens']) ? $data['allergens'] : $baseData['allergens'];
+            $prep = !empty($data['preparation']) ? $data['preparation'] : $baseData['preparation'];
 
             $item->translations()->updateOrCreate(
                 ['locale' => $locale],
-                ['name' => $name, 'description' => $desc]
+                [
+                    'name' => $name,
+                    'description' => $desc,
+                    'ingredients' => $ingr,
+                    'allergens' => $alle,
+                    'preparation' => $prep,
+                ]
             );
         }
 
@@ -287,10 +295,6 @@ class LeBistroMenuController extends Controller
 
         return redirect()->route('admin.le-bistro.menu')->with('success', __('Menu item deleted.'));
     }
-
-    // ==========================================
-    // CATEGORIES
-    // ==========================================
 
     public function createCategory()
     {
@@ -433,18 +437,14 @@ class LeBistroMenuController extends Controller
         return redirect()->route('admin.le-bistro.menu')->with('success', __('Category deleted.'));
     }
 
-    // ==========================================
-    // TAGS
-    // ==========================================
-
     public function indexTags()
     {
         $tags = LeBistroMenuTag::with(['translations', 'items'])
             ->orderByDesc('created_at')
             ->get();
-        
+
         $locales = $this->getLocales();
-        
+
         return view('le-bistro::admin.menu.tags.index', compact('tags', 'locales'));
     }
 
