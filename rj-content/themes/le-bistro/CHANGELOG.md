@@ -1,3 +1,26 @@
+## [1.3.0] - 2026-12-29
+
+### Added
+- **Menu: Recommended items** — new `is_recommended` boolean column on `lb_menu_items`, fillable/cast/scope on `LeBistroMenuItem`, validation and persistence in `storeItem`/`updateItem`, checkbox in menu item create/edit forms.
+- **Menu: Recommended badge** — wine-colored pill (`#8b2635`) with star icon shown on menu item cards and in item detail popup for recommended items.
+- **Menu: Theme currency settings** — new `menu_general` customizer section with `currency_symbol`, `currency_position` (`after`/`before`), and `currency_decimals` (0–3). All price outputs on the menu page now use these settings instead of hardcoded `€`.
+- **Le Bistro Story Card v2 widget** — `LeBistroStoryCardV2Widget` with height-based logo sizing so tall logos fit inside the arch without overlapping the card. Includes new `logo_y` and `scene_ratio` controls, registered in `LeBistroServiceProvider`.
+- **Le Bistro: multi-language support** — full translations for Le Bistro sections (widgets, admin menu, admin forms).
+- **Blog page: Azerbaijani font support** — fonts are now loaded for the `az` locale on the blog page.
+- **Header: RTL support** — right-to-left layout adjustments; LTR design remains intact in LTR mode.
+- **Menu page: star icon on selected items** — star indicator for selected/recommended items in the menu list.
+
+### Changed
+- **Menu item card layout** — item weight moved under the item name (`.lb-item-heading` column), price font size increased from `16px` to `18px`.
+- **Menu item card header** — category label and recommended badge now share a `.lb-item-meta` row.
+- **Theme version bumped** — `1.2.3` → `1.3.0`.
+
+### Fixed
+- **Mobile: menu popup gradient** — hero gradient reduced from `70px` to `28px`.
+- **Mobile: menu popup image** — popup hero image is now square (`aspect-ratio: 1`) instead of fixed `170px` height.
+- **Mobile: menu item price spacing** — price block is dropped lower (`gap: 12px` between name and price on small screens).
+- **Mobile: menu item image** — gradient overlay on the item image removed on mobile.
+
 ## [1.2.3] - 2026-12-26
 
 ### Fixed
