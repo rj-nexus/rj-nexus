@@ -127,57 +127,62 @@ class Post extends Model
 
     public function getTitleAttribute($value): string
     {
-        $hasTranslations = $this->relationLoaded('translations') || $this->translations()->exists();
+        $locale = app()->getLocale();
+        $base = config('app.base_locale');
 
-        if ($hasTranslations) {
-            $translations = $this->relationLoaded('translations') ? $this->translations : $this->translations()->get();
-            $locale = app()->getLocale();
-            $base = config('app.base_locale');
+        if ($locale !== $base) {
+            $hasTranslations = $this->relationLoaded('translations') || $this->translations()->exists();
 
-            $translation = $translations->firstWhere('locale', $locale);
-            if ($translation && !empty($translation->title)) return $translation->title;
+            if ($hasTranslations) {
+                $translations = $this->relationLoaded('translations') ? $this->translations : $this->translations()->get();
 
-            if ($locale !== $base) {
+                $translation = $translations->firstWhere('locale', $locale);
+                if ($translation && !empty($translation->title)) return $translation->title;
+
                 $baseTranslation = $translations->firstWhere('locale', $base);
                 if ($baseTranslation && !empty($baseTranslation->title)) return $baseTranslation->title;
             }
         }
+
         return (string) $value;
     }
 
     public function getContentAttribute($value): ?string
     {
-        $hasTranslations = $this->relationLoaded('translations') || $this->translations()->exists();
+        $locale = app()->getLocale();
+        $base = config('app.base_locale');
 
-        if ($hasTranslations) {
-            $translations = $this->relationLoaded('translations') ? $this->translations : $this->translations()->get();
-            $locale = app()->getLocale();
-            $base = config('app.base_locale');
+        if ($locale !== $base) {
+            $hasTranslations = $this->relationLoaded('translations') || $this->translations()->exists();
 
-            $translation = $translations->firstWhere('locale', $locale);
-            if ($translation && !empty($translation->content)) return $translation->content;
+            if ($hasTranslations) {
+                $translations = $this->relationLoaded('translations') ? $this->translations : $this->translations()->get();
 
-            if ($locale !== $base) {
+                $translation = $translations->firstWhere('locale', $locale);
+                if ($translation && !empty($translation->content)) return $translation->content;
+
                 $baseTranslation = $translations->firstWhere('locale', $base);
                 if ($baseTranslation && !empty($baseTranslation->content)) return $baseTranslation->content;
             }
         }
+
         return $value;
     }
 
     public function getExcerptAttribute($value): ?string
     {
-        $hasTranslations = $this->relationLoaded('translations') || $this->translations()->exists();
+        $locale = app()->getLocale();
+        $base = config('app.base_locale');
 
-        if ($hasTranslations) {
-            $translations = $this->relationLoaded('translations') ? $this->translations : $this->translations()->get();
-            $locale = app()->getLocale();
-            $base = config('app.base_locale');
+        if ($locale !== $base) {
+            $hasTranslations = $this->relationLoaded('translations') || $this->translations()->exists();
 
-            $translation = $translations->firstWhere('locale', $locale);
-            if ($translation && !empty($translation->excerpt)) return $translation->excerpt;
+            if ($hasTranslations) {
+                $translations = $this->relationLoaded('translations') ? $this->translations : $this->translations()->get();
 
-            if ($locale !== $base) {
+                $translation = $translations->firstWhere('locale', $locale);
+                if ($translation && !empty($translation->excerpt)) return $translation->excerpt;
+
                 $baseTranslation = $translations->firstWhere('locale', $base);
                 if ($baseTranslation && !empty($baseTranslation->excerpt)) return $baseTranslation->excerpt;
             }
