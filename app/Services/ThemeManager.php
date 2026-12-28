@@ -492,7 +492,8 @@ class ThemeManager
             }
 
             $sourceDir = dirname($manifestPath);
-            $targetDir = $this->themesPath . '/' . basename($sourceDir);
+            $folderName = $theme->folder ?: basename($sourceDir);
+            $targetDir = $this->themesPath . '/' . $folderName;
             $backupDir = $targetDir . '.bak.' . time();
 
             if (File::isDirectory($targetDir)) {
