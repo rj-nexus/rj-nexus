@@ -1,3 +1,12 @@
+## [1.14.5] - 2026-12-29
+
+### Fixed
+- **Roles & Permissions:** Fixed role assignment and user creation flow. Role-based permissions are now correctly resolved and enforced.
+- **Roles & Permissions:** Fixed role creation logic and user-to-role assignment. Permission checks now behave consistently.
+- **Menus:** Resolved frontend menu labels not being translated. Menu items now resolve their label via manual translations first, then via the linked post/page/category/tag in the current locale.
+- **Menus:** Fixed menu item URLs not using localized slugs. `resolvedUrl()` now delegates to `Post::public_url`, which handles translated slugs, base-locale fallback, and front-page detection.
+- **Posts / Pages:** Fixed Quick Edit not updating the displayed title in the list. Base-locale column values now take precedence over stale translation rows in `title`, `content`, and `excerpt` accessors.
+
 ## v1.14.4 — 2026-12-27
 
 ### Fixed
