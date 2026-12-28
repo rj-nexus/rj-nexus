@@ -16,7 +16,9 @@ class AdminMiddleware
 
         $user = auth()->user();
 
-        if (!$user->isAdmin()) {
+        $canEnter = $user->isAdmin() || $user->roles()->exists();
+
+        if (!$canEnter) {
             abort(403, 'Unauthorized. Admin access required.');
         }
 
