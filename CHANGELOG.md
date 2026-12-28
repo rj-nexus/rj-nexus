@@ -1,3 +1,8 @@
+## [1.14.7] - 2026-12-29
+
+### Fixed
+- **Theme updates: stale version after successful update** — `ThemeManager::update()` extracted the new theme files into a directory named after the ZIP source folder (e.g. `le-bistro-main`) instead of the existing theme folder (`$theme->folder`). This left the old theme directory untouched, so `discover()` continued reading the old `theme.json` and reverted the displayed version to the previous release even though the update reported success. The update target is now resolved from the existing theme's `folder` attribute, with fallback to the ZIP folder name for legacy records without a stored folder.
+
 ## [1.14.6] - 2026-12-29
 
 ### Fixed
