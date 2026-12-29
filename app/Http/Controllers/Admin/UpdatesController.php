@@ -57,6 +57,8 @@ class UpdatesController extends Controller
                 return back()->with('error', __('Invalid repository format.'));
             }
 
+            Cache::forget('github_releases_' . $repoParts[0] . '_' . $repoParts[1]);
+
             $releases = $github->getReleases($repoParts[0], $repoParts[1]);
             $release = $this->pickLatestRelease($releases);
 
@@ -81,7 +83,11 @@ class UpdatesController extends Controller
                 'has_update' => $hasUpdate,
             ]), 'updates');
 
-            return back();
+            if ($hasUpdate) {
+                return back()->with('success', __('Update available: v:version', ['version' => $latest]));
+            }
+
+            return back()->with('success', __('You are on the latest version.'));
         } catch (\Throwable $e) {
             return back()->with('error', __('Update check failed: :message', ['message' => $e->getMessage()]));
         }
