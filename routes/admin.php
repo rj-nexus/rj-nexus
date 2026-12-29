@@ -545,6 +545,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/language/{locale}/meta', [SettingsController::class, 'updateLanguageMeta'])->name('language.meta');
         Route::post('/language/add', [SettingsController::class, 'addLanguage'])->name('language.add');
         Route::delete('/language/{locale}', [SettingsController::class, 'removeLanguage'])->name('language.remove');
+        Route::get('/language/{locale}/translations/data', [SettingsController::class, 'translationsData'])->name('language.translations.data');
         Route::get('/language/{locale}/translations', [SettingsController::class, 'translations'])->name('language.translations');
         Route::put('/language/{locale}/translations', [SettingsController::class, 'updateTranslations'])->name('language.translations.update');
         Route::post('/language/{locale}/ai-translate', [SettingsController::class, 'aiTranslate'])->name('language.ai-translate');
