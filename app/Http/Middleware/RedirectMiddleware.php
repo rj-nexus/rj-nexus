@@ -23,6 +23,15 @@ class RedirectMiddleware
 
         $path = '/' . ltrim($request->path(), '/');
 
+        $candidates = [$path];
+
+        if (preg_match('#^/([a-z]{2}(?:[_-][A-Z]{2})?)(/.*)?$#', $path, $m)) {
+            $withoutLocale = $m[2] ?? '/';
+            if ($withoutLocale !== $path) {
+                $candidates[] = $withoutLocale;
+            }
+        }
+
         $map = Cache::rememberForever('rj_redirects_map', function () {
             $rows = Redirect::active()->get(['id', 'from_url', 'to_url', 'status_code']);
             $result = [];
@@ -38,22 +47,27 @@ class RedirectMiddleware
             return $result;
         });
 
-        if (!isset($map[$path])) {
+        $matched = null;
+        $matchedFrom = null;
+
+        foreach ($candidates as $candidate) {
+            if (isset($map[$candidate])) {
+                $matched = $map[$candidate];
+                $matchedFrom = $candidate;
+                break;
+            }
+        }
+
+        if (!$matched) {
             return $next($request);
         }
 
-        $rule = $map[$path];
-
-        if ($rule['to'] === $path) {
+        if ($matched['to'] === $matchedFrom) {
             return $next($request);
         }
 
-        if (isset($map[$rule['to']])) {
-            return $next($request);
-        }
-
-        $redirectId = $rule['id'];
-        $rule['to'] = $rule['to'] ?: '/';
+        $redirectId = $matched['id'];
+        $target = $matched['to'] ?: '/';
 
         app()->terminating(function () use ($redirectId) {
             try {
@@ -65,8 +79,8 @@ class RedirectMiddleware
             }
         });
 
-        $status = in_array($rule['status'], [301, 302, 307, 308], true) ? $rule['status'] : 301;
+        $status = in_array($matched['status'], [301, 302, 307, 308], true) ? $matched['status'] : 301;
 
-        return redirect($rule['to'], $status);
+        return redirect($target, $status);
     }
 }
