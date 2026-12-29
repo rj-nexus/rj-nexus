@@ -162,7 +162,7 @@
 </nav>
 
 <style>
-    .lb-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 8px; padding: 12px clamp(12px, 4vw, 64px); background: rgba(250, 246, 240, .94); backdrop-filter: blur(10px); border-block: 1px solid var(--lb-ghost); }
+    .lb-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 8px; padding: 12px clamp(12px, 4vw, 64px); }
     .lb-nav[hidden] { display: none; }
     .lb-nav-track { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 16px; cursor: grab; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
     .lb-nav-track::-webkit-scrollbar { display: none; }
