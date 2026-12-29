@@ -37,8 +37,25 @@
 
     $back = route('admin.posts.index', ['type' => $type]);
 
+    $icon = function (string $name) {
+        $paths = [
+            'back' => 'M19 12H5M12 19l-7-7 7-7',
+            'left' => 'M15 18l-6-6 6-6',
+            'right' => 'M9 18l6-6-6-6',
+            'x' => 'M18 6L6 18M6 6l12 12',
+            'phone' => 'M8 2h8a2 2 0 012 2v16a2 2 0 01-2 2H8a2 2 0 01-2-2V4a2 2 0 012-2zM11 18h2',
+            'monitor' => 'M4 4h16a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zM8 21h8M12 17v4',
+            'spark' => 'M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z',
+            'check' => 'M20 6L9 17l-5-5',
+            'alert' => 'M12 7v6M12 17h.01',
+        ];
+
+        return '<svg class="pcp-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $paths[$name] . '"/></svg>';
+    };
+
     // Şəkil seçmə sahəsi (SEO, OG, Twitter, Featured üçün eyni)
-    $imageField = function (string $name, string $label) {
+    $imageField = function (string $name, string $label) use ($icon) {
+        $close = $icon('x');
         $value = e(json_encode((string) old(str_replace(['[', ']'], ['.', ''], $name), '')));
         $name = e($name);
         $label = e($label);
@@ -52,7 +69,7 @@
             <span class="pcp-label">{$label}</span>
             <div class="pcp-thumb" x-show="image" x-cloak>
                 <img :src="image" alt="">
-                <button type="button" @click="image = ''" aria-label="{$remove}">×</button>
+                <button type="button" @click="image = ''" aria-label="{$remove}">{$close}</button>
             </div>
             <input type="hidden" name="{$name}" x-ref="input" :value="image">
             <button type="button" class="pcp-drop" @click="\$dispatch('open-media-picker', { value: \$refs.input, type: 'image' })">
@@ -73,7 +90,7 @@
     <input type="hidden" name="builder_blocked" x-ref="builderBlocked" value="0">
 
     <div class="pcp-head">
-        <a href="{{ $back }}" class="pcp-icon" aria-label="{{ __('Back') }}">←</a>
+        <a href="{{ $back }}" class="pcp-icon" aria-label="{{ __('Back') }}">{!! $icon('back') !!}</a>
         <div>
             <h2>{{ $type === 'page' ? __('Create Page') : __('Create Post') }}</h2>
             <p class="pcp-muted">{{ __('Fill the basics, then choose how to design.') }}</p>
@@ -101,7 +118,7 @@
                 </div>
 
                 <div class="pcp-langs" x-show="activeTab !== 'advanced'">
-                    <button type="button" class="pcp-arrow" @click="scrollLangs(-1)" aria-label="{{ __('Previous') }}">‹</button>
+                    <button type="button" class="pcp-arrow" @click="scrollLangs(-1)" aria-label="{{ __('Previous') }}">{!! $icon('left') !!}</button>
                     <div class="pcp-langlist" x-ref="langs" role="tablist"
                          @wheel="if (Math.abs($event.deltaY) > Math.abs($event.deltaX) && $el.scrollWidth > $el.clientWidth) { $event.preventDefault(); $el.scrollLeft += $event.deltaY }"
                          @pointerdown="dragStart($event)" @pointermove.window="dragMove($event)" @pointerup.window="down = false" @pointercancel.window="down = false"
@@ -120,7 +137,7 @@
                             </button>
                         @endforeach
                     </div>
-                    <button type="button" class="pcp-arrow" @click="scrollLangs(1)" aria-label="{{ __('Next') }}">›</button>
+                    <button type="button" class="pcp-arrow" @click="scrollLangs(1)" aria-label="{{ __('Next') }}">{!! $icon('right') !!}</button>
                 </div>
             </div>
 
@@ -179,7 +196,7 @@
                             <p class="pcp-muted">{{ __('Control how this page appears in search results.') }}</p>
                         </div>
                         <button type="button" class="pcp-btn" @click="generateSeo()" :disabled="seoLoading">
-                            <span x-text="seoLoading ? '…' : '✦'"></span> {{ __('Auto SEO') }}
+                            <span x-show="!seoLoading">{!! $icon('spark') !!}</span><span x-show="seoLoading" x-cloak>…</span> {{ __('Auto SEO') }}
                         </button>
                     </div>
 
@@ -206,6 +223,7 @@
                                     <span class="pcp-hint"><span>{{ $hint }}</span><span><span x-text="len"></span> / {{ $best }}</span></span>
                                 </label>
                             @endforeach
+                            {!! $imageField($n('seo_image'), __('SEO Image')) !!}
                         </div>
                     @endforeach
 
@@ -214,8 +232,8 @@
                         <div class="pcp-title">
                             <h4>{{ __('Google SERP Preview') }}</h4>
                             <div class="pcp-switch" role="group">
-                                <button type="button" @click="device = 'mobile'" :class="{ 'on': device === 'mobile' }" :aria-pressed="device === 'mobile'">📱 {{ __('Mobile') }}</button>
-                                <button type="button" @click="device = 'desktop'" :class="{ 'on': device === 'desktop' }" :aria-pressed="device === 'desktop'">💻 {{ __('Desktop') }}</button>
+                                <button type="button" @click="device = 'mobile'" :class="{ 'on': device === 'mobile' }" :aria-pressed="device === 'mobile'">{!! $icon('phone') !!} {{ __('Mobile') }}</button>
+                                <button type="button" @click="device = 'desktop'" :class="{ 'on': device === 'desktop' }" :aria-pressed="device === 'desktop'">{!! $icon('monitor') !!} {{ __('Desktop') }}</button>
                             </div>
                         </div>
                         <div class="pcp-device" :class="device">
@@ -227,7 +245,7 @@
                             <div class="pcp-serp-title" x-text="previewTitle"></div>
                             <div class="pcp-serp-row">
                                 <p x-text="previewDescription || @js(__('No description set yet.'))"></p>
-                                <template x-if="device === 'mobile' && ogImage"><img :src="ogImage" alt=""></template>
+                                <template x-if="serpImage"><img :src="serpImage" alt=""></template>
                             </div>
                         </div>
                         </div>
@@ -238,7 +256,7 @@
                         <div class="pcp-title"><h4>{{ __('SEO Checklist') }}</h4><b x-text="checks.filter(c => c.ok).length + ' / ' + checks.length"></b></div>
                         <ul class="pcp-checks">
                             <template x-for="c in checks" :key="c.label">
-                                <li :class="{ 'ok': c.ok }"><i x-text="c.ok ? '✓' : '!'"></i><span x-text="c.label"></span></li>
+                                <li :class="{ 'ok': c.ok }"><i><span x-show="c.ok">{!! $icon('check') !!}</span><span x-show="!c.ok">{!! $icon('alert') !!}</span></i><span x-text="c.label"></span></li>
                             </template>
                         </ul>
                     </div>
@@ -254,7 +272,6 @@
                             $schema = old($o('schema_type'), 'Article');
                         @endphp
                         <div class="pcp-stack" x-show="activeLocale === @js($locale)" x-cloak>
-                            {!! $imageField($n('seo_image'), __('SEO Image')) !!}
                             <div class="pcp-two">
                                 <label class="pcp-field">
                                     <span class="pcp-label">{{ __('Robots') }}</span>
@@ -323,8 +340,8 @@
                             <div class="pcp-title">
                                 <h4>{{ $net === 'og' ? __('Facebook / WhatsApp Preview') : __('Twitter / X Preview') }}</h4>
                                 <div class="pcp-switch" role="group">
-                                <button type="button" @click="device = 'mobile'" :class="{ 'on': device === 'mobile' }" :aria-pressed="device === 'mobile'">📱 {{ __('Mobile') }}</button>
-                                <button type="button" @click="device = 'desktop'" :class="{ 'on': device === 'desktop' }" :aria-pressed="device === 'desktop'">💻 {{ __('Desktop') }}</button>
+                                <button type="button" @click="device = 'mobile'" :class="{ 'on': device === 'mobile' }" :aria-pressed="device === 'mobile'">{!! $icon('phone') !!} {{ __('Mobile') }}</button>
+                                <button type="button" @click="device = 'desktop'" :class="{ 'on': device === 'desktop' }" :aria-pressed="device === 'desktop'">{!! $icon('monitor') !!} {{ __('Desktop') }}</button>
                             </div>
                             </div>
                             <div class="pcp-device" :class="device">
@@ -477,6 +494,9 @@
     .pcp small { display: block; font-size: 12px; color: #6b7280; }
     .pcp .pcp-muted { font-size: 12px; color: #6b7280; }
     .pcp .pcp-muted a { color: var(--accent); }
+    .pcp .pcp-svg { width: 18px; height: 18px; flex-shrink: 0; vertical-align: middle; }
+    .pcp .pcp-checks .pcp-svg { width: 12px; height: 12px; display: block; }
+    .pcp .pcp-switch button { display: inline-flex; align-items: center; gap: 6px; }
     .pcp .pcp-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .pcp .pcp-head, .pcp .pcp-title { display: flex; align-items: center; gap: 12px; }
     .pcp .pcp-title { justify-content: space-between; flex-wrap: wrap; }
@@ -587,6 +607,7 @@
     @media (max-width: 640px) {
         .pcp .pcp-body { padding: 14px; }
         .pcp .pcp-arrow { display: none; }
+        .pcp .pcp-switch { display: none; }
         .pcp .pcp-title .pcp-btn { width: 100%; }
     }
 </style>
@@ -608,10 +629,10 @@ function postCreator() {
         publishing: false,
         seoLoading: false,
         isDesktop: true,
-        device: window.innerWidth < 768 ? 'mobile' : 'desktop',
+        device: window.innerWidth <= 640 ? 'mobile' : 'desktop',
         checks: [],
         previewTitle: '', previewDescription: '', previewUrl: '',
-        ogTitle: '', ogDescription: '', ogImage: '',
+        ogTitle: '', ogDescription: '', ogImage: '', serpImage: '',
         twitterCard: 'summary_large_image', twitterTitle: '', twitterDescription: '', twitterImage: '',
         down: false, moved: false, startX: 0, startLeft: 0,
 
@@ -698,7 +719,8 @@ function postCreator() {
             const featured = this.box.querySelector('[name="featured_image"]')?.value || '';
             this.ogTitle = val('og_title') || this.previewTitle;
             this.ogDescription = val('og_description') || this.previewDescription;
-            this.ogImage = val('og_image') || val('seo_image') || featured;
+            this.serpImage = val('seo_image') || featured;
+            this.ogImage = val('og_image') || this.serpImage;
             this.twitterCard = val('twitter_card') || 'summary_large_image';
             this.twitterTitle = val('twitter_title') || this.ogTitle;
             this.twitterDescription = val('twitter_description') || this.ogDescription;
