@@ -37,11 +37,13 @@
     .rj-404 .cf-arch { fill: none; stroke: #b05c3a; stroke-width: 1.4; stroke-dasharray: 6 9; opacity: .3; }
     .rj-404 .cf-wave, .rj-404 .cf-fx, .rj-404 .cf-tw { fill: none; stroke: #b05c3a; stroke-width: 2.4; opacity: 0; animation: rj404-blink 3.2s ease-in-out var(--dl, 4s) infinite; }
     .rj-404 .cf-tint { fill: #b05c3a; opacity: .18; }
-    .rj-404 .wine { fill: #8a2f2b; stroke: none; opacity: 0; animation: rj404-pour 1.4s ease 4.6s forwards; }
+    .rj-404 .dome { fill: #faf6f0; }
+    .rj-404 .lid { transform-box: fill-box; transform-origin: 100% 100%; animation: rj404-lift 6s ease-in-out 3.5s infinite; }
+    .rj-404 .ask { stroke-width: 6; }
 
     @keyframes rj404-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
     @keyframes rj404-blink { 50% { opacity: .85; } }
-    @keyframes rj404-pour { to { opacity: .85; } }
+    @keyframes rj404-lift { 0%, 10%, 90%, 100% { transform: none; } 25%, 75% { transform: translateY(-120px) rotate(9deg); } }
     @media (max-width: 900px) {
         .rj-404-grid { grid-template-columns: 1fr; text-align: center; }
         .rj-404-text { order: -1; }
@@ -50,7 +52,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
         .rj-404 .cf-p { animation: none; stroke-dasharray: none; }
-        .rj-404 .wine { animation: none; opacity: .85; }
+        .rj-404 .lid { animation: none; transform: translateY(-120px) rotate(9deg); }
         .rj-404 .cf-wave, .rj-404 .cf-fx, .rj-404 .cf-tw { animation: none; }
     }
 </style>
@@ -61,10 +63,10 @@
     var svg = box.querySelector('svg');
     var NS = 'http://www.w3.org/2000/svg';
 
-    // qadın faylı yoxdursa, yalnız şərab masası görünür
+    // qadın faylı yoxdursa, yalnız qapaqlı masa görünür
     if (!svg) {
         svg = box.appendChild(document.createElementNS(NS, 'svg'));
-        svg.setAttribute('viewBox', '640 770 240 290');
+        svg.setAttribute('viewBox', '630 720 260 340');
     } else {
         svg.setAttribute('viewBox', '90 130 800 930');
     }
@@ -76,12 +78,17 @@
         return p;
     }
 
-    path('M692 915 C695 942 708 953 722 953 C736 953 749 942 752 915 Z', 'wine'); // şərab
-    path('M655 1012 H868 M762 1012 V1048 M728 1048 H796', 'cf-p');                 // masa
-    path('M690 885 C688 935 700 955 722 955 C744 955 756 935 754 885 Z', 'cf-p');  // qədəh
-    path('M722 955 V1008 M700 1010 H744', 'cf-p');
-    path('M796 800 H814 V855 C814 873 834 879 834 907 V1010 H776 V907 C776 879 796 873 796 855 Z', 'cf-p'); // butulka
-    path('M776 928 H834 M776 974 H834 M793 800 V788 H817 V800', 'cf-p');
+    path('M645 1014 H868 M756 1014 V1048 M722 1048 H790', 'cf-p');               // masa
+    path('M652 996 C652 974 860 974 860 996 C860 1018 652 1018 652 996 Z', 'cf-p'); // boş boşqab
+    path('M690 996 C690 984 822 984 822 996 C822 1008 690 1008 690 996 Z', 'cf-p');
+    path('M735 928 C733 896 781 896 779 924 C778 942 756 942 756 962 M756 977 v1', 'cf-p ask');
+
+    // qapaq (cloche)
+    var lid = svg.appendChild(document.createElementNS(NS, 'g'));
+    lid.setAttribute('class', 'lid');
+    lid.appendChild(path('M674 990 C674 866 838 866 838 990 Z', 'cf-p dome'));
+    lid.appendChild(path('M743 897 C736 870 776 870 769 897', 'cf-p'));
+    lid.appendChild(path('M696 960 C700 930 716 912 736 904', 'cf-p'));
 
     // xətlər növbə ilə çəkilir
     var lines = Array.prototype.slice.call(svg.querySelectorAll('.cf-p'));
