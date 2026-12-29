@@ -2,7 +2,7 @@
 
 A powerful and flexible form creation plugin for RJ Nexus CMS. Build dynamic forms, manage submissions, and receive email notifications without writing any code.
 
-**Current Version:** v1.3.0
+**Current Version:** v1.4.0
 
 ## 🚀 Features
 
