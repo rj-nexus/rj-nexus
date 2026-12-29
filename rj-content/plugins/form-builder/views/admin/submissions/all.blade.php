@@ -16,7 +16,7 @@
                     class="rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
                 <option value="">{{ __('All Forms') }}</option>
                 @foreach ($forms as $f)
-                    <option value="{{ $f->id }}" {{ (string) $formId === (string) $f->id ? 'selected' : '' }}>{{ $f->name }}</option>
+                    <option value="{{ $f->id }}" {{ (string) $formId === (string) $f->id ? 'selected' : '' }}>{{ $f->translatedName() }}</option>
                 @endforeach
             </select>
             @if ($status)
@@ -69,7 +69,7 @@
                                 <td class="px-4 py-3">
                                     @if ($submission->form)
                                         <a href="{{ route('admin.plugin.forms.submissions.index', $submission->form_id) }}"
-                                           class="font-medium text-gray-900 hover:text-rj-purple transition">{{ $submission->form->name }}</a>
+                                           class="font-medium text-gray-900 hover:text-rj-purple transition">{{ $submission->form->translatedName() }}</a>
                                     @else
                                         <span class="text-gray-400 italic">{{ __('Deleted form') }}</span>
                                     @endif
@@ -79,12 +79,15 @@
                                         $preview = [];
                                         if (is_array($submission->data)) {
                                             foreach ($submission->data as $k => $v) {
-                                                if (is_array($v)) { continue; }
-                                                $v = (string) $v;
-                                                if (preg_match('#^uploads/forms/#', $v)) {
+                                                $displayed = $submission->displayValue($k);
+                                                if (is_array($displayed)) {
+                                                    $displayed = implode(', ', $displayed);
+                                                }
+                                                $displayed = (string) $displayed;
+                                                if (preg_match('#^uploads/forms/#', $displayed)) {
                                                     $preview[] = __('[file]');
-                                                } elseif ($v !== '') {
-                                                    $preview[] = \Illuminate\Support\Str::limit($v, 24);
+                                                } elseif ($displayed !== '') {
+                                                    $preview[] = \Illuminate\Support\Str::limit($displayed, 24);
                                                 }
                                                 if (count($preview) >= 2) { break; }
                                             }
@@ -108,7 +111,12 @@
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 hidden md:table-cell text-gray-500 text-xs">
-                                    {{ $submission->created_at?->format('M j, Y H:i') }}
+                                    @if ($submission->locale)
+                                        <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 text-[10px] font-bold uppercase tracking-wide mb-1">
+                                            {{ $submission->locale }}
+                                        </div>
+                                    @endif
+                                    <div>{{ $submission->created_at?->format('M j, Y H:i') }}</div>
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center justify-end gap-1">
