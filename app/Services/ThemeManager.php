@@ -6,6 +6,7 @@ use App\Models\Theme;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class ThemeManager
@@ -309,6 +310,7 @@ class ThemeManager
     {
         $count = 0;
         $safe = app(SafeHttpService::class);
+        $githubToken = rj_get_option('github_token') ?: null;
 
         foreach (Theme::all() as $theme) {
             $metadata = $theme->metadata();
@@ -322,8 +324,14 @@ class ThemeManager
 
             try {
                 if ($repo) {
-                    $response = \Illuminate\Support\Facades\Http::timeout(10)
-                        ->withHeaders(['User-Agent' => 'RJ-Nexus'])
+                    $headers = ['User-Agent' => 'RJ-Nexus'];
+
+                    if ($githubToken) {
+                        $headers['Authorization'] = 'Bearer ' . $githubToken;
+                    }
+
+                    $response = Http::timeout(10)
+                        ->withHeaders($headers)
                         ->get("https://api.github.com/repos/{$repo}/releases/latest");
 
                     if ($response->successful()) {
@@ -363,7 +371,7 @@ class ThemeManager
                         continue;
                     }
 
-                    $response = \Illuminate\Support\Facades\Http::timeout(10)->get($updateUrl);
+                    $response = Http::timeout(10)->get($updateUrl);
                     if ($response->successful()) {
                         $remote = $response->json();
                         if (!empty($remote['version']) && version_compare($remote['version'], $theme->version, '>')) {
