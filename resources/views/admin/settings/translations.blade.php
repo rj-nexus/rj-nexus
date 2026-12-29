@@ -1,9 +1,20 @@
 @extends('admin.settings.layout')
 
 @section('settings')
-<div class="space-y-6" x-data="translationsPage()">
+<div class="space-y-6" x-data="translationsPage()" x-init="init()">
 
-    <div x-show="isLoading" style="position: fixed; inset: 0; z-index: 9999; background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;">
+    <div x-show="flashMessage" x-transition.opacity.duration.200ms
+         class="fixed top-4 right-4 z-[60] px-4 py-3 rounded-lg shadow-lg text-sm font-medium max-w-sm"
+         :class="{
+             'bg-green-50 text-green-800 border border-green-200': flashType === 'success',
+             'bg-red-50 text-red-800 border border-red-200': flashType === 'error',
+             'bg-blue-50 text-blue-800 border border-blue-200': flashType === 'info',
+         }"
+         x-text="flashMessage"></div>
+
+    <div x-show="showLoading" x-transition.opacity.duration.150ms
+         style="position: fixed; inset: 0; z-index: 9999; background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(4px);"
+         class="flex items-center justify-center">
         <div class="text-center max-w-md px-6">
             <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-r from-rj-purple to-rj-pink mb-4 shadow-lg">
                 <svg class="w-8 h-8 text-white animate-spin" fill="none" viewBox="0 0 24 24">
@@ -12,13 +23,9 @@
                 </svg>
             </div>
             <h3 class="text-base font-semibold text-gray-900 mb-1">{{ __('Loading translations...') }}</h3>
-            <p class="text-sm text-gray-500 mb-4">
-                <span x-text="totalCount"></span> {{ __('keys') }}
+            <p class="text-sm text-gray-500">
+                <span x-text="totalRows"></span> {{ __('keys') }}
             </p>
-            <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                <div class="h-full bg-gradient-to-r from-rj-purple to-rj-pink transition-all duration-300"
-                     :style="`width: ${loadingProgress}%`"></div>
-            </div>
         </div>
     </div>
 
@@ -69,11 +76,11 @@
             </select>
 
             <span class="text-xs text-gray-500 whitespace-nowrap">
-                <span x-text="filteredCount"></span> / <span x-text="totalCount"></span>
+                <span x-text="filteredCount"></span> / <span x-text="totalRows"></span>
             </span>
         </div>
 
-        <div class="max-h-[65vh] overflow-y-auto rj-scrollbar">
+        <div class="max-h-[65vh] overflow-y-auto rj-scrollbar" x-show="!showLoading">
             <table class="w-full text-sm">
                 <thead class="bg-gray-50 sticky top-0 z-10">
                     <tr>
@@ -82,20 +89,23 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <template x-for="row in pagedRows" :key="'v-' + row.key">
+                    <template x-for="row in rows" :key="row.key">
                         <tr class="border-t border-gray-100 hover:bg-gray-50/50">
                             <td class="px-4 py-2 font-mono text-xs text-gray-700 break-all align-top pt-3" x-text="row.key"></td>
                             <td class="px-4 py-2">
                                 <input type="text"
                                        x-model="row.value"
+                                       @input="onInput(row.key, row.value)"
                                        placeholder="{{ __('Empty — needs translation') }}"
-                                       class="w-full rounded-md border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm"
-                                       :class="row.value && row.value.trim() !== '' ? '' : 'bg-red-50/50 border-red-200'">
+                                       class="w-full rounded-md focus:border-rj-purple focus:ring-rj-purple text-sm"
+                                       :class="dirty[row.key] !== undefined
+                                           ? 'ring-2 ring-amber-400 border-amber-400 bg-amber-50/30'
+                                           : ((!row.value || row.value.trim() === '') ? 'bg-red-50/50 border-red-200' : 'border-gray-300')">
                             </td>
                         </tr>
                     </template>
 
-                    <tr x-show="pagedRows.length === 0">
+                    <tr x-show="rows.length === 0">
                         <td colspan="2" class="px-4 py-8 text-center text-gray-400 text-sm">
                             {{ __('No results.') }}
                         </td>
@@ -120,36 +130,41 @@
                 <span class="text-xs text-gray-500">{{ __('per page') }}</span>
 
                 <div class="flex items-center gap-1 ml-2">
-                    <button type="button" @click="currentPage = 1" :disabled="currentPage === 1"
+                    <button type="button" @click="goToPage(1)" :disabled="currentPage === 1"
                             class="px-2 py-1 rounded border border-gray-300 text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50">«</button>
-                    <button type="button" @click="currentPage--" :disabled="currentPage === 1"
+                    <button type="button" @click="goToPage(currentPage - 1)" :disabled="currentPage === 1"
                             class="px-2 py-1 rounded border border-gray-300 text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50">‹</button>
                     <span class="px-3 text-sm text-gray-700 whitespace-nowrap">
                         <span x-text="currentPage"></span> / <span x-text="totalPages"></span>
                     </span>
-                    <button type="button" @click="currentPage++" :disabled="currentPage === totalPages"
+                    <button type="button" @click="goToPage(currentPage + 1)" :disabled="currentPage === totalPages"
                             class="px-2 py-1 rounded border border-gray-300 text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50">›</button>
-                    <button type="button" @click="currentPage = totalPages" :disabled="currentPage === totalPages"
+                    <button type="button" @click="goToPage(totalPages)" :disabled="currentPage === totalPages"
                             class="px-2 py-1 rounded border border-gray-300 text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-gray-50">»</button>
                 </div>
             </div>
         </div>
 
         <div class="px-4 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between sticky bottom-0">
-            <div class="text-xs text-gray-500">
-                <span class="inline-block w-3 h-3 bg-red-100 border border-red-200 rounded-sm mr-1 align-middle"></span>
-                {{ __('Missing translation') }} ({{ __('Sort to bottom') }})
+            <div class="text-xs text-gray-500 flex items-center gap-3">
+                <span>
+                    <span class="inline-block w-3 h-3 bg-red-100 border border-red-200 rounded-sm mr-1 align-middle"></span>
+                    {{ __('Missing translation') }}
+                </span>
+                <span x-show="dirtyCount > 0">
+                    <span class="inline-block w-3 h-3 bg-amber-100 border border-amber-400 rounded-sm mr-1 align-middle"></span>
+                    <span x-text="dirtyCount"></span> {{ __('unsaved') }}
+                </span>
             </div>
-            <button type="button" @click="submitForm()" :disabled="isSubmitting"
+            <button type="button" @click="save()" :disabled="saving"
                     class="inline-flex items-center px-4 py-2 rounded-lg bg-gray-900 text-white text-sm font-medium hover:bg-gray-800 transition disabled:opacity-60">
-                <svg x-show="isSubmitting" class="w-4 h-4 mr-2 animate-spin" fill="none" viewBox="0 0 24 24">
+                <svg x-show="saving" class="w-4 h-4 mr-2 animate-spin" fill="none" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/>
                     <path fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"/>
                 </svg>
-                <span x-text="isSubmitting ? @js(__('Saving...')) : @js(__('Save Changes'))">{{ __('Save Changes') }}</span>
+                <span x-text="saving ? @js(__('Saving...')) : (dirtyCount > 0 ? @js(__('Save Changes')) + ' (' + dirtyCount + ')' : @js(__('Save Changes')))"></span>
             </button>
         </div>
-
     </div>
 
     <div x-show="showAddModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center px-4" style="background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);">
@@ -160,7 +175,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            
+
             <div class="p-6 space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Key (English)') }} <span class="text-red-500">*</span></label>
@@ -184,75 +199,219 @@
 <script>
 function translationsPage() {
     return {
-        isLoading: true,
-        loadingProgress: 0,
-        isSubmitting: false,
+        dataUrl: @js(route('admin.settings.language.translations.data', $locale)),
+        saveUrl: @js(route('admin.settings.language.translations.update', $locale)),
+        csrf: @js(csrf_token()),
+
+        showLoading: true,
+        saving: false,
+
         search: '',
         filterMode: 'all',
         currentPage: 1,
         perPage: 50,
+        totalPages: 1,
+        totalRows: 0,
+        filteredCount: 0,
+
+        rows: [],
+        original: {},
+        dirty: {},
+
         showAddModal: false,
         newKey: '',
         newValue: '',
-        rows: @json(collect($translations)->map(fn($v, $k) => ['key' => $k, 'value' => $v])->values()),
+
+        flashMessage: '',
+        flashType: 'success',
+        flashTimeout: null,
+
+        searchTimeout: null,
+        fetchController: null,
 
         async init() {
-            this.$watch('search', () => { this.currentPage = 1; });
-            this.$watch('filterMode', () => { this.currentPage = 1; });
-            this.$watch('perPage', () => { this.currentPage = 1; });
+            this.$watch('search', () => {
+                clearTimeout(this.searchTimeout);
+                this.searchTimeout = setTimeout(() => this.fetchData(true), 300);
+            });
 
-            await this.sleep(200);
-            this.loadingProgress = 30;
-            await this.sleep(200);
-            this.loadingProgress = 60;
-            await this.sleep(200);
-            this.loadingProgress = 90;
-            await this.sleep(150);
-            this.loadingProgress = 100;
-            await this.sleep(100);
-            this.isLoading = false;
+            this.$watch('filterMode', () => this.fetchData(true));
+            this.$watch('perPage', () => this.fetchData(true));
+
+            const startTime = Date.now();
+            await this.fetchData();
+
+            const elapsed = Date.now() - startTime;
+            if (elapsed < 400) {
+                await this.sleep(400 - elapsed);
+            }
+
+            this.showLoading = false;
         },
 
         sleep(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         },
 
-        get totalCount() {
-            return this.rows.length;
-        },
+        async fetchData(resetPage = false) {
+            if (resetPage) this.currentPage = 1;
 
-        get filteredRows() {
-            const q = this.search.toLowerCase().trim();
-            const filtered = this.rows.filter(r => {
-                const isEmpty = !r.value || r.value.trim() === '';
-                if (this.filterMode === 'missing' && !isEmpty) return false;
-                if (this.filterMode === 'translated' && isEmpty) return false;
-                if (q === '') return true;
-                return r.key.toLowerCase().includes(q) || (r.value || '').toLowerCase().includes(q);
+            if (this.fetchController) {
+                this.fetchController.abort();
+            }
+            this.fetchController = new AbortController();
+
+            const params = new URLSearchParams({
+                page: this.currentPage,
+                per_page: this.perPage,
+                search: this.search || '',
+                filter: this.filterMode,
             });
 
-            filtered.sort((a, b) => {
-                const aEmpty = !a.value || a.value.trim() === '';
-                const bEmpty = !b.value || b.value.trim() === '';
-                if (aEmpty && !bEmpty) return 1;
-                if (!aEmpty && bEmpty) return -1;
-                return a.key.localeCompare(b.key);
-            });
+            try {
+                const res = await fetch(`${this.dataUrl}?${params}`, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    signal: this.fetchController.signal,
+                });
 
-            return filtered;
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                const data = await res.json();
+
+                this.rows = (data.rows || []).map(row => {
+                    if (this.original[row.key] === undefined) {
+                        this.original[row.key] = row.value;
+                    }
+
+                    return {
+                        key: row.key,
+                        value: this.dirty[row.key] !== undefined ? this.dirty[row.key] : row.value,
+                    };
+                });
+
+                this.totalRows = data.total || 0;
+                this.filteredCount = data.filtered || 0;
+                this.currentPage = data.page || 1;
+                this.totalPages = data.total_pages || 1;
+            } catch (e) {
+                if (e.name === 'AbortError') return;
+                console.error(e);
+                this.flash('Failed to load translations', 'error');
+            }
         },
 
-        get filteredCount() {
-            return this.filteredRows.length;
+        onInput(key, value) {
+            if (this.original[key] === value) {
+                delete this.dirty[key];
+            } else {
+                this.dirty[key] = value;
+            }
         },
 
-        get pagedRows() {
-            const start = (this.currentPage - 1) * this.perPage;
-            return this.filteredRows.slice(start, start + this.perPage);
+        get dirtyCount() {
+            return Object.keys(this.dirty).length;
         },
 
-        get totalPages() {
-            return Math.max(1, Math.ceil(this.filteredCount / this.perPage));
+        async save() {
+            if (this.saving) return;
+
+            if (this.dirtyCount === 0) {
+                this.flash(@js(__('No changes to save')), 'info');
+                return;
+            }
+
+            this.saving = true;
+            this.showLoading = true;
+
+            const startTime = Date.now();
+
+            const formData = new FormData();
+            formData.append('_method', 'PUT');
+            formData.append('_token', this.csrf);
+
+            for (const [key, value] of Object.entries(this.dirty)) {
+                const encodedKey = key.replace(/[\[\]]/g, '').replace(/\./g, '___DOT___');
+                formData.append(`translations[${encodedKey}]`, value);
+            }
+
+            try {
+                const res = await fetch(this.saveUrl, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
+                const data = await res.json();
+
+                if (data.success) {
+                    this.dirty = {};
+                    this.original = {};
+
+                    await this.fetchData();
+
+                    this.flash(data.message || @js(__('Translations saved')), 'success');
+                } else {
+                    this.flash(data.message || @js(__('Failed to save')), 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                this.flash('Error: ' + e.message, 'error');
+            } finally {
+                this.saving = false;
+
+                const elapsed = Date.now() - startTime;
+                if (elapsed < 400) {
+                    await this.sleep(400 - elapsed);
+                }
+
+                this.showLoading = false;
+            }
+        },
+
+        goToPage(page) {
+            if (page < 1 || page > this.totalPages) return;
+            this.currentPage = page;
+            this.fetchData();
+        },
+
+        addString() {
+            const key = this.newKey.trim();
+            if (!key) return;
+
+            const exists = this.rows.some(r => r.key === key) || this.original[key] !== undefined;
+            if (exists) {
+                alert(@js(__('This key already exists.')));
+                return;
+            }
+
+            const value = this.newValue.trim();
+
+            this.rows.unshift({ key: key, value: value });
+            this.dirty[key] = value;
+
+            this.newKey = '';
+            this.newValue = '';
+            this.showAddModal = false;
+
+            this.flash(@js(__('Key added — remember to save')), 'info');
+        },
+
+        flash(message, type = 'success') {
+            this.flashMessage = message;
+            this.flashType = type;
+
+            clearTimeout(this.flashTimeout);
+            this.flashTimeout = setTimeout(() => {
+                this.flashMessage = '';
+            }, 3500);
         },
 
         get pageStart() {
@@ -262,57 +421,6 @@ function translationsPage() {
 
         get pageEnd() {
             return Math.min(this.currentPage * this.perPage, this.filteredCount);
-        },
-
-        addString() {
-            let key = this.newKey.trim();
-            if (!key) return;
-
-            if (this.rows.some(r => r.key === key)) {
-                alert('{{ __('This key already exists.') }}');
-                return;
-            }
-
-            this.rows.push({ key: key, value: this.newValue.trim() });
-            this.newKey = '';
-            this.newValue = '';
-            this.showAddModal = false;
-            this.filterMode = 'all';
-            this.search = '';
-            this.currentPage = 1;
-        },
-
-        async submitForm() {
-            if (this.isSubmitting) return;
-            this.isSubmitting = true;
-
-            try {
-                const formData = new FormData();
-                formData.append('_method', 'PUT');
-                formData.append('_token', '{{ csrf_token() }}');
-
-                this.rows.forEach(row => {
-                    const name = 'translations[' + row.key.replace(/[\[\]]/g, '').replace(/\./g, '___DOT___') + ']';
-                    formData.append(name, row.value || '');
-                });
-
-                const response = await fetch('{{ route('admin.settings.language.translations.update', $locale) }}', {
-                    method: 'POST',
-                    body: formData,
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    redirect: 'follow',
-                });
-
-                if (response.ok || response.redirected) {
-                    window.location.reload();
-                } else {
-                    alert('{{ __('Failed to save translations.') }}');
-                    this.isSubmitting = false;
-                }
-            } catch (e) {
-                alert('{{ __('Error:') }} ' + e.message);
-                this.isSubmitting = false;
-            }
         },
     }
 }
