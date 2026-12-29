@@ -1,3 +1,51 @@
+## [1.14.8] - 2025-12-29
+
+### AI Assistant & Chat
+- Added **RJ AI Assistant** chat interface with real ChatGPT/Gemini-style UX
+- Added model selector: **Free AI** (auto-fallback across vault models) and **OpenRouter** (uses active model from AI Settings)
+- Added **Canvas mode** — long-form responses (articles, code, SEO content) open in an editable side panel that replaces the chat view
+- Canvas actions: **Save as Draft** (creates post), **Generate SEO** (title, description, focus keyword), **Open post**
+- Added **Docs Context Service** — fetches README, CHANGELOG, docs menu and documentation pages from GitHub with 60-minute cache
+- Added **Markdown Converter** — clean MD → HTML rendering (headings, lists, code blocks, blockquotes, links)
+- Added automatic canvas detection: long answers (>180 words), code blocks, or content-request keywords trigger canvas mode
+- Added source attribution and model name badges under AI responses
+- Added toast notifications for canvas actions
+
+### Language Translation
+- **Dil tərcüməsi — sürətli tərcümə əlavəsi** (fast translation action added)
+- **Dil tərcüməsi — dizayn dəyişikliyi** (translation UI redesign)
+- **Yeni funksiya — daxili redaktə (inline edit) özəlliyi** (inline editing for translation strings)
+- Added missing translation strings across `zh_TW`, `ru`, `ja`, `he`, `fr`, `es` locale files
+
+### SEO
+- **Çoxdilli sitemap məntiqi** (multi-language sitemap logic)
+- **Post/Page SEO təkmilləşdirməsi** — AI-powered `analyzeSeo` with score, issues, and suggestions; heuristic fallback when AI is unavailable
+- Added 5 new AI endpoints for post/page editor:
+  - `ai/suggest-keywords` — 8-10 keyword suggestions with intent and relevance
+  - `ai/suggest-internal-links` — 3-5 relevant internal links from published posts
+  - `ai/rewrite-description` — 3 meta description variants (professional, friendly, urgent)
+  - `ai/suggest-schema` — auto-detect Schema.org type with confidence
+  - `ai/generate-alt-text` — image alt text generation
+
+### Post / Page Editor
+- **Post/Page UI yaxşılaşdırması** (UI improvements): new tabbed editor (Content / SEO / Social / Advanced), Google SERP preview, Open Graph preview, Twitter/X preview
+- **Post/Page MOBİL UI yaxşılaşdırması** (mobile UI): responsive tab navigation, scrollable language tabs, optimized touch targets
+- Rebuilt `create.blade.php` to match `edit.blade.php` structure and features
+- Added canonical URL, robots, schema type, and custom CSS/JS fields
+- Added live character counters for title, slug, SEO title, and SEO description
+
+### Theme Registry & Updates
+- **Version is now pulled from latest GitHub release** instead of static registry data
+- Release cache TTL extended to 60 minutes
+- **`registry:refresh` artisan command** — refreshes registry cache and checks installed theme updates
+- Scheduled hourly via `routes/console.php`
+- `checkForUpdates()` now uses configured **GitHub token** to avoid 60/hour unauthenticated rate limit
+
+### Infrastructure
+- Registered `routes/admin-ai-chat.php` in `bootstrap/app.php`
+- Added `AiChatController` with `saveDraft` and `generateSeo` endpoints
+- Added `DocsContextService`, `MarkdownConverter`, `RefreshRegistry` command
+
 ## [1.14.7] - 2026-12-29
 
 ### Fixed
