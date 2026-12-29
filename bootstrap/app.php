@@ -20,9 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
             \Illuminate\Support\Facades\Route::middleware('web')
                 ->group(base_path('routes/frontend.php'));
-
-            \Illuminate\Support\Facades\Route::middleware('web')
-                ->group(base_path('routes/seo.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
