@@ -547,7 +547,7 @@
     .pcp .pcp-switch { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: #ececf2; }
     .pcp .pcp-switch button { padding: 0 14px; min-height: 34px; }
     .pcp .pcp-serp { width: 100%; max-width: 620px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; font-family: Arial, sans-serif; }
-    .pcp .pcp-serp.mobile { border: 0; border-radius: 0; }
+    .pcp .pcp-serp.mobile { border-radius: 16px; }
     .pcp .pcp-serp-site { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
     .pcp .pcp-serp-site i { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: #eef2ff; font-style: normal; font-weight: 700; }
     .pcp .pcp-serp-site div { min-width: 0; font-size: 12px; }
@@ -587,12 +587,6 @@
     .pcp .pcp-device { display: flex; justify-content: center; width: 100%; }
     .pcp .pcp-device.desktop > * { max-width: 620px; }
     .pcp .pcp-device.mobile { display: block; max-width: 375px; margin: 0 auto; }
-
-    /* PC-də mobil görünüş: telefon çərçivəsi */
-    @media (min-width: 641px) {
-        .pcp .pcp-device.mobile { min-height: 520px; padding: 40px 8px 16px; position: relative; border: 10px solid #111827; border-radius: 42px; background: #fff; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .45); }
-        .pcp .pcp-device.mobile::before { content: ''; position: absolute; top: 10px; left: 50%; width: 96px; height: 20px; border-radius: 99px; background: #111827; transform: translateX(-50%); }
-    }
 
     @media (min-width: 1024px) {
         .pcp .pcp-grid { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
