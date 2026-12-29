@@ -28,12 +28,12 @@ class RedirectController extends Controller
 
         $totalHits = (int) Redirect::sum('hits');
 
-        return view('admin.redirects.index', compact('redirects', 'totalHits'));
+        return view('admin.settings.redirects.index', compact('redirects', 'totalHits'));
     }
 
     public function create()
     {
-        return view('admin.redirects.create');
+        return view('admin.settings.redirects.create');
     }
 
     public function store(Request $request)
@@ -71,13 +71,13 @@ class RedirectController extends Controller
         Cache::forget('rj_redirects_map');
 
         return redirect()
-            ->route('admin.redirects.index')
+            ->route('admin.settings.redirects.index')
             ->with('success', __('Redirect created.'));
     }
 
     public function edit(Redirect $redirect)
     {
-        return view('admin.redirects.edit', compact('redirect'));
+        return view('admin.settings.redirects.edit', compact('redirect'));
     }
 
     public function update(Request $request, Redirect $redirect)
@@ -118,7 +118,7 @@ class RedirectController extends Controller
         Cache::forget('rj_redirects_map');
 
         return redirect()
-            ->route('admin.redirects.index')
+            ->route('admin.settings.redirects.index')
             ->with('success', __('Redirect updated.'));
     }
 
@@ -129,7 +129,7 @@ class RedirectController extends Controller
         Cache::forget('rj_redirects_map');
 
         return redirect()
-            ->route('admin.redirects.index')
+            ->route('admin.settings.redirects.index')
             ->with('success', __('Redirect deleted.'));
     }
 
