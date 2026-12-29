@@ -122,6 +122,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/{post}/ai/generate-title', [PostController::class, 'aiGenerateTitle'])->name('ai.generate-title');
         Route::post('/{post}/ai/generate-description', [PostController::class, 'aiGenerateDescription'])->name('ai.generate-description');
         Route::post('/{post}/ai/suggest-keyword', [PostController::class, 'aiSuggestKeyword'])->name('ai.suggest-keyword');
+        Route::post('/{post}/ai/suggest-keywords', [PostController::class, 'aiSuggestKeywords'])->name('ai.suggest-keywords');
+        Route::post('/{post}/ai/suggest-internal-links', [PostController::class, 'aiSuggestInternalLinks'])->name('ai.suggest-internal-links');
+        Route::post('/{post}/ai/rewrite-description', [PostController::class, 'aiRewriteDescription'])->name('ai.rewrite-description');
+        Route::post('/{post}/ai/suggest-schema', [PostController::class, 'aiSuggestSchema'])->name('ai.suggest-schema');
+        Route::post('/{post}/ai/generate-alt-text', [PostController::class, 'aiGenerateAltText'])->name('ai.generate-alt-text');
         Route::get('/{post}', [PostController::class, 'show'])->name('show');
     });
 
@@ -149,6 +154,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/{post}/ai/generate-title', [PostController::class, 'aiGenerateTitle'])->name('ai.generate-title');
         Route::post('/{post}/ai/generate-description', [PostController::class, 'aiGenerateDescription'])->name('ai.generate-description');
         Route::post('/{post}/ai/suggest-keyword', [PostController::class, 'aiSuggestKeyword'])->name('ai.suggest-keyword');
+        Route::post('/{post}/ai/suggest-keywords', [PostController::class, 'aiSuggestKeywords'])->name('ai.suggest-keywords');
+        Route::post('/{post}/ai/suggest-internal-links', [PostController::class, 'aiSuggestInternalLinks'])->name('ai.suggest-internal-links');
+        Route::post('/{post}/ai/rewrite-description', [PostController::class, 'aiRewriteDescription'])->name('ai.rewrite-description');
+        Route::post('/{post}/ai/suggest-schema', [PostController::class, 'aiSuggestSchema'])->name('ai.suggest-schema');
+        Route::post('/{post}/ai/generate-alt-text', [PostController::class, 'aiGenerateAltText'])->name('ai.generate-alt-text');
         Route::get('/{post}', [PostController::class, 'show'])->name('show');
     });
 
