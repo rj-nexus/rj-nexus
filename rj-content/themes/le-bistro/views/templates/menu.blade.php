@@ -282,8 +282,9 @@ document.addEventListener('DOMContentLoaded', function () {
                         $itemName = $item->name();
                         $itemDesc = $item->description();
                         $initial = mb_strtoupper(mb_substr($itemName, 0, 1));
-                        $ingredients = $splitList($item->ingredients);
-                        $allergens = $splitList($item->allergens);
+                        $ingredients = $splitList($item->ingredients());
+                        $allergens = $splitList($item->allergens());
+                        $preparation = $item->preparation();
                     @endphp
 
                     <article class="lb-menu-item lb-reveal" data-item-id="{{ $item->id }}" tabindex="0" role="button" aria-haspopup="dialog">
@@ -406,10 +407,10 @@ document.addEventListener('DOMContentLoaded', function () {
                                     </div>
                                 @endif
 
-                                @if($item->preparation)
+                                @if($preparation)
                                     <div class="lb-pop-sec">
                                         <h5>{{ __('Preparation') }}</h5>
-                                        <p class="lb-pop-note">{{ $item->preparation }}</p>
+                                        <p class="lb-pop-note">{{ $preparation }}</p>
                                     </div>
                                 @endif
                             </div>
