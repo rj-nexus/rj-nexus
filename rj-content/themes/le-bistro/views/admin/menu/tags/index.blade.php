@@ -54,8 +54,55 @@
     $baseLocale = config('app.base_locale', 'en');
     $baseLang = in_array($baseLocale, $locales ?? [], true) ? $baseLocale : ($activeLangs[0]['code'] ?? $baseLocale);
 
-    $totalTags  = $tags->count();
-    $activeTags = $tags->where('is_active', true)->count();
+    $hasAny = ($counts['all'] ?? 0) > 0;
+
+    $filterLink = function ($s) use ($q) {
+        $p = [];
+        if ($s !== 'all') $p['status'] = $s;
+        if ($q !== '') $p['q'] = $q;
+        return route('admin.le-bistro.tags.index', $p);
+    };
+
+    $clearLink = route('admin.le-bistro.tags.index');
+
+    $pager = function ($p) {
+        if (!$p->hasPages()) {
+            return '';
+        }
+
+        $current = $p->currentPage();
+        $last = $p->lastPage();
+        $link = fn ($page, $text, $label) => '<a href="' . e($p->url($page)) . '" aria-label="' . e($label) . '">' . $text . '</a>';
+
+        $html = '<nav class="lbt-pages" aria-label="' . e(__('Pagination')) . '">';
+
+        if ($current > 1) {
+            $html .= $link($current - 1, '‹', __('Previous'));
+        }
+
+        $previous = 0;
+        for ($page = 1; $page <= $last; $page++) {
+            if ($page !== 1 && $page !== $last && abs($page - $current) > 1) {
+                continue;
+            }
+
+            if ($page - $previous > 1) {
+                $html .= '<span>…</span>';
+            }
+
+            $html .= $page === $current
+                ? '<span class="on" aria-current="page">' . $page . '</span>'
+                : $link($page, $page, __('Page') . ' ' . $page);
+
+            $previous = $page;
+        }
+
+        if ($current < $last) {
+            $html .= $link($current + 1, '›', __('Next'));
+        }
+
+        return $html . '</nav>';
+    };
 @endphp
 
 <div id="lbt" class="lbt">
@@ -93,7 +140,7 @@
         </div>
     @endif
 
-    @if ($tags->isEmpty())
+    @if (!$hasAny)
         <div class="lbt-panel lbt-empty">
             <div class="lbt-empty-ic">
                 <svg width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>
@@ -104,74 +151,81 @@
         </div>
     @else
         <div class="lbt-toolbar">
-            <div class="lbt-search">
+            <form method="GET" action="{{ route('admin.le-bistro.tags.index') }}" class="lbt-search" role="search">
+                @if ($status !== 'all')
+                    <input type="hidden" name="status" value="{{ $status }}">
+                @endif
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <input type="text" id="lbtSearch" placeholder="{{ __('Search tags...') }}" autocomplete="off">
-            </div>
-            <div class="lbt-seg" id="lbtFilter" role="tablist">
-                <button type="button" class="is-active" data-filter="all">{{ __('All') }} <b>{{ $totalTags }}</b></button>
-                <button type="button" data-filter="active">{{ __('Active') }} <b>{{ $activeTags }}</b></button>
-                <button type="button" data-filter="inactive">{{ __('Inactive') }} <b>{{ $totalTags - $activeTags }}</b></button>
+                <input type="search" name="q" value="{{ $q }}" placeholder="{{ __('Search tags...') }}" autocomplete="off">
+            </form>
+            <div class="lbt-seg" role="tablist">
+                <a href="{{ $filterLink('all') }}" class="{{ $status === 'all' ? 'is-active' : '' }}" role="tab" aria-selected="{{ $status === 'all' ? 'true' : 'false' }}">{{ __('All') }} <b>{{ $counts['all'] }}</b></a>
+                <a href="{{ $filterLink('active') }}" class="{{ $status === 'active' ? 'is-active' : '' }}" role="tab" aria-selected="{{ $status === 'active' ? 'true' : 'false' }}">{{ __('Active') }} <b>{{ $counts['active'] }}</b></a>
+                <a href="{{ $filterLink('inactive') }}" class="{{ $status === 'inactive' ? 'is-active' : '' }}" role="tab" aria-selected="{{ $status === 'inactive' ? 'true' : 'false' }}">{{ __('Inactive') }} <b>{{ $counts['inactive'] }}</b></a>
             </div>
         </div>
 
-        <div class="lbt-grid" id="lbtGrid">
-            @foreach ($tags as $tag)
-                @php
-                    $c   = $safeColor($tag->color);
-                    $ink = $inkOn($c);
-                    $payload = [
-                        'id'           => $tag->id,
-                        'color'        => $c,
-                        'is_active'    => (bool) $tag->is_active,
-                        'icon_url'     => $tag->icon ? asset($tag->icon) : null,
-                        'translations' => $tag->translations->map(fn ($t) => ['locale' => $t->locale, 'name' => $t->name])->values(),
-                    ];
-                @endphp
-                <article class="lbt-card" style="--tc: {{ $c }}; --tc-ink: {{ $ink }};"
-                         data-search="{{ mb_strtolower($tag->name() . ' ' . $tag->slug) }}"
-                         data-state="{{ $tag->is_active ? 'active' : 'inactive' }}">
-                    <div class="lbt-card-top">
-                        <div class="lbt-ava">
-                            @if ($tag->icon)
-                                <img src="{{ asset($tag->icon) }}" alt="" loading="lazy">
-                            @else
-                                <span>{{ mb_strtoupper(mb_substr($tag->name(), 0, 1)) }}</span>
-                            @endif
-                        </div>
-                        <div class="lbt-meta">
-                            <h3 title="{{ $tag->name() }}">{{ $tag->name() }}</h3>
-                            <code>{{ $tag->slug }}</code>
-                        </div>
-                        <div class="lbt-acts">
-                            <button type="button" class="lbt-icon-btn" data-edit data-tag="{{ json_encode($payload) }}" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}">
-                                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                            </button>
-                            <form method="POST" action="{{ route('admin.le-bistro.tags.destroy', $tag) }}" data-confirm="{{ __('Are you sure?') }}">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="lbt-icon-btn lbt-icon-danger" title="{{ __('Delete') }}" aria-label="{{ __('Delete') }}">
-                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+        @if ($tags->isEmpty())
+            <div class="lbt-panel lbt-empty">
+                <h3>{{ __('No tags found') }}</h3>
+                <p>{{ __('Try a different search or filter.') }}</p>
+                <a href="{{ $clearLink }}" class="lbt-btn lbt-btn-ghost">{{ __('Clear filters') }}</a>
+            </div>
+        @else
+            <div class="lbt-grid">
+                @foreach ($tags as $tag)
+                    @php
+                        $c   = $safeColor($tag->color);
+                        $ink = $inkOn($c);
+                        $payload = [
+                            'id'           => $tag->id,
+                            'color'        => $c,
+                            'is_active'    => (bool) $tag->is_active,
+                            'icon_url'     => $tag->icon ? asset($tag->icon) : null,
+                            'translations' => $tag->translations->map(fn ($t) => ['locale' => $t->locale, 'name' => $t->name])->values(),
+                        ];
+                    @endphp
+                    <article class="lbt-card" style="--tc: {{ $c }}; --tc-ink: {{ $ink }};"
+                             data-state="{{ $tag->is_active ? 'active' : 'inactive' }}">
+                        <div class="lbt-card-top">
+                            <div class="lbt-ava">
+                                @if ($tag->icon)
+                                    <img src="{{ asset($tag->icon) }}" alt="" loading="lazy">
+                                @else
+                                    <span>{{ mb_strtoupper(mb_substr($tag->name(), 0, 1)) }}</span>
+                                @endif
+                            </div>
+                            <div class="lbt-meta">
+                                <h3 title="{{ $tag->name() }}">{{ $tag->name() }}</h3>
+                                <code>{{ $tag->slug }}</code>
+                            </div>
+                            <div class="lbt-acts">
+                                <button type="button" class="lbt-icon-btn" data-edit data-tag="{{ json_encode($payload) }}" title="{{ __('Edit') }}" aria-label="{{ __('Edit') }}">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 </button>
-                            </form>
+                                <form method="POST" action="{{ route('admin.le-bistro.tags.destroy', $tag) }}" data-confirm="{{ __('Are you sure?') }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="lbt-icon-btn lbt-icon-danger" title="{{ __('Delete') }}" aria-label="{{ __('Delete') }}">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
+                                    </button>
+                                </form>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="lbt-card-bot">
-                        <span class="lbt-pill"><i></i><b>{{ $tag->name() }}</b></span>
-                        <span class="lbt-foot">
-                            <span>{{ $tag->items->count() }} {{ __('items') }}</span>
-                            <span class="lbt-state {{ $tag->is_active ? 'is-on' : '' }}"><i></i>{{ $tag->is_active ? __('Active') : __('Inactive') }}</span>
-                        </span>
-                    </div>
-                </article>
-            @endforeach
-        </div>
+                        <div class="lbt-card-bot">
+                            <span class="lbt-pill"><i></i><b>{{ $tag->name() }}</b></span>
+                            <span class="lbt-foot">
+                                <span>{{ $tag->items->count() }} {{ __('items') }}</span>
+                                <span class="lbt-state {{ $tag->is_active ? 'is-on' : '' }}"><i></i>{{ $tag->is_active ? __('Active') : __('Inactive') }}</span>
+                            </span>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
 
-        <div class="lbt-panel lbt-empty lbt-noresult" id="lbtNoResult" hidden>
-            <h3>{{ __('No tags found') }}</h3>
-            <p>{{ __('Try a different search or filter.') }}</p>
-        </div>
+            {!! $pager($tags) !!}
+        @endif
     @endif
 
     <button type="button" class="lbt-fab" data-open-create aria-label="{{ __('Add Tag') }}">
@@ -368,7 +422,7 @@
         .lbt-head-t h2 { font-size: 26px; }
     }
 
-    .lbt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border: 1px solid transparent; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: .2s; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+    .lbt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border: 1px solid transparent; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: .2s; white-space: nowrap; -webkit-tap-highlight-color: transparent; text-decoration: none; }
     .lbt-btn-primary { background: var(--lbt-primary); color: #fff; box-shadow: 0 8px 18px -10px var(--lbt-primary); }
     .lbt-btn-primary:hover { background: var(--lbt-primary-hover); }
     .lbt-btn-ghost { background: #fff; border-color: var(--lbt-line); color: var(--lbt-ink); }
@@ -384,19 +438,19 @@
     .lbt-alert-err { background: color-mix(in srgb, var(--lbt-danger) 8%, #fff); color: #991b1b; border: 1px solid color-mix(in srgb, var(--lbt-danger) 22%, #fff); }
 
     .lbt-toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-    .lbt-search { position: relative; flex: 1; }
+    .lbt-search { position: relative; flex: 1; margin: 0; }
     .lbt-search svg { position: absolute; inset-inline-start: 13px; top: 50%; transform: translateY(-50%); color: var(--lbt-muted); pointer-events: none; }
     .lbt-search input { width: 100%; padding: 11px 14px 11px 40px; border: 1px solid var(--lbt-line); border-radius: 12px; background: #fff; font: inherit; font-size: 16px; color: var(--lbt-ink); outline: 0; transition: .2s; }
     .lbt-search input:focus { border-color: var(--lbt-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lbt-accent) 22%, transparent); }
     .lbt-seg { display: flex; padding: 4px; border-radius: 12px; background: var(--lbt-surface); border: 1px solid var(--lbt-line); }
-    .lbt-seg button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--lbt-muted); cursor: pointer; white-space: nowrap; transition: .2s; }
-    .lbt-seg button b { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--lbt-ink) 7%, transparent); }
-    .lbt-seg button.is-active { background: #fff; color: var(--lbt-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+    .lbt-seg a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--lbt-muted); cursor: pointer; white-space: nowrap; transition: .2s; text-decoration: none; }
+    .lbt-seg a b { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--lbt-ink) 7%, transparent); }
+    .lbt-seg a.is-active { background: #fff; color: var(--lbt-ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
     @media (min-width: 640px) {
         .lbt-toolbar { flex-direction: row; align-items: center; }
         .lbt-search { max-width: 360px; }
         .lbt-seg { margin-inline-start: auto; }
-        .lbt-seg button { flex: none; padding: 8px 12px; }
+        .lbt-seg a { flex: none; padding: 8px 12px; }
         .lbt-search input { font-size: 14px; }
     }
 
@@ -449,8 +503,11 @@
     .lbt-empty-ic { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 50%; background: var(--lbt-surface); color: #b8ad98; }
     .lbt-empty h3 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
     .lbt-empty p { margin: 0 0 18px; font-size: 14px; color: var(--lbt-muted); }
-    .lbt-noresult { margin-top: 14px; }
-    .lbt-noresult p { margin-bottom: 0; }
+
+    .lbt-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 20px; }
+    .lbt-pages a, .lbt-pages span { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid var(--lbt-line); border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; color: var(--lbt-muted); text-decoration: none; }
+    .lbt-pages a:hover { background: var(--lbt-surface); color: var(--lbt-ink); border-color: var(--lbt-accent); }
+    .lbt-pages span.on { background: var(--lbt-primary); border-color: var(--lbt-primary); color: #fff; }
 
     .lbt-fab { display: none; }
 
@@ -823,19 +880,6 @@
         lockPage();
     }
 
-    var activeFilter = 'all';
-    function applyFilter() {
-        var q = ($('lbtSearch') ? $('lbtSearch').value : '').trim().toLowerCase();
-        var shown = 0;
-        root.querySelectorAll('.lbt-card').forEach(function (card) {
-            var ok = (!q || card.dataset.search.indexOf(q) !== -1) && (activeFilter === 'all' || card.dataset.state === activeFilter);
-            card.hidden = !ok;
-            if (ok) shown++;
-        });
-        var none = $('lbtNoResult');
-        if (none) none.hidden = shown !== 0;
-    }
-
     root.addEventListener('click', function (e) {
         var t = e.target;
 
@@ -858,13 +902,6 @@
 
         if (t.closest('[data-pick-icon]')) return iconInput.click();
         if (t.closest('[data-remove-icon]')) return removeIcon();
-
-        var flt = t.closest('#lbtFilter button');
-        if (flt) {
-            activeFilter = flt.dataset.filter;
-            root.querySelectorAll('#lbtFilter button').forEach(function (b) { b.classList.toggle('is-active', b === flt); });
-            return applyFilter();
-        }
 
         if (t.closest('[data-confirm-cancel]') || t === confirmEl) return closeConfirm();
         if (t.closest('[data-confirm-ok]') && pendingForm) {
@@ -894,9 +931,6 @@
         if (e.target.matches('[data-name-input]')) updatePreview();
     });
     picker.addEventListener('input', function () { setColor(picker.value); });
-
-    var search = $('lbtSearch');
-    if (search) search.addEventListener('input', applyFilter);
 
     document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
