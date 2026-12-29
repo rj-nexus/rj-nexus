@@ -213,12 +213,13 @@
                     <div class="pcp-preview">
                         <div class="pcp-title">
                             <h4>{{ __('Google SERP Preview') }}</h4>
-                            <div class="pcp-switch">
-                                <button type="button" @click="serp = 'mobile'" :class="{ 'on': serp === 'mobile' }">{{ __('Mobile') }}</button>
-                                <button type="button" @click="serp = 'desktop'" :class="{ 'on': serp === 'desktop' }">{{ __('Desktop') }}</button>
+                            <div class="pcp-switch" role="group">
+                                <button type="button" @click="device = 'mobile'" :class="{ 'on': device === 'mobile' }" :aria-pressed="device === 'mobile'">📱 {{ __('Mobile') }}</button>
+                                <button type="button" @click="device = 'desktop'" :class="{ 'on': device === 'desktop' }" :aria-pressed="device === 'desktop'">💻 {{ __('Desktop') }}</button>
                             </div>
                         </div>
-                        <div class="pcp-serp" :class="serp">
+                        <div class="pcp-device" :class="device">
+                        <div class="pcp-serp" :class="device">
                             <div class="pcp-serp-site">
                                 <i x-text="siteName.charAt(0).toUpperCase()"></i>
                                 <div><b x-text="siteName"></b><span x-text="previewUrl"></span></div>
@@ -226,8 +227,9 @@
                             <div class="pcp-serp-title" x-text="previewTitle"></div>
                             <div class="pcp-serp-row">
                                 <p x-text="previewDescription || @js(__('No description set yet.'))"></p>
-                                <template x-if="serp === 'mobile' && ogImage"><img :src="ogImage" alt=""></template>
+                                <template x-if="device === 'mobile' && ogImage"><img :src="ogImage" alt=""></template>
                             </div>
+                        </div>
                         </div>
                         <p class="pcp-muted">{{ __('Approximate preview. Actual search results may vary.') }}</p>
                     </div>
@@ -318,7 +320,14 @@
                         @endforeach
 
                         <div class="pcp-preview">
-                            <h4>{{ $net === 'og' ? __('Facebook / WhatsApp Preview') : __('Twitter / X Preview') }}</h4>
+                            <div class="pcp-title">
+                                <h4>{{ $net === 'og' ? __('Facebook / WhatsApp Preview') : __('Twitter / X Preview') }}</h4>
+                                <div class="pcp-switch" role="group">
+                                <button type="button" @click="device = 'mobile'" :class="{ 'on': device === 'mobile' }" :aria-pressed="device === 'mobile'">📱 {{ __('Mobile') }}</button>
+                                <button type="button" @click="device = 'desktop'" :class="{ 'on': device === 'desktop' }" :aria-pressed="device === 'desktop'">💻 {{ __('Desktop') }}</button>
+                            </div>
+                            </div>
+                            <div class="pcp-device" :class="device">
                             <div class="pcp-share" @if($net === 'twitter') :class="{ 'small': twitterCard === 'summary' }" @endif>
                                 <div class="pcp-share-img">
                                     <template x-if="{{ $net }}Image"><img :src="{{ $net }}Image" alt=""></template>
@@ -329,6 +338,7 @@
                                     <b x-text="{{ $net }}Title"></b>
                                     <p x-text="{{ $net }}Description"></p>
                                 </div>
+                            </div>
                             </div>
                             <p class="pcp-muted">{{ __('Approximate preview. Actual results may vary by platform.') }}</p>
                         </div>
@@ -517,7 +527,7 @@
     .pcp .pcp-switch { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: #ececf2; }
     .pcp .pcp-switch button { padding: 0 14px; min-height: 34px; }
     .pcp .pcp-serp { width: 100%; max-width: 620px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; font-family: Arial, sans-serif; }
-    .pcp .pcp-serp.mobile { max-width: 380px; margin: 0 auto; border-radius: 18px; }
+    .pcp .pcp-serp.mobile { border: 0; border-radius: 0; }
     .pcp .pcp-serp-site { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
     .pcp .pcp-serp-site i { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: #eef2ff; font-style: normal; font-weight: 700; }
     .pcp .pcp-serp-site div { min-width: 0; font-size: 12px; }
@@ -554,6 +564,16 @@
 
     .pcp .pcp-bar { position: sticky; bottom: 12px; z-index: 30; display: flex; justify-content: flex-end; gap: 10px; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .1); }
 
+    .pcp .pcp-device { display: flex; justify-content: center; width: 100%; }
+    .pcp .pcp-device.desktop > * { max-width: 620px; }
+    .pcp .pcp-device.mobile { display: block; max-width: 375px; margin: 0 auto; }
+
+    /* PC-də mobil görünüş: telefon çərçivəsi */
+    @media (min-width: 641px) {
+        .pcp .pcp-device.mobile { min-height: 520px; padding: 40px 8px 16px; position: relative; border: 10px solid #111827; border-radius: 42px; background: #fff; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .45); }
+        .pcp .pcp-device.mobile::before { content: ''; position: absolute; top: 10px; left: 50%; width: 96px; height: 20px; border-radius: 99px; background: #111827; transform: translateX(-50%); }
+    }
+
     @media (min-width: 1024px) {
         .pcp .pcp-grid { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
     }
@@ -588,7 +608,7 @@ function postCreator() {
         publishing: false,
         seoLoading: false,
         isDesktop: true,
-        serp: window.innerWidth < 768 ? 'mobile' : 'desktop',
+        device: window.innerWidth < 768 ? 'mobile' : 'desktop',
         checks: [],
         previewTitle: '', previewDescription: '', previewUrl: '',
         ogTitle: '', ogDescription: '', ogImage: '',
