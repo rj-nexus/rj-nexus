@@ -34,6 +34,46 @@
         if ($q !== '') $p['q'] = $q;
         return route('admin.le-bistro.menu', $p);
     };
+
+    // Səhifə düymələri: 1 … 4 5 6 … 12
+    $pager = function ($p) {
+        if (!$p->hasPages()) {
+            return '';
+        }
+
+        $current = $p->currentPage();
+        $last = $p->lastPage();
+        $link = fn ($page, $text, $label) => '<a href="' . e($p->url($page)) . '" aria-label="' . e($label) . '">' . $text . '</a>';
+
+        $html = '<nav class="lbm-pages" aria-label="' . e(__('Pagination')) . '">';
+
+        if ($current > 1) {
+            $html .= $link($current - 1, '‹', __('Previous'));
+        }
+
+        $previous = 0;
+        for ($page = 1; $page <= $last; $page++) {
+            if ($page !== 1 && $page !== $last && abs($page - $current) > 1) {
+                continue;
+            }
+
+            if ($page - $previous > 1) {
+                $html .= '<span>…</span>';
+            }
+
+            $html .= $page === $current
+                ? '<span class="on" aria-current="page">' . $page . '</span>'
+                : $link($page, $page, __('Page') . ' ' . $page);
+
+            $previous = $page;
+        }
+
+        if ($current < $last) {
+            $html .= $link($current + 1, '›', __('Next'));
+        }
+
+        return $html . '</nav>';
+    };
 @endphp
 
 <div class="lbm">
@@ -63,12 +103,9 @@
     </div>
 
     <div class="lbm-panel">
-        <div class="lbm-tabs" role="tablist">
+        <div class="lbm-tabs">
             @foreach($tabs as $key => $label)
-                <a href="{{ $tabLink($key) }}"
-                   class="lbm-tab {{ $tab === $key ? 'on' : '' }}"
-                   role="tab" aria-selected="{{ $tab === $key ? 'true' : 'false' }}"
-                   @if($tab === $key) aria-current="page" @endif>
+                <a href="{{ $tabLink($key) }}" class="lbm-tab {{ $tab === $key ? 'on' : '' }}" @if($tab === $key) aria-current="page" @endif>
                     {{ $label }}
                 </a>
             @endforeach
@@ -78,7 +115,7 @@
             <input type="hidden" name="tab" value="{{ $tab }}">
             <div class="lbm-search-in">
                 {!! $i('search') !!}
-                <input type="text" name="q" value="{{ $q }}" placeholder="{{ __('Search :tab...', ['tab' => strtolower($tabs[$tab])]) }}" autocomplete="off">
+                <input type="search" name="q" value="{{ $q }}" placeholder="{{ __('Search :tab...', ['tab' => mb_strtolower($tabs[$tab])]) }}" autocomplete="off">
             </div>
             <button type="submit" class="lbm-btn" style="--c:#755b23">{{ __('Search') }}</button>
             @if($q !== '')
@@ -127,7 +164,7 @@
                             </div>
                         </div>
                     @endforeach
-                    {{ $items->links() }}
+                    {!! $pager($items) !!}
                 @endif
             </div>
         @endif
@@ -173,7 +210,7 @@
                             </div>
                         @endforeach
                     </div>
-                    {{ $categories->links() }}
+                    {!! $pager($categories) !!}
                 @endif
             </div>
         @endif
@@ -218,7 +255,7 @@
                             </div>
                         @endforeach
                     </div>
-                    {{ $tags->links() }}
+                    {!! $pager($tags) !!}
                 @endif
             </div>
         @endif
@@ -256,9 +293,9 @@
     .lbm .lbm-stat span { font-size: 12px; color: #6b7280; }
 
     .lbm .lbm-tabs { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid #e8e6e1; flex-wrap: wrap; }
-    .lbm .lbm-tab { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 18px; border: 0; border-radius: 9px; background: none; font-size: 14px; font-weight: 600; color: #6b7280; cursor: pointer; text-decoration: none; }
-    .lbm .lbm-tab:hover { background: #f6f0e1; }
-    .lbm .lbm-tab.on { background: #f6f0e1; color: #755b23; }
+    .lbm .lbm-tab { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 18px; border-radius: 9px; font-size: 14px; font-weight: 600; color: #6b7280; text-decoration: none; }
+    .lbm .lbm-tab:hover, .lbm .lbm-tab.on { background: #f6f0e1; }
+    .lbm .lbm-tab.on { color: #755b23; }
     .lbm .lbm-body { padding: 16px; }
 
     .lbm .lbm-search { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #e8e6e1; align-items: center; flex-wrap: wrap; }
@@ -285,6 +322,11 @@
     .lbm .lbm-tools form { margin: 0; }
     .lbm .lbm-tools a, .lbm .lbm-tools button { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: #f7f7f5; color: #4b5563; cursor: pointer; text-decoration: none; }
     .lbm .lbm-tools button { color: #b91c1c; }
+
+    .lbm .lbm-pages { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 18px; }
+    .lbm .lbm-pages a, .lbm .lbm-pages span { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 10px; border: 1px solid #e8e6e1; border-radius: 10px; font-size: 14px; font-weight: 600; color: #4b5563; text-decoration: none; }
+    .lbm .lbm-pages a:hover { background: #f6f0e1; }
+    .lbm .lbm-pages span.on { background: #755b23; border-color: #755b23; color: #fff; }
 
     .lbm .lbm-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
     .lbm .lbm-card { padding: 14px; min-width: 0; }

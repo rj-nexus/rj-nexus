@@ -5,13 +5,14 @@ namespace LeBistro\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 use LeBistro\Models\LeBistroMenuCategory;
 use LeBistro\Models\LeBistroMenuItem;
 use LeBistro\Models\LeBistroMenuTag;
 
 class LeBistroMenuController extends Controller
 {
+    protected const PER_PAGE = 20;
+
     protected function getLocales(): array
     {
         return function_exists('rj_frontend_locales') ? rj_frontend_locales() : [app()->getLocale()];
@@ -65,69 +66,87 @@ class LeBistroMenuController extends Controller
         return 'images/le-bistro/items/' . $name;
     }
 
-public function menu(Request $request)
-{
-    $stats = [
-        'items' => LeBistroMenuItem::count(),
-        'categories' => LeBistroMenuCategory::count(),
-        'tags' => LeBistroMenuTag::count(),
-        'available' => LeBistroMenuItem::where('is_available', true)->count(),
-        'featured' => LeBistroMenuItem::where('is_featured', true)->count(),
-    ];
+    protected function applySearch($query, string $q, array $columns, bool $withCategory = false)
+    {
+        $words = preg_split('/\s+/u', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-    $tab = (string) $request->input('tab', 'items');
-    if (!in_array($tab, ['items', 'categories', 'tags'], true)) {
-        $tab = 'items';
-    }
+        foreach ($words as $word) {
+            $like = '%' . addcslashes($word, '%_\\') . '%';
 
-    $q = trim((string) $request->input('q', ''));
-    $perPage = 20;
+            $query->where(function ($w) use ($like, $columns, $withCategory) {
+                $w->where('slug', 'like', $like)
+                    ->orWhereHas('translations', function ($t) use ($like, $columns) {
+                        $t->where(function ($x) use ($like, $columns) {
+                            foreach ($columns as $column) {
+                                $x->orWhere($column, 'like', $like);
+                            }
+                        });
+                    });
 
-    $itemsQuery = LeBistroMenuItem::with(['category', 'translations']);
-
-    if ($q !== '') {
-        $itemsQuery->whereHas('translations', function ($t) use ($q) {
-            $t->where(function ($inner) use ($q) {
-                $inner->where('name', 'like', '%' . $q . '%')
-                    ->orWhere('description', 'like', '%' . $q . '%')
-                    ->orWhere('ingredients', 'like', '%' . $q . '%');
+                if ($withCategory) {
+                    $w->orWhereHas('category.translations', function ($t) use ($like) {
+                        $t->where('name', 'like', $like);
+                    });
+                }
             });
-        });
+        }
+
+        return $query;
     }
 
-    $items = $itemsQuery->orderByDesc('created_at')
-        ->paginate($perPage, ['*'], 'items_page')
-        ->withQueryString();
+    protected function paginateList($query, string $pageName)
+    {
+        $result = (clone $query)->paginate(self::PER_PAGE, ['*'], $pageName);
 
-    $catQuery = LeBistroMenuCategory::with(['translations', 'items']);
+        if ($result->isEmpty() && $result->currentPage() > 1) {
+            $result = (clone $query)->paginate(self::PER_PAGE, ['*'], $pageName, $result->lastPage());
+        }
 
-    if ($q !== '') {
-        $catQuery->whereHas('translations', function ($t) use ($q) {
-            $t->where(function ($inner) use ($q) {
-                $inner->where('name', 'like', '%' . $q . '%')
-                    ->orWhere('description', 'like', '%' . $q . '%');
-            });
-        });
+        return $result->withQueryString();
     }
 
-    $categories = $catQuery->orderBy('sort_order')
-        ->paginate($perPage, ['*'], 'cat_page')
-        ->withQueryString();
+    public function menu(Request $request)
+    {
+        $stats = [
+            'items' => LeBistroMenuItem::count(),
+            'categories' => LeBistroMenuCategory::count(),
+            'tags' => LeBistroMenuTag::count(),
+            'available' => LeBistroMenuItem::where('is_available', true)->count(),
+            'featured' => LeBistroMenuItem::where('is_featured', true)->count(),
+        ];
 
-    $tagQuery = LeBistroMenuTag::with(['translations', 'items']);
+        $tab = (string) $request->query('tab', 'items');
+        if (!in_array($tab, ['items', 'categories', 'tags'], true)) {
+            $tab = 'items';
+        }
 
-    if ($q !== '') {
-        $tagQuery->whereHas('translations', function ($t) use ($q) {
-            $t->where('name', 'like', '%' . $q . '%');
-        });
+        $q = trim((string) $request->query('q', ''));
+
+        $itemsQuery = $this->applySearch(
+            LeBistroMenuItem::with(['category', 'translations']),
+            $q,
+            ['name', 'description', 'ingredients', 'allergens'],
+            true
+        )->orderByDesc('created_at')->orderByDesc('id');
+
+        $catQuery = $this->applySearch(
+            LeBistroMenuCategory::with(['translations', 'items']),
+            $q,
+            ['name', 'description']
+        )->orderBy('sort_order')->orderBy('id');
+
+        $tagQuery = $this->applySearch(
+            LeBistroMenuTag::with(['translations', 'items']),
+            $q,
+            ['name']
+        )->orderByDesc('created_at')->orderByDesc('id');
+
+        $items = $this->paginateList($itemsQuery, 'items_page');
+        $categories = $this->paginateList($catQuery, 'cat_page');
+        $tags = $this->paginateList($tagQuery, 'tag_page');
+
+        return view('le-bistro::admin.menu.dashboard', compact('stats', 'items', 'categories', 'tags', 'q', 'tab'));
     }
-
-    $tags = $tagQuery->orderByDesc('created_at')
-        ->paginate($perPage, ['*'], 'tag_page')
-        ->withQueryString();
-
-    return view('le-bistro::admin.menu.dashboard', compact('stats', 'items', 'categories', 'tags', 'q', 'tab'));
-}
 
     public function createItem()
     {
@@ -203,19 +222,13 @@ public function menu(Request $request)
         foreach ($locales as $locale) {
             $data = $validated['translations'][$locale] ?? [];
 
-            $name = !empty($data['name']) ? $data['name'] : $baseName;
-            $desc = !empty($data['description']) ? $data['description'] : $baseData['description'];
-            $ingr = !empty($data['ingredients']) ? $data['ingredients'] : $baseData['ingredients'];
-            $alle = !empty($data['allergens']) ? $data['allergens'] : $baseData['allergens'];
-            $prep = !empty($data['preparation']) ? $data['preparation'] : $baseData['preparation'];
-
             $item->translations()->create([
                 'locale' => $locale,
-                'name' => $name,
-                'description' => $desc,
-                'ingredients' => $ingr,
-                'allergens' => $alle,
-                'preparation' => $prep,
+                'name' => !empty($data['name']) ? $data['name'] : $baseName,
+                'description' => !empty($data['description']) ? $data['description'] : $baseData['description'],
+                'ingredients' => !empty($data['ingredients']) ? $data['ingredients'] : $baseData['ingredients'],
+                'allergens' => !empty($data['allergens']) ? $data['allergens'] : $baseData['allergens'],
+                'preparation' => !empty($data['preparation']) ? $data['preparation'] : $baseData['preparation'],
             ]);
         }
 
@@ -305,20 +318,14 @@ public function menu(Request $request)
         foreach ($locales as $locale) {
             $data = $validated['translations'][$locale] ?? [];
 
-            $name = !empty($data['name']) ? $data['name'] : $baseName;
-            $desc = !empty($data['description']) ? $data['description'] : $baseData['description'];
-            $ingr = !empty($data['ingredients']) ? $data['ingredients'] : $baseData['ingredients'];
-            $alle = !empty($data['allergens']) ? $data['allergens'] : $baseData['allergens'];
-            $prep = !empty($data['preparation']) ? $data['preparation'] : $baseData['preparation'];
-
             $item->translations()->updateOrCreate(
                 ['locale' => $locale],
                 [
-                    'name' => $name,
-                    'description' => $desc,
-                    'ingredients' => $ingr,
-                    'allergens' => $alle,
-                    'preparation' => $prep,
+                    'name' => !empty($data['name']) ? $data['name'] : $baseName,
+                    'description' => !empty($data['description']) ? $data['description'] : $baseData['description'],
+                    'ingredients' => !empty($data['ingredients']) ? $data['ingredients'] : $baseData['ingredients'],
+                    'allergens' => !empty($data['allergens']) ? $data['allergens'] : $baseData['allergens'],
+                    'preparation' => !empty($data['preparation']) ? $data['preparation'] : $baseData['preparation'],
                 ]
             );
         }
@@ -335,12 +342,13 @@ public function menu(Request $request)
         }
         $item->delete();
 
-        return redirect()->route('admin.le-bistro.menu')->with('success', __('Menu item deleted.'));
+        return back()->with('success', __('Menu item deleted.'));
     }
 
     public function createCategory()
     {
         $locales = $this->getLocales();
+
         return view('le-bistro::admin.menu.categories.create', compact('locales'));
     }
 
@@ -388,25 +396,23 @@ public function menu(Request $request)
 
         foreach ($locales as $locale) {
             $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) $name = $baseName;
-
             $desc = $validated['translations'][$locale]['description'] ?? null;
-            if (empty($desc)) $desc = $baseDesc;
 
             $category->translations()->create([
                 'locale' => $locale,
-                'name' => $name,
-                'description' => $desc,
+                'name' => $name ?: $baseName,
+                'description' => $desc ?: $baseDesc,
             ]);
         }
 
-        return redirect()->route('admin.le-bistro.menu')->with('success', __('Category created.'));
+        return redirect()->route('admin.le-bistro.menu', ['tab' => 'categories'])->with('success', __('Category created.'));
     }
 
     public function editCategory(LeBistroMenuCategory $category)
     {
         $category->load('translations');
         $locales = $this->getLocales();
+
         return view('le-bistro::admin.menu.categories.edit', compact('category', 'locales'));
     }
 
@@ -455,18 +461,15 @@ public function menu(Request $request)
 
         foreach ($locales as $locale) {
             $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) $name = $baseName;
-
             $desc = $validated['translations'][$locale]['description'] ?? null;
-            if (empty($desc)) $desc = $baseDesc;
 
             $category->translations()->updateOrCreate(
                 ['locale' => $locale],
-                ['name' => $name, 'description' => $desc]
+                ['name' => $name ?: $baseName, 'description' => $desc ?: $baseDesc]
             );
         }
 
-        return redirect()->route('admin.le-bistro.menu')->with('success', __('Category updated.'));
+        return redirect()->route('admin.le-bistro.menu', ['tab' => 'categories'])->with('success', __('Category updated.'));
     }
 
     public function destroyCategory(LeBistroMenuCategory $category)
@@ -476,18 +479,46 @@ public function menu(Request $request)
         }
         $category->delete();
 
-        return redirect()->route('admin.le-bistro.menu')->with('success', __('Category deleted.'));
+        return back()->with('success', __('Category deleted.'));
     }
 
-    public function indexTags()
+    public function indexTags(Request $request)
     {
-        $tags = LeBistroMenuTag::with(['translations', 'items'])
-            ->orderByDesc('created_at')
-            ->get();
+        $q = trim((string) $request->query('q', ''));
 
+        $status = (string) $request->query('status', 'all');
+        if (!in_array($status, ['all', 'active', 'inactive'], true)) {
+            $status = 'all';
+        }
+
+        $query = LeBistroMenuTag::with(['translations', 'items']);
+
+        if ($q !== '') {
+            $this->applySearch($query, $q, ['name']);
+        }
+
+        if ($status === 'active') {
+            $query->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $query->where('is_active', false);
+        }
+
+        $query->orderByDesc('created_at')->orderByDesc('id');
+
+        $tags = $this->paginateList($query, 'page');
+
+        $total = LeBistroMenuTag::count();
+        $active = LeBistroMenuTag::where('is_active', true)->count();
+        $counts = ['all' => $total, 'active' => $active, 'inactive' => $total - $active];
+
+        $editTag = $request->filled('edit')
+            ? LeBistroMenuTag::with('translations')->find((int) $request->query('edit'))
+            : null;
+
+        $openCreate = $request->boolean('create');
         $locales = $this->getLocales();
 
-        return view('le-bistro::admin.menu.tags.index', compact('tags', 'locales'));
+        return view('le-bistro::admin.menu.tags.index', compact('tags', 'locales', 'q', 'status', 'counts', 'editTag', 'openCreate'));
     }
 
     public function storeTag(Request $request)
@@ -531,11 +562,10 @@ public function menu(Request $request)
 
         foreach ($locales as $locale) {
             $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) $name = $baseName;
 
             $tag->translations()->create([
                 'locale' => $locale,
-                'name' => $name,
+                'name' => $name ?: $baseName,
             ]);
         }
 
@@ -583,11 +613,10 @@ public function menu(Request $request)
 
         foreach ($locales as $locale) {
             $name = $validated['translations'][$locale]['name'] ?? null;
-            if (empty($name)) $name = $baseName;
 
             $tag->translations()->updateOrCreate(
                 ['locale' => $locale],
-                ['name' => $name]
+                ['name' => $name ?: $baseName]
             );
         }
 
@@ -601,7 +630,7 @@ public function menu(Request $request)
         }
         $tag->delete();
 
-        return redirect()->route('admin.le-bistro.tags.index')->with('success', __('Tag deleted.'));
+        return back()->with('success', __('Tag deleted.'));
     }
 
     public function publicMenu($locale = null)
