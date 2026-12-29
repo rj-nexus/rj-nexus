@@ -10,11 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Contact form widget: translations not applied to labels, placeholders, help texts, options and submit button** — the Le Bistro contact form widget previously rendered form-builder content (`$field->label`, `$field->placeholder`, `$field->help_text`, `$field->options`, submit button text) through Laravel's `__()` helper, which only reads `lang/{locale}.json` (core CMS strings). Form-builder translations live in the plugin's own `rj_forms.translations` and `rj_form_fields.translations` JSON columns, so the frontend always showed the base-locale values regardless of the active locale. The widget now uses the plugin's translation helpers — `translatedLabel()`, `translatedPlaceholder()`, `translatedHelpText()`, `optionList()` and the form-level `submit_text` translation — with base-locale fallback for missing values. Checkbox `checked` state now compares against the option's stable `value` instead of its label, so `old()` state restoration works when labels and values differ. The form dropdown in the widget schema now displays the translated form name for the current admin locale.
 
-### Upgrade Notes
-No database changes are required. Just update the theme files. If the contact form still shows old labels after the update, clear the view cache:
+### Changed
+- **Header: CSS refinements** — additional CSS polish applied to the site header for improved visual consistency and rendering stability across breakpoints.
+- **Header V2 widget: CSS refinements** — the same CSS polish applied to the Header V2 widget so both header variants stay visually aligned.
 
-```bash
-php artisan view:clear
+### Upgrade Notes
+No database changes are required. Just update the theme files. If the contact form still shows old labels or the header styles appear stale after the update, clear the view cache:
+
 
 ## [1.3.2] - 2026-12-29
 
