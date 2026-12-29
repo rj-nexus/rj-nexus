@@ -138,6 +138,18 @@ html:has(.ai),html:has(.ai) body{overflow:hidden;overscroll-behavior:none}
 .ai-seo{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){.ai *{animation:none!important;transition:none!important}}
+/* v2 yazı qutusu */
+@property --ai-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.ai .ai-box textarea,.ai .ai-box textarea:focus,.ai .ai-box textarea:focus-visible{outline:0!important;border:0!important;box-shadow:none!important;background:transparent!important;--tw-ring-shadow:0 0 #0000;caret-color:var(--go)}
+.ai .ai-box{border:2px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(var(--line),var(--line)) border-box;box-shadow:0 10px 30px -18px #0f172a55;transition:box-shadow .3s,transform .3s}
+.ai .ai-box:focus-within{background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(from var(--ai-a),#16a34a,#22d3ee,#3b82f6,#8b5cf6,#16a34a) border-box;box-shadow:-10px 12px 34px -16px #22c55e99,10px 12px 34px -16px #8b5cf699;transform:translateY(-2px);animation:ai-ring 5s linear infinite}
+.ai .ai-pick{background:var(--soft)}
+.ai .ai-tools>.ai-ic{background:var(--soft);transition:transform .25s}
+.ai .ai-tools>.ai-ic[aria-expanded="true"]{transform:rotate(45deg)}
+.ai .ai-send{border-radius:14px;transition:transform .2s,border-radius .2s}
+.ai .ai-send:not(:disabled):hover{transform:scale(1.07);border-radius:50%}
+.ai .ai-send:disabled{background:var(--soft);color:var(--mute);opacity:1}
+@keyframes ai-ring{to{--ai-a:360deg}}
 </style>
 
 <script>
@@ -398,7 +410,7 @@ window.aiChat = function (stats, T, quick, models, fallback) {
                     @input="$el.style.height = 'auto'; $el.style.height = Math.min($el.scrollHeight, 140) + 'px'"
                     @keydown.enter="if (!$event.shiftKey && !$event.isComposing && !matchMedia('(pointer: coarse)').matches) { $event.preventDefault(); send(); }"></textarea>
                 <div class="ai-tools">
-                    <button type="button" class="ai-ic" aria-label="{{ __('Suggestions') }}" @click="menu = menu === 'plus' ? '' : 'plus'"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+                    <button type="button" class="ai-ic" aria-label="{{ __('Suggestions') }}" :aria-expanded="menu === 'plus'" @click="menu = menu === 'plus' ? '' : 'plus'"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
                     <button type="button" class="ai-pick" :disabled="busy" :aria-expanded="menu === 'model'" @click="menu = menu === 'model' ? '' : 'model'"><span x-text="(models.find(m => m.id === model) || {}).name"></span><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
                     <button type="button" class="ai-send" aria-label="{{ __('Send') }}" x-show="!typing" :disabled="loading || !input.trim()" @click="send()"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
                     <button type="button" class="ai-send" aria-label="{{ __('Stop') }}" x-show="typing" x-cloak @click="halt = true">■</button>
