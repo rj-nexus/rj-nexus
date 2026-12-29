@@ -258,6 +258,21 @@ class SettingsController extends Controller
             abort(404);
         }
 
+        $targetPath = lang_path($locale . '.json');
+
+        if (!file_exists($targetPath)) {
+            abort(404);
+        }
+
+        return view('admin.settings.translations', compact('locale'));
+    }
+
+    public function translationsData(Request $request, string $locale)
+    {
+        if (!preg_match('/^[a-z]{2}(_[A-Z]{2})?$/', $locale)) {
+            abort(404);
+        }
+
         $basePath = lang_path(config('app.locale') . '.json');
         $targetPath = lang_path($locale . '.json');
 
@@ -274,12 +289,56 @@ class SettingsController extends Controller
         $allKeys = array_values(array_unique(array_merge($baseKeys, array_keys($existing))));
         sort($allKeys);
 
-        $translations = [];
+        $rows = [];
         foreach ($allKeys as $key) {
-            $translations[$key] = $existing[$key] ?? '';
+            $rows[] = [
+                'key' => $key,
+                'value' => $existing[$key] ?? '',
+            ];
         }
 
-        return view('admin.settings.translations', compact('locale', 'translations'));
+        $totalCount = count($rows);
+
+        $filter = (string) $request->input('filter', 'all');
+        if ($filter === 'missing') {
+            $rows = array_values(array_filter($rows, fn ($r) => trim($r['value']) === ''));
+        } elseif ($filter === 'translated') {
+            $rows = array_values(array_filter($rows, fn ($r) => trim($r['value']) !== ''));
+        }
+
+        $search = trim((string) $request->input('search', ''));
+        if ($search !== '') {
+            $rows = array_values(array_filter($rows, function ($row) use ($search) {
+                return mb_stripos($row['key'], $search) !== false
+                    || mb_stripos($row['value'], $search) !== false;
+            }));
+        }
+
+        usort($rows, function ($a, $b) {
+            $aEmpty = trim($a['value']) === '';
+            $bEmpty = trim($b['value']) === '';
+            if ($aEmpty && !$bEmpty) return 1;
+            if (!$aEmpty && $bEmpty) return -1;
+            return strcmp($a['key'], $b['key']);
+        });
+
+        $filteredCount = count($rows);
+
+        $perPage = max(10, min(500, (int) $request->input('per_page', 50)));
+        $totalPages = max(1, (int) ceil($filteredCount / $perPage));
+        $currentPage = max(1, min($totalPages, (int) $request->input('page', 1)));
+
+        $offset = ($currentPage - 1) * $perPage;
+        $pageRows = array_slice($rows, $offset, $perPage);
+
+        return response()->json([
+            'rows' => $pageRows,
+            'total' => $totalCount,
+            'filtered' => $filteredCount,
+            'page' => $currentPage,
+            'per_page' => $perPage,
+            'total_pages' => $totalPages,
+        ]);
     }
 
     public function updateTranslations(Request $request, string $locale)
@@ -298,19 +357,30 @@ class SettingsController extends Controller
             'translations' => ['nullable', 'array'],
         ]);
 
-        $translations = [];
         $rawTranslations = $request->input('translations', []);
+
+        if (empty($rawTranslations)) {
+            if ($request->expectsJson()) {
+                return response()->json(['success' => true, 'message' => __('No changes to save.')]);
+            }
+            return back()->with('success', __('No changes to save.'));
+        }
+
+        $existing = json_decode(file_get_contents($path), true) ?? [];
 
         foreach ($rawTranslations as $key => $value) {
             if (!is_string($value)) continue;
-
             $realKey = str_replace('___DOT___', '.', $key);
-            $translations[$realKey] = $value;
+            $existing[$realKey] = $value;
         }
 
-        ksort($translations);
+        ksort($existing);
 
-        file_put_contents($path, json_encode($translations, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        file_put_contents($path, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => __('Translations saved.')]);
+        }
 
         return back()->with('success', __('Translations saved.'));
     }
@@ -369,8 +439,7 @@ class SettingsController extends Controller
             'mail_username' => ['nullable', 'string', 'max:255'],
             'mail_password' => ['nullable', 'string', 'max:255'],
             'mail_encryption' => ['nullable', 'in:tls,ssl,null'],
-            
-            // DÜZƏLİŞ: required yerinə nullable edirik
+
             'mail_from_address' => ['nullable', 'email'],
             'mail_from_name' => ['nullable', 'string', 'max:255'],
         ]);
@@ -379,7 +448,6 @@ class SettingsController extends Controller
             $data['mail_encryption'] = null;
         }
 
-        // YENİ: Əgər şifrə sahəsi boş buraxılıbsa, onu yeniləmə (mövcud şifrə qalsın)
         if (empty($data['mail_password'])) {
             unset($data['mail_password']);
         }
