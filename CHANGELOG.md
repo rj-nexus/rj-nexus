@@ -14,7 +14,7 @@
 ### Language Translation
 - **Dil tərcüməsi — sürətli tərcümə əlavəsi** (fast translation action added)
 - **Dil tərcüməsi — dizayn dəyişikliyi** (translation UI redesign)
-- **Yeni funksiya — daxili redaktə (inline edit) özəlliyi** (inline editing for translation strings)
+- **Yeni funksiya — daxili redaktə (inline edit) özəlliyi** — inline editing for translation strings; edited entries can also **redirect to any other URL of the site**, not only the current page
 - Added missing translation strings across `zh_TW`, `ru`, `ja`, `he`, `fr`, `es` locale files
 
 ### SEO
