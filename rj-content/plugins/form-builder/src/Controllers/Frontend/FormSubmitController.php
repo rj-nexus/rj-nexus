@@ -16,6 +16,7 @@ class FormSubmitController extends Controller
     {
         $form = Form::where('slug', $slug)->where('status', 'active')->firstOrFail();
         $fields = $form->fields;
+        $locale = app()->getLocale();
 
         $rules = [];
         foreach ($fields as $field) {
@@ -82,6 +83,7 @@ class FormSubmitController extends Controller
         $submission = new FormSubmission([
             'form_id' => $form->id,
             'data' => $data,
+            'locale' => $locale,
         ]);
 
         $submission->ip_address = $request->ip();
@@ -89,13 +91,33 @@ class FormSubmitController extends Controller
         $submission->status = 'new';
         $submission->save();
 
+        $successMessage = $this->translatedMessage($form, 'success_message', $locale)
+            ?: __('Thank you! Your message has been sent.');
+
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => __('Thank you! Your message has been sent.'),
+                'message' => $successMessage,
             ]);
         }
 
-        return back()->with('success', __('Thank you! Your message has been sent.'));
+        return back()->with('success', $successMessage);
+    }
+
+    protected function translatedMessage(Form $form, string $field, ?string $locale = null): ?string
+    {
+        $locale = $locale ?? app()->getLocale();
+        $translations = is_array($form->translations) ? $form->translations : [];
+
+        $value = $translations[$locale][$field] ?? null;
+
+        if ($value !== null && $value !== '') {
+            return (string) $value;
+        }
+
+        $settings = is_array($form->settings) ? $form->settings : [];
+        $fallback = $settings[$field] ?? null;
+
+        return ($fallback !== null && $fallback !== '') ? (string) $fallback : null;
     }
 }
