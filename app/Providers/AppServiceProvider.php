@@ -8,6 +8,7 @@ use App\Services\ThemeManager;
 use App\Services\IconService;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
@@ -65,6 +66,19 @@ class AppServiceProvider extends ServiceProvider
         }
 
         config(['app.base_locale' => config('app.locale', 'en')]);
+
+        Gate::define('manage-translations', function (User $user): bool {
+            if (method_exists($user, 'hasPermission')) {
+                return (bool) $user->hasPermission('settings.manage');
+            }
+            if (method_exists($user, 'hasPermissionTo')) {
+                return (bool) $user->hasPermissionTo('settings.manage');
+            }
+            if (array_key_exists('is_admin', $user->getAttributes())) {
+                return (bool) $user->is_admin;
+            }
+            return false;
+        });
 
         if (Schema::hasTable('rj_options')) {
             $dbUrl = rj_get_option('site_url');
