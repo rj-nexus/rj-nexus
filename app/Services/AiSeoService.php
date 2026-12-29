@@ -113,6 +113,133 @@ PROMPT;
         ];
     }
 
+    public function analyzeSeo(string $title, string $content, array $meta = [], string $locale = 'en'): array
+    {
+        if (!$this->enabled()) {
+            return ['success' => false, 'error' => __('AI is not configured.')];
+        }
+
+        $content = $this->cleanContent($content);
+        $language = $this->languageName($locale);
+
+        if (empty($content) && empty($title)) {
+            return ['success' => false, 'error' => __('Title or content is empty.')];
+        }
+
+        $seoTitle = trim((string) ($meta['seo_title'] ?? ''));
+        $seoDescription = trim((string) ($meta['seo_description'] ?? ''));
+        $focusKeyword = trim((string) ($meta['focus_keyword'] ?? ''));
+        $slug = trim((string) ($meta['slug'] ?? ''));
+
+        $prompt = <<<PROMPT
+You are an SEO expert. Analyze the following page's SEO quality and return a JSON report.
+
+Language: {$language}
+
+Title: {$title}
+Slug: {$slug}
+Focus keyword: {$focusKeyword}
+SEO title: {$seoTitle}
+SEO description: {$seoDescription}
+
+Content:
+{$content}
+
+Return ONLY a valid JSON object with this exact structure (no markdown, no code fences, no explanation):
+{
+    "score": 75,
+    "issues": ["issue 1", "issue 2"],
+    "suggestions": ["suggestion 1", "suggestion 2"]
+}
+
+Scoring guide (0-100 total):
+- SEO title quality (length 50-60, includes keyword, compelling): 20 points
+- SEO description quality (length 150-160, includes keyword, action-oriented): 20 points
+- Focus keyword presence in title and content: 20 points
+- Content length and depth (300+ words): 15 points
+- Content structure (H2/H3 subheadings, paragraphs): 15 points
+- Overall readability and keyword usage: 10 points
+
+Rules:
+- issues: array of specific problems found (max 8), each a short sentence in {$language}
+- suggestions: array of actionable improvements (max 5), each a short sentence in {$language}
+- If no issues, return empty array []
+- Be strict but fair in scoring
+- Return integer score 0-100
+PROMPT;
+
+        $messages = [
+            ['role' => 'system', 'content' => 'You are an SEO auditor. Always respond with valid JSON only.'],
+            ['role' => 'user', 'content' => $prompt],
+        ];
+
+        $chatOptions = [
+            'temperature' => 0.3,
+            'max_tokens' => 1500,
+            'response_format' => ['type' => 'json_object'],
+        ];
+
+        $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+
+        if (empty($result['success']) && stripos((string) ($result['error'] ?? ''), 'response_format') !== false) {
+            unset($chatOptions['response_format']);
+            $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+        }
+
+        if (empty($result['success'])) {
+            return $result;
+        }
+
+        $parsed = $this->parseJson($result['content']);
+
+        if (!$parsed || !isset($parsed['score'])) {
+            return [
+                'success' => false,
+                'error' => __('AI returned invalid JSON. Please try again.'),
+                'raw' => $result['content'],
+            ];
+        }
+
+        $score = max(0, min(100, (int) $parsed['score']));
+
+        $issues = [];
+        if (is_array($parsed['issues'] ?? null)) {
+            foreach ($parsed['issues'] as $item) {
+                $text = trim((string) $item);
+                if ($text !== '') {
+                    $issues[] = $this->limit($text, 200);
+                }
+            }
+        }
+
+        $suggestions = [];
+        if (is_array($parsed['suggestions'] ?? null)) {
+            foreach ($parsed['suggestions'] as $item) {
+                $text = trim((string) $item);
+                if ($text !== '') {
+                    $suggestions[] = $this->limit($text, 200);
+                }
+            }
+        }
+
+        $level = 'bad';
+        if ($score >= 80) {
+            $level = 'good';
+        } elseif ($score >= 50) {
+            $level = 'warn';
+        }
+
+        return [
+            'success' => true,
+            'score' => $score,
+            'level' => $level,
+            'issues' => array_slice($issues, 0, 8),
+            'suggestions' => array_slice($suggestions, 0, 5),
+            'usage' => $result['usage'] ?? [],
+            'model' => $result['model'] ?? null,
+        ];
+    }
+
     public function generateTitle(string $content, string $locale = 'en'): array
     {
         if (!$this->enabled()) {
