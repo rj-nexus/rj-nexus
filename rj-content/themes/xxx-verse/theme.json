@@ -1,0 +1,188 @@
+{
+    "name": "XXX Verse",
+    "slug": "xxx-verse",
+    "version": "0.1.0-beta",
+    "author": "RJ Nexus",
+    "repo": "rj-nexus/xxx-verse",
+    "author_url": "https://github.com/rj-nexus",
+    "description": "Dark street-inspired theme with neon accents and builder-first architecture.",
+    "license": "MIT",
+    "logo": "https://cdn.jsdelivr.net/gh/rj-nexus/xxx-verse@main/screenshot.webp",
+    "namespace": "XxxVerse",
+    "provider": "XxxVerse\\XxxVerseServiceProvider",
+    "requires": {
+        "rj_cms": ">=1.8.6",
+        "php": ">=8.2"
+    },
+    "supports": {
+        "builder_header": true,
+        "builder_footer": true,
+        "builder_page": true,
+        "builder_popup": true,
+        "custom_logo": true,
+        "custom_colors": true,
+        "custom_fonts": true,
+        "post_thumbnail": true,
+        "post_excerpt": true,
+        "menus": ["header", "footer", "mobile"]
+    },
+    "views": {
+        "layout": "views/layout.blade.php",
+        "single_post": "views/single-post.blade.php",
+        "single_page": "views/single-page.blade.php",
+        "archive": "views/archive.blade.php"
+    },
+    "custom_templates": [
+        {
+            "id": "menu",
+            "label": "Menu Page",
+            "description": "Multi-column menu layout with categories.",
+            "view": "views/templates/menu.blade.php",
+            "icon": "book"
+        },
+        {
+            "id": "contact",
+            "label": "Contact Page",
+            "description": "Contact layout with form and details.",
+            "view": "views/templates/contact.blade.php",
+            "icon": "mail"
+        },
+        {
+            "id": "landing",
+            "label": "Landing Page",
+            "description": "Conversion-focused landing layout without standard chrome.",
+            "view": "views/templates/landing.blade.php",
+            "icon": "rocket"
+        },
+        {
+            "id": "full-width",
+            "label": "Full Width",
+            "description": "Edge-to-edge content without container padding.",
+            "view": "views/templates/full-width.blade.php",
+            "icon": "expand"
+        }
+    ],
+    "assets": {
+        "css": [],
+        "js": []
+    },
+    "customizer": {
+        "sections": {
+            "colors": {
+                "label": "Colors",
+                "icon": "palette",
+                "controls": {
+                    "primary_color": { "type": "color", "label": "Primary Color", "default": "#FF2E63" },
+                    "secondary_color": { "type": "color", "label": "Secondary Color", "default": "#00F0FF" },
+                    "accent_color": { "type": "color", "label": "Accent Color", "default": "#FFFFFF" },
+                    "text_color": { "type": "color", "label": "Text Color", "default": "#F5F5F5" },
+                    "muted_color": { "type": "color", "label": "Muted Text Color", "default": "#8A8A8A" },
+                    "background_color": { "type": "color", "label": "Background Color", "default": "#0A0A0A" },
+                    "surface_color": { "type": "color", "label": "Surface Color", "default": "#141414" },
+                    "border_color": { "type": "color", "label": "Border Color", "default": "#2A2A2A" },
+                    "link_color": { "type": "color", "label": "Link Color", "default": "#FF2E63" }
+                }
+            },
+            "typography": {
+                "label": "Typography",
+                "icon": "type",
+                "controls": {
+                    "font_body": { "type": "select", "label": "Body Font", "default": "Inter", "options": { "Inter": "Inter", "Space Grotesk": "Space Grotesk", "IBM Plex Sans": "IBM Plex Sans", "Roboto": "Roboto", "system-ui": "System Default" } },
+                    "font_heading": { "type": "select", "label": "Heading Font", "default": "Bebas Neue", "options": { "Bebas Neue": "Bebas Neue", "Anton": "Anton", "Oswald": "Oswald", "Space Grotesk": "Space Grotesk", "Inter": "Inter" } },
+                    "font_size_base": { "type": "range", "label": "Base Font Size", "default": 16, "min": 12, "max": 24, "step": 1, "suffix": "px" },
+                    "line_height": { "type": "range", "label": "Line Height", "default": 1.6, "min": 1.2, "max": 2.2, "step": 0.05 }
+                }
+            },
+            "layout": {
+                "label": "Layout",
+                "icon": "layout",
+                "controls": {
+                    "container_width": { "type": "range", "label": "Container Width", "default": 1280, "min": 960, "max": 1600, "step": 20, "suffix": "px" },
+                    "sidebar_position": { "type": "select", "label": "Sidebar Position", "default": "none", "options": { "right": "Right", "left": "Left", "none": "No Sidebar" } },
+                    "sticky_header": { "type": "toggle", "label": "Sticky Header", "default": true }
+                }
+            },
+            "blog_list": {
+                "label": "Blog List (Archive)",
+                "icon": "list",
+                "controls": {
+                    "show_excerpt": { "type": "toggle", "label": "Show Excerpt in Cards", "default": true },
+                    "columns": { "type": "select", "label": "Grid Columns", "default": "3", "options": { "1": "1 Column", "2": "2 Columns", "3": "3 Columns" } },
+                    "background_video": { "type": "text", "label": "Background Video URL", "default": "" }
+                }
+            },
+            "blog_single": {
+                "label": "Blog Details (Single)",
+                "icon": "document",
+                "controls": {
+                    "show_featured_image": { "type": "toggle", "label": "Show Featured Image", "default": true },
+                    "show_related_posts": { "type": "toggle", "label": "Show Related Posts", "default": true },
+                    "background_video": { "type": "text", "label": "Background Video URL", "default": "" },
+                    "watermark_text": { "type": "text", "label": "Hero Watermark Text", "default": "The Verse" },
+                    "read_story_text": { "type": "text", "label": "Read Story Button Text", "default": "Read the story" }
+                }
+            },
+            "single_page": {
+                "label": "Static Pages",
+                "icon": "page",
+                "controls": {
+                    "show_featured_image": { "type": "toggle", "label": "Show Featured Image", "default": true },
+                    "content_width": { "type": "select", "label": "Content Width", "default": "normal", "options": { "normal": "Normal (900px)", "wide": "Wide (1100px)", "full": "Full Width" } },
+                    "background_video": { "type": "text", "label": "Background Video URL", "default": "" }
+                }
+            },
+            "menu_general": {
+                "label": "Menu General",
+                "icon": "book",
+                "controls": {
+                    "currency_symbol": { "type": "text", "label": "Currency Symbol", "default": "₼" },
+                    "currency_position": { "type": "select", "label": "Currency Position", "default": "after", "options": { "after": "After (12.00₼)", "before": "Before (₼12.00)" } },
+                    "currency_decimals": { "type": "range", "label": "Decimal Places", "default": 2, "min": 0, "max": 3, "step": 1 }
+                }
+            },
+            "menu_hero": {
+                "label": "Menu Page Hero",
+                "icon": "book",
+                "controls": {
+                    "menu_hero_ghost_title": { "type": "text", "label": "Ghost Title", "default": "Menu" },
+                    "menu_hero_script_title": { "type": "text", "label": "Script Subtitle", "default": "The Tracklist" },
+                    "menu_hero_left_title": { "type": "text", "label": "Left Heading", "default": "Browse every track in the catalog" },
+                    "menu_hero_left_text": { "type": "textarea", "label": "Left Paragraph", "default": "Every entry tells a story — crafted with raw energy, rooted in street culture, and delivered with attitude." },
+                    "menu_hero_right_text_1": { "type": "textarea", "label": "Right Paragraph 1", "default": "We work with independent artists and trusted collaborators to bring you honest, unfiltered content. From signature flows to daily drops, each release is prepared with care by the team." },
+                    "menu_hero_right_text_2": { "type": "textarea", "label": "Right Paragraph 2", "default": "Not your vibe? Explore our side projects — features, collabs, and curated picks." }
+                }
+            },
+            "header": {
+                "label": "Header",
+                "icon": "header",
+                "controls": {
+                    "logo_text": { "type": "text", "label": "Logo Text", "default": "XXX Verse" },
+                    "logo_image": { "type": "text", "label": "Logo Image URL", "default": "" },
+                    "header_bg": { "type": "color", "label": "Header Background", "default": "#0A0A0A" },
+                    "header_text_color": { "type": "color", "label": "Header Text Color", "default": "#F5F5F5" }
+                }
+            },
+            "footer": {
+                "label": "Footer",
+                "icon": "footer",
+                "controls": {
+                    "footer_text": { "type": "textarea", "label": "Footer Text", "default": "© 2026 XXX Verse. All rights reserved." },
+                    "footer_bg": { "type": "color", "label": "Footer Background", "default": "#050505" },
+                    "footer_text_color": { "type": "color", "label": "Footer Text Color", "default": "#F5F5F5" }
+                }
+            },
+            "social": {
+                "label": "Social Links",
+                "icon": "link",
+                "controls": {
+                    "facebook": { "type": "url", "label": "Facebook URL", "default": "" },
+                    "twitter": { "type": "url", "label": "Twitter / X URL", "default": "" },
+                    "instagram": { "type": "url", "label": "Instagram URL", "default": "" },
+                    "youtube": { "type": "url", "label": "YouTube URL", "default": "" },
+                    "linkedin": { "type": "url", "label": "LinkedIn URL", "default": "" },
+                    "github": { "type": "url", "label": "GitHub URL", "default": "" }
+                }
+            }
+        }
+    }
+}
