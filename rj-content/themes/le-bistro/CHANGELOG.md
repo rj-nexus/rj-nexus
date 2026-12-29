@@ -5,7 +5,16 @@ All notable changes to the Le Bistro theme will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.3] - 2026-12-29
 
+### Fixed
+- **Contact form widget: translations not applied to labels, placeholders, help texts, options and submit button** — the Le Bistro contact form widget previously rendered form-builder content (`$field->label`, `$field->placeholder`, `$field->help_text`, `$field->options`, submit button text) through Laravel's `__()` helper, which only reads `lang/{locale}.json` (core CMS strings). Form-builder translations live in the plugin's own `rj_forms.translations` and `rj_form_fields.translations` JSON columns, so the frontend always showed the base-locale values regardless of the active locale. The widget now uses the plugin's translation helpers — `translatedLabel()`, `translatedPlaceholder()`, `translatedHelpText()`, `optionList()` and the form-level `submit_text` translation — with base-locale fallback for missing values. Checkbox `checked` state now compares against the option's stable `value` instead of its label, so `old()` state restoration works when labels and values differ. The form dropdown in the widget schema now displays the translated form name for the current admin locale.
+
+### Upgrade Notes
+No database changes are required. Just update the theme files. If the contact form still shows old labels after the update, clear the view cache:
+
+```bash
+php artisan view:clear
 
 ## [1.3.2] - 2026-12-29
 
