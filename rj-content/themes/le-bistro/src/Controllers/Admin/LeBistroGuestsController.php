@@ -13,22 +13,123 @@ use LeBistro\Models\LeBistroGuestMedia;
 
 class LeBistroGuestsController extends Controller
 {
-    public function index()
+    protected const PER_PAGE = 20;
+
+    public function index(Request $request)
     {
-        $guests = LeBistroGuest::with(['translations', 'country', 'media'])
-            ->orderBy('sort_order')
-            ->orderByDesc('created_at')
-            ->get();
+        $tab = (string) $request->query('tab', 'guests');
+        if (!in_array($tab, ['guests', 'countries'], true)) {
+            $tab = 'guests';
+        }
+
+        $q = trim((string) $request->query('q', ''));
+
+        $status = (string) $request->query('status', 'all');
+        if (!in_array($status, ['all', 'active', 'inactive'], true)) {
+            $status = 'all';
+        }
+
+        $guestsQuery = LeBistroGuest::with(['translations', 'country', 'media']);
+        $this->applyGuestSearch($guestsQuery, $q);
+        if ($status === 'active') {
+            $guestsQuery->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $guestsQuery->where('is_active', false);
+        }
+        $guestsQuery->orderBy('sort_order')->orderByDesc('created_at');
+        $guests = $this->paginateList($guestsQuery, 'guests_page');
+
+        $countriesTabQuery = LeBistroCountry::with('guests');
+        $this->applyCountrySearch($countriesTabQuery, $q);
+        if ($status === 'active') {
+            $countriesTabQuery->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $countriesTabQuery->where('is_active', false);
+        }
+        $countriesTabQuery->orderBy('sort_order')->orderBy('name');
+        $countriesTab = $this->paginateList($countriesTabQuery, 'countries_page');
 
         $countries = LeBistroCountry::with('guests')
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
 
+        $guestsTotal = LeBistroGuest::count();
+        $guestsActive = LeBistroGuest::where('is_active', true)->count();
+        $guestsCounts = [
+            'all' => $guestsTotal,
+            'active' => $guestsActive,
+            'inactive' => $guestsTotal - $guestsActive,
+        ];
+
+        $countriesTotal = LeBistroCountry::count();
+        $countriesActive = LeBistroCountry::where('is_active', true)->count();
+        $countriesCounts = [
+            'all' => $countriesTotal,
+            'active' => $countriesActive,
+            'inactive' => $countriesTotal - $countriesActive,
+        ];
+
         $locales = rj_frontend_locales();
         $mediaMaxMb = round($this->effectiveMediaMaxKb() / 1024, 1);
 
-        return view('le-bistro::admin.guests.index', compact('guests', 'countries', 'locales', 'mediaMaxMb'));
+        return view('le-bistro::admin.guests.index', compact(
+            'guests', 'countriesTab', 'countries', 'locales', 'mediaMaxMb',
+            'q', 'status', 'tab', 'guestsCounts', 'countriesCounts'
+        ));
+    }
+
+    protected function applyGuestSearch($query, string $q): void
+    {
+        if ($q === '') {
+            return;
+        }
+
+        $words = preg_split('/\s+/u', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        foreach ($words as $word) {
+            $like = '%' . addcslashes($word, '%_\\') . '%';
+
+            $query->where(function ($w) use ($like) {
+                $w->where('slug', 'like', $like)
+                    ->orWhereHas('translations', function ($t) use ($like) {
+                        $t->where(function ($x) use ($like) {
+                            $x->where('name', 'like', $like)
+                              ->orWhere('role', 'like', $like)
+                              ->orWhere('quote', 'like', $like)
+                              ->orWhere('meta', 'like', $like);
+                        });
+                    })
+                    ->orWhereHas('country', function ($c) use ($like) {
+                        $c->where('name', 'like', $like);
+                    });
+            });
+        }
+    }
+
+    protected function applyCountrySearch($query, string $q): void
+    {
+        if ($q === '') {
+            return;
+        }
+
+        $words = preg_split('/\s+/u', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        foreach ($words as $word) {
+            $like = '%' . addcslashes($word, '%_\\') . '%';
+            $query->where('name', 'like', $like);
+        }
+    }
+
+    protected function paginateList($query, string $pageName)
+    {
+        $result = (clone $query)->paginate(self::PER_PAGE, ['*'], $pageName);
+
+        if ($result->isEmpty() && $result->currentPage() > 1) {
+            $result = (clone $query)->paginate(self::PER_PAGE, ['*'], $pageName, $result->lastPage());
+        }
+
+        return $result->withQueryString();
     }
 
     public function storeGuest(Request $request)
