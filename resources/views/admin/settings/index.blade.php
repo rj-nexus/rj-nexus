@@ -13,6 +13,7 @@
         ['admin.settings.discussion', __('Discussion'), __('Comments, moderation, avatars'), 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z'],
         ['admin.settings.media', __('Media'), __('Image sizes, upload folder, optimization'), 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2zm6-10a1 1 0 11-2 0 1 1 0 012 0z'],
         ['admin.settings.permalinks', __('Permalinks'), __('URL structure, custom patterns'), 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1'],
+        ['admin.settings.redirects.index', __('Redirects'), __('URL redirects, 301/302, hit stats'), 'M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z'],
         ['admin.settings.language', __('Language'), __('Locale, RTL, translation files, AI'), 'M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129'],
         ['admin.settings.colors', __('Colors'), __('Admin theme, frontend palette, dark mode'), 'M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01'],
         ['admin.settings.seo', __('SEO'), __('Meta, sitemap, robots, schema, AI'), 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'],
@@ -55,7 +56,6 @@
     .sti .sti-text strong { display: block; color: #111827; font-weight: 600; }
     .sti .sti-text small { display: block; margin-top: 4px; color: #6b7280; font-size: 12px; overflow-wrap: anywhere; }
 
-    /* Telefonda: ikon solda, mətn sağda olan yığcam siyahı */
     @media (max-width: 640px) {
         .sti { grid-template-columns: minmax(0, 1fr); gap: 8px; }
         .sti .sti-card { flex-direction: row; align-items: center; padding: 14px; }
