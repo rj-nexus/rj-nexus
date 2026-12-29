@@ -18,6 +18,13 @@
     $msgText      = $flashSuccess ?: $flashError ?: $firstError;
     $msgIsError   = (bool) ($flashError || $firstError);
 
+    $activeLocale = $locale ?? app()->getLocale();
+    $formTitleTrans = $formTitle ?? $form->translatedName($activeLocale);
+    $formDescriptionTrans = $formDescription ?? $form->translatedDescription($activeLocale);
+    $submitTextTrans = $submitText ?? __('Submit');
+    $successMsgTrans = $successMessage ?? __('Thank you! Your message has been sent.');
+    $errorMsgTrans = $errorMessage ?? __('Please check the form and try again.');
+
     $texts = [
         'idle'    => __('Hi there!'),
         'focus'   => __('Go on, I’m listening'),
@@ -105,9 +112,7 @@
         container-type: inline-size;
     }
 
-    #{{ $fid }} .rjf-header {
-        margin-bottom: 24px;
-    }
+    #{{ $fid }} .rjf-header { margin-bottom: 24px; }
     #{{ $fid }} .rjf-title {
         margin: 0 0 6px;
         font-size: clamp(20px, 4vw, 26px);
@@ -188,10 +193,7 @@
         background-size: 16px;
         cursor: pointer;
     }
-    #{{ $fid }} .rj-form-input[type="file"] {
-        padding: 10px 12px;
-        cursor: pointer;
-    }
+    #{{ $fid }} .rj-form-input[type="file"] { padding: 10px 12px; cursor: pointer; }
     #{{ $fid }} .rj-form-input[type="file"]::file-selector-button {
         margin-right: 12px;
         padding: 6px 14px;
@@ -518,11 +520,11 @@
      data-state="idle">
     <div class="rjf-card">
         <section class="rjf-main">
-            @if($form->name)
+            @if($formTitleTrans)
                 <div class="rjf-header rjf-in" style="--d: 0s;">
-                    <h2 class="rjf-title">{{ __($form->name) }}</h2>
-                    @if($form->description ?? $form->excerpt ?? false)
-                        <p class="rjf-desc">{{ __($form->description ?? $form->excerpt) }}</p>
+                    <h2 class="rjf-title">{{ $formTitleTrans }}</h2>
+                    @if($formDescriptionTrans)
+                        <p class="rjf-desc">{{ $formDescriptionTrans }}</p>
                     @endif
                 </div>
             @endif
@@ -536,63 +538,66 @@
                     @php
                         $required = $field->is_required ? 'required' : '';
                         $reqMark  = $field->is_required ? '<span class="rj-form-req">*</span>' : '';
-                        $delay    = number_format(($index + ($form->name ? 1 : 0)) * 0.07, 2, '.', '');
+                        $delay    = number_format(($index + ($formTitleTrans ? 1 : 0)) * 0.07, 2, '.', '');
+
+                        $fieldLabel = $field->translatedLabel($activeLocale);
+                        $fieldPlaceholder = $field->translatedPlaceholder($activeLocale);
+                        $fieldHelp = $field->translatedHelpText($activeLocale);
+                        $fieldOptions = $field->optionList($activeLocale);
                     @endphp
 
                     @if($field->type === 'textarea')
                         <div class="rj-form-field rj-form-field-textarea rj-form-field-full rjf-in" style="--d: {{ $delay }}s;">
-                            <label class="rj-form-label">{{ __($field->label) }} {!! $reqMark !!}</label>
-                            <textarea name="{{ $field->name }}" placeholder="{{ __($field->placeholder) }}" {{ $required }} rows="5">{{ old($field->name) }}</textarea>
-                            @if($field->help_text)
-                                <div class="rj-form-help">{{ __($field->help_text) }}</div>
+                            <label class="rj-form-label">{{ $fieldLabel }} {!! $reqMark !!}</label>
+                            <textarea name="{{ $field->name }}" placeholder="{{ $fieldPlaceholder }}" {{ $required }} rows="5">{{ old($field->name) }}</textarea>
+                            @if($fieldHelp)
+                                <div class="rj-form-help">{{ $fieldHelp }}</div>
                             @endif
                         </div>
 
                     @elseif($field->type === 'select')
                         <div class="rj-form-field rjf-in" style="--d: {{ $delay }}s;">
-                            <label class="rj-form-label">{{ __($field->label) }} {!! $reqMark !!}</label>
+                            <label class="rj-form-label">{{ $fieldLabel }} {!! $reqMark !!}</label>
                             <select name="{{ $field->name }}" {{ $required }}>
-                                <option value="">{{ __($field->placeholder ?: 'Select an option') }}</option>
-                                @if(is_array($field->options))
-                                    @foreach($field->options as $option)
-                                        <option value="{{ $option }}" {{ old($field->name) === (string) $option ? 'selected' : '' }}>{{ $option }}</option>
-                                    @endforeach
-                                @endif
+                                <option value="">{{ $fieldPlaceholder ?: __('Select an option') }}</option>
+                                @foreach($fieldOptions as $option)
+                                    <option value="{{ $option['value'] }}" {{ old($field->name) === (string) $option['value'] ? 'selected' : '' }}>{{ $option['label'] }}</option>
+                                @endforeach
                             </select>
-                            @if($field->help_text)
-                                <div class="rj-form-help">{{ __($field->help_text) }}</div>
+                            @if($fieldHelp)
+                                <div class="rj-form-help">{{ $fieldHelp }}</div>
                             @endif
                         </div>
 
                     @elseif($field->type === 'checkbox')
                         <div class="rj-form-field rjf-in" style="--d: {{ $delay }}s;">
-                            <label class="rj-form-label">{{ __($field->label) }} {!! $reqMark !!}</label>
+                            <label class="rj-form-label">{{ $fieldLabel }} {!! $reqMark !!}</label>
                             <div class="rj-form-checkbox-group">
-                                @if(is_array($field->options))
-                                    @foreach($field->options as $option)
+                                @if(!empty($fieldOptions))
+                                    @foreach($fieldOptions as $option)
                                         <label class="rj-form-checkbox">
-                                            <input type="checkbox" name="{{ $field->name }}[]" value="{{ $option }}" {{ $required }}>
-                                            <span>{{ $option }}</span>
+                                            <input type="checkbox" name="{{ $field->name }}[]" value="{{ $option['value'] }}" {{ $required }}>
+                                            <span>{{ $option['label'] }}</span>
                                         </label>
                                     @endforeach
                                 @else
                                     <label class="rj-form-checkbox">
                                         <input type="checkbox" name="{{ $field->name }}" value="1" {{ $required }}>
-                                        <span>{{ __($field->placeholder ?: $field->label) }}</span>
+                                        <span>{{ $fieldPlaceholder ?: $fieldLabel }}</span>
                                     </label>
                                 @endif
                             </div>
-                            @if($field->help_text)
-                                <div class="rj-form-help">{{ __($field->help_text) }}</div>
+                            @if($fieldHelp)
+                                <div class="rj-form-help">{{ $fieldHelp }}</div>
                             @endif
                         </div>
 
                     @elseif($field->type === 'file')
                         <div class="rj-form-field rj-form-field-file rj-form-field-full rjf-in" style="--d: {{ $delay }}s;">
-                            <label class="rj-form-label">{{ __($field->label) }} {!! $reqMark !!}</label>
+                            <label class="rj-form-label">{{ $fieldLabel }} {!! $reqMark !!}</label>
                             <input type="file" name="{{ $field->name }}" class="rj-form-input" {{ $required }}>
-                            @if($field->help_text)
-                                <div class="rj-form-help">{{ __($field->help_text) }}</div>
+                            @if($fieldHelp)
+                                <div class="rj-form-help">{{ $fieldHelp }}</div>
                             @endif
                         </div>
 
@@ -601,18 +606,18 @@
                             $type = in_array($field->type, ['text', 'email', 'tel', 'url', 'number', 'date', 'time']) ? $field->type : 'text';
                         @endphp
                         <div class="rj-form-field rjf-in" style="--d: {{ $delay }}s;">
-                            <label class="rj-form-label">{{ __($field->label) }} {!! $reqMark !!}</label>
-                            <input type="{{ $type }}" name="{{ $field->name }}" value="{{ old($field->name) }}" placeholder="{{ __($field->placeholder) }}" class="rj-form-input" {{ $required }}>
-                            @if($field->help_text)
-                                <div class="rj-form-help">{{ __($field->help_text) }}</div>
+                            <label class="rj-form-label">{{ $fieldLabel }} {!! $reqMark !!}</label>
+                            <input type="{{ $type }}" name="{{ $field->name }}" value="{{ old($field->name) }}" placeholder="{{ $fieldPlaceholder }}" class="rj-form-input" {{ $required }}>
+                            @if($fieldHelp)
+                                <div class="rj-form-help">{{ $fieldHelp }}</div>
                             @endif
                         </div>
                     @endif
                 @endforeach
 
-                <div class="rj-form-actions rjf-in" style="--d: {{ number_format(($fieldCount + ($form->name ? 1 : 0)) * 0.07, 2, '.', '') }}s;">
+                <div class="rj-form-actions rjf-in" style="--d: {{ number_format(($fieldCount + ($formTitleTrans ? 1 : 0)) * 0.07, 2, '.', '') }}s;">
                     <button type="submit" class="rj-form-submit">
-                        <span>{{ __('Submit') }}</span>
+                        <span>{{ $submitTextTrans }}</span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
                     </button>
                 </div>
@@ -701,6 +706,8 @@
 
     var T         = @js($texts);
     var hasErrors = @js($hasErrors);
+    var successMsgDefault = @js($successMsgTrans);
+    var errorMsgDefault   = @js($errorMsgTrans);
 
     var form   = root.querySelector('form');
     var stage  = root.querySelector('.rjf-stage');
@@ -905,21 +912,21 @@
         })
         .then(function (r) {
             if (r.ok && r.data && r.data.success) {
-                showMessage(r.data.message || T.success, false);
+                showMessage(r.data.message || successMsgDefault, false);
                 form.reset();
                 progress();
             } else if (r.status === 422 && r.data && r.data.errors) {
                 var keys = Object.keys(r.data.errors);
                 var first = keys.length ? (r.data.errors[keys[0]][0] || '') : '';
-                showMessage(first || (r.data.message || T.error), true);
+                showMessage(first || (r.data.message || errorMsgDefault), true);
             } else {
-                showMessage((r.data && r.data.message) || T.error, true);
+                showMessage((r.data && r.data.message) || errorMsgDefault, true);
             }
             release();
             sync();
         })
         .catch(function () {
-            showMessage(T.error, true);
+            showMessage(errorMsgDefault, true);
             release();
             sync();
         });
