@@ -13,35 +13,48 @@
         return preg_match('/^#[0-9a-fA-F]{3,8}$/', $value) ? $value : $default;
     };
 
-    $cPrimary = $sanitizeColor(rj_theme_mod('primary_color', null, 'colors'), '#c9a961');
-    $cSecondary = $sanitizeColor(rj_theme_mod('secondary_color', null, 'colors'), '#8b2635');
-    $cAccent = $sanitizeColor(rj_theme_mod('accent_color', null, 'colors'), '#f0e4c8');
-    $cText = $sanitizeColor(rj_theme_mod('text_color', null, 'colors'), '#2d2418');
-    $cMuted = $sanitizeColor(rj_theme_mod('muted_color', null, 'colors'), '#8b7355');
-    $cBg = $sanitizeColor(rj_theme_mod('background_color', null, 'colors'), '#faf6f0');
-    $cSurface = $sanitizeColor(rj_theme_mod('surface_color', null, 'colors'), '#f5ede0');
-    $cBorder = $sanitizeColor(rj_theme_mod('border_color', null, 'colors'), '#e8dcc4');
-    $cLink = $sanitizeColor(rj_theme_mod('link_color', null, 'colors'), '#c9a961');
-    $cHeaderBg = $sanitizeColor(rj_theme_mod('header_bg', null, 'header'), '#faf6f0');
-    $cHeaderText = $sanitizeColor(rj_theme_mod('header_text_color', null, 'header'), '#2d2418');
-    $cFooterBg = $sanitizeColor(rj_theme_mod('footer_bg', null, 'footer'), '#2d2418');
-    $cFooterText = $sanitizeColor(rj_theme_mod('footer_text_color', null, 'footer'), '#f5ede0');
+    $cPrimary = $sanitizeColor(rj_theme_mod('primary_color', null, 'colors'), '#FF2E63');
+    $cSecondary = $sanitizeColor(rj_theme_mod('secondary_color', null, 'colors'), '#00F0FF');
+    $cAccent = $sanitizeColor(rj_theme_mod('accent_color', null, 'colors'), '#FFFFFF');
+    $cText = $sanitizeColor(rj_theme_mod('text_color', null, 'colors'), '#F5F5F5');
+    $cMuted = $sanitizeColor(rj_theme_mod('muted_color', null, 'colors'), '#8A8A8A');
+    $cBg = $sanitizeColor(rj_theme_mod('background_color', null, 'colors'), '#151515');
+    $cSurface = $sanitizeColor(rj_theme_mod('surface_color', null, 'colors'), '#1E1E1E');
+    $cBorder = $sanitizeColor(rj_theme_mod('border_color', null, 'colors'), '#2A2A2A');
+    $cLink = $sanitizeColor(rj_theme_mod('link_color', null, 'colors'), '#FF2E63');
+    $cHeaderBg = $sanitizeColor(rj_theme_mod('header_bg', null, 'header'), '#151515');
+    $cHeaderText = $sanitizeColor(rj_theme_mod('header_text_color', null, 'header'), '#F5F5F5');
+    $cFooterBg = $sanitizeColor(rj_theme_mod('footer_bg', null, 'footer'), '#0B0B0B');
+    $cFooterText = $sanitizeColor(rj_theme_mod('footer_text_color', null, 'footer'), '#F5F5F5');
 
-    $allowedFonts = ['Inter', 'Lato', 'Open Sans', 'Roboto', 'system-ui', 'Playfair Display', 'Cormorant Garamond', 'Lora', 'Merriweather'];
+    $allowedFonts = [
+        'Inter', 'Space Grotesk', 'IBM Plex Sans', 'Roboto', 'system-ui',
+        'Bebas Neue', 'Anton', 'Oswald',
+    ];
+
+    $fontWeights = [
+        'Bebas Neue' => '400',
+        'Anton' => '400',
+        'Oswald' => '400;500;600;700',
+        'Space Grotesk' => '400;500;600;700',
+        'IBM Plex Sans' => '400;500;600;700',
+        'Inter' => '400;500;600;700',
+        'Roboto' => '400;500;700;900',
+    ];
 
     $fontBody = rj_theme_mod('font_body', 'Inter', 'typography');
     if (!in_array($fontBody, $allowedFonts, true)) $fontBody = 'Inter';
 
-    $fontHeading = rj_theme_mod('font_heading', 'Playfair Display', 'typography');
-    if (!in_array($fontHeading, $allowedFonts, true)) $fontHeading = 'Playfair Display';
+    $fontHeading = rj_theme_mod('font_heading', 'Bebas Neue', 'typography');
+    if (!in_array($fontHeading, $allowedFonts, true)) $fontHeading = 'Bebas Neue';
 
     $fontSizeBase = (int) rj_theme_mod('font_size_base', 16, 'typography');
     $fontSizeBase = max(12, min(24, $fontSizeBase));
 
-    $lineHeight = (float) rj_theme_mod('line_height', 1.65, 'typography');
+    $lineHeight = (float) rj_theme_mod('line_height', 1.6, 'typography');
     $lineHeight = max(1.2, min(2.2, $lineHeight));
 
-    $containerWidth = (int) rj_theme_mod('container_width', 1200, 'layout');
+    $containerWidth = (int) rj_theme_mod('container_width', 1280, 'layout');
     $containerWidth = max(960, min(1600, $containerWidth));
 
     $fontBodyFamily = $fontBody === 'system-ui'
@@ -61,7 +74,10 @@
 
     $googleFontsUrl = '';
     if (!empty($googleFamilies)) {
-        $families = array_map(fn($f) => 'family=' . urlencode($f) . ':wght@400;500;600;700;800', $googleFamilies);
+        $families = array_map(function ($f) use ($fontWeights) {
+            $weights = $fontWeights[$f] ?? '400;500;600;700';
+            return 'family=' . urlencode($f) . ':wght@' . $weights;
+        }, $googleFamilies);
         $googleFontsUrl = 'https://fonts.googleapis.com/css2?' . implode('&', $families) . '&display=swap';
     }
 
@@ -127,10 +143,10 @@
             --rj-font-heading: {{ $fontHeadingFamily }};
             --rj-font-size: {{ $fontSizeBase }}px;
             --rj-line-height: {{ $lineHeight }};
-            --rj-radius: 12px;
-            --rj-radius-sm: 8px;
-            --rj-radius-lg: 20px;
-            color-scheme: light;
+            --rj-radius: 10px;
+            --rj-radius-sm: 6px;
+            --rj-radius-lg: 18px;
+            color-scheme: dark;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -159,7 +175,7 @@
             font-family: var(--rj-font-heading);
             color: var(--rj-text);
             font-weight: 700;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.01em;
         }
         a { color: var(--rj-link); text-decoration: none; }
         a:hover { color: var(--rj-secondary); }
@@ -258,7 +274,7 @@
         .rj-form-labels-inline select { flex: 1; }
 
         .rj-form-label { font-size: 13px; font-weight: 600; color: var(--rj-text); line-height: 1.4; }
-        .rj-form-req { color: #ef4444; margin-left: 3px; }
+        .rj-form-req { color: var(--rj-primary); margin-left: 3px; }
 
         .rj-form-input,
         .rj-form textarea,
@@ -328,19 +344,19 @@
             line-height: 1.5;
         }
         .rj-form-message.rj-ok {
-            background: rgba(16, 185, 129, .1);
-            color: #047857;
-            border: 1px solid rgba(16, 185, 129, .3);
+            background: rgba(16, 185, 129, .12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, .35);
         }
         .rj-form-message.rj-err {
-            background: rgba(239, 68, 68, .1);
-            color: #b91c1c;
-            border: 1px solid rgba(239, 68, 68, .3);
+            background: rgba(239, 68, 68, .12);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, .35);
         }
 
         .rj-form-input.rj-invalid,
         .rj-form textarea.rj-invalid,
-        .rj-form select.rj-invalid { border-color: #ef4444; }
+        .rj-form select.rj-invalid { border-color: var(--rj-primary); }
 
         @media (max-width: 640px) {
             .rj-container { padding: 0 20px; }
@@ -366,7 +382,7 @@
             visibility: hidden;
             transform: translateY(20px);
             transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 8px 32px rgba(255, 46, 99, 0.25);
             border: none;
         }
         .rj-btt.show {
@@ -376,9 +392,9 @@
         }
         .rj-btt:hover {
             background: var(--rj-secondary);
-            color: #ffffff;
+            color: var(--rj-bg);
             transform: translateY(-4px);
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 12px 40px rgba(0, 240, 255, 0.35);
         }
         .rj-btt svg {
             width: 22px;
@@ -431,7 +447,7 @@
             stroke-linejoin: round;
         }
         .rj-g-rim { fill: var(--rj-bg); }
-        .rj-g-wine { fill: var(--rj-secondary); }
+        .rj-g-wine { fill: var(--rj-primary); }
         .rj-g-drop { fill: var(--rj-secondary); }
 
         .rj-glass {
@@ -495,7 +511,7 @@
             opacity: 0;
             transition: opacity .25s ease;
             will-change: transform;
-            filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .9));
+            filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .5));
         }
         .rj-cursor-glass.rj-on { opacity: 1; }
         .rj-cursor-glass svg {
@@ -506,20 +522,20 @@
         }
         .rj-cg-line {
             fill: none;
-            stroke: #111;
+            stroke: var(--rj-primary);
             stroke-width: 5;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
-        .rj-cg-rim { fill: #fff; }
-        .rj-cg-wine { fill: #111; }
+        .rj-cg-rim { fill: var(--rj-bg); }
+        .rj-cg-wine { fill: var(--rj-primary); }
         .rj-cursor-drop {
             position: fixed;
             left: 0;
             top: 0;
             border-radius: 50%;
-            background: #111;
-            box-shadow: 0 0 0 1px rgba(255, 255, 255, .7);
+            background: var(--rj-secondary);
+            box-shadow: 0 0 0 1px rgba(0, 240, 255, .4);
             pointer-events: none;
             z-index: 99998;
             will-change: transform, opacity;
@@ -574,7 +590,7 @@
             @if($activeHeaderTemplate)
                 {!! rj_render_template($activeHeaderTemplate) !!}
             @else
-                @include('le-bistro::partials.header')
+                @include('xxx-verse::partials.header')
             @endif
         </header>
 
@@ -587,13 +603,13 @@
             @if($activeFooterTemplate)
                 {!! rj_render_template($activeFooterTemplate) !!}
             @else
-                @include('le-bistro::partials.footer')
+                @include('xxx-verse::partials.footer')
             @endif
         </footer>
     </div>
 
-    @if(view()->exists('le-bistro::partials.popup'))
-        @include('le-bistro::partials.popup')
+    @if(view()->exists('xxx-verse::partials.popup'))
+        @include('xxx-verse::partials.popup')
     @endif
 
     <button id="rj-back-to-top" class="rj-btt" aria-label="{{ __('Back to top') }}">
@@ -722,13 +738,13 @@
 
     <script>
     (function() {
-        var placeholderUrl = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM4YjczNTUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgcng9IjIiLz48Y2lyY2xlIGN4PSI4LjUiIGN5PSI4LjUiIHI9IjEuNSIvPjxwYXRoIGQ9Ik0yMSAxNWwtNS01TDUgMjEiLz48L3N2Zz4=';
+        var placeholderUrl = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>');
 
         function applyPlaceholder(img) {
             if (img.dataset.placeholderApplied) return;
             img.dataset.placeholderApplied = 'true';
             img.src = placeholderUrl;
-            img.style.background = '#f5ede0';
+            img.style.background = '#1E1E1E';
             img.style.objectFit = 'contain';
             img.style.padding = '2rem';
             img.style.opacity = '0.6';
