@@ -513,12 +513,37 @@ class PostController extends Controller
     public function analyzeSeo(Request $request, Post $post)
     {
         $locale = $request->input('locale', app()->getLocale());
+        $baseLocale = config('app.base_locale');
         $translation = $post->translations->firstWhere('locale', $locale);
 
-        $seoTitle = $translation?->seo_title ?? ($locale === config('app.base_locale') ? $post->getRawOriginal('title') : '');
-        $seoDescription = $translation?->seo_description ?? ($locale === config('app.base_locale') ? $post->getRawOriginal('excerpt') : '');
-        $focusKeyword = $translation?->focus_keyword;
+        $title = $locale === $baseLocale
+            ? (string) $post->getRawOriginal('title')
+            : (string) ($translation?->title ?? '');
+
+        $seoTitle = (string) ($translation?->seo_title ?? ($locale === $baseLocale ? (string) $post->getRawOriginal('title') : ''));
+        $seoDescription = (string) ($translation?->seo_description ?? ($locale === $baseLocale ? (string) $post->getRawOriginal('excerpt') : ''));
+        $focusKeyword = (string) ($translation?->focus_keyword ?? '');
         $content = $this->resolvePostContent($post, $locale);
+
+        $service = app(AiSeoService::class);
+
+        $aiResult = $service->analyzeSeo($title, $content, [
+            'seo_title' => $seoTitle,
+            'seo_description' => $seoDescription,
+            'focus_keyword' => $focusKeyword,
+            'slug' => (string) $post->slug,
+        ], $locale);
+
+        if ($aiResult['success'] ?? false) {
+            return response()->json([
+                'success' => true,
+                'score' => $aiResult['score'],
+                'level' => $aiResult['level'],
+                'issues' => $aiResult['issues'],
+                'suggestions' => $aiResult['suggestions'],
+                'source' => 'ai',
+            ]);
+        }
 
         $score = 0;
         $issues = [];
@@ -611,6 +636,8 @@ class PostController extends Controller
             'score' => $score,
             'level' => $level,
             'issues' => $issues,
+            'suggestions' => [],
+            'source' => 'heuristic',
         ]);
     }
 
@@ -672,6 +699,122 @@ class PostController extends Controller
         $service = app(AiSeoService::class);
 
         return response()->json($service->suggestKeyword($title ?: '', $content, $locale));
+    }
+
+    public function aiSuggestKeywords(Request $request, Post $post)
+    {
+        $locale = $request->input('locale', app()->getLocale());
+        $baseLocale = config('app.base_locale');
+        $translation = $post->translations->firstWhere('locale', $locale);
+
+        $title = $locale === $baseLocale
+            ? (string) $post->getRawOriginal('title')
+            : (string) ($translation?->title ?? '');
+
+        $content = $this->resolvePostContent($post, $locale);
+
+        $service = app(AiSeoService::class);
+
+        return response()->json($service->suggestKeywords($title, $content, $locale));
+    }
+
+    public function aiSuggestInternalLinks(Request $request, Post $post)
+    {
+        $locale = $request->input('locale', app()->getLocale());
+        $baseLocale = config('app.base_locale');
+        $translation = $post->translations->firstWhere('locale', $locale);
+
+        $title = $locale === $baseLocale
+            ? (string) $post->getRawOriginal('title')
+            : (string) ($translation?->title ?? '');
+
+        $content = $this->resolvePostContent($post, $locale);
+
+        $availablePosts = Post::query()
+            ->where('status', 'published')
+            ->where('id', '!=', $post->id)
+            ->whereIn('type', ['post', 'page'])
+            ->with('translations')
+            ->orderByDesc('updated_at')
+            ->limit(100)
+            ->get()
+            ->map(function (Post $p) use ($locale, $baseLocale) {
+                $t = $p->translations->firstWhere('locale', $locale);
+                $pTitle = $locale === $baseLocale ? $p->title : ($t?->title ?? $p->title);
+                $pSlug = $locale === $baseLocale ? $p->slug : ($t?->slug ?? $p->slug);
+                $url = $p->type === 'page'
+                    ? url('/' . $locale . '/' . $pSlug)
+                    : url('/' . $locale . '/blog/' . $pSlug);
+                return ['title' => (string) $pTitle, 'url' => $url];
+            })
+            ->values()
+            ->toArray();
+
+        $service = app(AiSeoService::class);
+
+        return response()->json($service->suggestInternalLinks($title, $content, $availablePosts, $locale));
+    }
+
+    public function aiRewriteDescription(Request $request, Post $post)
+    {
+        $locale = $request->input('locale', app()->getLocale());
+        $baseLocale = config('app.base_locale');
+        $translation = $post->translations->firstWhere('locale', $locale);
+
+        $title = $locale === $baseLocale
+            ? (string) $post->getRawOriginal('title')
+            : (string) ($translation?->title ?? '');
+
+        $content = $this->resolvePostContent($post, $locale);
+
+        $service = app(AiSeoService::class);
+
+        return response()->json($service->rewriteDescription($title, $content, $locale));
+    }
+
+    public function aiSuggestSchema(Request $request, Post $post)
+    {
+        $locale = $request->input('locale', app()->getLocale());
+        $baseLocale = config('app.base_locale');
+        $translation = $post->translations->firstWhere('locale', $locale);
+
+        $title = $locale === $baseLocale
+            ? (string) $post->getRawOriginal('title')
+            : (string) ($translation?->title ?? '');
+
+        $content = $this->resolvePostContent($post, $locale);
+
+        $service = app(AiSeoService::class);
+
+        return response()->json($service->suggestSchema($title, $content, $locale));
+    }
+
+    public function aiGenerateAltText(Request $request, Post $post)
+    {
+        $locale = $request->input('locale', app()->getLocale());
+        $baseLocale = config('app.base_locale');
+        $translation = $post->translations->firstWhere('locale', $locale);
+
+        $title = $locale === $baseLocale
+            ? (string) $post->getRawOriginal('title')
+            : (string) ($translation?->title ?? '');
+
+        $excerpt = $locale === $baseLocale
+            ? (string) $post->getRawOriginal('excerpt')
+            : (string) ($translation?->excerpt ?? '');
+
+        $context = trim($excerpt);
+        if ($context === '') {
+            $context = trim(strip_tags($this->resolvePostContent($post, $locale)));
+        }
+
+        if (!empty($post->featured_image)) {
+            $context = trim($context . ' ' . basename((string) $post->featured_image));
+        }
+
+        $service = app(AiSeoService::class);
+
+        return response()->json($service->generateAltText($context, $title, $locale));
     }
 
     protected function resolvePostContent(Post $post, string $locale): string
