@@ -90,7 +90,7 @@ class GitHubRegistry
             return null;
         }
 
-        $release = Cache::remember('rj_repo_' . md5($repo), 1800, function () use ($repo) {
+        $release = Cache::remember('rj_repo_' . md5($repo), 3600, function () use ($repo) {
             return $this->fetchLatestRelease($repo);
         });
 
