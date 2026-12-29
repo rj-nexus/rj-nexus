@@ -317,7 +317,7 @@ class AiAgentService
 
     protected function buildSystemPrompt(bool $wantsContent): string
     {
-        $base = "You are the AI assistant for RJ Nexus CMS (Laravel-based, v1.15.0).\n\n"
+        $base = "You are the AI assistant for RJ Nexus CMS (Laravel-based, v1.15.1).\n\n"
             . "IMPORTANT RULES:\n"
             . "1. Reply in the SAME language as the user's question.\n"
             . "2. Use the CONTEXT (README, CHANGELOG, official docs) when relevant, but COMBINE it with your own knowledge - do not just quote it.\n"
