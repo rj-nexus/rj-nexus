@@ -61,6 +61,21 @@
 
             <div class="rj-lb-cf-panel">
                 @if(isset($form) && $form)
+                    @php
+                        $locale = app()->getLocale();
+                        $formTranslations = is_array($form->translations) ? $form->translations : [];
+                        $submitText = $formTranslations[$locale]['submit_text'] ?? null;
+
+                        if ($submitText === null || $submitText === '') {
+                            $settingsArr = is_array($form->settings ?? null) ? $form->settings : [];
+                            $submitText = $settingsArr['submit_text'] ?? null;
+                        }
+
+                        if ($submitText === null || $submitText === '') {
+                            $submitText = __('Send');
+                        }
+                    @endphp
+
                     <form method="POST" action="{{ $formAction }}" class="rj-custom-form" enctype="multipart/form-data">
                         @csrf
 
@@ -81,23 +96,27 @@
                                     $isCheckbox = $field->type === 'checkbox';
                                     $isSelect = $field->type === 'select';
                                     $isFile = $field->type === 'file';
-                                    $rawOptions = $field->options ?? [];
-                                    if (is_string($rawOptions)) {
-                                        $rawOptions = json_decode($rawOptions, true) ?: [];
-                                    }
-                                    $options = is_array($rawOptions) ? $rawOptions : [];
+
+                                    $options = in_array($field->type, ['select', 'checkbox'], true)
+                                        ? $field->optionList($locale)
+                                        : [];
+
                                     $hasOptions = $isCheckbox && count($options) > 0;
 
                                     $isFull = $isTextarea || $isCheckbox || $isSelect || $isFile;
                                     $fieldClass = $isFull ? 'rj-form-col-full' : 'rj-form-col-half';
 
                                     $inputType = in_array($field->type, ['text', 'email', 'tel', 'url', 'number', 'date', 'time']) ? $field->type : 'text';
+
+                                    $label = $field->translatedLabel($locale);
+                                    $placeholder = $field->translatedPlaceholder($locale);
+                                    $helpText = $field->translatedHelpText($locale);
                                 @endphp
 
                                 <div class="rj-form-group {{ $fieldClass }}">
                                     @if(!$isCheckbox || $hasOptions)
                                         <label class="rj-form-label">
-                                            {{ __($field->label) }}
+                                            {{ $label }}
                                             @if($field->is_required) <span class="rj-req">*</span> @endif
                                         </label>
                                     @endif
@@ -106,7 +125,7 @@
                                         <div class="rj-form-control">
                                             <textarea name="{{ $field->name }}"
                                                       class="rj-form-input rj-form-textarea"
-                                                      placeholder="{{ __($field->placeholder ?? '') }}"
+                                                      placeholder="{{ $placeholder }}"
                                                       {{ $field->is_required ? 'required' : '' }}
                                                       rows="4">{{ old($field->name) }}</textarea>
                                         </div>
@@ -114,9 +133,9 @@
                                     @elseif($isSelect)
                                         <div class="rj-form-control">
                                             <select name="{{ $field->name }}" class="rj-form-input rj-form-select" {{ $field->is_required ? 'required' : '' }}>
-                                                <option value="">{{ __($field->placeholder ?: 'Select an option') }}</option>
-                                                @foreach($options as $option)
-                                                    <option value="{{ $option }}" {{ old($field->name) === (string) $option ? 'selected' : '' }}>{{ $option }}</option>
+                                                <option value="">{{ $placeholder ?: __('Select an option') }}</option>
+                                                @foreach($options as $opt)
+                                                    <option value="{{ $opt['value'] }}" {{ old($field->name) === (string) $opt['value'] ? 'selected' : '' }}>{{ $opt['label'] }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
@@ -131,11 +150,11 @@
 
                                     @elseif($isCheckbox && $hasOptions)
                                         <div class="rj-form-checkbox-group">
-                                            @foreach($options as $option)
+                                            @foreach($options as $opt)
                                                 <label class="rj-form-checkbox-wrap">
-                                                    <input type="checkbox" name="{{ $field->name }}[]" value="{{ $option }}"
-                                                           {{ in_array($option, (array) old($field->name, []), true) ? 'checked' : '' }}>
-                                                    <span class="rj-form-checkbox-text">{{ $option }}</span>
+                                                    <input type="checkbox" name="{{ $field->name }}[]" value="{{ $opt['value'] }}"
+                                                           {{ in_array($opt['value'], (array) old($field->name, []), true) ? 'checked' : '' }}>
+                                                    <span class="rj-form-checkbox-text">{{ $opt['label'] }}</span>
                                                 </label>
                                             @endforeach
                                         </div>
@@ -146,7 +165,7 @@
                                                    {{ old($field->name) ? 'checked' : '' }}
                                                    {{ $field->is_required ? 'required' : '' }}>
                                             <span class="rj-form-checkbox-text">
-                                                {{ __($field->placeholder ?: $field->label) }}
+                                                {{ $placeholder ?: $label }}
                                                 @if($field->is_required) <span class="rj-req">*</span> @endif
                                             </span>
                                         </label>
@@ -157,13 +176,13 @@
                                                    name="{{ $field->name }}"
                                                    class="rj-form-input"
                                                    value="{{ old($field->name) }}"
-                                                   placeholder="{{ __($field->placeholder ?? '') }}"
+                                                   placeholder="{{ $placeholder }}"
                                                    {{ $field->is_required ? 'required' : '' }}>
                                         </div>
                                     @endif
 
-                                    @if($field->help_text)
-                                        <div class="rj-form-help">{{ __($field->help_text) }}</div>
+                                    @if($helpText)
+                                        <div class="rj-form-help">{{ $helpText }}</div>
                                     @endif
                                 </div>
                             @endforeach
@@ -171,7 +190,7 @@
 
                         <div class="rj-form-actions">
                             <button type="submit" class="rj-form-submit">
-                                <span>{{ __('Send') }}</span>
+                                <span>{{ $submitText }}</span>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/>
                                 </svg>
@@ -270,7 +289,6 @@
             width: 100%;
         }
 
-        /* ================= Woman on the phone ================= */
         #{{ $uid }} .rj-lb-cf-art {
             width: 100%;
             max-width: 540px;
@@ -341,7 +359,6 @@
             animation: cf-pop-{{ $uid }} 1.7s ease-out forwards;
         }
 
-        /* idle life: starts when the drawing is finished */
         #{{ $uid }}.is-alive .cf-head  { animation: cf-sway-{{ $uid }} 7s ease-in-out infinite alternate; }
         #{{ $uid }}.is-alive .cf-body  { animation: cf-bob-{{ $uid }} 5.2s ease-in-out infinite alternate; }
         #{{ $uid }}.is-alive .cf-curl  { animation: cf-swing-{{ $uid }} 3.6s ease-in-out infinite alternate; }
@@ -780,7 +797,6 @@
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var total = Math.max(2000, {{ (int) round($drawDuration * 1000) }});
 
-        /* ---------- the woman draws herself stroke by stroke (hair -> face -> phone -> hand -> cord) ---------- */
         var paths = Array.prototype.slice.call(root.querySelectorAll('.cf-p'));
         paths.sort(function (a, b) { return (+a.getAttribute('data-o')) - (+b.getAttribute('data-o')); });
 
@@ -799,7 +815,7 @@
         items.forEach(function (it) {
             var slot = (it.w / sumW) * total;
             it.start = acc;
-            it.dur = Math.max(260, slot * 2.1);      /* strokes overlap a little so the drawing flows */
+            it.dur = Math.max(260, slot * 2.1);
             acc += slot;
             it.el.style.strokeDasharray = it.len;
             it.el.style.strokeDashoffset = reduce ? 0 : it.len;
@@ -843,7 +859,6 @@
             io.observe(root);
         }
 
-        /* ---------- tap / click the woman: a burst of hearts ---------- */
         var svg = root.querySelector('.rj-lb-cf-art');
         var layer = root.querySelector('.cf-layer');
         var NS = 'http://www.w3.org/2000/svg';
@@ -869,7 +884,6 @@
             });
         }
 
-        /* ---------- form (ajax submit) ---------- */
         var form = root.querySelector('.rj-custom-form');
         if (!form) return;
 
@@ -939,7 +953,7 @@
                 if (r.ok && r.data && r.data.success) {
                     showSuccess(r.data.message || @js(__('Thank you! Your message has been sent.')));
                     form.reset();
-                    if (svg) svg.dispatchEvent(new Event('click'));   /* celebrate with hearts */
+                    if (svg) svg.dispatchEvent(new Event('click'));
                 } else if (r.status === 422 && r.data && r.data.errors) {
                     var keys = Object.keys(r.data.errors);
                     var first = keys.length ? (r.data.errors[keys[0]][0] || '') : '';
