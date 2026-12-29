@@ -244,6 +244,532 @@ PROMPT;
         ];
     }
 
+    public function suggestKeywords(string $title, string $content, string $locale = 'en'): array
+    {
+        if (!$this->enabled()) {
+            return ['success' => false, 'error' => __('AI is not configured.')];
+        }
+
+        $content = $this->cleanContent($content);
+        $language = $this->languageName($locale);
+
+        if (empty($title) && empty($content)) {
+            return ['success' => false, 'error' => __('Title or content is empty.')];
+        }
+
+        $prompt = <<<PROMPT
+Analyze the following content and suggest 8-10 SEO keywords / key phrases that best represent it.
+
+Language: {$language}
+
+Title: {$title}
+
+Content:
+{$content}
+
+Return ONLY a valid JSON object with this exact structure (no markdown, no code fences, no explanation):
+{
+    "keywords": [
+        {
+            "keyword": "example keyword phrase",
+            "intent": "informational|commercial|transactional|navigational",
+            "relevance": 95
+        }
+    ]
+}
+
+Rules:
+- All keywords must be in {$language}
+- 2-4 words per keyword
+- Sort by relevance (highest first)
+- relevance is 0-100
+- No duplicates
+- First keyword is the primary suggestion
+PROMPT;
+
+        $messages = [
+            ['role' => 'system', 'content' => 'You are an SEO keyword research expert. Always respond with valid JSON only.'],
+            ['role' => 'user', 'content' => $prompt],
+        ];
+
+        $chatOptions = [
+            'temperature' => 0.6,
+            'max_tokens' => 1500,
+            'response_format' => ['type' => 'json_object'],
+        ];
+
+        $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+
+        if (empty($result['success']) && stripos((string) ($result['error'] ?? ''), 'response_format') !== false) {
+            unset($chatOptions['response_format']);
+            $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+        }
+
+        if (empty($result['success'])) {
+            return $result;
+        }
+
+        $parsed = $this->parseJson($result['content']);
+
+        if (!$parsed || !isset($parsed['keywords']) || !is_array($parsed['keywords'])) {
+            return [
+                'success' => false,
+                'error' => __('AI returned invalid JSON. Please try again.'),
+                'raw' => $result['content'],
+            ];
+        }
+
+        $keywords = [];
+        $seen = [];
+
+        foreach ($parsed['keywords'] as $kw) {
+            if (!is_array($kw)) {
+                continue;
+            }
+
+            $kwText = trim((string) ($kw['keyword'] ?? ''));
+
+            if ($kwText === '') {
+                continue;
+            }
+
+            $lower = mb_strtolower($kwText);
+
+            if (isset($seen[$lower])) {
+                continue;
+            }
+            $seen[$lower] = true;
+
+            $intent = $kw['intent'] ?? 'informational';
+            if (!in_array($intent, ['informational', 'commercial', 'transactional', 'navigational'], true)) {
+                $intent = 'informational';
+            }
+
+            $keywords[] = [
+                'keyword' => $this->limit($kwText, 100),
+                'intent' => $intent,
+                'relevance' => max(0, min(100, (int) ($kw['relevance'] ?? 50))),
+            ];
+        }
+
+        usort($keywords, fn($a, $b) => $b['relevance'] <=> $a['relevance']);
+
+        return [
+            'success' => true,
+            'keywords' => array_slice($keywords, 0, 10),
+            'usage' => $result['usage'] ?? [],
+            'model' => $result['model'] ?? null,
+        ];
+    }
+
+    public function suggestInternalLinks(string $title, string $content, array $availablePosts, string $locale = 'en'): array
+    {
+        if (!$this->enabled()) {
+            return ['success' => false, 'error' => __('AI is not configured.')];
+        }
+
+        $content = $this->cleanContent($content);
+        $language = $this->languageName($locale);
+
+        if (empty($title) && empty($content)) {
+            return ['success' => false, 'error' => __('Title or content is empty.')];
+        }
+
+        if (empty($availablePosts)) {
+            return ['success' => false, 'error' => __('No posts/pages available to link to.')];
+        }
+
+        $candidates = [];
+        foreach (array_slice($availablePosts, 0, 100) as $p) {
+            $candidates[] = '- ' . ($p['title'] ?? 'Untitled') . ' (' . ($p['url'] ?? '') . ')';
+        }
+        $candidatesBlock = implode("\n", $candidates);
+
+        $prompt = <<<PROMPT
+Analyze the following content and suggest 3-5 INTERNAL LINKS from the available site pages that would be relevant and useful to add as hyperlinks within the content.
+
+Language: {$language}
+
+Title: {$title}
+
+Content:
+{$content}
+
+Available pages on the site:
+{$candidatesBlock}
+
+Return ONLY a valid JSON object with this exact structure (no markdown, no code fences, no explanation):
+{
+    "links": [
+        {
+            "url": "https://example.com/blog/post-slug",
+            "anchor_text": "short phrase to use as link text",
+            "reason": "why this link is relevant",
+            "position_hint": "where in the content it fits best (short phrase)"
+        }
+    ]
+}
+
+Rules:
+- Only use URLs from the available list above (do not invent URLs)
+- anchor_text must be 2-6 words and natural in {$language}
+- reason is one short sentence in English
+- position_hint is a short phrase in English describing where it fits (e.g. "after first paragraph", "in conclusion section")
+- Sort by relevance (best first)
+- 3-5 links max
+PROMPT;
+
+        $messages = [
+            ['role' => 'system', 'content' => 'You are an SEO internal linking expert. Always respond with valid JSON only.'],
+            ['role' => 'user', 'content' => $prompt],
+        ];
+
+        $chatOptions = [
+            'temperature' => 0.5,
+            'max_tokens' => 1500,
+            'response_format' => ['type' => 'json_object'],
+        ];
+
+        $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+
+        if (empty($result['success']) && stripos((string) ($result['error'] ?? ''), 'response_format') !== false) {
+            unset($chatOptions['response_format']);
+            $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+        }
+
+        if (empty($result['success'])) {
+            return $result;
+        }
+
+        $parsed = $this->parseJson($result['content']);
+
+        if (!$parsed || !isset($parsed['links']) || !is_array($parsed['links'])) {
+            return [
+                'success' => false,
+                'error' => __('AI returned invalid JSON. Please try again.'),
+                'raw' => $result['content'],
+            ];
+        }
+
+        $validUrls = [];
+        foreach ($availablePosts as $p) {
+            if (!empty($p['url'])) {
+                $validUrls[] = rtrim((string) $p['url'], '/');
+            }
+        }
+
+        $links = [];
+
+        foreach ($parsed['links'] as $link) {
+            if (!is_array($link)) {
+                continue;
+            }
+
+            $url = trim((string) ($link['url'] ?? ''));
+            $anchor = trim((string) ($link['anchor_text'] ?? ''));
+
+            if ($url === '' || $anchor === '') {
+                continue;
+            }
+
+            $normalizedUrl = rtrim($url, '/');
+            if (!in_array($normalizedUrl, $validUrls, true)) {
+                continue;
+            }
+
+            $links[] = [
+                'url' => $url,
+                'anchor_text' => $this->limit($anchor, 100),
+                'reason' => $this->limit(trim((string) ($link['reason'] ?? '')), 200),
+                'position_hint' => $this->limit(trim((string) ($link['position_hint'] ?? '')), 100),
+            ];
+        }
+
+        return [
+            'success' => true,
+            'links' => array_slice($links, 0, 5),
+            'usage' => $result['usage'] ?? [],
+            'model' => $result['model'] ?? null,
+        ];
+    }
+
+    public function rewriteDescription(string $title, string $content, string $locale = 'en'): array
+    {
+        if (!$this->enabled()) {
+            return ['success' => false, 'error' => __('AI is not configured.')];
+        }
+
+        $content = $this->cleanContent($content);
+        $language = $this->languageName($locale);
+
+        if (empty($title) && empty($content)) {
+            return ['success' => false, 'error' => __('Title or content is empty.')];
+        }
+
+        $prompt = <<<PROMPT
+Write THREE meta descriptions in {$language} for the following content, each in a different tone.
+
+Title: {$title}
+
+Content:
+{$content}
+
+Return ONLY a valid JSON object with this exact structure (no markdown, no code fences, no explanation):
+{
+    "descriptions": [
+        {
+            "tone": "professional",
+            "text": "150-160 characters, formal and trustworthy"
+        },
+        {
+            "tone": "friendly",
+            "text": "150-160 characters, warm and conversational"
+        },
+        {
+            "tone": "urgent",
+            "text": "150-160 characters, action-driven and FOMO"
+        }
+    ]
+}
+
+Rules:
+- All text in {$language}
+- Each description 150-160 characters
+- Include the main keyword naturally
+- No quotes around the text
+- Escape any internal quotes properly
+PROMPT;
+
+        $messages = [
+            ['role' => 'system', 'content' => 'You are an SEO copywriter. Always respond with valid JSON only.'],
+            ['role' => 'user', 'content' => $prompt],
+        ];
+
+        $chatOptions = [
+            'temperature' => 0.8,
+            'max_tokens' => 1500,
+            'response_format' => ['type' => 'json_object'],
+        ];
+
+        $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+
+        if (empty($result['success']) && stripos((string) ($result['error'] ?? ''), 'response_format') !== false) {
+            unset($chatOptions['response_format']);
+            $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+        }
+
+        if (empty($result['success'])) {
+            return $result;
+        }
+
+        $parsed = $this->parseJson($result['content']);
+
+        if (!$parsed || !isset($parsed['descriptions']) || !is_array($parsed['descriptions'])) {
+            return [
+                'success' => false,
+                'error' => __('AI returned invalid JSON. Please try again.'),
+                'raw' => $result['content'],
+            ];
+        }
+
+        $descriptions = [];
+
+        foreach ($parsed['descriptions'] as $item) {
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $text = trim((string) ($item['text'] ?? ''));
+            $tone = (string) ($item['tone'] ?? '');
+
+            if ($text === '') {
+                continue;
+            }
+
+            if (!in_array($tone, ['professional', 'friendly', 'urgent'], true)) {
+                $tone = 'professional';
+            }
+
+            $descriptions[] = [
+                'tone' => $tone,
+                'text' => $this->limit($text, 180),
+            ];
+        }
+
+        return [
+            'success' => true,
+            'descriptions' => $descriptions,
+            'usage' => $result['usage'] ?? [],
+            'model' => $result['model'] ?? null,
+        ];
+    }
+
+    public function suggestSchema(string $title, string $content, string $locale = 'en'): array
+    {
+        if (!$this->enabled()) {
+            return ['success' => false, 'error' => __('AI is not configured.')];
+        }
+
+        $content = $this->cleanContent($content);
+
+        if (empty($title) && empty($content)) {
+            return ['success' => false, 'error' => __('Title or content is empty.')];
+        }
+
+        $allowed = ['Article', 'BlogPosting', 'WebPage', 'AboutPage', 'ContactPage', 'FAQPage', 'Product', 'NewsArticle'];
+        $allowedList = implode(', ', $allowed);
+
+        $prompt = <<<PROMPT
+Analyze the following content and determine the most appropriate Schema.org type for structured data markup.
+
+Title: {$title}
+
+Content:
+{$content}
+
+Return ONLY a valid JSON object with this exact structure (no markdown, no code fences, no explanation):
+{
+    "schema_type": "Article",
+    "reason": "short explanation why this type fits best",
+    "confidence": 85
+}
+
+Rules:
+- schema_type MUST be one of: {$allowedList}
+- reason is one short sentence in English
+- confidence is 0-100
+- Choose the SINGLE best matching type
+PROMPT;
+
+        $messages = [
+            ['role' => 'system', 'content' => 'You are an SEO structured data expert. Always respond with valid JSON only.'],
+            ['role' => 'user', 'content' => $prompt],
+        ];
+
+        $chatOptions = [
+            'temperature' => 0.3,
+            'max_tokens' => 500,
+            'response_format' => ['type' => 'json_object'],
+        ];
+
+        $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+
+        if (empty($result['success']) && stripos((string) ($result['error'] ?? ''), 'response_format') !== false) {
+            unset($chatOptions['response_format']);
+            $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+        }
+
+        if (empty($result['success'])) {
+            return $result;
+        }
+
+        $parsed = $this->parseJson($result['content']);
+
+        if (!$parsed || !isset($parsed['schema_type'])) {
+            return [
+                'success' => false,
+                'error' => __('AI returned invalid JSON. Please try again.'),
+                'raw' => $result['content'],
+            ];
+        }
+
+        $schemaType = (string) $parsed['schema_type'];
+
+        if (!in_array($schemaType, $allowed, true)) {
+            $schemaType = 'Article';
+        }
+
+        return [
+            'success' => true,
+            'schema_type' => $schemaType,
+            'reason' => $this->limit(trim((string) ($parsed['reason'] ?? '')), 200),
+            'confidence' => max(0, min(100, (int) ($parsed['confidence'] ?? 70))),
+            'usage' => $result['usage'] ?? [],
+            'model' => $result['model'] ?? null,
+        ];
+    }
+
+    public function generateAltText(string $imageContext, string $title = '', string $locale = 'en'): array
+    {
+        if (!$this->enabled()) {
+            return ['success' => false, 'error' => __('AI is not configured.')];
+        }
+
+        $imageContext = trim($imageContext);
+        $language = $this->languageName($locale);
+
+        if (empty($imageContext) && empty($title)) {
+            return ['success' => false, 'error' => __('Image context and title are empty.')];
+        }
+
+        $prompt = <<<PROMPT
+Generate a concise, descriptive alt text for an image based on the following context.
+
+Language: {$language}
+
+Page title: {$title}
+
+Image context / description:
+{$imageContext}
+
+Return ONLY a valid JSON object with this exact structure (no markdown, no code fences, no explanation):
+{
+    "alt_text": "descriptive alt text, 60-125 characters",
+    "decorative": false
+}
+
+Rules:
+- alt_text in {$language}
+- 60-125 characters, concise but descriptive
+- Describe what the image visually shows (based on the context)
+- Do NOT start with "Image of" or "Picture of" or "Photo of"
+- Set "decorative" to true ONLY if the image is purely decorative (background pattern, shape, icon without meaning) — then alt_text should be empty string
+PROMPT;
+
+        $messages = [
+            ['role' => 'system', 'content' => 'You are a web accessibility and SEO expert. Always respond with valid JSON only.'],
+            ['role' => 'user', 'content' => $prompt],
+        ];
+
+        $chatOptions = [
+            'temperature' => 0.5,
+            'max_tokens' => 300,
+            'response_format' => ['type' => 'json_object'],
+        ];
+
+        $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+
+        if (empty($result['success']) && stripos((string) ($result['error'] ?? ''), 'response_format') !== false) {
+            unset($chatOptions['response_format']);
+            $result = $this->ai->chat($messages, $this->getModel(), $chatOptions);
+        }
+
+        if (empty($result['success'])) {
+            return $result;
+        }
+
+        $parsed = $this->parseJson($result['content']);
+
+        if (!$parsed) {
+            return [
+                'success' => false,
+                'error' => __('AI returned invalid JSON. Please try again.'),
+                'raw' => $result['content'],
+            ];
+        }
+
+        $decorative = (bool) ($parsed['decorative'] ?? false);
+        $altText = $decorative ? '' : $this->limit(trim((string) ($parsed['alt_text'] ?? '')), 150);
+
+        return [
+            'success' => true,
+            'alt_text' => $altText,
+            'decorative' => $decorative,
+            'usage' => $result['usage'] ?? [],
+            'model' => $result['model'] ?? null,
+        ];
+    }
+
     protected function getModel(): string
     {
         return rj_get_option('ai_seo_model')
