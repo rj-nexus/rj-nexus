@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'RJ AI Assistant v2')
+@section('title', 'RJ AI v2')
 
 @section('content')
 @php
@@ -101,7 +101,42 @@ textarea.ai-pane{resize:none;outline:0;font-family:ui-monospace,monospace;font-s
 @keyframes ai-in{from{opacity:0;transform:translateY(8px)}}
 @keyframes ai-slide{from{opacity:0;transform:translateX(30px)}}
 @media (max-width:1023px){.ai.split .ai-chat{display:none}}
-@media (max-width:640px){.ai{position:fixed;z-index:30;top:4rem;left:0;right:0;height:calc(var(--vh,100dvh) - 8rem - env(safe-area-inset-bottom,0px));min-height:0;border:0;border-radius:0}.ai.kb{z-index:60;height:calc(var(--vh) - 4rem)}.ai-canvas{margin:0;border:0;border-radius:0}.ai-pane{padding:16px}.ai-note{display:none}}
+@media (max-width:640px){
+html:has(.ai),html:has(.ai) body{overflow:hidden;overscroll-behavior:none}
+.ai{position:fixed;z-index:30;top:4rem;left:0;right:0;height:calc(var(--vh,100dvh) - 8rem - env(safe-area-inset-bottom,0px));min-height:0;border:0;border-radius:0}
+.ai.kb{z-index:60;height:calc(var(--vh,100dvh) - 4rem)}
+.ai.split{z-index:70;top:0;height:var(--vh,100dvh)}
+.ai-top{min-height:46px;padding:6px 12px}
+.ai-top h2,.ai-top>.ai-orb{display:none}
+.ai-body{padding:4px 12px;overscroll-behavior:contain}
+.ai-chat.empty .ai-top{margin-bottom:0}
+.ai-chat.empty .ai-body{flex:1;display:flex;flex-direction:column}
+.ai-chat.empty .ai-wrap{width:100%;margin:auto 0}
+.ai-chat.empty .ai-foot{margin-bottom:0}
+.ai-orb.big{width:52px;height:52px;margin-bottom:10px}
+.ai-hello h3{margin-bottom:14px;font-size:21px}
+.ai-chips{display:grid;grid-template-columns:1fr 1fr;width:100%;margin:0}
+.ai .ai-chips button{align-items:center;padding:11px 12px;border-radius:14px;text-align:start}
+.ai-chips b{margin-inline-start:auto}
+.ai-msg{gap:8px;margin-bottom:16px}
+.ai-msg>.ai-orb{width:22px;height:22px}
+.ai-msg.user .ai-col{max-width:88%}
+.ai-foot{padding:6px 8px 8px}
+.ai-box{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pick pick pick" "plus text send";align-items:end;column-gap:4px;padding:6px;border-radius:24px}
+.ai-tools{display:contents}
+.ai-box textarea{grid-area:text;padding:7px 4px;line-height:1.5}
+.ai-tools>.ai-ic{grid-area:plus;width:38px;height:38px}
+.ai .ai-pick{grid-area:pick;justify-self:start;margin:0 0 4px;padding:5px 12px;font-size:12px}
+.ai-tools>.ai-send{grid-area:send;width:38px;height:38px}
+.ai-menu{width:100%;max-height:45vh}
+.ai-note{display:none}
+.ai-canvas{margin:0;border:0;border-radius:0}
+.ai-bar{padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}
+.ai-title{flex:1 1 100%;padding:4px}
+.ai .ai-btn{padding:6px 11px}
+.ai-pane{padding:16px}
+.ai-seo{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+}
 @media (prefers-reduced-motion:reduce){.ai *{animation:none!important;transition:none!important}}
 </style>
 
@@ -129,6 +164,7 @@ window.aiChat = function (stats, T, quick, models, fallback) {
                 const fit = () => {
                     root.style.setProperty('--vh', vv.height + 'px');
                     this.kb = window.innerHeight - vv.height > 120;
+                    if (this.kb && matchMedia('(max-width: 640px)').matches) window.scrollTo(0, 0);
                 };
                 vv.addEventListener('resize', fit);
                 fit();
@@ -315,6 +351,11 @@ window.aiChat = function (stats, T, quick, models, fallback) {
                 <div class="ai-hello" x-show="!messages.length && !loading">
                     <span class="ai-orb big"></span>
                     <h3>{{ __('How can I help you today?') }}</h3>
+            <div class="ai-chips">
+                <template x-for="c in quick" :key="c.key">
+                    <button type="button" @click="send(c.q)"><span x-text="c.icon"></span><span x-text="c.label"></span><b x-text="stats[c.key] ?? ''"></b></button>
+                </template>
+            </div>
                 </div>
                 <template x-for="(msg, i) in messages" :key="msg.id">
                     <div class="ai-msg" :class="msg.role">
@@ -362,11 +403,6 @@ window.aiChat = function (stats, T, quick, models, fallback) {
                     <button type="button" class="ai-send" aria-label="{{ __('Send') }}" x-show="!typing" :disabled="loading || !input.trim()" @click="send()"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
                     <button type="button" class="ai-send" aria-label="{{ __('Stop') }}" x-show="typing" x-cloak @click="halt = true">■</button>
                 </div>
-            </div>
-            <div class="ai-chips" x-show="!messages.length && !loading">
-                <template x-for="c in quick" :key="c.key">
-                    <button type="button" @click="send(c.q)"><span x-text="c.icon"></span><span x-text="c.label"></span><b x-text="stats[c.key] ?? ''"></b></button>
-                </template>
             </div>
             <p class="ai-note" x-show="messages.length">{{ __('AI can make mistakes. Check important info.') }}</p>
         </div>
