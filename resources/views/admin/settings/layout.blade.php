@@ -2,7 +2,6 @@
 
 @section('content')
 @php
-    // [route, ad, aktivlik şablonu]
     $groups = [
         __('Configuration') => [
             ['admin.settings.general', __('General')],
@@ -11,6 +10,7 @@
             ['admin.settings.discussion', __('Discussion')],
             ['admin.settings.media', __('Media')],
             ['admin.settings.permalinks', __('Permalinks')],
+            ['admin.settings.redirects.index', __('Redirects'), 'admin.settings.redirects.*'],
         ],
         __('Design & Content') => [
             ['admin.settings.language', __('Language'), 'admin.settings.language*'],
