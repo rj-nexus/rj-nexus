@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use App\Models\Redirect;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class RedirectMiddleware
@@ -23,51 +22,57 @@ class RedirectMiddleware
 
         $path = '/' . ltrim($request->path(), '/');
 
-        $candidates = [$path];
+        $locale = null;
+        $pathNoLocale = $path;
 
         if (preg_match('#^/([a-z]{2}(?:[_-][A-Z]{2})?)(/.*)?$#', $path, $m)) {
-            $withoutLocale = $m[2] ?? '/';
-            if ($withoutLocale !== $path) {
-                $candidates[] = $withoutLocale;
+            $candidate = $m[1];
+
+            $locales = function_exists('rj_frontend_locales') ? rj_frontend_locales() : [];
+            $isKnownLocale = in_array($candidate, $locales, true)
+                || $candidate === config('app.locale');
+
+            if ($isKnownLocale) {
+                $locale = $candidate;
+                $pathNoLocale = $m[2] ?? '/';
+                if ($pathNoLocale === '') {
+                    $pathNoLocale = '/';
+                }
             }
         }
 
-        $map = Cache::rememberForever('rj_redirects_map', function () {
-            $rows = Redirect::active()->get(['id', 'from_url', 'to_url', 'status_code']);
-            $result = [];
+        $redirect = Redirect::active()
+            ->where(function ($q) use ($path, $pathNoLocale) {
+                $q->where('from_url', $path);
+                if ($pathNoLocale !== $path) {
+                    $q->orWhere('from_url', $pathNoLocale);
+                }
+            })
+            ->first();
 
-            foreach ($rows as $row) {
-                $result[$row->from_url] = [
-                    'id' => $row->id,
-                    'to' => $row->to_url,
-                    'status' => $row->status_code,
-                ];
-            }
-
-            return $result;
-        });
-
-        $matched = null;
-        $matchedFrom = null;
-
-        foreach ($candidates as $candidate) {
-            if (isset($map[$candidate])) {
-                $matched = $map[$candidate];
-                $matchedFrom = $candidate;
-                break;
-            }
-        }
-
-        if (!$matched) {
+        if (!$redirect) {
             return $next($request);
         }
 
-        if ($matched['to'] === $matchedFrom) {
+        if ($redirect->to_url === $path || $redirect->to_url === $pathNoLocale) {
             return $next($request);
         }
 
-        $redirectId = $matched['id'];
-        $target = $matched['to'] ?: '/';
+        $target = $redirect->to_url;
+
+        if ($locale && str_starts_with($target, '/')) {
+            $targetHasLocale = preg_match('#^/([a-z]{2}(?:[_-][A-Z]{2})?)(/|$)#', $target, $tm)
+                && (
+                    in_array($tm[1], function_exists('rj_frontend_locales') ? rj_frontend_locales() : [], true)
+                    || $tm[1] === config('app.locale')
+                );
+
+            if (!$targetHasLocale) {
+                $target = '/' . $locale . ($target === '/' ? '' : $target);
+            }
+        }
+
+        $redirectId = $redirect->id;
 
         app()->terminating(function () use ($redirectId) {
             try {
@@ -79,7 +84,9 @@ class RedirectMiddleware
             }
         });
 
-        $status = in_array($matched['status'], [301, 302, 307, 308], true) ? $matched['status'] : 301;
+        $status = in_array($redirect->status_code, [301, 302, 307, 308], true)
+            ? $redirect->status_code
+            : 301;
 
         return redirect($target, $status);
     }
