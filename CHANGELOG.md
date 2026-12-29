@@ -1,3 +1,17 @@
+## [1.15.1] - 2026-12-29
+
+### Fixed
+
+- **Manual "Check for Updates" returned stale release data** — the `UpdatesController@check()` method relied on `GitHubService::getReleases()`, which caches GitHub API responses for 1 hour (`github_releases_{owner}_{repo}`). As a result, clicking "Check for Updates" within that window returned the previously cached release list, so freshly published versions were invisible until the cache expired. The controller now clears the `github_releases_{owner}_{repo}` cache key before calling `GitHubService::getReleases()`, forcing a fresh GitHub API request on every manual check.
+
+- **"Check for Updates" gave no feedback** — after a successful check, the controller returned `back()` with no flash message, leaving the admin unsure whether anything happened. The response now shows a success toast: `Update available: v1.15.0` when a newer release exists, or `You are on the latest version.` otherwise.
+
+### Upgrade Notes
+
+- No database changes or migrations are required.
+- Existing cached release data in `rj_options` (group `updates`) is preserved and will be refreshed on the next manual check.
+- After updating, clear the view cache:
+
 ## [1.15.0] - 2025-12-29
 
 ### AI Assistant & Chat
