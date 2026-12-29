@@ -34,12 +34,14 @@ class LeBistroContactFormWidget extends BaseWidget
     public function schema(): array
     {
         $formOptions = ['' => __('— Select Form —')];
+        $locale = app()->getLocale();
 
         if (class_exists('\RjPlugins\FormBuilder\Models\Form')) {
             try {
                 $forms = \RjPlugins\FormBuilder\Models\Form::active()->get();
+
                 foreach ($forms as $form) {
-                    $formOptions[$form->id] = $form->name;
+                    $formOptions[$form->id] = $form->translatedName($locale);
                 }
             } catch (\Throwable $e) {
                 $formOptions = ['' => __('— Form Builder error —')];
