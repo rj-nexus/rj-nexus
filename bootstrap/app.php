@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->group(base_path('routes/admin.php'));
 
             \Illuminate\Support\Facades\Route::middleware('web')
+                ->group(base_path('routes/admin-ai-chat.php'));
+
+            \Illuminate\Support\Facades\Route::middleware('web')
                 ->group(base_path('routes/frontend.php'));
         },
     )
