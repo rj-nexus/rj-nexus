@@ -65,31 +65,69 @@ class LeBistroMenuController extends Controller
         return 'images/le-bistro/items/' . $name;
     }
 
-    public function menu()
-    {
-        $stats = [
-            'items' => LeBistroMenuItem::count(),
-            'categories' => LeBistroMenuCategory::count(),
-            'tags' => LeBistroMenuTag::count(),
-            'available' => LeBistroMenuItem::where('is_available', true)->count(),
-            'featured' => LeBistroMenuItem::where('is_featured', true)->count(),
-        ];
+public function menu(Request $request)
+{
+    $stats = [
+        'items' => LeBistroMenuItem::count(),
+        'categories' => LeBistroMenuCategory::count(),
+        'tags' => LeBistroMenuTag::count(),
+        'available' => LeBistroMenuItem::where('is_available', true)->count(),
+        'featured' => LeBistroMenuItem::where('is_featured', true)->count(),
+    ];
 
-        $recentItems = LeBistroMenuItem::with(['category', 'translations'])
-            ->orderByDesc('created_at')
-            ->take(5)
-            ->get();
-
-        $categories = LeBistroMenuCategory::with(['translations', 'items'])
-            ->orderBy('sort_order')
-            ->get();
-
-        $tags = LeBistroMenuTag::with(['translations', 'items'])
-            ->orderByDesc('created_at')
-            ->get();
-
-        return view('le-bistro::admin.menu.dashboard', compact('stats', 'recentItems', 'categories', 'tags'));
+    $tab = (string) $request->input('tab', 'items');
+    if (!in_array($tab, ['items', 'categories', 'tags'], true)) {
+        $tab = 'items';
     }
+
+    $q = trim((string) $request->input('q', ''));
+    $perPage = 20;
+
+    $itemsQuery = LeBistroMenuItem::with(['category', 'translations']);
+
+    if ($q !== '') {
+        $itemsQuery->whereHas('translations', function ($t) use ($q) {
+            $t->where(function ($inner) use ($q) {
+                $inner->where('name', 'like', '%' . $q . '%')
+                    ->orWhere('description', 'like', '%' . $q . '%')
+                    ->orWhere('ingredients', 'like', '%' . $q . '%');
+            });
+        });
+    }
+
+    $items = $itemsQuery->orderByDesc('created_at')
+        ->paginate($perPage, ['*'], 'items_page')
+        ->withQueryString();
+
+    $catQuery = LeBistroMenuCategory::with(['translations', 'items']);
+
+    if ($q !== '') {
+        $catQuery->whereHas('translations', function ($t) use ($q) {
+            $t->where(function ($inner) use ($q) {
+                $inner->where('name', 'like', '%' . $q . '%')
+                    ->orWhere('description', 'like', '%' . $q . '%');
+            });
+        });
+    }
+
+    $categories = $catQuery->orderBy('sort_order')
+        ->paginate($perPage, ['*'], 'cat_page')
+        ->withQueryString();
+
+    $tagQuery = LeBistroMenuTag::with(['translations', 'items']);
+
+    if ($q !== '') {
+        $tagQuery->whereHas('translations', function ($t) use ($q) {
+            $t->where('name', 'like', '%' . $q . '%');
+        });
+    }
+
+    $tags = $tagQuery->orderByDesc('created_at')
+        ->paginate($perPage, ['*'], 'tag_page')
+        ->withQueryString();
+
+    return view('le-bistro::admin.menu.dashboard', compact('stats', 'items', 'categories', 'tags', 'q', 'tab'));
+}
 
     public function createItem()
     {
