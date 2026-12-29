@@ -100,13 +100,17 @@ class GitHubRegistry
 
         $name = $entry['name'] ?? $repo;
 
+        $version = (is_array($release) && !empty($release['release_version']))
+            ? $release['release_version']
+            : ($entry['version'] ?? '0.0.0');
+
         return [
             'repo' => $repo,
             'owner' => explode('/', $repo)[0],
             'name' => $name,
             'slug' => \Illuminate\Support\Str::slug($name),
             'author' => $entry['author'] ?? '',
-            'version' => $entry['version'] ?? ($release['release_version'] ?? '0.0.0'),
+            'version' => $version,
             'description' => $details['description'] ?? ($entry['description'] ?? ''),
             'features' => $details['features'] ?? [],
             'verified' => (bool) ($entry['verified'] ?? false),
