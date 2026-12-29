@@ -14,7 +14,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-75-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-75%2B-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -27,7 +27,7 @@
 
 ## About
 
-**RJ Nexus** is a modern, self-hosted content management system built on **Laravel 12.74.0**. You install it on your own hosting, you stay the full owner of your data, and you extend it through an isolated plugin and theme system. It includes a visual page builder with more than 80 widgets ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), a built-in **Marketing Post Generator**, a dual AI engine ([AI setup](https://rjnexus.org/en/docs/ai-setup)), **75 languages** with separate URLs per language ([supported languages](https://rj-nexus.github.io/documents/#supported-languages)), a **two-layer caching system** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) and a browser-based installer that works on any shared hosting or VPS.
+**RJ Nexus** is a modern, self-hosted content management system built on **Laravel 12.74.0**. You install it on your own hosting, you stay the full owner of your data, and you extend it through an isolated plugin and theme system. It includes a visual page builder with more than 80 widgets ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), a built-in **Marketing Post Generator**, a dual AI engine ([AI setup](https://rjnexus.org/en/docs/ai-setup)), **75+ languages** with separate URLs per language ([supported languages](https://rj-nexus.github.io/documents/#supported-languages)), a **two-layer caching system** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) and a browser-based installer that works on any shared hosting or VPS.
 
 **RJ Nexus** is also the name of the organization behind the project. It brings together the CMS core and the ecosystem around it.
 
@@ -106,7 +106,7 @@ Updates are applied from the admin panel: open the **Update** section in the sid
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>Multilingual & RTL</b><br/>
-      <b>75 languages</b> with separate URLs per language, and automatic right-to-left display for Arabic, Persian, Hebrew, Pashto, Urdu and other RTL languages. See the <a href="https://rj-nexus.github.io/documents/#supported-languages">language list</a> and the <a href="https://rjnexus.org/en/docs/translations">translation guide</a>.
+      <b>75+ languages</b> with separate URLs per language, and automatic right-to-left display for Arabic, Persian, Hebrew, Pashto, Urdu and other RTL languages. See the <a href="https://rj-nexus.github.io/documents/#supported-languages">language list</a> and the <a href="https://rjnexus.org/en/docs/translations">translation guide</a>.
     </td>
   </tr>
   <tr>
@@ -182,14 +182,14 @@ Cache behavior is managed in **Admin &rarr; Settings &rarr; Cache**. See the [ca
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/Supported%20languages-75-orange?style=for-the-badge" alt="75 languages supported, view the full list"/>
+  <img src="https://img.shields.io/badge/Supported%20languages-75%2B-orange?style=for-the-badge" alt="75+ languages supported, view the full list"/>
 </a>
 
 **[View the full language list &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
 
 </div>
 
-RJ Nexus supports **75 languages**, including separate URLs for each language (for example, `/en/about` and `/az/haqqimizda`). The full list with native names and text direction is in the [documentation center](https://rj-nexus.github.io/documents/#supported-languages). Want to add a language or improve a translation? Read the [translation guide](https://rjnexus.org/en/docs/translations).
+RJ Nexus supports **75+ languages**, including separate URLs for each language (for example, `/en/about` and `/az/haqqimizda`). The full list with native names and text direction is in the [documentation center](https://rj-nexus.github.io/documents/#supported-languages). Want to add a language or improve a translation? Read the [translation guide](https://rjnexus.org/en/docs/translations).
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
@@ -206,7 +206,7 @@ RJ Nexus supports **75 languages**, including separate URLs for each language (f
   <tr>
     <td width="50%" align="center">
       <b>Dashboard</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/dashboard.png" alt="Screenshot of the admin dashboard" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/dashboard.png" alt="Screenshot of the admin dashboard" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>AI Center</b><br/><br/>
@@ -216,7 +216,7 @@ RJ Nexus supports **75 languages**, including separate URLs for each language (f
   <tr>
     <td width="50%" align="center">
       <b>RJBuilder (80+ widgets)</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/02.png" alt="Screenshot of the RJBuilder page builder" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/rj-builder.png" alt="Screenshot of the RJBuilder page builder" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>Posts</b><br/><br/>
@@ -226,11 +226,17 @@ RJ Nexus supports **75 languages**, including separate URLs for each language (f
   <tr>
     <td width="50%" align="center">
       <b>Media library</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/media-library-page.png" alt="Screenshot of the admin media library" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/gallery.png" alt="Screenshot of the admin media library" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>KYC management</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/kyc-management-page.png" alt="Screenshot of the admin KYC management page" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Themes</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/theme.png" alt="Screenshot of the admin themes page" width="50%"/>
     </td>
   </tr>
 </table>
@@ -273,6 +279,12 @@ See the guides for [colors](https://rjnexus.org/en/docs/colors), [notifications]
     <td width="50%" align="center">
       <b>Settings &rarr; Updates</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/update-page.png" alt="Screenshot of the update settings page" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Settings &rarr; Redirects</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/redrice.png" alt="Screenshot of the URL redirects settings page" width="50%"/>
     </td>
   </tr>
 </table>
