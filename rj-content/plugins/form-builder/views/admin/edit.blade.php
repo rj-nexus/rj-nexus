@@ -110,6 +110,12 @@
         </div>
 
         <div class="flex items-center gap-3">
+            <a href="{{ route('admin.plugin.forms.submissions.index', $form) }}"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                {{ __('Submissions') }}
+                <span class="px-1.5 py-0.5 rounded-full bg-white text-[10px]">{{ $form->submissions()->count() }}</span>
+            </a>
             <a href="{{ route('admin.plugin.forms.index') }}" class="text-sm text-gray-600 hover:text-gray-900">{{ __('Cancel') }}</a>
             <button type="submit" form="edit-form" class="inline-flex items-center px-4 py-2 rounded-lg bg-gradient-to-r from-rj-purple to-rj-pink text-white text-sm font-medium hover:opacity-90 transition">
                 {{ __('Save Form') }}
