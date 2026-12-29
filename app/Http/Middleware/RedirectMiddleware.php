@@ -21,58 +21,48 @@ class RedirectMiddleware
         $request->attributes->set('_rj_redirect_processed', true);
 
         $path = '/' . ltrim($request->path(), '/');
+        if ($path !== '/') {
+            $path = rtrim($path, '/') ?: '/';
+        }
 
-        $locale = null;
-        $pathNoLocale = $path;
+        [$incomingLocale, $incomingPathNoLocale] = $this->splitLocale($path);
 
-        if (preg_match('#^/([a-z]{2}(?:[_-][A-Z]{2})?)(/.*)?$#', $path, $m)) {
-            $candidate = $m[1];
+        $redirects = Redirect::active()->get(['id', 'from_url', 'to_url', 'status_code']);
 
-            $locales = function_exists('rj_frontend_locales') ? rj_frontend_locales() : [];
-            $isKnownLocale = in_array($candidate, $locales, true)
-                || $candidate === config('app.locale');
+        $matched = null;
+        foreach ($redirects as $r) {
+            $fromPath = $this->toPath($r->from_url);
 
-            if ($isKnownLocale) {
-                $locale = $candidate;
-                $pathNoLocale = $m[2] ?? '/';
-                if ($pathNoLocale === '') {
-                    $pathNoLocale = '/';
-                }
+            if ($fromPath === $path) {
+                $matched = $r;
+                break;
+            }
+
+            [, $fromPathNoLocale] = $this->splitLocale($fromPath);
+            if ($fromPathNoLocale === $incomingPathNoLocale) {
+                $matched = $r;
+                break;
             }
         }
 
-        $redirect = Redirect::active()
-            ->where(function ($q) use ($path, $pathNoLocale) {
-                $q->where('from_url', $path);
-                if ($pathNoLocale !== $path) {
-                    $q->orWhere('from_url', $pathNoLocale);
-                }
-            })
-            ->first();
-
-        if (!$redirect) {
+        if (!$matched) {
             return $next($request);
         }
 
-        if ($redirect->to_url === $path || $redirect->to_url === $pathNoLocale) {
-            return $next($request);
-        }
+        $target = $this->toTarget($matched->to_url, $request);
 
-        $target = $redirect->to_url;
-
-        if ($locale && str_starts_with($target, '/')) {
-            $targetHasLocale = preg_match('#^/([a-z]{2}(?:[_-][A-Z]{2})?)(/|$)#', $target, $tm)
-                && (
-                    in_array($tm[1], function_exists('rj_frontend_locales') ? rj_frontend_locales() : [], true)
-                    || $tm[1] === config('app.locale')
-                );
-
-            if (!$targetHasLocale) {
-                $target = '/' . $locale . ($target === '/' ? '' : $target);
+        if ($incomingLocale && str_starts_with($target, '/')) {
+            [$targetLocale] = $this->splitLocale($target);
+            if (!$targetLocale) {
+                $target = '/' . $incomingLocale . ($target === '/' ? '' : $target);
             }
         }
 
-        $redirectId = $redirect->id;
+        if ($target === $path) {
+            return $next($request);
+        }
+
+        $redirectId = $matched->id;
 
         app()->terminating(function () use ($redirectId) {
             try {
@@ -84,10 +74,85 @@ class RedirectMiddleware
             }
         });
 
-        $status = in_array($redirect->status_code, [301, 302, 307, 308], true)
-            ? $redirect->status_code
+        $status = in_array($matched->status_code, [301, 302, 307, 308], true)
+            ? $matched->status_code
             : 301;
 
         return redirect($target, $status);
+    }
+
+    protected function toPath(string $url): string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return '/';
+        }
+
+        if (preg_match('#^https?://#i', $url)) {
+            $path = parse_url($url, PHP_URL_PATH) ?? '/';
+        } else {
+            $path = $url;
+        }
+
+        $path = '/' . ltrim($path, '/');
+        $path = preg_replace('#/+#', '/', $path);
+
+        if ($path !== '/') {
+            $path = rtrim($path, '/');
+        }
+
+        return $path;
+    }
+
+    protected function toTarget(string $url, Request $request): string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return '/';
+        }
+
+        if (preg_match('#^https?://#i', $url)) {
+            $thisHost = parse_url($url, PHP_URL_HOST);
+            $requestHost = $request->getHost();
+            $configHost = parse_url((string) config('app.url', ''), PHP_URL_HOST);
+
+            $sameHost = ($thisHost && $requestHost && strcasecmp($thisHost, $requestHost) === 0)
+                || ($thisHost && $configHost && strcasecmp($thisHost, $configHost) === 0);
+
+            if ($sameHost) {
+                $path = parse_url($url, PHP_URL_PATH) ?? '/';
+                $query = parse_url($url, PHP_URL_QUERY);
+                return $path . ($query ? '?' . $query : '');
+            }
+
+            return $url;
+        }
+
+        $path = '/' . ltrim($url, '/');
+        $path = preg_replace('#/+#', '/', $path);
+
+        if ($path !== '/') {
+            $path = rtrim($path, '/');
+        }
+
+        return $path;
+    }
+
+    protected function splitLocale(string $path): array
+    {
+        if (preg_match('#^/([a-z]{2}(?:[_-][A-Z]{2})?)(/.*)?$#', $path, $m)) {
+            $candidate = $m[1];
+            $locales = function_exists('rj_frontend_locales') ? rj_frontend_locales() : [];
+
+            if (in_array($candidate, $locales, true) || $candidate === config('app.locale')) {
+                $rest = $m[2] ?? '/';
+                if ($rest === '') {
+                    $rest = '/';
+                }
+                return [$candidate, $rest];
+            }
+        }
+
+        return [null, $path];
     }
 }
