@@ -9,10 +9,11 @@ class NormalizeSlashes
 {
     public function handle(Request $request, Closure $next)
     {
-        $originalUri = $request->getRequestUri();
-        $cleanUri = preg_replace('#/+#', '/', $originalUri);
+        $path = preg_replace('#/+#', '/', $request->getPathInfo());
+        $qs = $request->getQueryString();
+        $cleanUri = $path . ($qs !== null && $qs !== '' ? '?' . $qs : '');
 
-        if ($originalUri !== $cleanUri) {
+        if ($request->getRequestUri() !== $cleanUri) {
             return redirect()->to($cleanUri, 301);
         }
 
