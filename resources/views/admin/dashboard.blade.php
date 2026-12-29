@@ -43,6 +43,20 @@
         'copied'   => __('Copied'),
         'retry'    => __('Regenerate'),
         'stop'     => __('Stop'),
+        'expand'   => __('Expand'),
+        'back'     => __('Back'),
+        'saveDraft' => __('Save as Draft'),
+        'saving'   => __('Saving...'),
+        'saved'    => __('Draft saved'),
+        'genSeo'   => __('Generate SEO'),
+        'seoBusy'  => __('Generating...'),
+        'seoTitle' => __('SEO Title'),
+        'seoDesc'  => __('SEO Description'),
+        'seoKw'    => __('Focus Keyword'),
+        'model'    => __('Model'),
+        'sources'  => __('Sources'),
+        'savedDraft' => __('Draft post created.'),
+        'viewPost'  => __('Open post'),
         'status'   => [__('Reading your question...'), __('Checking site data...'), __('Preparing the answer...')],
     ];
 
@@ -148,6 +162,37 @@
     .rjai-st i { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; animation: rjai-dot 2s ease-out infinite; }
     .rjai[data-state="thinking"] .rjai-st i { background: #f59e0b; }
     .rjai[data-state="speaking"] .rjai-st i { background: #3b82f6; }
+
+    .rjai-model { position: relative; }
+    .rjai-model select {
+        appearance: none;
+        padding: 7px 28px 7px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        background: #fff;
+        color: #0f172a;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color .2s, box-shadow .2s;
+    }
+    .rjai-model select:hover { border-color: #cbd5e1; }
+    .rjai-model select:focus { outline: 0; border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .15); }
+    .rjai-model::after {
+        content: "";
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 0;
+        height: 0;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid #64748b;
+        pointer-events: none;
+    }
+
     .rjai-clear {
         display: inline-flex;
         align-items: center;
@@ -279,6 +324,33 @@
     .rjai-bub code { padding: 1px 6px; border-radius: 6px; background: #f1f5f9; font-size: 13px; }
     .rjai-bub pre { margin: 8px 0; padding: 12px; overflow-x: auto; border-radius: 12px; background: #0f172a; color: #e2e8f0; font-size: 13px; }
     .rjai-bub pre code { padding: 0; background: transparent; color: inherit; }
+    .rjai-bub h1, .rjai-bub h2, .rjai-bub h3 { margin: 12px 0 6px; font-weight: 800; line-height: 1.3; color: #0f172a; }
+    .rjai-bub h1 { font-size: 20px; }
+    .rjai-bub h2 { font-size: 17px; }
+    .rjai-bub h3 { font-size: 15px; }
+    .rjai-bub blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid #22c55e; background: #f0fdf4; color: #166534; border-radius: 0 8px 8px 0; }
+    .rjai-bub strong { font-weight: 700; color: #0f172a; }
+
+    .rjai-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .rjai-meta .rjai-source-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 10.5px;
+    }
+    .rjai-meta .rjai-model-name { color: #16a34a; }
 
     .rjai-chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .rjai-chip {
@@ -311,6 +383,7 @@
         transition: background .15s, color .15s;
     }
     .rjai-act button:hover { background: #ecfdf5; color: #16a34a; }
+    .rjai-act button.is-expand:hover { background: #eff6ff; color: #2563eb; }
     .rjai-act svg { width: 14px; height: 14px; }
 
     .rjai-think { display: flex; align-items: flex-start; gap: 12px; animation: rjai-msg .35s ease both; }
@@ -418,14 +491,129 @@
     .rjai-send svg { width: 20px; height: 20px; }
     .rjai-note { margin: 8px 0 0; color: #94a3b8; font-size: 11px; text-align: center; }
 
-    /* ---------- Mobile: full-screen messenger-style chat ---------- */
+    .rjai-canvas {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: #f8fafc;
+    }
+    .rjai-canvas-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 18px;
+        border-bottom: 1px solid #e5e7eb;
+        background: #fff;
+    }
+    .rjai-canvas-title {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        color: #0f172a;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        background: #fff;
+    }
+    .rjai-canvas-title:focus { outline: 0; border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .15); }
+    .rjai-canvas-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        background: #fff;
+        color: #0f172a;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .15s, border-color .15s, color .15s;
+    }
+    .rjai-canvas-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .rjai-canvas-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .rjai-canvas-btn.is-primary {
+        background: linear-gradient(135deg, #16a34a, #22c55e 55%, #0ea5e9);
+        border-color: transparent;
+        color: #fff;
+        box-shadow: 0 8px 16px -8px #16a34a;
+    }
+    .rjai-canvas-btn.is-primary:hover { opacity: .95; }
+    .rjai-canvas-btn svg { width: 15px; height: 15px; }
+    .rjai-canvas-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 18px;
+        overflow: hidden;
+    }
+    .rjai-canvas-editor {
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #fff;
+        color: #0f172a;
+        font: inherit;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13.5px;
+        line-height: 1.65;
+        resize: none;
+    }
+    .rjai-canvas-editor:focus { outline: 0; border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .15); }
+    .rjai-canvas-seo {
+        padding: 14px 18px;
+        border-top: 1px solid #e5e7eb;
+        background: #fff;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .rjai-canvas-seo input,
+    .rjai-canvas-seo textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        color: #0f172a;
+        font: inherit;
+        font-size: 13px;
+        background: #fff;
+    }
+    .rjai-canvas-seo textarea { grid-column: 1 / -1; resize: vertical; min-height: 70px; }
+    .rjai-canvas-seo label { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .03em; }
+    .rjai-canvas-seo .rjai-field-full { grid-column: 1 / -1; }
+    .rjai-canvas-seo input:focus,
+    .rjai-canvas-seo textarea:focus { outline: 0; border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .15); }
+
+    .rjai-toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 10px 18px;
+        border-radius: 12px;
+        background: #0f172a;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        z-index: 100;
+        box-shadow: 0 10px 24px -10px rgba(15, 23, 42, .5);
+        animation: rjai-toast-in .3s ease both;
+    }
+    .rjai-toast.is-error { background: #dc2626; }
+
     html.rjai-lock, html.rjai-lock body { overflow: hidden; overscroll-behavior: none; }
 
     @media (max-width: 640px) {
-        /* Fills the whole area under the admin top bar (4rem) edge to edge.
-           --rjai-vh follows visualViewport so the input stays above the keyboard. */
         .rjai {
-            /* Bottom mobile nav height (adjust if your nav is taller/shorter) */
             --rjai-nav: calc(4rem + env(safe-area-inset-bottom, 0px));
             position: fixed;
             top: 4rem;
@@ -441,14 +629,11 @@
             box-shadow: none;
         }
         .rjai-bg { display: none; }
-
-        /* Keyboard open: the nav is hidden behind it, so use the full height and sit above the nav */
         .rjai[data-kb="1"] { --rjai-nav: 0px; z-index: 60; }
 
-        /* Header: compact app bar */
         .rjai-head {
             padding: 8px 12px;
-            gap: 10px;
+            gap: 8px;
             border-bottom: 1px solid #e5e7eb;
             background: #fff;
             -webkit-backdrop-filter: none;
@@ -457,11 +642,11 @@
         .rjai-head .rjai-orb { --s: 34px !important; }
         .rjai-ht h2 { font-size: 15px; }
         .rjai-st { margin-top: 1px; font-size: 11px; }
+        .rjai-model select { padding: 6px 24px 6px 10px; font-size: 11px; }
         .rjai-clear { padding: 9px; border-radius: 50%; }
         .rjai-clear span { display: none; }
         .rjai-clear svg { width: 18px; height: 18px; }
 
-        /* Message area */
         .rjai-body { padding: 12px 10px; }
         .rjai-list > * + * { margin-top: 12px; }
         .rjai-msg { gap: 8px; }
@@ -485,7 +670,6 @@
         .rjai-think .rjai-orb { --s: 26px !important; }
         .rjai-think-b { max-width: 70%; padding: 10px 14px; border-radius: 4px 18px 18px 18px; background: #fff; }
 
-        /* Welcome screen */
         .rjai-welcome { justify-content: flex-start; padding-top: 12px; }
         .rjai-welcome .rjai-orb { --s: 72px !important; margin-bottom: 14px; }
         .rjai-title { font-size: 22px; }
@@ -495,7 +679,6 @@
         .rjai-card-ic { flex-shrink: 0; width: 30px; height: 30px; }
         .rjai-card-tx b { font-size: 18px; }
 
-        /* Input bar: messenger-style pill pinned to the bottom */
         .rjai-foot {
             padding: 8px 10px 8px;
             border-top: 1px solid #e5e7eb;
@@ -515,6 +698,13 @@
         .rjai-send { width: 38px; height: 38px; border-radius: 50%; box-shadow: none; }
         .rjai-send svg { width: 18px; height: 18px; }
         .rjai-note { display: none; }
+
+        .rjai-canvas-head { padding: 8px 10px; gap: 6px; flex-wrap: wrap; }
+        .rjai-canvas-title { font-size: 13px; padding: 7px 10px; }
+        .rjai-canvas-btn { padding: 7px 10px; font-size: 12px; }
+        .rjai-canvas-body { padding: 10px; }
+        .rjai-canvas-editor { padding: 12px; font-size: 13px; }
+        .rjai-canvas-seo { padding: 10px; grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
         .rjai *, .rjai *::before, .rjai *::after { animation: none !important; transition-duration: .01ms !important; }
@@ -535,10 +725,11 @@
     @keyframes rjai-flow { to { background-position: 200% 50%; } }
     @keyframes rjai-shimmer { from { background-position: -400px 0; } to { background-position: 400px 0; } }
     @keyframes rjai-caret { 50% { opacity: 0; } }
+    @keyframes rjai-toast-in { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
 </style>
 
 <script>
-    window.aiChat = function (stats, T, quick) {
+    window.aiChat = function (stats, T, quick, aiModels, aiDefault) {
         const esc = function (str) {
             const div = document.createElement('div');
             div.textContent = str;
@@ -549,6 +740,8 @@
             stats: stats,
             T: T,
             quick: quick,
+            aiModels: aiModels,
+            model: aiDefault,
             counts: { posts: 0, pages: 0, users: 0, comments: 0, media: 0 },
             messages: [],
             input: '',
@@ -561,6 +754,21 @@
             mobileMq: null,
             kb: false,
             fitViewport: null,
+            toastMessage: '',
+            toastType: 'success',
+            toastTimer: null,
+
+            canvas: {
+                open: false,
+                title: '',
+                content: '',
+                type: 'article',
+                postId: null,
+                editUrl: null,
+                saving: false,
+                seoLoading: false,
+                seo: null,
+            },
 
             get busy() {
                 return this.loading || this.typing;
@@ -582,6 +790,17 @@
                 this.animateCounts();
                 this.setupMobile();
 
+                try {
+                    const saved = localStorage.getItem('rjai_model');
+                    if (saved && this.aiModels.some(m => m.id === saved)) {
+                        this.model = saved;
+                    }
+                } catch (e) {}
+
+                this.$watch('model', (val) => {
+                    try { localStorage.setItem('rjai_model', val); } catch (e) {}
+                });
+
                 const root = this.$el;
                 root.addEventListener('pointermove', (e) => {
                     const r = root.getBoundingClientRect();
@@ -594,7 +813,6 @@
                 }
             },
 
-            // Mobile: lock page scroll and keep the chat sized to the visual viewport (keyboard-aware).
             setupMobile() {
                 const mq = window.matchMedia('(max-width: 640px)');
                 const root = this.$el;
@@ -608,7 +826,6 @@
                     }
                     if (vv) {
                         root.style.setProperty('--rjai-vh', vv.height + 'px');
-                        // Keyboard is open only if the visible viewport really shrank (never true on desktop).
                         this.kb = (window.innerHeight - vv.height) > 120;
                         window.scrollTo(0, 0);
                     }
@@ -651,9 +868,17 @@
                 return new Promise(r => setTimeout(r, ms));
             },
 
+            notify(message, type = 'success') {
+                this.toastMessage = message;
+                this.toastType = type;
+                clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(() => { this.toastMessage = ''; }, 3200);
+            },
+
             clearChat() {
                 if (this.busy) return;
                 this.messages = [];
+                this.canvas.open = false;
                 this.$nextTick(() => this.animateCounts());
             },
 
@@ -712,6 +937,7 @@
 
                 const lower = text.toLowerCase();
                 let answer = this.localAnswer(lower);
+                let meta = {};
 
                 if (answer !== null) {
                     await this.sleep(1300);
@@ -724,13 +950,24 @@
                                 'Accept': 'application/json',
                                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                             },
-                            body: JSON.stringify({ question: text })
+                            body: JSON.stringify({ question: text, model: this.model })
                         });
 
                         const data = await res.json();
-                        answer = data.success
-                            ? data.answer
-                            : (data.answer || data.message || this.T.error);
+
+                        if (data.success) {
+                            answer = data.answer;
+                            meta = {
+                                raw_md: data.raw_md || '',
+                                title: data.title || '',
+                                mode: data.mode || 'chat',
+                                canvas_type: data.canvas_type || null,
+                                sources: data.sources || [],
+                                model_name: data.model_name || '',
+                            };
+                        } else {
+                            answer = data.answer || data.message || this.T.error;
+                        }
                     } catch (e) {
                         answer = this.T.network;
                     }
@@ -738,17 +975,35 @@
 
                 this.loading = false;
                 this.stopStatus();
-                await this.typeAnswer(String(answer || this.T.error), text);
+                await this.typeAnswer(String(answer || this.T.error), text, meta);
+
+                if (meta.mode === 'canvas' && meta.raw_md) {
+                    const last = this.messages[this.messages.length - 1];
+                    this.openCanvas(last);
+                }
 
                 if (window.matchMedia('(min-width: 768px)').matches && this.$refs.field) {
                     this.$refs.field.focus();
                 }
             },
 
-            async typeAnswer(html, q) {
+            async typeAnswer(html, q, meta = {}) {
                 this.typing = true;
                 this.stopFlag = false;
-                this.messages.push({ id: ++this.uid, role: 'assistant', text: '', typing: true, q: q, copied: false });
+                this.messages.push({
+                    id: ++this.uid,
+                    role: 'assistant',
+                    text: '',
+                    raw_md: meta.raw_md || '',
+                    title: meta.title || '',
+                    mode: meta.mode || 'chat',
+                    canvas_type: meta.canvas_type || null,
+                    sources: meta.sources || [],
+                    model_name: meta.model_name || '',
+                    typing: true,
+                    q: q,
+                    copied: false,
+                });
                 const msg = this.messages[this.messages.length - 1];
 
                 const step = html.length > 900 ? 4 : html.length > 300 ? 2 : 1;
@@ -792,7 +1047,6 @@
             },
 
             onEnter(e) {
-                // On touch devices Enter inserts a new line (like messengers); the send button sends.
                 if (e.shiftKey || e.isComposing) return;
                 if (window.matchMedia('(pointer: coarse)').matches) return;
                 e.preventDefault();
@@ -800,7 +1054,6 @@
             },
 
             onFocus() {
-                // After the keyboard opens, keep the latest message visible.
                 setTimeout(() => this.scrollToBottom(true), 300);
             },
 
@@ -842,6 +1095,106 @@
                 this.sendMessage(m.q);
             },
 
+            openCanvas(msg) {
+                if (!msg || !msg.raw_md) return;
+                this.canvas.open = true;
+                this.canvas.title = msg.title || '';
+                this.canvas.content = msg.raw_md || '';
+                this.canvas.type = msg.canvas_type || 'article';
+                this.canvas.postId = null;
+                this.canvas.editUrl = null;
+                this.canvas.seo = null;
+            },
+
+            closeCanvas() {
+                this.canvas.open = false;
+            },
+
+            async saveDraft() {
+                if (this.canvas.saving) return;
+                if (!this.canvas.content.trim()) {
+                    this.notify(@js(__('Content is empty.')), 'error');
+                    return;
+                }
+
+                this.canvas.saving = true;
+
+                try {
+                    const res = await fetch(@js(route('admin.ai-chat.save-draft')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        },
+                        body: JSON.stringify({
+                            title: this.canvas.title,
+                            content: this.canvas.content,
+                            seo_title: this.canvas.seo?.seo_title || '',
+                            seo_description: this.canvas.seo?.seo_description || '',
+                            focus_keyword: this.canvas.seo?.focus_keyword || '',
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (data.success) {
+                        this.canvas.postId = data.post_id;
+                        this.canvas.editUrl = data.edit_url;
+                        this.notify(this.T.savedDraft, 'success');
+                    } else {
+                        this.notify(data.message || this.T.error, 'error');
+                    }
+                } catch (e) {
+                    this.notify(this.T.network, 'error');
+                } finally {
+                    this.canvas.saving = false;
+                }
+            },
+
+            async generateSeo() {
+                if (this.canvas.seoLoading) return;
+                if (!this.canvas.content.trim()) {
+                    this.notify(@js(__('Content is empty.')), 'error');
+                    return;
+                }
+
+                this.canvas.seoLoading = true;
+
+                try {
+                    const res = await fetch(@js(route('admin.ai-chat.generate-seo')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        },
+                        body: JSON.stringify({
+                            title: this.canvas.title,
+                            content: this.canvas.content,
+                            locale: @js(config('app.locale')),
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (data.success) {
+                        this.canvas.seo = {
+                            seo_title: data.seo_title || '',
+                            seo_description: data.seo_description || '',
+                            focus_keyword: data.focus_keyword || '',
+                        };
+                        this.notify(this.T.genSeo + ' ✓', 'success');
+                    } else {
+                        this.notify(data.message || this.T.error, 'error');
+                    }
+                } catch (e) {
+                    this.notify(this.T.network, 'error');
+                } finally {
+                    this.canvas.seoLoading = false;
+                }
+            },
+
             scrollToBottom(instant) {
                 this.$nextTick(() => {
                     const el = this.$refs.chatContainer;
@@ -854,7 +1207,7 @@
     };
 </script>
 
-<div class="rjai" x-data="aiChat(@js($statsData), @js($T), @js($quick))" :data-state="orbState" :data-kb="kb ? '1' : '0'">
+<div class="rjai" x-data="aiChat(@js($statsData), @js($T), @js($quick), @js($aiModels ?? []), @js($aiDefault ?? 'free'))" :data-state="orbState" :data-kb="kb ? '1' : '0'">
     <div class="rjai-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
     <div class="rjai-head">
@@ -863,104 +1216,204 @@
             <h2>{{ __('RJ AI Assistant') }}</h2>
             <p class="rjai-st"><i></i><span x-text="stateText"></span></p>
         </div>
-        <button type="button" class="rjai-clear" x-cloak x-show="messages.length > 0" x-transition.opacity @click="clearChat()" :disabled="busy" aria-label="{{ __('Clear Chat') }}">
+
+        <div class="rjai-model" x-show="aiModels.length > 1 && !canvas.open">
+            <select x-model="model" :disabled="busy" :title="T.model">
+                <template x-for="m in aiModels" :key="m.id">
+                    <option :value="m.id" x-text="m.name"></option>
+                </template>
+            </select>
+        </div>
+
+        <button type="button" class="rjai-clear" x-cloak x-show="canvas.open" @click="closeCanvas()" aria-label="{{ __('Back') }}">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            <span x-text="T.back"></span>
+        </button>
+
+        <button type="button" class="rjai-clear" x-cloak x-show="!canvas.open && messages.length > 0" x-transition.opacity @click="clearChat()" :disabled="busy" aria-label="{{ __('Clear Chat') }}">
             <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/></svg>
             <span>{{ __('Clear Chat') }}</span>
         </button>
     </div>
 
-    <div class="rjai-body" x-ref="chatContainer">
-        <div class="rjai-wrap">
+    <div x-show="!canvas.open" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
+        <div class="rjai-body" x-ref="chatContainer">
+            <div class="rjai-wrap">
 
-            <div class="rjai-welcome" x-show="messages.length === 0 && !loading">
-                {!! $orb(112, true) !!}
-                <h3 class="rjai-title">{{ __('How can I help you today?') }}</h3>
-                <p class="rjai-sub">{{ __('Ask me anything about managing your site or click one of the suggestions below to get instant stats.') }}</p>
+                <div class="rjai-welcome" x-show="messages.length === 0 && !loading">
+                    {!! $orb(112, true) !!}
+                    <h3 class="rjai-title">{{ __('How can I help you today?') }}</h3>
+                    <p class="rjai-sub">{{ __('Ask me anything about managing your site or click one of the suggestions below to get instant stats.') }}</p>
 
-                <div class="rjai-grid">
-                    <template x-for="(c, i) in quick" :key="c.key">
-                        <button type="button" class="rjai-card" :class="c.key === 'overview' ? 'is-wide' : ''" :style="'--c:' + c.color + ';--d:' + (i * 70) + 'ms'" :disabled="busy" @click="ask(c.q)">
-                            <span class="rjai-card-ic">
-                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" :d="c.icon"/></svg>
-                            </span>
-                            <span class="rjai-card-tx">
-                                <small x-text="c.label"></small>
-                                <b x-text="c.key === 'overview' ? T.all : counts[c.key]"></b>
-                            </span>
-                        </button>
-                    </template>
+                    <div class="rjai-grid">
+                        <template x-for="(c, i) in quick" :key="c.key">
+                            <button type="button" class="rjai-card" :class="c.key === 'overview' ? 'is-wide' : ''" :style="'--c:' + c.color + ';--d:' + (i * 70) + 'ms'" :disabled="busy" @click="ask(c.q)">
+                                <span class="rjai-card-ic">
+                                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" :d="c.icon"/></svg>
+                                </span>
+                                <span class="rjai-card-tx">
+                                    <small x-text="c.label"></small>
+                                    <b x-text="c.key === 'overview' ? T.all : counts[c.key]"></b>
+                                </span>
+                            </button>
+                        </template>
+                    </div>
                 </div>
-            </div>
 
-            <div class="rjai-list">
-                <template x-for="(msg, index) in messages" :key="msg.id">
-                    <div class="rjai-msg" :class="msg.role === 'user' ? 'is-user' : ''">
-                        <template x-if="msg.role === 'user'">
-                            <span class="rjai-av user">
-                                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                            </span>
-                        </template>
-                        <template x-if="msg.role === 'assistant'">
-                            <span class="rjai-av">{!! $orb(30) !!}</span>
-                        </template>
+                <div class="rjai-list">
+                    <template x-for="(msg, index) in messages" :key="msg.id">
+                        <div class="rjai-msg" :class="msg.role === 'user' ? 'is-user' : ''">
+                            <template x-if="msg.role === 'user'">
+                                <span class="rjai-av user">
+                                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                </span>
+                            </template>
+                            <template x-if="msg.role === 'assistant'">
+                                <span class="rjai-av">{!! $orb(30) !!}</span>
+                            </template>
 
-                        <div class="rjai-col">
-                            <div class="rjai-bub" :class="msg.typing ? 'is-typing' : ''">
-                                <div x-html="msg.text"></div>
-                            </div>
-                            <div class="rjai-act" x-show="msg.role === 'assistant' && !msg.typing">
-                                <button type="button" @click="copy(msg)">
-                                    <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
-                                    <span x-text="msg.copied ? T.copied : T.copy"></span>
-                                </button>
-                                <button type="button" x-show="index === messages.length - 1" @click="regenerate(index)" :disabled="busy">
-                                    <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg>
-                                    <span x-text="T.retry"></span>
-                                </button>
+                            <div class="rjai-col">
+                                <div class="rjai-bub" :class="msg.typing ? 'is-typing' : ''">
+                                    <div x-html="msg.text"></div>
+                                </div>
+
+                                <div class="rjai-meta" x-show="msg.role === 'assistant' && !msg.typing && (msg.model_name || (msg.sources && msg.sources.length))">
+                                    <span class="rjai-model-name" x-show="msg.model_name" x-text="'✦ ' + msg.model_name"></span>
+                                    <template x-if="msg.sources && msg.sources.length">
+                                        <span style="display: flex; flex-wrap: wrap; gap: 4px;">
+                                            <span x-text="T.sources + ':'"></span>
+                                            <template x-for="s in msg.sources.slice(0, 4)" :key="s">
+                                                <span class="rjai-source-chip" x-text="s"></span>
+                                            </template>
+                                        </span>
+                                    </template>
+                                </div>
+
+                                <div class="rjai-act" x-show="msg.role === 'assistant' && !msg.typing">
+                                    <button type="button" @click="copy(msg)">
+                                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+                                        <span x-text="msg.copied ? T.copied : T.copy"></span>
+                                    </button>
+
+                                    <button type="button" class="is-expand" x-show="msg.raw_md && msg.raw_md.length > 100" @click="openCanvas(msg)">
+                                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                                        <span x-text="T.expand"></span>
+                                    </button>
+
+                                    <button type="button" x-show="index === messages.length - 1" @click="regenerate(index)" :disabled="busy">
+                                        <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg>
+                                        <span x-text="T.retry"></span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </template>
+                    </template>
 
-                <div class="rjai-think" x-cloak x-show="loading">
-                    {!! $orb(30) !!}
-                    <div class="rjai-think-b">
-                        <template x-for="(s, i) in T.status" :key="i">
-                            <span class="rjai-think-t" x-show="statusIdx === i" x-text="s"></span>
-                        </template>
-                        <div class="rjai-line" style="width:92%"></div>
-                        <div class="rjai-line" style="width:76%; animation-delay:.15s"></div>
-                        <div class="rjai-line" style="width:52%; animation-delay:.3s"></div>
-                    </div>
+                    <template x-if="loading">
+                        <div class="rjai-think">
+                            <span class="rjai-av">{!! $orb(30, true) !!}</span>
+                            <div class="rjai-think-b">
+                                <span class="rjai-think-t" x-text="T.status[statusIdx]"></span>
+                                <div class="rjai-line" style="width: 60%;"></div>
+                                <div class="rjai-line" style="width: 92%;"></div>
+                                <div class="rjai-line" style="width: 78%;"></div>
+                            </div>
+                        </div>
+                    </template>
                 </div>
+
+            </div>
+        </div>
+
+        <div class="rjai-foot">
+            <div class="rjai-follow" x-show="messages.length > 0 && !loading && !typing">
+                <template x-for="c in quick" :key="c.key">
+                    <button type="button" class="rjai-fc" @click="ask(c.q)" x-text="c.label"></button>
+                </template>
+            </div>
+
+            <div class="rjai-box">
+                <div class="rjai-box-in"></div>
+                <textarea
+                    class="rjai-field"
+                    x-ref="field"
+                    x-model="input"
+                    rows="1"
+                    placeholder="{{ __('Ask anything...') }}"
+                    @input="resize()"
+                    @keydown.enter="onEnter($event)"
+                    @focus="onFocus()"
+                    :disabled="busy"
+                ></textarea>
+                <button
+                    type="button"
+                    class="rjai-send"
+                    :class="typing ? 'is-stop' : ''"
+                    :disabled="!typing && (!input.trim() || loading)"
+                    @click="typing ? stop() : sendMessage()"
+                    :aria-label="typing ? T.stop : '{{ __('Send') }}'">
+                    <template x-if="!typing">
+                        <svg fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                    </template>
+                    <template x-if="typing">
+                        <svg fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                    </template>
+                </button>
+            </div>
+            <p class="rjai-note">{{ __('AI can make mistakes. Check important info.') }}</p>
+        </div>
+    </div>
+
+    <div class="rjai-canvas" x-show="canvas.open" x-cloak>
+        <div class="rjai-canvas-head">
+            <input type="text" class="rjai-canvas-title" x-model="canvas.title" placeholder="{{ __('Title') }}">
+
+            <button type="button" class="rjai-canvas-btn" @click="generateSeo()" :disabled="canvas.seoLoading">
+                <template x-if="!canvas.seoLoading">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+                </template>
+                <template x-if="canvas.seoLoading">
+                    <svg class="animate-spin" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"/></svg>
+                </template>
+                <span x-text="canvas.seoLoading ? T.seoBusy : T.genSeo"></span>
+            </button>
+
+            <button type="button" class="rjai-canvas-btn is-primary" @click="saveDraft()" :disabled="canvas.saving">
+                <template x-if="!canvas.saving">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2zM17 21v-8H7v8M7 3v5h8"/></svg>
+                </template>
+                <template x-if="canvas.saving">
+                    <svg class="animate-spin" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" opacity=".25"/><path fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"/></svg>
+                </template>
+                <span x-text="canvas.saving ? T.saving : T.saveDraft"></span>
+            </button>
+
+            <a x-show="canvas.editUrl" :href="canvas.editUrl" target="_blank" class="rjai-canvas-btn" style="text-decoration: none;">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                <span x-text="T.viewPost"></span>
+            </a>
+        </div>
+
+        <div class="rjai-canvas-body">
+            <textarea class="rjai-canvas-editor" x-model="canvas.content" spellcheck="false"></textarea>
+        </div>
+
+        <div class="rjai-canvas-seo" x-show="canvas.seo">
+            <div>
+                <label x-text="T.seoTitle"></label>
+                <input type="text" x-model="canvas.seo.seo_title">
+            </div>
+            <div>
+                <label x-text="T.seoKw"></label>
+                <input type="text" x-model="canvas.seo.focus_keyword">
+            </div>
+            <div class="rjai-field-full">
+                <label x-text="T.seoDesc"></label>
+                <textarea x-model="canvas.seo.seo_description" rows="3"></textarea>
             </div>
         </div>
     </div>
 
-    <div class="rjai-foot">
-        <div class="rjai-follow" x-cloak x-show="messages.length > 0 && !busy">
-            <template x-for="c in quick" :key="'f' + c.key">
-                <button type="button" class="rjai-fc" @click="ask(c.q)" x-text="c.label"></button>
-            </template>
-        </div>
-
-        <form class="rjai-box" @submit.prevent="busy ? stop() : sendMessage()">
-            <span class="rjai-box-in"></span>
-            <textarea x-ref="field"
-                      x-model="input"
-                      rows="1"
-                      class="rjai-field"
-                      :readonly="busy"
-                      @input="resize()"
-                      @focus="onFocus()"
-                      @keydown.enter="onEnter($event)"
-                      placeholder="{{ __('Message RJ AI Assistant...') }}"></textarea>
-            <button type="submit" class="rjai-send" @mousedown.prevent :class="typing ? 'is-stop' : ''" :disabled="!typing && (!input.trim() || busy)" :aria-label="typing ? T.stop : '{{ __('Send') }}'">
-                <svg x-show="!typing" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-                <svg x-show="typing" x-cloak fill="currentColor" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
-            </button>
-        </form>
-        <p class="rjai-note">{{ __('RJ AI can make mistakes. Verify important information.') }}</p>
-    </div>
+    <div x-show="toastMessage" x-cloak x-transition class="rjai-toast" :class="toastType === 'error' ? 'is-error' : ''" x-text="toastMessage"></div>
 </div>
 @endsection
