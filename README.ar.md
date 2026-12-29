@@ -14,7 +14,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-75-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-75%2B-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -27,7 +27,7 @@
 
 ## نبذة عن المشروع
 
-**RJ Nexus** هو نظام حديث لإدارة المحتوى يعمل على استضافتك الخاصة (self-hosted)، ومبني على **Laravel 12.74.0**. تثبّته على استضافتك، وتظل المالك الكامل لبياناتك، وتوسّعه من خلال نظام معزول للإضافات والقوالب. ويتضمن منشئ صفحات بصريًا يضم أكثر من 80 عنصر واجهة (widgets) ([RJBuilder](https://rjnexus.org/en/docs/rj-builder))، و**مولّد منشورات تسويقية** مدمجًا، ومحرك ذكاء اصطناعي مزدوجًا ([إعداد الذكاء الاصطناعي](https://rjnexus.org/en/docs/ai-setup))، و**75 لغة** بروابط منفصلة لكل لغة ([اللغات المدعومة](https://rj-nexus.github.io/documents/#supported-languages))، و**نظام تخزين مؤقت من طبقتين** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching))، ومثبّتًا يعمل من المتصفح على أي استضافة مشتركة أو خادم افتراضي (VPS).
+**RJ Nexus** هو نظام حديث لإدارة المحتوى يعمل على استضافتك الخاصة (self-hosted)، ومبني على **Laravel 12.74.0**. تثبّته على استضافتك، وتظل المالك الكامل لبياناتك، وتوسّعه من خلال نظام معزول للإضافات والقوالب. ويتضمن منشئ صفحات بصريًا يضم أكثر من 80 عنصر واجهة (widgets) ([RJBuilder](https://rjnexus.org/en/docs/rj-builder))، و**مولّد منشورات تسويقية** مدمجًا، ومحرك ذكاء اصطناعي مزدوجًا ([إعداد الذكاء الاصطناعي](https://rjnexus.org/en/docs/ai-setup))، و**75+ لغة** بروابط منفصلة لكل لغة ([اللغات المدعومة](https://rj-nexus.github.io/documents/#supported-languages))، و**نظام تخزين مؤقت من طبقتين** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching))، ومثبّتًا يعمل من المتصفح على أي استضافة مشتركة أو خادم افتراضي (VPS).
 
 **RJ Nexus** هو أيضًا اسم المنظمة التي تقف وراء المشروع، وهي تجمع بين نواة نظام إدارة المحتوى والمنظومة المحيطة به.
 
@@ -106,7 +106,7 @@
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>تعدد اللغات ودعم RTL</b><br/>
-      <b>75 لغة</b> بروابط منفصلة لكل لغة، وعرض تلقائي من اليمين إلى اليسار للعربية والفارسية والعبرية والبشتو والأردية وغيرها من لغات RTL. راجع <a href="https://rj-nexus.github.io/documents/#supported-languages">قائمة اللغات</a> و<a href="https://rjnexus.org/en/docs/translations">دليل الترجمة</a>.
+      <b>75+ لغة</b> بروابط منفصلة لكل لغة، وعرض تلقائي من اليمين إلى اليسار للعربية والفارسية والعبرية والبشتو والأردية وغيرها من لغات RTL. راجع <a href="https://rj-nexus.github.io/documents/#supported-languages">قائمة اللغات</a> و<a href="https://rjnexus.org/en/docs/translations">دليل الترجمة</a>.
     </td>
   </tr>
   <tr>
@@ -182,14 +182,14 @@
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/Supported%20languages-75-orange?style=for-the-badge" alt="75 languages supported, view the full list"/>
+  <img src="https://img.shields.io/badge/Supported%20languages-75%2B-orange?style=for-the-badge" alt="75+ languages supported, view the full list"/>
 </a>
 
 **[عرض قائمة اللغات الكاملة &larr;](https://rj-nexus.github.io/documents/#supported-languages)**
 
 </div>
 
-يدعم RJ Nexus **75 لغة**، مع روابط منفصلة لكل لغة (مثل `/en/about` و`/az/haqqimizda`). وتوجد القائمة الكاملة بالأسماء الأصلية واتجاه النص في [مركز التوثيق](https://rj-nexus.github.io/documents/#supported-languages). هل تريد إضافة لغة أو تحسين ترجمة؟ اقرأ [دليل الترجمة](https://rjnexus.org/en/docs/translations).
+يدعم RJ Nexus **75+ لغة**، مع روابط منفصلة لكل لغة (مثل `/en/about` و`/az/haqqimizda`). وتوجد القائمة الكاملة بالأسماء الأصلية واتجاه النص في [مركز التوثيق](https://rj-nexus.github.io/documents/#supported-languages). هل تريد إضافة لغة أو تحسين ترجمة؟ اقرأ [دليل الترجمة](https://rjnexus.org/en/docs/translations).
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
@@ -206,7 +206,7 @@
   <tr>
     <td width="50%" align="center">
       <b>لوحة المعلومات</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/dashboard.png" alt="Screenshot of the admin dashboard" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/dashboard.png" alt="Screenshot of the admin dashboard" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>مركز الذكاء الاصطناعي</b><br/><br/>
@@ -216,7 +216,7 @@
   <tr>
     <td width="50%" align="center">
       <b>RJBuilder (أكثر من 80 عنصر واجهة)</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/02.png" alt="Screenshot of the RJBuilder page builder" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/rj-builder.png" alt="Screenshot of the RJBuilder page builder" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>المقالات</b><br/><br/>
@@ -226,11 +226,17 @@
   <tr>
     <td width="50%" align="center">
       <b>مكتبة الوسائط</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/media-library-page.png" alt="Screenshot of the admin media library" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/gallery.png" alt="Screenshot of the admin media library" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>إدارة KYC</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/kyc-management-page.png" alt="Screenshot of the admin KYC management page" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>القوالب</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/theme.png" alt="القوالب" width="50%"/>
     </td>
   </tr>
 </table>
@@ -273,6 +279,12 @@
     <td width="50%" align="center">
       <b>الإعدادات &larr; التحديثات</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/update-page.png" alt="Screenshot of the update settings page" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>الإعدادات &rarr; إعادة التوجيه</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/redrice.png" alt="الإعدادات &rarr; إعادة التوجيه" width="50%"/>
     </td>
   </tr>
 </table>

@@ -14,7 +14,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-75-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-75%2B-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -27,7 +27,7 @@
 
 ## Sobre
 
-O **RJ Nexus** é um sistema de gestão de conteúdos moderno e auto-alojado, desenvolvido em **Laravel 12.74.0**. Instala-o no seu próprio alojamento, mantém-se como o único proprietário dos seus dados e expande-o através de um sistema isolado de plugins e temas. Inclui um construtor visual de páginas com mais de 80 widgets ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), um **Gerador de Publicações de Marketing** integrado, um motor de IA duplo ([configuração da IA](https://rjnexus.org/en/docs/ai-setup)), **75 idiomas** com URLs separados para cada idioma ([idiomas suportados](https://rj-nexus.github.io/documents/#supported-languages)), um **sistema de cache em duas camadas** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) e um instalador no navegador que funciona em qualquer alojamento partilhado ou VPS.
+O **RJ Nexus** é um sistema de gestão de conteúdos moderno e auto-alojado, desenvolvido em **Laravel 12.74.0**. Instala-o no seu próprio alojamento, mantém-se como o único proprietário dos seus dados e expande-o através de um sistema isolado de plugins e temas. Inclui um construtor visual de páginas com mais de 80 widgets ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), um **Gerador de Publicações de Marketing** integrado, um motor de IA duplo ([configuração da IA](https://rjnexus.org/en/docs/ai-setup)), **75+ idiomas** com URLs separados para cada idioma ([idiomas suportados](https://rj-nexus.github.io/documents/#supported-languages)), um **sistema de cache em duas camadas** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) e um instalador no navegador que funciona em qualquer alojamento partilhado ou VPS.
 
 **RJ Nexus** é também o nome da organização por trás do projeto. Reúne o núcleo do CMS e o ecossistema à sua volta.
 
@@ -106,7 +106,7 @@ As atualizações são aplicadas a partir do painel de administração: abra a s
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>Multilingue e RTL</b><br/>
-      <b>75 idiomas</b> com URLs separados para cada idioma e apresentação automática da direita para a esquerda para árabe, persa, hebraico, pachto, urdu e outros idiomas RTL. Consulte a <a href="https://rj-nexus.github.io/documents/#supported-languages">lista de idiomas</a> e o <a href="https://rjnexus.org/en/docs/translations">guia de tradução</a>.
+      <b>75+ idiomas</b> com URLs separados para cada idioma e apresentação automática da direita para a esquerda para árabe, persa, hebraico, pachto, urdu e outros idiomas RTL. Consulte a <a href="https://rj-nexus.github.io/documents/#supported-languages">lista de idiomas</a> e o <a href="https://rjnexus.org/en/docs/translations">guia de tradução</a>.
     </td>
   </tr>
   <tr>
@@ -182,14 +182,14 @@ O comportamento da cache é gerido em **Admin &rarr; Settings &rarr; Cache**. Co
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/Supported%20languages-75-orange?style=for-the-badge" alt="75 idiomas suportados, ver a lista completa"/>
+  <img src="https://img.shields.io/badge/Supported%20languages-75%2B-orange?style=for-the-badge" alt="75+ idiomas suportados, ver a lista completa"/>
 </a>
 
 **[Ver a lista completa de idiomas &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
 
 </div>
 
-O RJ Nexus suporta **75 idiomas**, incluindo URLs separados para cada idioma (por exemplo, `/en/about` e `/az/haqqimizda`). A lista completa, com os nomes nativos e a direção do texto, está no [centro de documentação](https://rj-nexus.github.io/documents/#supported-languages). Quer adicionar um idioma ou melhorar uma tradução? Leia o [guia de tradução](https://rjnexus.org/en/docs/translations).
+O RJ Nexus suporta **75+ idiomas**, incluindo URLs separados para cada idioma (por exemplo, `/en/about` e `/az/haqqimizda`). A lista completa, com os nomes nativos e a direção do texto, está no [centro de documentação](https://rj-nexus.github.io/documents/#supported-languages). Quer adicionar um idioma ou melhorar uma tradução? Leia o [guia de tradução](https://rjnexus.org/en/docs/translations).
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
@@ -206,7 +206,7 @@ O RJ Nexus suporta **75 idiomas**, incluindo URLs separados para cada idioma (po
   <tr>
     <td width="50%" align="center">
       <b>Painel de controlo</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/dashboard.png" alt="Captura de ecrã do painel de controlo de administração" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/dashboard.png" alt="Captura de ecrã do painel de controlo de administração" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>Centro de IA</b><br/><br/>
@@ -216,7 +216,7 @@ O RJ Nexus suporta **75 idiomas**, incluindo URLs separados para cada idioma (po
   <tr>
     <td width="50%" align="center">
       <b>RJBuilder (mais de 80 widgets)</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/02.png" alt="Captura de ecrã do construtor de páginas RJBuilder" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/rj-builder.png" alt="Captura de ecrã do construtor de páginas RJBuilder" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>Publicações</b><br/><br/>
@@ -226,11 +226,17 @@ O RJ Nexus suporta **75 idiomas**, incluindo URLs separados para cada idioma (po
   <tr>
     <td width="50%" align="center">
       <b>Biblioteca de multimédia</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/media-library-page.png" alt="Captura de ecrã da biblioteca de multimédia de administração" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/gallery.png" alt="Captura de ecrã da biblioteca de multimédia de administração" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>Gestão de KYC</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/kyc-management-page.png" alt="Captura de ecrã da página de gestão de KYC de administração" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Temas</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/theme.png" alt="Temas" width="50%"/>
     </td>
   </tr>
 </table>
@@ -273,6 +279,12 @@ Consulte os guias de [cores](https://rjnexus.org/en/docs/colors), [notificaçõe
     <td width="50%" align="center">
       <b>Definições &rarr; Atualizações</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/update-page.png" alt="Captura de ecrã da página de definições de atualizações" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Configurações &rarr; Redirecionamentos</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/redrice.png" alt="Configurações &rarr; Redirecionamentos" width="50%"/>
     </td>
   </tr>
 </table>

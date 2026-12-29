@@ -14,7 +14,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-75-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-75%2B-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -27,7 +27,7 @@
 
 ## Haqqında
 
-**RJ Nexus** **Laravel 12.74.0** üzərində qurulmuş müasir, öz serverinizdə yerləşdirilən məzmun idarəetmə sistemidir. Onu öz hostinqinizə quraşdırırsınız, məlumatlarınızın tam sahibi qalırsınız və izolə edilmiş plagin və mövzu sistemi vasitəsilə genişləndirirsiniz. Sistemə 80-dən çox vidceti olan vizual səhifə qurucusu ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), daxili **Marketinq Post Generatoru**, ikili süni intellekt mühərriki ([AI quraşdırması](https://rjnexus.org/en/docs/ai-setup)), hər dil üçün ayrıca URL-lərlə **75 dil** ([dəstəklənən dillər](https://rj-nexus.github.io/documents/#supported-languages)), **iki qatlı keşləmə sistemi** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) və istənilən paylaşımlı hostinqdə və ya VPS-də işləyən brauzer əsaslı quraşdırıcı daxildir.
+**RJ Nexus** **Laravel 12.74.0** üzərində qurulmuş müasir, öz serverinizdə yerləşdirilən məzmun idarəetmə sistemidir. Onu öz hostinqinizə quraşdırırsınız, məlumatlarınızın tam sahibi qalırsınız və izolə edilmiş plagin və mövzu sistemi vasitəsilə genişləndirirsiniz. Sistemə 80-dən çox vidceti olan vizual səhifə qurucusu ([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), daxili **Marketinq Post Generatoru**, ikili süni intellekt mühərriki ([AI quraşdırması](https://rjnexus.org/en/docs/ai-setup)), hər dil üçün ayrıca URL-lərlə **75+ dil** ([dəstəklənən dillər](https://rj-nexus.github.io/documents/#supported-languages)), **iki qatlı keşləmə sistemi** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) və istənilən paylaşımlı hostinqdə və ya VPS-də işləyən brauzer əsaslı quraşdırıcı daxildir.
 
 **RJ Nexus** eyni zamanda layihənin arxasındakı təşkilatın adıdır. O, CMS nüvəsini və onun ətrafındakı ekosistemi özündə birləşdirir.
 
@@ -106,7 +106,7 @@ Yeniləmələr admin panelindən tətbiq olunur: yan paneldə **Yeniləmə** bö
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>Çoxdilli və RTL</b><br/>
-      Hər dil üçün ayrıca URL-lərlə <b>75 dil</b> və ərəb, fars, ivrit, puştu, urdu və digər RTL dilləri üçün avtomatik sağdan-sola göstərmə. <a href="https://rj-nexus.github.io/documents/#supported-languages">Dillər siyahısına</a> və <a href="https://rjnexus.org/en/docs/translations">tərcümə bələdçisinə</a> baxın.
+      Hər dil üçün ayrıca URL-lərlə <b>75+ dil</b> və ərəb, fars, ivrit, puştu, urdu və digər RTL dilləri üçün avtomatik sağdan-sola göstərmə. <a href="https://rj-nexus.github.io/documents/#supported-languages">Dillər siyahısına</a> və <a href="https://rjnexus.org/en/docs/translations">tərcümə bələdçisinə</a> baxın.
     </td>
   </tr>
   <tr>
@@ -182,14 +182,14 @@ Keş davranışı **Admin &rarr; Parametrlər &rarr; Keş** bölməsindən idar�
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/D%C9%99st%C9%99kl%C9%99n%C9%99n%20dill%C9%99r-75-orange?style=for-the-badge" alt="75 dil dəstəklənir, tam siyahıya baxın"/>
+  <img src="https://img.shields.io/badge/D%C9%99st%C9%99kl%C9%99n%C9%99n%20dill%C9%99r-75%2B-orange?style=for-the-badge" alt="75+ dil dəstəklənir, tam siyahıya baxın"/>
 </a>
 
 **[Dillərin tam siyahısına bax &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
 
 </div>
 
-RJ Nexus **75 dili** dəstəkləyir, o cümlədən hər dil üçün ayrıca URL-lər (məsələn, `/en/about` və `/az/haqqimizda`). Doğma adlar və mətn istiqaməti ilə tam siyahı [sənəd mərkəzində](https://rj-nexus.github.io/documents/#supported-languages) yerləşir. Dil əlavə etmək və ya tərcüməni yaxşılaşdırmaq istəyirsiniz? [Tərcümə bələdçisini](https://rjnexus.org/en/docs/translations) oxuyun.
+RJ Nexus **75+ dili** dəstəkləyir, o cümlədən hər dil üçün ayrıca URL-lər (məsələn, `/en/about` və `/az/haqqimizda`). Doğma adlar və mətn istiqaməti ilə tam siyahı [sənəd mərkəzində](https://rj-nexus.github.io/documents/#supported-languages) yerləşir. Dil əlavə etmək və ya tərcüməni yaxşılaşdırmaq istəyirsiniz? [Tərcümə bələdçisini](https://rjnexus.org/en/docs/translations) oxuyun.
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
@@ -206,7 +206,7 @@ RJ Nexus **75 dili** dəstəkləyir, o cümlədən hər dil üçün ayrıca URL-
   <tr>
     <td width="50%" align="center">
       <b>İdarə paneli</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/dashboard.png" alt="Admin panelinin idarə panelinin ekran görüntüsü" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/dashboard.png" alt="Admin panelinin idarə panelinin ekran görüntüsü" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>AI mərkəzi</b><br/><br/>
@@ -216,7 +216,7 @@ RJ Nexus **75 dili** dəstəkləyir, o cümlədən hər dil üçün ayrıca URL-
   <tr>
     <td width="50%" align="center">
       <b>RJBuilder (80-dən çox vidcet)</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/02.png" alt="RJBuilder səhifə qurucusunun ekran görüntüsü" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/rj-builder.png" alt="RJBuilder səhifə qurucusunun ekran görüntüsü" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>Postlar</b><br/><br/>
@@ -226,11 +226,17 @@ RJ Nexus **75 dili** dəstəkləyir, o cümlədən hər dil üçün ayrıca URL-
   <tr>
     <td width="50%" align="center">
       <b>Media kitabxanası</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/media-library-page.png" alt="Admin media kitabxanasının ekran görüntüsü" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/gallery.png" alt="Admin media kitabxanasının ekran görüntüsü" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>KYC idarəetməsi</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/kyc-management-page.png" alt="Admin KYC idarəetmə səhifəsinin ekran görüntüsü" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Temalar</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/theme.png" alt="Temalar" width="50%"/>
     </td>
   </tr>
 </table>
@@ -273,6 +279,12 @@ RJ Nexus **75 dili** dəstəkləyir, o cümlədən hər dil üçün ayrıca URL-
     <td width="50%" align="center">
       <b>Parametrlər &rarr; Yeniləmələr</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/update-page.png" alt="Yeniləmə parametrləri səhifəsinin ekran görüntüsü" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Tənzimləmələr &rarr; Yönləndirmələr</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/redrice.png" alt="Tənzimləmələr &rarr; Yönləndirmələr" width="50%"/>
     </td>
   </tr>
 </table>

@@ -14,7 +14,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-75-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-75%2B-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -27,7 +27,7 @@
 
 ## 关于
 
-**RJ Nexus** 是一款基于 **Laravel 12.74.0** 构建的现代化、可自行托管的内容管理系统。您可以将它安装在自己的主机上，完全掌控自己的数据，并通过相互隔离的插件和主题系统来扩展功能。它包含拥有 80 多个小部件的可视化页面构建器（[RJBuilder](https://rjnexus.org/en/docs/rj-builder)）、内置的**营销文章生成器**、双 AI 引擎（[AI 设置](https://rjnexus.org/en/docs/ai-setup)）、支持 **75 种语言**并为每种语言提供独立 URL（[支持的语言](https://rj-nexus.github.io/documents/#supported-languages)）、**双层缓存系统**（[Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)），以及可在任何共享主机或 VPS 上运行的浏览器安装程序。
+**RJ Nexus** 是一款基于 **Laravel 12.74.0** 构建的现代化、可自行托管的内容管理系统。您可以将它安装在自己的主机上，完全掌控自己的数据，并通过相互隔离的插件和主题系统来扩展功能。它包含拥有 80 多个小部件的可视化页面构建器（[RJBuilder](https://rjnexus.org/en/docs/rj-builder)）、内置的**营销文章生成器**、双 AI 引擎（[AI 设置](https://rjnexus.org/en/docs/ai-setup)）、支持 **75+ 种语言**并为每种语言提供独立 URL（[支持的语言](https://rj-nexus.github.io/documents/#supported-languages)）、**双层缓存系统**（[Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)），以及可在任何共享主机或 VPS 上运行的浏览器安装程序。
 
 **RJ Nexus** 同时也是该项目背后组织的名称，它将 CMS 核心及其周边生态汇集在一起。
 
@@ -106,7 +106,7 @@ RJ CMS 可以安装在任何共享主机或 VPS 上，无需修改任何代码�
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>多语言与 RTL</b><br/>
-      <b>75 种语言</b>，每种语言都有独立的 URL，并为阿拉伯语、波斯语、希伯来语、普什图语、乌尔都语等从右到左（RTL）的语言自动切换显示方向。请参阅<a href="https://rj-nexus.github.io/documents/#supported-languages">语言列表</a>和<a href="https://rjnexus.org/en/docs/translations">翻译指南</a>。
+      <b>75+ 种语言</b>，每种语言都有独立的 URL，并为阿拉伯语、波斯语、希伯来语、普什图语、乌尔都语等从右到左（RTL）的语言自动切换显示方向。请参阅<a href="https://rj-nexus.github.io/documents/#supported-languages">语言列表</a>和<a href="https://rjnexus.org/en/docs/translations">翻译指南</a>。
     </td>
   </tr>
   <tr>
@@ -182,14 +182,14 @@ RJ CMS 内置了双层页面缓存系统，即使在配置较低的共享主机�
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/Supported%20languages-75-orange?style=for-the-badge" alt="支持 75 种语言，查看完整列表"/>
+  <img src="https://img.shields.io/badge/Supported%20languages-75%2B-orange?style=for-the-badge" alt="支持 75+ 种语言，查看完整列表"/>
 </a>
 
 **[查看完整语言列表 &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
 
 </div>
 
-RJ Nexus 支持 **75 种语言**，并为每种语言提供独立的 URL（例如 `/en/about` 和 `/az/haqqimizda`）。包含各语言本地名称和文字方向的完整列表见[文档中心](https://rj-nexus.github.io/documents/#supported-languages)。想添加语言或改进翻译？请阅读[翻译指南](https://rjnexus.org/en/docs/translations)。
+RJ Nexus 支持 **75+ 种语言**，并为每种语言提供独立的 URL（例如 `/en/about` 和 `/az/haqqimizda`）。包含各语言本地名称和文字方向的完整列表见[文档中心](https://rj-nexus.github.io/documents/#supported-languages)。想添加语言或改进翻译？请阅读[翻译指南](https://rjnexus.org/en/docs/translations)。
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
@@ -206,7 +206,7 @@ RJ Nexus 支持 **75 种语言**，并为每种语言提供独立的 URL（例�
   <tr>
     <td width="50%" align="center">
       <b>仪表盘</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/dashboard.png" alt="管理后台仪表盘截图" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/dashboard.png" alt="管理后台仪表盘截图" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>AI 中心</b><br/><br/>
@@ -216,7 +216,7 @@ RJ Nexus 支持 **75 种语言**，并为每种语言提供独立的 URL（例�
   <tr>
     <td width="50%" align="center">
       <b>RJBuilder（80 多个小部件）</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/02.png" alt="RJBuilder 页面构建器截图" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/rj-builder.png" alt="RJBuilder 页面构建器截图" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>文章</b><br/><br/>
@@ -226,11 +226,17 @@ RJ Nexus 支持 **75 种语言**，并为每种语言提供独立的 URL（例�
   <tr>
     <td width="50%" align="center">
       <b>媒体库</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/media-library-page.png" alt="管理后台媒体库截图" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/gallery.png" alt="管理后台媒体库截图" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>KYC 管理</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/kyc-management-page.png" alt="管理后台 KYC 管理页面截图" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>主题</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/theme.png" alt="主题" width="50%"/>
     </td>
   </tr>
 </table>
@@ -273,6 +279,12 @@ RJ Nexus 支持 **75 种语言**，并为每种语言提供独立的 URL（例�
     <td width="50%" align="center">
       <b>设置 &rarr; 更新</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/update-page.png" alt="更新设置页面截图" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>设置 &rarr; 重定向</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/redrice.png" alt="设置 &rarr; 重定向" width="50%"/>
     </td>
   </tr>
 </table>

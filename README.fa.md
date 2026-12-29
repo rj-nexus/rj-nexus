@@ -14,7 +14,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-75-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-75%2B-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -27,7 +27,7 @@
 
 ## درباره پروژه
 
-**RJ Nexus** یک سیستم مدیریت محتوای مدرن و خودمیزبان است که بر پایه **Laravel 12.74.0** ساخته شده است. آن را روی هاست خودتان نصب می‌کنید، مالک کامل داده‌هایتان می‌مانید و می‌توانید آن را با سیستم مستقل افزونه و قالب گسترش دهید. این سیستم یک صفحه‌ساز بصری با بیش از ۸۰ ابزارک ([RJBuilder](https://rjnexus.org/en/docs/rj-builder))، یک **تولیدکننده پست بازاریابی** داخلی، یک موتور هوش مصنوعی دوگانه ([راه‌اندازی هوش مصنوعی](https://rjnexus.org/en/docs/ai-setup))، **۷۰ زبان** با آدرس جداگانه برای هر زبان ([زبان‌های پشتیبانی‌شده](https://rj-nexus.github.io/documents/#supported-languages))، یک **سیستم کش دولایه** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) و یک نصاب تحت مرورگر دارد که روی هر هاست اشتراکی یا VPS کار می‌کند.
+**RJ Nexus** یک سیستم مدیریت محتوای مدرن و خودمیزبان است که بر پایه **Laravel 12.74.0** ساخته شده است. آن را روی هاست خودتان نصب می‌کنید، مالک کامل داده‌هایتان می‌مانید و می‌توانید آن را با سیستم مستقل افزونه و قالب گسترش دهید. این سیستم یک صفحه‌ساز بصری با بیش از ۸۰ ابزارک ([RJBuilder](https://rjnexus.org/en/docs/rj-builder))، یک **تولیدکننده پست بازاریابی** داخلی، یک موتور هوش مصنوعی دوگانه ([راه‌اندازی هوش مصنوعی](https://rjnexus.org/en/docs/ai-setup))، **۷۵+ زبان** با آدرس جداگانه برای هر زبان ([زبان‌های پشتیبانی‌شده](https://rj-nexus.github.io/documents/#supported-languages))، یک **سیستم کش دولایه** ([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)) و یک نصاب تحت مرورگر دارد که روی هر هاست اشتراکی یا VPS کار می‌کند.
 
 **RJ Nexus** همچنین نام سازمانی است که پشت این پروژه قرار دارد. این سازمان هسته CMS و اکوسیستم پیرامون آن را کنار هم می‌آورد.
 
@@ -106,7 +106,7 @@ RJ CMS روی هر هاست اشتراکی یا VPS نصب می‌شود، بد�
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>چندزبانه و راست‌به‌چپ</b><br/>
-      <b>۷۰ زبان</b> با آدرس جداگانه برای هر زبان و نمایش خودکار راست‌به‌چپ برای عربی، فارسی، عبری، پشتو، اردو و سایر زبان‌های راست‌به‌چپ. <a href="https://rj-nexus.github.io/documents/#supported-languages">فهرست زبان‌ها</a> و <a href="https://rjnexus.org/en/docs/translations">راهنمای ترجمه</a> را ببینید.
+      <b>۷۵+ زبان</b> با آدرس جداگانه برای هر زبان و نمایش خودکار راست‌به‌چپ برای عربی، فارسی، عبری، پشتو، اردو و سایر زبان‌های راست‌به‌چپ. <a href="https://rj-nexus.github.io/documents/#supported-languages">فهرست زبان‌ها</a> و <a href="https://rjnexus.org/en/docs/translations">راهنمای ترجمه</a> را ببینید.
     </td>
   </tr>
   <tr>
@@ -182,14 +182,14 @@ RJ CMS یک سیستم کش صفحه دولایه داخلی دارد، تا س�
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/Supported%20languages-75-orange?style=for-the-badge" alt="75 languages supported, view the full list"/>
+  <img src="https://img.shields.io/badge/Supported%20languages-75%2B-orange?style=for-the-badge" alt="75+ languages supported, view the full list"/>
 </a>
 
 **[مشاهده فهرست کامل زبان‌ها &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
 
 </div>
 
-RJ Nexus از **۷۰ زبان** پشتیبانی می‌کند و برای هر زبان آدرس جداگانه می‌سازد (برای مثال `/en/about` و `/az/haqqimizda`). فهرست کامل همراه با نام بومی و جهت نوشتار در [مرکز مستندات](https://rj-nexus.github.io/documents/#supported-languages) آمده است. می‌خواهید زبانی اضافه کنید یا ترجمه‌ای را بهتر کنید؟ [راهنمای ترجمه](https://rjnexus.org/en/docs/translations) را بخوانید.
+RJ Nexus از **۷۵+ زبان** پشتیبانی می‌کند و برای هر زبان آدرس جداگانه می‌سازد (برای مثال `/en/about` و `/az/haqqimizda`). فهرست کامل همراه با نام بومی و جهت نوشتار در [مرکز مستندات](https://rj-nexus.github.io/documents/#supported-languages) آمده است. می‌خواهید زبانی اضافه کنید یا ترجمه‌ای را بهتر کنید؟ [راهنمای ترجمه](https://rjnexus.org/en/docs/translations) را بخوانید.
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
@@ -206,7 +206,7 @@ RJ Nexus از **۷۰ زبان** پشتیبانی می‌کند و برای هر 
   <tr>
     <td width="50%" align="center">
       <b>داشبورد</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/dashboard.png" alt="Screenshot of the admin dashboard" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/dashboard.png" alt="Screenshot of the admin dashboard" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>مرکز هوش مصنوعی</b><br/><br/>
@@ -216,7 +216,7 @@ RJ Nexus از **۷۰ زبان** پشتیبانی می‌کند و برای هر 
   <tr>
     <td width="50%" align="center">
       <b>RJBuilder (بیش از ۸۰ ابزارک)</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/02.png" alt="Screenshot of the RJBuilder page builder" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/rj-builder.png" alt="Screenshot of the RJBuilder page builder" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>پست‌ها</b><br/><br/>
@@ -226,11 +226,17 @@ RJ Nexus از **۷۰ زبان** پشتیبانی می‌کند و برای هر 
   <tr>
     <td width="50%" align="center">
       <b>کتابخانه رسانه</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/media-library-page.png" alt="Screenshot of the admin media library" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/gallery.png" alt="Screenshot of the admin media library" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>مدیریت KYC</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/kyc-management-page.png" alt="Screenshot of the admin KYC management page" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>پوسته‌ها</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/theme.png" alt="پوسته‌ها" width="50%"/>
     </td>
   </tr>
 </table>
@@ -273,6 +279,12 @@ RJ Nexus از **۷۰ زبان** پشتیبانی می‌کند و برای هر 
     <td width="50%" align="center">
       <b>تنظیمات &rarr; به‌روزرسانی‌ها</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/update-page.png" alt="Screenshot of the update settings page" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>تنظیمات &rarr; تغییر مسیرها</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/redrice.png" alt="تنظیمات &rarr; تغییر مسیرها" width="50%"/>
     </td>
   </tr>
 </table>

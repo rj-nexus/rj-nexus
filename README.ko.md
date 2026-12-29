@@ -14,7 +14,7 @@
 ![License](https://img.shields.io/badge/License-MIT-green)
 [![Laravel](https://img.shields.io/badge/Laravel-12.74.0-red)](https://laravel.com/docs/12.x/releases)
 ![PHP](https://img.shields.io/badge/PHP-8.2-purple)
-[![Languages](https://img.shields.io/badge/Languages-75-orange)](https://rj-nexus.github.io/documents/#supported-languages)
+[![Languages](https://img.shields.io/badge/Languages-75%2B-orange)](https://rj-nexus.github.io/documents/#supported-languages)
 [![Cache](https://img.shields.io/badge/Cache-ResponseCache%20%2B%20LSCache-0ea5e9)](https://rjnexus.org/en/docs/caching)
 
 <br/>
@@ -27,7 +27,7 @@
 
 ## 소개
 
-**RJ Nexus**는 **Laravel 12.74.0** 기반으로 만들어진 현대적인 셀프 호스팅 콘텐츠 관리 시스템입니다. 직접 운영하는 호스팅에 설치하여 데이터의 완전한 소유권을 유지하고, 격리된 플러그인 및 테마 시스템으로 기능을 확장할 수 있습니다. 80개 이상의 위젯을 갖춘 비주얼 페이지 빌더([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), 내장 **마케팅 게시물 생성기**, 듀얼 AI 엔진([AI 설정](https://rjnexus.org/en/docs/ai-setup)), 언어별로 별도의 URL을 제공하는 **75개 언어**([지원 언어](https://rj-nexus.github.io/documents/#supported-languages)), **2단계 캐시 시스템**([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)), 그리고 모든 공유 호스팅이나 VPS에서 작동하는 브라우저 기반 설치 프로그램이 포함되어 있습니다.
+**RJ Nexus**는 **Laravel 12.74.0** 기반으로 만들어진 현대적인 셀프 호스팅 콘텐츠 관리 시스템입니다. 직접 운영하는 호스팅에 설치하여 데이터의 완전한 소유권을 유지하고, 격리된 플러그인 및 테마 시스템으로 기능을 확장할 수 있습니다. 80개 이상의 위젯을 갖춘 비주얼 페이지 빌더([RJBuilder](https://rjnexus.org/en/docs/rj-builder)), 내장 **마케팅 게시물 생성기**, 듀얼 AI 엔진([AI 설정](https://rjnexus.org/en/docs/ai-setup)), 언어별로 별도의 URL을 제공하는 **75+개 언어**([지원 언어](https://rj-nexus.github.io/documents/#supported-languages)), **2단계 캐시 시스템**([Response Cache + LiteSpeed LSCache](https://rjnexus.org/en/docs/caching)), 그리고 모든 공유 호스팅이나 VPS에서 작동하는 브라우저 기반 설치 프로그램이 포함되어 있습니다.
 
 **RJ Nexus**는 이 프로젝트를 운영하는 조직의 이름이기도 합니다. CMS 코어와 그 주변 생태계를 하나로 묶습니다.
 
@@ -106,7 +106,7 @@ RJ CMS는 코드를 한 줄도 건드리지 않고 모든 공유 호스팅이나
     <td width="33%" valign="top">
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/language.svg" width="44" height="44" alt=""/><br/>
       <b>다국어 및 RTL</b><br/>
-      언어별로 별도의 URL을 제공하는 <b>75개 언어</b>를 지원하며, 아랍어, 페르시아어, 히브리어, 파슈토어, 우르두어 등 RTL 언어는 자동으로 오른쪽에서 왼쪽으로 표시됩니다. <a href="https://rj-nexus.github.io/documents/#supported-languages">언어 목록</a>과 <a href="https://rjnexus.org/en/docs/translations">번역 가이드</a>를 참고하세요.
+      언어별로 별도의 URL을 제공하는 <b>75+개 언어</b>를 지원하며, 아랍어, 페르시아어, 히브리어, 파슈토어, 우르두어 등 RTL 언어는 자동으로 오른쪽에서 왼쪽으로 표시됩니다. <a href="https://rj-nexus.github.io/documents/#supported-languages">언어 목록</a>과 <a href="https://rjnexus.org/en/docs/translations">번역 가이드</a>를 참고하세요.
     </td>
   </tr>
   <tr>
@@ -182,14 +182,14 @@ RJ CMS에는 2단계 페이지 캐시 시스템이 내장되어 있어, 성능�
 <div align="center">
 
 <a href="https://rj-nexus.github.io/documents/#supported-languages">
-  <img src="https://img.shields.io/badge/%EC%A7%80%EC%9B%90%20%EC%96%B8%EC%96%B4-75-orange?style=for-the-badge" alt="75개 언어 지원, 전체 목록 보기"/>
+  <img src="https://img.shields.io/badge/%EC%A7%80%EC%9B%90%20%EC%96%B8%EC%96%B4-75%2B-orange?style=for-the-badge" alt="75+개 언어 지원, 전체 목록 보기"/>
 </a>
 
 **[전체 언어 목록 보기 &rarr;](https://rj-nexus.github.io/documents/#supported-languages)**
 
 </div>
 
-RJ Nexus는 언어별로 별도의 URL(예: `/en/about`과 `/az/haqqimizda`)을 포함하여 **75개 언어**를 지원합니다. 각 언어의 고유 명칭과 글자 방향을 포함한 전체 목록은 [문서 센터](https://rj-nexus.github.io/documents/#supported-languages)에서 확인할 수 있습니다. 언어를 추가하거나 번역을 개선하고 싶으신가요? [번역 가이드](https://rjnexus.org/en/docs/translations)를 읽어 보세요.
+RJ Nexus는 언어별로 별도의 URL(예: `/en/about`과 `/az/haqqimizda`)을 포함하여 **75+개 언어**를 지원합니다. 각 언어의 고유 명칭과 글자 방향을 포함한 전체 목록은 [문서 센터](https://rj-nexus.github.io/documents/#supported-languages)에서 확인할 수 있습니다. 언어를 추가하거나 번역을 개선하고 싶으신가요? [번역 가이드](https://rjnexus.org/en/docs/translations)를 읽어 보세요.
 
 <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/svg/divider.svg" alt="" width="100%"/>
 
@@ -206,7 +206,7 @@ RJ Nexus는 언어별로 별도의 URL(예: `/en/about`과 `/az/haqqimizda`)을 
   <tr>
     <td width="50%" align="center">
       <b>대시보드</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/dashboard.png" alt="관리자 대시보드 스크린샷" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/dashboard.png" alt="관리자 대시보드 스크린샷" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>AI 센터</b><br/><br/>
@@ -216,7 +216,7 @@ RJ Nexus는 언어별로 별도의 URL(예: `/en/about`과 `/az/haqqimizda`)을 
   <tr>
     <td width="50%" align="center">
       <b>RJBuilder (80개 이상의 위젯)</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screensholt/02.png" alt="RJBuilder 페이지 빌더 스크린샷" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/rj-builder.png" alt="RJBuilder 페이지 빌더 스크린샷" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>게시물</b><br/><br/>
@@ -226,11 +226,17 @@ RJ Nexus는 언어별로 별도의 URL(예: `/en/about`과 `/az/haqqimizda`)을 
   <tr>
     <td width="50%" align="center">
       <b>미디어 라이브러리</b><br/><br/>
-      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/media-library-page.png" alt="관리자 미디어 라이브러리 스크린샷" width="100%"/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/gallery.png" alt="관리자 미디어 라이브러리 스크린샷" width="100%"/>
     </td>
     <td width="50%" align="center">
       <b>KYC 관리</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/kyc-management-page.png" alt="관리자 KYC 관리 페이지 스크린샷" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>테마</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/theme.png" alt="테마" width="50%"/>
     </td>
   </tr>
 </table>
@@ -273,6 +279,12 @@ RJ Nexus는 언어별로 별도의 URL(예: `/en/about`과 `/az/haqqimizda`)을 
     <td width="50%" align="center">
       <b>설정 &rarr; 업데이트</b><br/><br/>
       <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot/update-page.png" alt="업데이트 설정 페이지 스크린샷" width="100%"/>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>설정 &rarr; 리디렉션</b><br/><br/>
+      <img src="https://raw.githubusercontent.com/rj-nexus/rj-nexus.github.io/main/assets/image/screenshot-29-12/redrice.png" alt="설정 &rarr; 리디렉션" width="50%"/>
     </td>
   </tr>
 </table>
