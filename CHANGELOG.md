@@ -1,4 +1,4 @@
-## [1.14.8] - 2025-12-29
+## [1.15.0] - 2025-12-29
 
 ### AI Assistant & Chat
 - Added **RJ AI Assistant** chat interface with real ChatGPT/Gemini-style UX
