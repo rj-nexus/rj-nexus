@@ -8,910 +8,568 @@
     $rjSlugMax = 100;
 
     $rjFlagUrl = function (string $code) {
-        static $cache = [];
-        if (array_key_exists($code, $cache)) {
-            return $cache[$code];
-        }
-
-        $names = array_values(array_unique(array_filter([
-            $code,
-            strtolower($code),
-            str_replace('_', '-', strtolower($code)),
-            strtolower(preg_split('/[-_]/', $code)[0] ?? ''),
-        ])));
-
+        $names = array_unique([$code, strtolower($code), str_replace('_', '-', strtolower($code)), strtolower(preg_split('/[-_]/', $code)[0])]);
         foreach ($names as $n) {
             foreach (['svg', 'webp', 'png', 'jpg', 'jpeg', 'gif', 'avif'] as $e) {
                 if (file_exists(public_path("images/flags/{$n}.{$e}"))) {
-                    return $cache[$code] = asset("images/flags/{$n}.{$e}");
+                    return asset("images/flags/{$n}.{$e}");
                 }
             }
         }
-
-        return $cache[$code] = null;
+        return null;
     };
 
     $rjErrLocales = [];
     foreach ($locales as $l) {
-        $isB = $l === $baseLocale;
-        $keys = $isB
-            ? ['title', 'slug', 'excerpt', 'content', 'seo_title', 'seo_description', 'focus_keyword']
-            : ["translations.{$l}.title", "translations.{$l}.slug", "translations.{$l}.excerpt",
-               "translations.{$l}.seo_title", "translations.{$l}.seo_description", "translations.{$l}.focus_keyword"];
-
+        $fields = ['title', 'slug', 'excerpt', 'content', 'seo_title', 'seo_description', 'focus_keyword'];
+        $keys = $l === $baseLocale ? $fields : array_map(fn ($f) => "translations.{$l}.{$f}", $fields);
         if ($errors->hasAny($keys)) {
             $rjErrLocales[] = $l;
         }
     }
 
     $rjErrTab = null;
-    if ($errors->any()) {
-        if ($errors->hasAny(['seo_title', 'seo_description', 'focus_keyword'])) {
-            $rjErrTab = 'seo';
-        } elseif ($errors->hasAny(['title', 'slug', 'excerpt', 'content'])) {
-            $rjErrTab = 'content';
-        }
+    if ($errors->hasAny(['seo_title', 'seo_description', 'focus_keyword'])) {
+        $rjErrTab = 'seo';
+    } elseif ($errors->hasAny(['title', 'slug', 'excerpt', 'content'])) {
+        $rjErrTab = 'content';
     }
+
+    $back = route('admin.posts.index', ['type' => $type]);
+
+    // Şəkil seçmə sahəsi (SEO, OG, Twitter, Featured üçün eyni)
+    $imageField = function (string $name, string $label) {
+        $value = e(json_encode((string) old(str_replace(['[', ']'], ['.', ''], $name), '')));
+        $name = e($name);
+        $label = e($label);
+        $select = e(__('Select Image'));
+        $change = e(__('Change Image'));
+        $remove = e(__('Remove image'));
+
+        return <<<HTML
+        <div class="pcp-field" x-data="{ image: {$value} }" x-init="\$watch('image', () => \$nextTick(() => \$dispatch('pcp-refresh')))"
+             @media-selected.window="if (\$event.detail.target === \$refs.input) image = \$event.detail.url">
+            <span class="pcp-label">{$label}</span>
+            <div class="pcp-thumb" x-show="image" x-cloak>
+                <img :src="image" alt="">
+                <button type="button" @click="image = ''" aria-label="{$remove}">×</button>
+            </div>
+            <input type="hidden" name="{$name}" x-ref="input" :value="image">
+            <button type="button" class="pcp-drop" @click="\$dispatch('open-media-picker', { value: \$refs.input, type: 'image' })">
+                <span x-show="!image">{$select}</span><span x-show="image" x-cloak>{$change}</span>
+            </button>
+        </div>
+        HTML;
+    };
 @endphp
 
-<style>
-    .rj-cflag { display: inline-block; flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #e2e8f0; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08), 0 2px 5px -1px rgba(15, 23, 42, .18); transition: box-shadow .2s, transform .2s; }
-    .rj-cflag-ph { display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; text-transform: uppercase; color: #64748b; }
-    .rj-ltab.is-on .rj-cflag { box-shadow: 0 0 0 2px #8b5cf6, 0 0 0 4px rgba(139, 92, 246, .2); transform: scale(1.08); }
-</style>
+<div class="pcp" x-data="postCreator()" @pageshow.window="publishing = false" @resize.window.debounce.150ms="detectDevice()" @pcp-refresh="refreshPreview()">
+<form method="POST" action="{{ route('admin.posts.store') }}" class="pcp-stack" @submit="publishing = true" @input="refreshPreview()" @change="refreshPreview()">
+    @csrf
+    <input type="hidden" name="type" value="{{ $type }}">
+    <input type="hidden" name="edit_mode" :value="editMode">
+    <input type="hidden" name="theme_template" :value="editMode === 'theme' ? themeTemplate : ''">
+    <input type="hidden" name="open_builder" x-ref="openBuilder" value="0">
+    <input type="hidden" name="builder_blocked" x-ref="builderBlocked" value="0">
 
-<div class="space-y-6" x-data="postCreator()" x-init="init()" @pageshow.window="publishing = false" @resize.window="detectDevice()">
-
-    <form method="POST" action="{{ route('admin.posts.store') }}" class="space-y-6" @submit="publishing = true">
-        @csrf
-        <input type="hidden" name="type" value="{{ $type }}">
-        <input type="hidden" name="edit_mode" :value="editMode">
-        <input type="hidden" name="theme_template" :value="editMode === 'theme' ? themeTemplate : ''">
-        <input type="hidden" name="open_builder" x-ref="openBuilder" value="0">
-        <input type="hidden" name="builder_blocked" x-ref="builderBlocked" value="0">
-
-        <div class="flex items-center justify-between gap-4 flex-wrap">
-            <div class="flex items-center gap-3 min-w-0">
-                <a href="{{ route('admin.posts.index', ['type' => $type]) }}" class="text-gray-400 hover:text-gray-600 transition flex-shrink-0" aria-label="{{ __('Back') }}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                </a>
-                <div class="min-w-0">
-                    <h2 class="text-base font-semibold text-gray-900">{{ $type === 'page' ? __('Create Page') : __('Create Post') }}</h2>
-                    <p class="text-sm text-gray-500 mt-0.5 truncate max-w-md">{{ __('Fill the basics, then choose how to design.') }}</p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-3 flex-wrap">
-                <a href="{{ route('admin.posts.index', ['type' => $type]) }}" class="text-sm text-gray-600 hover:text-gray-900">
-                    {{ __('Cancel') }}
-                </a>
-
-                <template x-if="editMode !== 'builder'">
-                    <button type="submit" :disabled="publishing" @click="saveAsDraft(false)"
-                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50 transition disabled:opacity-60 disabled:cursor-not-allowed">
-                        <svg x-show="publishing" x-cloak class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                        {{ __('Save Draft') }}
-                    </button>
-                </template>
-
-                <template x-if="editMode === 'builder'">
-                    <button type="submit" :disabled="publishing" @click="saveAsDraft(true)"
-                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-rj-purple to-rj-pink text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed">
-                        <svg x-show="!publishing" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/></svg>
-                        <svg x-show="publishing" x-cloak class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                        <span x-text="isDesktop ? @js(__('Save & Open Builder')) : @js(__('Save'))"></span>
-                    </button>
-                </template>
-            </div>
+    <div class="pcp-head">
+        <a href="{{ $back }}" class="pcp-icon" aria-label="{{ __('Back') }}">←</a>
+        <div>
+            <h2>{{ $type === 'page' ? __('Create Page') : __('Create Post') }}</h2>
+            <p class="pcp-muted">{{ __('Fill the basics, then choose how to design.') }}</p>
         </div>
+    </div>
 
-        <div x-show="editMode === 'builder' && !isDesktop" x-cloak
-             class="bg-amber-50 border-l-4 border-amber-400 text-amber-900 px-4 py-3 rounded-r-lg flex items-start gap-3" role="alert">
-            <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-            <div class="text-sm">
-                <p class="font-semibold">{{ __('RJ Builder is not supported on this device') }}</p>
-                <p class="mt-0.5 text-amber-800">{{ __('The content will be saved as a draft, but the builder will not open. RJ Builder requires a PC or laptop.') }}</p>
-            </div>
+    <div class="pcp-note pcp-warn" x-show="editMode === 'builder' && !isDesktop" x-cloak role="alert">
+        <strong>{{ __('RJ Builder is not supported on this device') }}</strong>
+        <div>{{ __('The content will be saved as a draft, but the builder will not open. RJ Builder requires a PC or laptop.') }}</div>
+    </div>
+
+    @if($errors->any())
+        <div class="pcp-note pcp-error" role="alert">
+            @foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach
         </div>
+    @endif
 
-        @if ($errors->any())
-            <div class="bg-red-50 border-l-4 border-red-500 text-red-800 px-4 py-3 rounded-r-lg" role="alert">
-                <ul class="text-sm space-y-1">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
+    <div class="pcp-grid">
+        <div class="pcp-stack">
+            <div class="pcp-card pcp-nav">
+                <div class="pcp-tabs" role="tablist">
+                    @foreach(['content' => __('Content'), 'seo' => __('SEO'), 'social' => __('Social'), 'advanced' => __('Advanced')] as $key => $label)
+                        <button type="button" role="tab" @click="activeTab = '{{ $key }}'" :class="{ 'on': activeTab === '{{ $key }}' }">{{ $label }}</button>
                     @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-            <div class="lg:col-span-2 space-y-6">
-
-                <div class="bg-white rounded-lg shadow-sm border border-gray-100">
-
-                    <div class="border-b border-gray-100 px-6">
-                        <nav class="flex gap-1 -mb-px overflow-x-auto rj-scrollbar">
-                            <button type="button" @click="activeTab = 'content'"
-                                    :class="activeTab === 'content' ? 'border-rj-purple text-rj-purple' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
-                                    class="px-4 py-3 border-b-2 text-sm font-medium transition whitespace-nowrap">
-                                {{ __('Content') }}
-                            </button>
-                            <button type="button" @click="activeTab = 'seo'"
-                                    :class="activeTab === 'seo' ? 'border-rj-purple text-rj-purple' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
-                                    class="px-4 py-3 border-b-2 text-sm font-medium transition whitespace-nowrap">
-                                {{ __('SEO') }}
-                            </button>
-                            <button type="button" @click="activeTab = 'social'"
-                                    :class="activeTab === 'social' ? 'border-rj-purple text-rj-purple' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
-                                    class="px-4 py-3 border-b-2 text-sm font-medium transition whitespace-nowrap">
-                                {{ __('Social') }}
-                            </button>
-                            <button type="button" @click="activeTab = 'advanced'"
-                                    :class="activeTab === 'advanced' ? 'border-rj-purple text-rj-purple' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
-                                    class="px-4 py-3 border-b-2 text-sm font-medium transition whitespace-nowrap">
-                                {{ __('Advanced') }}
-                            </button>
-                        </nav>
-                    </div>
-
-                    <template x-if="activeTab !== 'advanced'">
-                        <div class="border-b border-gray-100 relative flex items-center bg-white overflow-hidden group"
-                             x-data="{
-                                 isDown: false,
-                                 moved: false,
-                                 startX: 0,
-                                 scrollLeft: 0,
-                                 startDrag(e) {
-                                     this.isDown = true;
-                                     this.moved = false;
-                                     this.startX = e.pageX;
-                                     this.scrollLeft = this.$refs.langTabs.scrollLeft;
-                                 },
-                                 stopDrag() {
-                                     this.isDown = false;
-                                     this.$refs.langTabs.classList.remove('cursor-grabbing', 'select-none');
-                                 },
-                                 doDrag(e) {
-                                     if (!this.isDown) return;
-                                     const dx = e.pageX - this.startX;
-                                     if (Math.abs(dx) > 5) {
-                                         this.moved = true;
-                                         this.$refs.langTabs.classList.add('cursor-grabbing', 'select-none');
-                                     }
-                                     if (this.moved) {
-                                         e.preventDefault();
-                                         this.$refs.langTabs.scrollLeft = this.scrollLeft - dx;
-                                     }
-                                 },
-                                 pick(l) {
-                                     if (this.moved) { this.moved = false; return; }
-                                     activeLocale = l;
-                                 },
-                                 reveal() {
-                                     this.$nextTick(() => {
-                                         const nav = this.$refs.langTabs;
-                                         const el = nav ? nav.querySelector('.rj-ltab.is-on') : null;
-                                         if (!nav || !el) return;
-                                         nav.scrollTo({ left: Math.max(0, el.offsetLeft - nav.clientWidth / 2 + el.offsetWidth / 2), behavior: 'smooth' });
-                                     });
-                                 }
-                             }"
-                             x-init="$watch('activeLocale', () => reveal()); reveal()"
-                             @mouseup.window="stopDrag()">
-
-                            <button type="button" @click="$refs.langTabs.scrollBy({ left: -200, behavior: 'smooth' })"
-                                    class="absolute left-1 z-10 w-6 h-6 flex items-center justify-center rounded-full bg-white shadow-sm border border-gray-200 text-gray-500 hover:text-rj-purple transition sm:opacity-0 sm:group-hover:opacity-100 focus:outline-none focus-visible:opacity-100"
-                                    aria-label="{{ __('Previous') }}">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                            </button>
-
-                            <nav class="flex gap-1 overflow-x-auto rj-scrollbar w-full px-8 pb-px"
-                                 x-ref="langTabs"
-                                 @mousedown="startDrag($event)"
-                                 @mouseleave="stopDrag()"
-                                 @mousemove="doDrag($event)"
-                                 style="scrollbar-width: none; -ms-overflow-style: none; cursor: grab;"
-                                 role="tablist">
-                                @foreach ($locales as $locale)
-                                    @php $flag = $rjFlagUrl($locale); @endphp
-                                    <button type="button"
-                                            role="tab"
-                                            title="{{ rj_lang_name($locale) }}"
-                                            @click="pick(@js($locale))"
-                                            :class="activeLocale === @js($locale) ? 'is-on border-rj-purple text-rj-purple bg-rj-purple/5' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 hover:bg-gray-50'"
-                                            :aria-selected="activeLocale === @js($locale)"
-                                            class="rj-ltab px-3 py-2.5 border-b-2 text-xs font-medium transition flex items-center gap-2 whitespace-nowrap rounded-t-lg">
-                                        @if ($flag)
-                                            <img src="{{ $flag }}" alt="" class="rj-cflag" loading="lazy" draggable="false">
-                                        @else
-                                            <span class="rj-cflag rj-cflag-ph" aria-hidden="true">{{ substr($locale, 0, 2) }}</span>
-                                        @endif
-                                        {{ rj_lang_name($locale) }}
-                                        <span class="uppercase opacity-60">{{ $locale }}</span>
-                                        @if ($locale === $baseLocale)
-                                            <span class="w-1.5 h-1.5 rounded-full bg-rj-pink" title="{{ __('Default language') }}"></span>
-                                        @endif
-                                        @if (in_array($locale, $rjErrLocales, true))
-                                            <span class="w-1.5 h-1.5 rounded-full bg-red-500" title="{{ __('This language has errors.') }}"></span>
-                                        @endif
-                                    </button>
-                                @endforeach
-                            </nav>
-
-                            <button type="button" @click="$refs.langTabs.scrollBy({ left: 200, behavior: 'smooth' })"
-                                    class="absolute right-1 z-10 w-6 h-6 flex items-center justify-center rounded-full bg-white shadow-sm border border-gray-200 text-gray-500 hover:text-rj-purple transition sm:opacity-0 sm:group-hover:opacity-100 focus:outline-none focus-visible:opacity-100"
-                                    aria-label="{{ __('Next') }}">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                            </button>
-
-                        </div>
-                    </template>
-
-                    <div x-show="activeTab === 'content'" x-cloak class="p-6 space-y-5">
-                        @foreach ($locales as $locale)
-                            @php
-                                $isBase = $locale === $baseLocale;
-                                $titleKey = $isBase ? 'title' : "translations.{$locale}.title";
-                                $slugKey = $isBase ? 'slug' : "translations.{$locale}.slug";
-                                $titleCur = (string) old($titleKey, '');
-                                $slugCur = (string) old($slugKey, '');
-                            @endphp
-
-                            <div x-show="activeLocale === @js($locale)" x-cloak class="space-y-5">
-
-                                <div x-data="{ len: {{ mb_strlen($titleCur) }}, max: {{ $rjTitleMax }} }">
-                                    <label for="title-{{ $locale }}" class="block text-sm font-medium text-gray-700 mb-1.5">
-                                        {{ __('Title') }}
-                                    </label>
-                                    <input type="text"
-                                           id="title-{{ $locale }}"
-                                           name="{{ $isBase ? 'title' : "translations[{$locale}][title]" }}"
-                                           value="{{ $titleCur }}"
-                                           maxlength="{{ $rjTitleMax }}"
-                                           autocomplete="off"
-                                           placeholder="{{ __('Enter title...') }}"
-                                           aria-describedby="title-hint-{{ $locale }}"
-                                           @input="len = $event.target.value.length"
-                                           :class="len > max ? 'ring-2 ring-red-300 border-red-400' : ''"
-                                           class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-base font-medium">
-                                    <div id="title-hint-{{ $locale }}" class="flex items-start justify-between gap-3 mt-1 text-xs">
-                                        @error($titleKey)
-                                            <span class="text-red-500">{{ $message }}</span>
-                                        @else
-                                            <span class="text-gray-500">{{ __('Short and clear titles work best.') }}</span>
-                                        @enderror
-                                        <span class="flex-shrink-0 tabular-nums"
-                                              :class="len > max ? 'text-red-600 font-semibold' : (len >= Math.floor(max * 0.9) ? 'text-amber-600 font-medium' : 'text-gray-500')">
-                                            <span x-text="len"></span> / {{ $rjTitleMax }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div x-data="{ len: {{ mb_strlen($slugCur) }}, max: {{ $rjSlugMax }} }">
-                                    <label for="slug-{{ $locale }}" class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Slug') }}</label>
-                                    <input type="text"
-                                           id="slug-{{ $locale }}"
-                                           name="{{ $isBase ? 'slug' : "translations[{$locale}][slug]" }}"
-                                           value="{{ $slugCur }}"
-                                           maxlength="{{ $rjSlugMax }}"
-                                           autocomplete="off"
-                                           spellcheck="false"
-                                           placeholder="{{ __('auto-generated from title') }}"
-                                           aria-describedby="slug-hint-{{ $locale }}"
-                                           @input="len = $event.target.value.length"
-                                           @blur="$el.value = slugify($el.value, max); len = $el.value.length"
-                                           :class="len > max ? 'ring-2 ring-red-300 border-red-400' : ''"
-                                           class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm font-mono lowercase">
-                                    <div id="slug-hint-{{ $locale }}" class="flex items-start justify-between gap-3 mt-1 text-xs">
-                                        @error($slugKey)
-                                            <span class="text-red-500">{{ $message }}</span>
-                                        @else
-                                            <span class="text-gray-500">{{ __('Lowercase letters, numbers and hyphens.') }}</span>
-                                        @enderror
-                                        <span class="flex-shrink-0 tabular-nums"
-                                              :class="len > max ? 'text-red-600 font-semibold' : (len >= Math.floor(max * 0.9) ? 'text-amber-600 font-medium' : 'text-gray-500')">
-                                            <span x-text="len"></span> / {{ $rjSlugMax }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Excerpt') }}</label>
-                                    <textarea name="{{ $isBase ? 'excerpt' : "translations[{$locale}][excerpt]" }}"
-                                              rows="3"
-                                              placeholder="{{ __('Short summary. Auto-used for SEO description if empty.') }}"
-                                              class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">{{ old($isBase ? 'excerpt' : "translations.{$locale}.excerpt") }}</textarea>
-                                </div>
-
-                                @if ($isBase)
-                                    <template x-if="editMode === 'classic'">
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Content') }}</label>
-                                            @include('admin.posts.partials.rich-editor', ['name' => 'content', 'value' => old('content', '')])
-                                            <p class="text-xs text-gray-500 mt-1">{{ __('Supports HTML and RJ shortcodes.') }}</p>
-                                        </div>
-                                    </template>
-
-                                    <template x-if="editMode === 'builder'">
-                                        <div class="bg-blue-50 border border-blue-100 rounded-lg p-4 text-xs text-blue-800 leading-relaxed">
-                                            <strong>{{ __('RJBuilder mode active') }}</strong> — {{ __('Save the draft, then click "Open Builder" to design visually.') }}
-                                        </div>
-                                    </template>
-
-                                    <template x-if="editMode === 'theme'">
-                                        <div class="bg-purple-50 border border-purple-100 rounded-lg p-4 text-xs text-purple-800 leading-relaxed">
-                                            <strong>{{ __('Theme Template mode active') }}</strong> — {{ __('Content structure comes from the theme. Fill in Title and Excerpt to customize the page.') }}
-                                        </div>
-                                    </template>
-                                @endif
-
-                            </div>
-                        @endforeach
-                    </div>
-
-                    <div x-show="activeTab === 'seo'" x-cloak class="p-6 space-y-6">
-
-                        <div class="flex items-center justify-between gap-3 flex-wrap">
-                            <div>
-                                <h3 class="text-sm font-semibold text-gray-900">{{ __('Search Engine Optimization') }}</h3>
-                                <p class="text-xs text-gray-500 mt-0.5">{{ __('Control how this page appears in search results.') }}</p>
-                            </div>
-                            <button type="button" @click="generateSeo()" :disabled="seoLoading"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-50 text-purple-700 text-xs font-bold border border-purple-200 hover:bg-purple-100 transition disabled:opacity-50">
-                                <svg x-show="!seoLoading" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                                <svg x-show="seoLoading" x-cloak class="w-3.5 h-3.5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                                {{ __('Auto SEO') }}
-                            </button>
-                        </div>
-
-                        <div class="rounded-lg border border-indigo-100 bg-indigo-50/50 p-4">
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                                    <h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wide">{{ __('Google SERP Preview') }}</h4>
-                                </div>
-                                <span class="inline-flex items-center gap-1 text-[10px] text-indigo-600">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
-                                    {{ __('Live') }}
-                                </span>
-                            </div>
-
-                            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-                                <div class="flex items-center gap-2 text-xs text-gray-700 mb-1">
-                                    <span class="w-4 h-4 rounded-full bg-gray-100 inline-flex items-center justify-center flex-shrink-0">
-                                        <svg class="w-2.5 h-2.5 text-gray-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 00-8 8c0 3.5 2.2 6.4 5.2 7.5.4.1.5-.2.5-.4v-1.4c-2.1.5-2.6-.9-2.6-.9-.4-.9-.9-1.1-.9-1.1-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.7-.2-3.5-.9-3.5-3.9 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .6-.2 2.1.8a7 7 0 013.7 0c1.5-1 2.1-.8 2.1-.8.5 1.1.2 1.9.1 2.1.5.5.8 1.3.8 2.1 0 3-1.8 3.7-3.5 3.9.3.2.5.7.5 1.4v2.1c0 .2.1.5.5.4A8 8 0 0018 10a8 8 0 00-8-8z"/></svg>
-                                    </span>
-                                    <span class="truncate" x-text="previewUrl"></span>
-                                </div>
-                                <div class="text-[20px] leading-snug text-blue-700 hover:underline cursor-pointer mb-1 line-clamp-2" x-text="previewTitle"></div>
-                                <div class="text-sm text-gray-700 leading-relaxed line-clamp-2" x-text="previewDescription || @js(__('No description set yet.'))"></div>
-                            </div>
-                            <p class="text-[10px] text-indigo-700/70 mt-2">{{ __('Approximate preview. Actual search results may vary.') }}</p>
-                        </div>
-
-                        @foreach ($locales as $locale)
-                            @php
-                                $isBase = $locale === $baseLocale;
-                                $fName = fn($f) => $isBase ? $f : "translations[{$locale}][{$f}]";
-                                $fOld  = fn($f) => $isBase ? $f : "translations.{$locale}.{$f}";
-                            @endphp
-
-                            <div x-show="activeLocale === @js($locale)" x-cloak class="space-y-5">
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Focus Keyword') }}</label>
-                                    <input type="text"
-                                           name="{{ $fName('focus_keyword') }}"
-                                           value="{{ old($fOld('focus_keyword')) }}"
-                                           placeholder="{{ __('e.g. laravel tutorial') }}"
-                                           class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                                </div>
-
-                                <div x-data="{ len: {{ mb_strlen((string) old($fOld('seo_title'), '')) }} }">
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('SEO Title') }}</label>
-                                    <input type="text"
-                                           name="{{ $fName('seo_title') }}"
-                                           value="{{ old($fOld('seo_title')) }}"
-                                           maxlength="255"
-                                           @input="len = $event.target.value.length"
-                                           placeholder="{{ __('Meta title...') }}"
-                                           class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                                    <div class="flex items-center justify-between mt-1 text-xs">
-                                        <span class="text-gray-500">{{ __('Recommended: 50-60 chars') }}</span>
-                                        <span class="tabular-nums" :class="len >= 40 && len <= 65 ? 'text-green-600 font-medium' : (len > 65 ? 'text-amber-600' : 'text-gray-500')">
-                                            <span x-text="len"></span> / 60
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div x-data="{ len: {{ mb_strlen((string) old($fOld('seo_description'), '')) }} }">
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('SEO Description') }}</label>
-                                    <textarea name="{{ $fName('seo_description') }}"
-                                              rows="3"
-                                              maxlength="500"
-                                              @input="len = $event.target.value.length"
-                                              placeholder="{{ __('Meta description...') }}"
-                                              class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">{{ old($fOld('seo_description')) }}</textarea>
-                                    <div class="flex items-center justify-between mt-1 text-xs">
-                                        <span class="text-gray-500">{{ __('Recommended: 150-160 chars') }}</span>
-                                        <span class="tabular-nums" :class="len >= 140 && len <= 165 ? 'text-green-600 font-medium' : (len > 165 ? 'text-amber-600' : 'text-gray-500')">
-                                            <span x-text="len"></span> / 160
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div x-data="{ image: @js(old($fOld('seo_image'), '')) }"
-                                     @media-selected.window="if ($event.detail.target === $refs.imgInput) image = $event.detail.url">
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('SEO Image') }}</label>
-                                    <p class="text-xs text-gray-500 mb-2">{{ __('Used for Open Graph and Twitter previews.') }}</p>
-
-                                    <div x-show="image" x-cloak class="rounded-lg overflow-hidden border border-gray-200 relative mb-2">
-                                        <img :src="image" alt="" class="w-full h-32 object-cover">
-                                        <button type="button" @click="image = ''; $refs.imgInput.value = ''"
-                                                aria-label="{{ __('Remove image') }}" title="{{ __('Remove image') }}"
-                                                class="absolute top-2 right-2 w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700 transition">
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                        </button>
-                                    </div>
-
-                                    <input type="hidden" name="{{ $fName('seo_image') }}" x-ref="imgInput" :value="image">
-
-                                    <button type="button"
-                                            @click="$dispatch('open-media-picker', { value: $refs.imgInput, type: 'image' })"
-                                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-2 border-dashed border-gray-300 text-gray-700 text-xs font-medium hover:border-rj-purple hover:bg-rj-purple/5 transition">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                        <span x-text="image ? @js(__('Change Image')) : @js(__('Select Image'))"></span>
-                                    </button>
-                                </div>
-
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Robots') }}</label>
-                                        <select name="{{ $fName('robots') }}" class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                                            @php $robots = old($fOld('robots'), 'index,follow'); @endphp
-                                            <option value="index,follow" {{ $robots === 'index,follow' ? 'selected' : '' }}>{{ __('Index, Follow') }}</option>
-                                            <option value="noindex,follow" {{ $robots === 'noindex,follow' ? 'selected' : '' }}>{{ __('No Index, Follow') }}</option>
-                                            <option value="index,nofollow" {{ $robots === 'index,nofollow' ? 'selected' : '' }}>{{ __('Index, No Follow') }}</option>
-                                            <option value="noindex,nofollow" {{ $robots === 'noindex,nofollow' ? 'selected' : '' }}>{{ __('No Index, No Follow') }}</option>
-                                        </select>
-                                    </div>
-
-                                    <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Schema Type') }}</label>
-                                        <select name="{{ $fName('schema_type') }}" class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                                            @php $schema = old($fOld('schema_type'), 'Article'); @endphp
-                                            @foreach (['Article', 'BlogPosting', 'WebPage', 'AboutPage', 'ContactPage', 'FAQPage', 'Product', 'NewsArticle'] as $st)
-                                                <option value="{{ $st }}" {{ $schema === $st ? 'selected' : '' }}>{{ $st }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Canonical URL') }}</label>
-                                    <input type="text"
-                                           name="{{ $fName('canonical_url') }}"
-                                           value="{{ old($fOld('canonical_url')) }}"
-                                           placeholder="{{ __('Leave empty to use the default URL') }}"
-                                           class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                                </div>
-
-                            </div>
-                        @endforeach
-
-                    </div>
-
-                    <div x-show="activeTab === 'social'" x-cloak class="p-6 space-y-6">
-
-                        <div>
-                            <h3 class="text-sm font-semibold text-gray-900">{{ __('Social Media Preview') }}</h3>
-                            <p class="text-xs text-gray-500 mt-0.5">{{ __('How this content looks when shared. Empty fields fall back to SEO values.') }}</p>
-                        </div>
-
-                        <div class="rounded-lg border border-sky-100 bg-sky-50/50 p-4">
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-sky-600" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
-                                    <h4 class="text-xs font-bold text-sky-900 uppercase tracking-wide">{{ __('Facebook / WhatsApp Preview') }}</h4>
-                                </div>
-                                <span class="inline-flex items-center gap-1 text-[10px] text-sky-600">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
-                                    {{ __('Live') }}
-                                </span>
-                            </div>
-
-                            <div class="max-w-[480px] rounded-lg border border-gray-200 overflow-hidden bg-white shadow-sm">
-                                <template x-if="ogImage">
-                                    <div class="bg-gray-100 overflow-hidden" style="aspect-ratio: 1.91/1;">
-                                        <img :src="ogImage" alt="" class="w-full h-full object-cover">
-                                    </div>
-                                </template>
-                                <template x-if="!ogImage">
-                                    <div class="bg-gray-100 overflow-hidden flex items-center justify-center" style="aspect-ratio: 1.91/1;">
-                                        <div class="text-center text-xs text-gray-400">
-                                            <svg class="w-8 h-8 mx-auto text-gray-300 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                            {{ __('No image') }}
-                                        </div>
-                                    </div>
-                                </template>
-                                <div class="p-3">
-                                    <div class="text-[11px] text-gray-500 uppercase tracking-wide mb-1 truncate" x-text="siteName"></div>
-                                    <div class="text-[15px] font-semibold text-gray-900 leading-snug mb-1 line-clamp-2" x-text="ogTitle"></div>
-                                    <div class="text-[13px] text-gray-600 leading-snug line-clamp-2" x-text="ogDescription"></div>
-                                </div>
-                            </div>
-                            <p class="text-[10px] text-sky-700/70 mt-2">{{ __('Approximate preview. Actual results may vary by platform.') }}</p>
-                        </div>
-
-                        <div class="rounded-lg border border-gray-200 bg-gray-50/50 p-4">
-                            <div class="flex items-center justify-between mb-3">
-                                <div class="flex items-center gap-2">
-                                    <svg class="w-4 h-4 text-gray-900" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                                    <h4 class="text-xs font-bold text-gray-900 uppercase tracking-wide">{{ __('Twitter / X Preview') }}</h4>
-                                </div>
-                                <span class="inline-flex items-center gap-1 text-[10px] text-gray-600">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-500 animate-pulse"></span>
-                                    {{ __('Live') }}
-                                </span>
-                            </div>
-
-                            <template x-if="twitterCard === 'summary'">
-                                <div class="max-w-[480px] rounded-2xl border border-gray-200 overflow-hidden bg-white shadow-sm flex">
-                                    <div class="w-32 h-32 bg-gray-100 flex-shrink-0 overflow-hidden">
-                                        <template x-if="twitterImage">
-                                            <img :src="twitterImage" alt="" class="w-full h-full object-cover">
-                                        </template>
-                                        <template x-if="!twitterImage">
-                                            <div class="w-full h-full flex items-center justify-center text-[10px] text-gray-400">{{ __('No image') }}</div>
-                                        </template>
-                                    </div>
-                                    <div class="flex-1 min-w-0 p-3">
-                                        <div class="text-[15px] font-semibold text-gray-900 leading-snug mb-1 line-clamp-2" x-text="twitterTitle"></div>
-                                        <div class="text-[13px] text-gray-600 leading-snug line-clamp-2" x-text="twitterDescription"></div>
-                                        <div class="text-[11px] text-gray-500 mt-1" x-text="siteName"></div>
-                                    </div>
-                                </div>
-                            </template>
-
-                            <template x-if="twitterCard !== 'summary'">
-                                <div class="max-w-[480px] rounded-2xl border border-gray-200 overflow-hidden bg-white shadow-sm">
-                                    <template x-if="twitterImage">
-                                        <div class="bg-gray-100 overflow-hidden" style="aspect-ratio: 1.91/1;">
-                                            <img :src="twitterImage" alt="" class="w-full h-full object-cover">
-                                        </div>
-                                    </template>
-                                    <template x-if="!twitterImage">
-                                        <div class="bg-gray-100 overflow-hidden flex items-center justify-center" style="aspect-ratio: 1.91/1;">
-                                            <div class="text-center text-xs text-gray-400">
-                                                <svg class="w-8 h-8 mx-auto text-gray-300 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                                {{ __('No image') }}
-                                            </div>
-                                        </div>
-                                    </template>
-                                    <div class="p-3">
-                                        <div class="text-[15px] font-semibold text-gray-900 leading-snug mb-1 line-clamp-2" x-text="twitterTitle"></div>
-                                        <div class="text-[13px] text-gray-600 leading-snug line-clamp-2" x-text="twitterDescription"></div>
-                                        <div class="text-[11px] text-gray-500 mt-1" x-text="siteName"></div>
-                                    </div>
-                                </div>
-                            </template>
-
-                            <p class="text-[10px] text-gray-500 mt-2">{{ __('Approximate preview. Actual results may vary by platform.') }}</p>
-                        </div>
-
-                        @foreach ($locales as $locale)
-                            @php
-                                $isBase = $locale === $baseLocale;
-                                $fName = fn($f) => $isBase ? $f : "translations[{$locale}][{$f}]";
-                                $fOld  = fn($f) => $isBase ? $f : "translations.{$locale}.{$f}";
-                            @endphp
-
-                            <div x-show="activeLocale === @js($locale)" x-cloak class="space-y-5">
-
-                                <div class="border-t border-gray-100 pt-5">
-                                    <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wide mb-3">{{ __('Open Graph (Facebook, LinkedIn)') }}</h4>
-
-                                    <div class="space-y-4">
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('OG Title') }}</label>
-                                            <input type="text" name="{{ $fName('og_title') }}"
-                                                   value="{{ old($fOld('og_title')) }}"
-                                                   placeholder="{{ __('Fallback to SEO title') }}"
-                                                   class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                                        </div>
-
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('OG Description') }}</label>
-                                            <textarea name="{{ $fName('og_description') }}" rows="2"
-                                                      placeholder="{{ __('Fallback to SEO description') }}"
-                                                      class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">{{ old($fOld('og_description')) }}</textarea>
-                                        </div>
-
-                                        <div x-data="{ image: @js(old($fOld('og_image'), '')) }"
-                                             @media-selected.window="if ($event.detail.target === $refs.ogInput) image = $event.detail.url">
-                                            <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('OG Image') }}</label>
-                                            <div x-show="image" x-cloak class="rounded-lg overflow-hidden border border-gray-200 relative mb-2">
-                                                <img :src="image" alt="" class="w-full h-32 object-cover">
-                                                <button type="button" @click="image = ''; $refs.ogInput.value = ''"
-                                                        aria-label="{{ __('Remove image') }}" title="{{ __('Remove image') }}"
-                                                        class="absolute top-2 right-2 w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700 transition">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                                </button>
-                                            </div>
-                                            <input type="hidden" name="{{ $fName('og_image') }}" x-ref="ogInput" :value="image">
-                                            <button type="button" @click="$dispatch('open-media-picker', { value: $refs.ogInput, type: 'image' })"
-                                                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-2 border-dashed border-gray-300 text-gray-700 text-xs font-medium hover:border-rj-purple hover:bg-rj-purple/5 transition">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                                <span x-text="image ? @js(__('Change Image')) : @js(__('Select Image'))"></span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="border-t border-gray-100 pt-5">
-                                    <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wide mb-3">{{ __('Twitter / X Card') }}</h4>
-
-                                    <div class="space-y-4">
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Card Type') }}</label>
-                                            <select name="{{ $fName('twitter_card') }}" class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                                                @php $card = old($fOld('twitter_card'), 'summary_large_image'); @endphp
-                                                <option value="summary" {{ $card === 'summary' ? 'selected' : '' }}>Summary</option>
-                                                <option value="summary_large_image" {{ $card === 'summary_large_image' ? 'selected' : '' }}>Summary with Large Image</option>
-                                            </select>
-                                        </div>
-
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Twitter Title') }}</label>
-                                            <input type="text" name="{{ $fName('twitter_title') }}"
-                                                   value="{{ old($fOld('twitter_title')) }}"
-                                                   placeholder="{{ __('Fallback to OG title') }}"
-                                                   class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                                        </div>
-
-                                        <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Twitter Description') }}</label>
-                                            <textarea name="{{ $fName('twitter_description') }}" rows="2"
-                                                      placeholder="{{ __('Fallback to OG description') }}"
-                                                      class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">{{ old($fOld('twitter_description')) }}</textarea>
-                                        </div>
-
-                                        <div x-data="{ image: @js(old($fOld('twitter_image'), '')) }"
-                                             @media-selected.window="if ($event.detail.target === $refs.twInput) image = $event.detail.url">
-                                            <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Twitter Image') }}</label>
-                                            <div x-show="image" x-cloak class="rounded-lg overflow-hidden border border-gray-200 relative mb-2">
-                                                <img :src="image" alt="" class="w-full h-32 object-cover">
-                                                <button type="button" @click="image = ''; $refs.twInput.value = ''"
-                                                        aria-label="{{ __('Remove image') }}" title="{{ __('Remove image') }}"
-                                                        class="absolute top-2 right-2 w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700 transition">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                                                </button>
-                                            </div>
-                                            <input type="hidden" name="{{ $fName('twitter_image') }}" x-ref="twInput" :value="image">
-                                            <button type="button" @click="$dispatch('open-media-picker', { value: $refs.twInput, type: 'image' })"
-                                                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-2 border-dashed border-gray-300 text-gray-700 text-xs font-medium hover:border-rj-purple hover:bg-rj-purple/5 transition">
-                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                                <span x-text="image ? @js(__('Change Image')) : @js(__('Select Image'))"></span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        @endforeach
-
-                    </div>
-
-                    <div x-show="activeTab === 'advanced'" x-cloak class="p-6 space-y-6">
-
-                        <div>
-                            <h3 class="text-sm font-semibold text-gray-900">{{ __('Advanced Settings') }}</h3>
-                            <p class="text-xs text-gray-500 mt-0.5">{{ __('Additional options for this :type.', ['type' => $type === 'page' ? __('page') : __('post')]) }}</p>
-                        </div>
-
-                        <div class="border-t border-gray-100 pt-5">
-                            <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wide mb-3">{{ __('Custom CSS / JS') }}</h4>
-                            <p class="text-xs text-gray-500 mb-3">{{ __('Per-post overrides. Leave empty to skip.') }}</p>
-
-                            <div class="space-y-3">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Custom CSS') }}</label>
-                                    <textarea name="settings[custom_css]" rows="4"
-                                              placeholder=".my-class { color: red; }"
-                                              class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm font-mono">{{ old('settings.custom_css', '') }}</textarea>
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Custom JS') }}</label>
-                                    <textarea name="settings[custom_js]" rows="4"
-                                              placeholder="console.log('hello');"
-                                              class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm font-mono">{{ old('settings.custom_js', '') }}</textarea>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-
                 </div>
 
+                <div class="pcp-langs" x-show="activeTab !== 'advanced'">
+                    <button type="button" class="pcp-arrow" @click="scrollLangs(-1)" aria-label="{{ __('Previous') }}">‹</button>
+                    <div class="pcp-langlist" x-ref="langs" role="tablist"
+                         @wheel="if (Math.abs($event.deltaY) > Math.abs($event.deltaX) && $el.scrollWidth > $el.clientWidth) { $event.preventDefault(); $el.scrollLeft += $event.deltaY }"
+                         @pointerdown="dragStart($event)" @pointermove.window="dragMove($event)" @pointerup.window="down = false" @pointercancel.window="down = false"
+                         @click.capture="if (moved) { $event.stopPropagation(); moved = false }" @dragstart.prevent>
+                        @foreach($locales as $locale)
+                            @php
+                                $flag = $rjFlagUrl($locale);
+                            @endphp
+                            <button type="button" role="tab" data-lang="{{ $locale }}" class="pcp-lang"
+                                    @click="activeLocale = @js($locale)" :class="{ 'on': activeLocale === @js($locale) }">
+                                @if($flag)<img src="{{ $flag }}" alt="">@else<i>{{ strtoupper(substr($locale, 0, 2)) }}</i>@endif
+                                <span>{{ rj_lang_name($locale) }}</span>
+                                <small>{{ strtoupper($locale) }}</small>
+                                @if($locale === $baseLocale)<em class="pcp-dot base" title="{{ __('Default language') }}"></em>@endif
+                                @if(in_array($locale, $rjErrLocales, true))<em class="pcp-dot err" title="{{ __('This language has errors.') }}"></em>@endif
+                            </button>
+                        @endforeach
+                    </div>
+                    <button type="button" class="pcp-arrow" @click="scrollLangs(1)" aria-label="{{ __('Next') }}">›</button>
+                </div>
             </div>
 
-            <div class="space-y-6">
-
-                <div class="bg-white rounded-lg shadow-sm border border-gray-100">
-                    <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-base font-semibold text-gray-900">{{ __('Edit Mode') }}</h3>
-                        <p class="text-xs text-gray-500 mt-1">{{ __('Choose how to design this content.') }}</p>
-                    </div>
-                    <div class="p-6 space-y-3">
-                        <label class="flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition"
-                               :class="editMode === 'builder' ? 'border-rj-purple bg-rj-purple/5' : 'border-gray-200 hover:border-gray-300'">
-                            <input type="radio" value="builder" x-model="editMode" class="mt-0.5 text-rj-purple focus:ring-rj-purple">
-                            <span class="flex-1">
-                                <span class="block text-sm font-semibold text-gray-900">RJBuilder</span>
-                                <span class="block text-xs text-gray-500 mt-0.5">{{ __('Drag-and-drop blocks. Visual editing.') }}</span>
-                                <span x-show="!isDesktop" x-cloak class="block text-xs text-amber-600 mt-1">{{ __('Requires a PC or laptop.') }}</span>
-                            </span>
-                        </label>
-                        <label class="flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition"
-                               :class="editMode === 'classic' ? 'border-rj-purple bg-rj-purple/5' : 'border-gray-200 hover:border-gray-300'">
-                            <input type="radio" value="classic" x-model="editMode" class="mt-0.5 text-rj-purple focus:ring-rj-purple">
-                            <span class="flex-1">
-                                <span class="block text-sm font-semibold text-gray-900">{{ __('Classic Editor') }}</span>
-                                <span class="block text-xs text-gray-500 mt-0.5">{{ __('Visual editor with HTML mode.') }}</span>
-                            </span>
-                        </label>
-                        @if(!empty($themeTemplates))
-                            <label class="flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition"
-                                   :class="editMode === 'theme' ? 'border-rj-purple bg-rj-purple/5' : 'border-gray-200 hover:border-gray-300'">
-                                <input type="radio" value="theme" x-model="editMode" class="mt-0.5 text-rj-purple focus:ring-rj-purple">
-                                <span class="flex-1">
-                                    <span class="block text-sm font-semibold text-gray-900">{{ __('Theme Template') }}</span>
-                                    <span class="block text-xs text-gray-500 mt-0.5">{{ __('Use a pre-built page layout from your theme.') }}</span>
+            {{-- ===== Content ===== --}}
+            <div class="pcp-card pcp-body" x-show="activeTab === 'content'">
+                @foreach($locales as $locale)
+                    @php
+                        $isBase = $locale === $baseLocale;
+                        $n = fn ($f) => $isBase ? $f : "translations[{$locale}][{$f}]";
+                        $o = fn ($f) => $isBase ? $f : "translations.{$locale}.{$f}";
+                    @endphp
+                    <div class="pcp-stack" x-show="activeLocale === @js($locale)" x-cloak>
+                        @foreach([['title', __('Title'), $rjTitleMax, __('Enter title...'), __('Short and clear titles work best.')], ['slug', __('Slug'), $rjSlugMax, __('auto-generated from title'), __('Lowercase letters, numbers and hyphens.')]] as [$f, $label, $max, $holder, $hint])
+                            <label class="pcp-field" x-data="{ len: {{ mb_strlen((string) old($o($f), '')) }} }">
+                                <span class="pcp-label">{{ $label }}</span>
+                                <input type="text" name="{{ $n($f) }}" value="{{ old($o($f)) }}" maxlength="{{ $max }}" placeholder="{{ $holder }}" autocomplete="off"
+                                       @input="len = $el.value.length"
+                                       @if($f === 'slug') @blur="$el.value = slugify($el.value, {{ $max }}); len = $el.value.length; refreshPreview()" spellcheck="false" autocapitalize="none" @endif>
+                                <span class="pcp-hint">
+                                    @error($o($f))<b>{{ $message }}</b>@else<span>{{ $hint }}</span>@enderror
+                                    <span><span x-text="len"></span> / {{ $max }}</span>
                                 </span>
                             </label>
-                            <div x-show="editMode === 'theme'" x-cloak class="pt-3 border-t border-gray-100">
-                                <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Template') }}</label>
-                                <select x-model="themeTemplate"
-                                        class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                                    <option value="">{{ __('— Select template —') }}</option>
-                                    @foreach($themeTemplates as $tpl)
-                                        <option value="{{ $tpl['id'] }}">{{ $tpl['label'] }}</option>
-                                    @endforeach
-                                </select>
-                                @foreach($themeTemplates as $tpl)
-                                    <p x-show="themeTemplate === @js($tpl['id'])" x-cloak class="text-xs text-gray-500 mt-2 leading-relaxed">
-                                        {{ $tpl['description'] ?? '' }}
-                                    </p>
-                                @endforeach
-                            </div>
+                        @endforeach
+
+                        <label class="pcp-field">
+                            <span class="pcp-label">{{ __('Excerpt') }}</span>
+                            <textarea name="{{ $n('excerpt') }}" rows="3" placeholder="{{ __('Short summary. Auto-used for SEO description if empty.') }}">{{ old($o('excerpt')) }}</textarea>
+                        </label>
+
+                        @if($isBase)
+                            <template x-if="editMode === 'classic'">
+                                <div class="pcp-field">
+                                    <span class="pcp-label">{{ __('Content') }}</span>
+                                    @include('admin.posts.partials.rich-editor', ['name' => 'content', 'value' => old('content', '')])
+                                    <span class="pcp-hint">{{ __('Supports HTML and RJ shortcodes.') }}</span>
+                                </div>
+                            </template>
+                            <template x-if="editMode === 'builder'">
+                                <div class="pcp-note pcp-info"><strong>{{ __('RJBuilder mode active') }}</strong> — {{ __('Save the draft, then click "Open Builder" to design visually.') }}</div>
+                            </template>
+                            <template x-if="editMode === 'theme'">
+                                <div class="pcp-note pcp-info"><strong>{{ __('Theme Template mode active') }}</strong> — {{ __('Content structure comes from the theme. Fill in Title and Excerpt to customize the page.') }}</div>
+                            </template>
                         @endif
                     </div>
-                </div>
-
-                <div class="bg-white rounded-lg shadow-sm border border-gray-100">
-                    <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-base font-semibold text-gray-900">{{ __('Publish Settings') }}</h3>
-                    </div>
-                    <div class="p-6 space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Status') }}</label>
-                            <select name="status" x-ref="status" class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                                <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>{{ __('Draft') }}</option>
-                                <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>{{ __('Published') }}</option>
-                                <option value="scheduled" {{ old('status') === 'scheduled' ? 'selected' : '' }}>{{ __('Scheduled') }}</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1.5">{{ __('Publish Date') }}</label>
-                            <input type="datetime-local"
-                                   name="published_at"
-                                   value="{{ old('published_at', now()->format('Y-m-d\TH:i')) }}"
-                                   class="w-full rounded-lg border-gray-300 focus:border-rj-purple focus:ring-rj-purple text-sm">
-                        </div>
-                        <div class="border-t border-gray-100 pt-4 space-y-3">
-                            <label class="flex items-start gap-3 cursor-pointer">
-                                <input type="checkbox" name="is_sticky" value="1" {{ old('is_sticky') ? 'checked' : '' }}
-                                       class="mt-0.5 rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
-                                <span>
-                                    <span class="block text-sm font-medium text-gray-700">{{ __('Sticky') }}</span>
-                                    <span class="block text-xs text-gray-500 mt-0.5">{{ __('Pin to top of archive.') }}</span>
-                                </span>
-                            </label>
-                            <label class="flex items-start gap-3 cursor-pointer">
-                                <input type="checkbox" name="allow_comments" value="1" {{ old('allow_comments', '1') ? 'checked' : '' }}
-                                       class="mt-0.5 rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
-                                <span>
-                                    <span class="block text-sm font-medium text-gray-700">{{ __('Allow Comments') }}</span>
-                                    <span class="block text-xs text-gray-500 mt-0.5">{{ __('Enable comment form.') }}</span>
-                                </span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-lg shadow-sm border border-gray-100">
-                    <div class="px-6 py-4 border-b border-gray-100">
-                        <h3 class="text-base font-semibold text-gray-900">{{ __('Featured Image') }}</h3>
-                    </div>
-                    <div class="p-6" x-data="{ imageUrl: @js(old('featured_image', '')) }"
-                         @media-selected.window="if ($event.detail.target === $refs.imageInput) imageUrl = $event.detail.url">
-                        <div x-show="imageUrl" x-cloak class="rounded-lg overflow-hidden border border-gray-200 relative mb-3">
-                            <img :src="imageUrl" alt="" class="w-full h-40 object-cover">
-                            <button type="button" @click="imageUrl = ''; $refs.imageInput.value = ''"
-                                    aria-label="{{ __('Remove image') }}" title="{{ __('Remove image') }}"
-                                    class="absolute top-2 right-2 w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700 transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                            </button>
-                        </div>
-                        <input type="hidden" name="featured_image" x-ref="imageInput" :value="imageUrl">
-                        <button type="button"
-                                @click="$dispatch('open-media-picker', { value: $refs.imageInput, type: 'image' })"
-                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-dashed border-gray-300 text-gray-700 text-sm font-medium hover:border-rj-purple hover:bg-rj-purple/5 transition">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                            <span x-text="imageUrl ? @js(__('Change Image')) : @js(__('Select Image'))"></span>
-                        </button>
-                    </div>
-                </div>
-
-                @if($type !== 'page')
-                    <div class="bg-white rounded-lg shadow-sm border border-gray-100">
-                        <div class="px-6 py-4 border-b border-gray-100">
-                            <h3 class="text-base font-semibold text-gray-900">{{ __('Categories') }}</h3>
-                        </div>
-                        <div class="p-6">
-                            @if ($categories->isEmpty())
-                                <p class="text-sm text-gray-500">{{ __('No categories yet.') }}
-                                    <a href="{{ route('admin.posts.categories.create') }}" target="_blank" rel="noopener" class="text-rj-purple hover:underline">{{ __('Create one →') }}</a>
-                                </p>
-                            @else
-                                <div class="max-h-64 overflow-y-auto rj-scrollbar space-y-1.5 pr-1">
-                                    @foreach ($categories as $cat)
-                                        <label class="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-50 cursor-pointer">
-                                            <input type="checkbox" name="categories[]" value="{{ $cat->id }}"
-                                                   {{ in_array($cat->id, old('categories', [])) ? 'checked' : '' }}
-                                                   class="rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
-                                            <span class="text-sm text-gray-700">{{ $cat->indented_name }}</span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-lg shadow-sm border border-gray-100">
-                        <div class="px-6 py-4 border-b border-gray-100">
-                            <h3 class="text-base font-semibold text-gray-900">{{ __('Tags') }}</h3>
-                        </div>
-                        <div class="p-6">
-                            @if ($tags->isEmpty())
-                                <p class="text-sm text-gray-500">{{ __('No tags yet.') }}
-                                    <a href="{{ route('admin.posts.tags') }}" target="_blank" rel="noopener" class="text-rj-purple hover:underline">{{ __('Create one →') }}</a>
-                                </p>
-                            @else
-                                <div class="max-h-48 overflow-y-auto rj-scrollbar space-y-1.5 pr-1">
-                                    @foreach ($tags as $tag)
-                                        <label class="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-50 cursor-pointer">
-                                            <input type="checkbox" name="tags[]" value="{{ $tag->id }}"
-                                                   {{ in_array($tag->id, old('tags', [])) ? 'checked' : '' }}
-                                                   class="rounded border-gray-300 text-rj-purple focus:ring-rj-purple">
-                                            <span class="text-sm text-gray-700">{{ $tag->name }}</span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-                @endif
-
+                @endforeach
             </div>
 
+            {{-- ===== SEO ===== --}}
+            <div class="pcp-stack" x-show="activeTab === 'seo'" x-cloak>
+                <section class="pcp-card pcp-body pcp-stack">
+                    <div class="pcp-title">
+                        <div>
+                            <h3>{{ __('Search Engine Optimization') }}</h3>
+                            <p class="pcp-muted">{{ __('Control how this page appears in search results.') }}</p>
+                        </div>
+                        <button type="button" class="pcp-btn" @click="generateSeo()" :disabled="seoLoading">
+                            <span x-text="seoLoading ? '…' : '✦'"></span> {{ __('Auto SEO') }}
+                        </button>
+                    </div>
+
+                    @foreach($locales as $locale)
+                        @php
+                            $isBase = $locale === $baseLocale;
+                            $n = fn ($f) => $isBase ? $f : "translations[{$locale}][{$f}]";
+                            $o = fn ($f) => $isBase ? $f : "translations.{$locale}.{$f}";
+                        @endphp
+                        <div class="pcp-stack" x-show="activeLocale === @js($locale)" x-cloak>
+                            <label class="pcp-field">
+                                <span class="pcp-label">{{ __('Focus Keyword') }}</span>
+                                <input type="text" name="{{ $n('focus_keyword') }}" value="{{ old($o('focus_keyword')) }}" placeholder="{{ __('e.g. laravel tutorial') }}">
+                            </label>
+                            @foreach([['seo_title', __('SEO Title'), 255, 40, 60, __('Recommended: 50-60 chars'), __('Meta title...')], ['seo_description', __('SEO Description'), 500, 140, 160, __('Recommended: 150-160 chars'), __('Meta description...')]] as [$f, $label, $max, $min, $best, $hint, $holder])
+                                <label class="pcp-field" x-data="{ len: 0 }" x-init="len = $refs.f.value.length" @input="len = $refs.f.value.length">
+                                    <span class="pcp-label">{{ $label }}</span>
+                                    @if($f === 'seo_title')
+                                        <input type="text" x-ref="f" name="{{ $n($f) }}" value="{{ old($o($f)) }}" maxlength="{{ $max }}" placeholder="{{ $holder }}">
+                                    @else
+                                        <textarea x-ref="f" name="{{ $n($f) }}" rows="3" maxlength="{{ $max }}" placeholder="{{ $holder }}">{{ old($o($f)) }}</textarea>
+                                    @endif
+                                    <span class="pcp-meter"><i :style="`width:${Math.min(100, len / {{ $best }} * 100)}%`" :class="len >= {{ $min }} && len <= {{ $best + 5 }} ? 'good' : (len > {{ $best + 5 }} ? 'long' : '')"></i></span>
+                                    <span class="pcp-hint"><span>{{ $hint }}</span><span><span x-text="len"></span> / {{ $best }}</span></span>
+                                </label>
+                            @endforeach
+                        </div>
+                    @endforeach
+
+                    {{-- Google preview: mobil / PC --}}
+                    <div class="pcp-preview">
+                        <div class="pcp-title">
+                            <h4>{{ __('Google SERP Preview') }}</h4>
+                            <div class="pcp-switch">
+                                <button type="button" @click="serp = 'mobile'" :class="{ 'on': serp === 'mobile' }">{{ __('Mobile') }}</button>
+                                <button type="button" @click="serp = 'desktop'" :class="{ 'on': serp === 'desktop' }">{{ __('Desktop') }}</button>
+                            </div>
+                        </div>
+                        <div class="pcp-serp" :class="serp">
+                            <div class="pcp-serp-site">
+                                <i x-text="siteName.charAt(0).toUpperCase()"></i>
+                                <div><b x-text="siteName"></b><span x-text="previewUrl"></span></div>
+                            </div>
+                            <div class="pcp-serp-title" x-text="previewTitle"></div>
+                            <div class="pcp-serp-row">
+                                <p x-text="previewDescription || @js(__('No description set yet.'))"></p>
+                                <template x-if="serp === 'mobile' && ogImage"><img :src="ogImage" alt=""></template>
+                            </div>
+                        </div>
+                        <p class="pcp-muted">{{ __('Approximate preview. Actual search results may vary.') }}</p>
+                    </div>
+
+                    <div class="pcp-preview">
+                        <div class="pcp-title"><h4>{{ __('SEO Checklist') }}</h4><b x-text="checks.filter(c => c.ok).length + ' / ' + checks.length"></b></div>
+                        <ul class="pcp-checks">
+                            <template x-for="c in checks" :key="c.label">
+                                <li :class="{ 'ok': c.ok }"><i x-text="c.ok ? '✓' : '!'"></i><span x-text="c.label"></span></li>
+                            </template>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="pcp-card pcp-body">
+                    @foreach($locales as $locale)
+                        @php
+                            $isBase = $locale === $baseLocale;
+                            $n = fn ($f) => $isBase ? $f : "translations[{$locale}][{$f}]";
+                            $o = fn ($f) => $isBase ? $f : "translations.{$locale}.{$f}";
+                            $robots = old($o('robots'), 'index,follow');
+                            $schema = old($o('schema_type'), 'Article');
+                        @endphp
+                        <div class="pcp-stack" x-show="activeLocale === @js($locale)" x-cloak>
+                            {!! $imageField($n('seo_image'), __('SEO Image')) !!}
+                            <div class="pcp-two">
+                                <label class="pcp-field">
+                                    <span class="pcp-label">{{ __('Robots') }}</span>
+                                    <select name="{{ $n('robots') }}">
+                                        @foreach(['index,follow' => __('Index, Follow'), 'noindex,follow' => __('No Index, Follow'), 'index,nofollow' => __('Index, No Follow'), 'noindex,nofollow' => __('No Index, No Follow')] as $v => $text)
+                                            <option value="{{ $v }}" @selected($robots === $v)>{{ $text }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label class="pcp-field">
+                                    <span class="pcp-label">{{ __('Schema Type') }}</span>
+                                    <select name="{{ $n('schema_type') }}">
+                                        @foreach(['Article', 'BlogPosting', 'WebPage', 'AboutPage', 'ContactPage', 'FAQPage', 'Product', 'NewsArticle'] as $st)
+                                            <option value="{{ $st }}" @selected($schema === $st)>{{ $st }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                            </div>
+                            <label class="pcp-field">
+                                <span class="pcp-label">{{ __('Canonical URL') }}</span>
+                                <input type="text" name="{{ $n('canonical_url') }}" value="{{ old($o('canonical_url')) }}" placeholder="{{ __('Leave empty to use the default URL') }}">
+                            </label>
+                        </div>
+                    @endforeach
+                </section>
+            </div>
+
+            {{-- ===== Social: hər preview öz sahələrinin altında ===== --}}
+            <div class="pcp-stack" x-show="activeTab === 'social'" x-cloak>
+                @foreach([
+                    'og' => [__('Open Graph (Facebook, LinkedIn)'), __('OG Title'), __('OG Description'), __('OG Image'), __('Fallback to SEO title'), __('Fallback to SEO description')],
+                    'twitter' => [__('Twitter / X Card'), __('Twitter Title'), __('Twitter Description'), __('Twitter Image'), __('Fallback to OG title'), __('Fallback to OG description')],
+                ] as $net => [$heading, $titleLabel, $descLabel, $imageLabel, $titleHolder, $descHolder])
+                    <section class="pcp-card pcp-body pcp-stack">
+                        <h3>{{ $heading }}</h3>
+                        @foreach($locales as $locale)
+                            @php
+                                $isBase = $locale === $baseLocale;
+                                $n = fn ($f) => $isBase ? $f : "translations[{$locale}][{$f}]";
+                                $o = fn ($f) => $isBase ? $f : "translations.{$locale}.{$f}";
+                                $card = old($o('twitter_card'), 'summary_large_image');
+                            @endphp
+                            <div class="pcp-stack" x-show="activeLocale === @js($locale)" x-cloak>
+                                @if($net === 'twitter')
+                                    <label class="pcp-field">
+                                        <span class="pcp-label">{{ __('Card Type') }}</span>
+                                        <select name="{{ $n('twitter_card') }}">
+                                            <option value="summary" @selected($card === 'summary')>Summary</option>
+                                            <option value="summary_large_image" @selected($card === 'summary_large_image')>Summary with Large Image</option>
+                                        </select>
+                                    </label>
+                                @endif
+                                <label class="pcp-field">
+                                    <span class="pcp-label">{{ $titleLabel }}</span>
+                                    <input type="text" name="{{ $n($net.'_title') }}" value="{{ old($o($net.'_title')) }}" placeholder="{{ $titleHolder }}">
+                                </label>
+                                <label class="pcp-field">
+                                    <span class="pcp-label">{{ $descLabel }}</span>
+                                    <textarea name="{{ $n($net.'_description') }}" rows="2" placeholder="{{ $descHolder }}">{{ old($o($net.'_description')) }}</textarea>
+                                </label>
+                                {!! $imageField($n($net.'_image'), $imageLabel) !!}
+                            </div>
+                        @endforeach
+
+                        <div class="pcp-preview">
+                            <h4>{{ $net === 'og' ? __('Facebook / WhatsApp Preview') : __('Twitter / X Preview') }}</h4>
+                            <div class="pcp-share" @if($net === 'twitter') :class="{ 'small': twitterCard === 'summary' }" @endif>
+                                <div class="pcp-share-img">
+                                    <template x-if="{{ $net }}Image"><img :src="{{ $net }}Image" alt=""></template>
+                                    <span x-show="!{{ $net }}Image">{{ __('No image') }}</span>
+                                </div>
+                                <div class="pcp-share-text">
+                                    <small x-text="siteName"></small>
+                                    <b x-text="{{ $net }}Title"></b>
+                                    <p x-text="{{ $net }}Description"></p>
+                                </div>
+                            </div>
+                            <p class="pcp-muted">{{ __('Approximate preview. Actual results may vary by platform.') }}</p>
+                        </div>
+                    </section>
+                @endforeach
+            </div>
+
+            {{-- ===== Advanced ===== --}}
+            <div class="pcp-card pcp-body pcp-stack" x-show="activeTab === 'advanced'" x-cloak>
+                <div>
+                    <h3>{{ __('Custom CSS / JS') }}</h3>
+                    <p class="pcp-muted">{{ __('Per-post overrides. Leave empty to skip.') }}</p>
+                </div>
+                @foreach(['custom_css' => [__('Custom CSS'), '.my-class { color: red; }'], 'custom_js' => [__('Custom JS'), "console.log('hello');"]] as $f => [$label, $holder])
+                    <label class="pcp-field">
+                        <span class="pcp-label">{{ $label }}</span>
+                        <textarea class="pcp-code" name="settings[{{ $f }}]" rows="5" placeholder="{{ $holder }}" spellcheck="false">{{ old('settings.'.$f) }}</textarea>
+                    </label>
+                @endforeach
+            </div>
         </div>
 
-    </form>
+        {{-- ===== Sidebar ===== --}}
+        <aside class="pcp-stack">
+            <section class="pcp-card pcp-body pcp-stack">
+                <h3>{{ __('Edit Mode') }}</h3>
+                @php
+                    $modes = ['builder' => ['RJBuilder', __('Drag-and-drop blocks. Visual editing.')], 'classic' => [__('Classic Editor'), __('Visual editor with HTML mode.')]];
+                    if (! empty($themeTemplates)) {
+                        $modes['theme'] = [__('Theme Template'), __('Use a pre-built page layout from your theme.')];
+                    }
+                @endphp
+                @foreach($modes as $mode => [$title, $hint])
+                    <label class="pcp-choice" :class="{ 'on': editMode === '{{ $mode }}' }">
+                        <input type="radio" value="{{ $mode }}" x-model="editMode">
+                        <span>
+                            <b>{{ $title }}</b><small>{{ $hint }}</small>
+                            @if($mode === 'builder')<small class="pcp-amber" x-show="!isDesktop" x-cloak>{{ __('Requires a PC or laptop.') }}</small>@endif
+                        </span>
+                    </label>
+                @endforeach
+                @if(! empty($themeTemplates))
+                    <label class="pcp-field" x-show="editMode === 'theme'" x-cloak>
+                        <span class="pcp-label">{{ __('Template') }}</span>
+                        <select x-model="themeTemplate">
+                            <option value="">{{ __('— Select template —') }}</option>
+                            @foreach($themeTemplates as $tpl)<option value="{{ $tpl['id'] }}">{{ $tpl['label'] }}</option>@endforeach
+                        </select>
+                        @foreach($themeTemplates as $tpl)
+                            <span class="pcp-hint" x-show="themeTemplate === @js($tpl['id'])" x-cloak>{{ $tpl['description'] ?? '' }}</span>
+                        @endforeach
+                    </label>
+                @endif
+            </section>
 
+            <section class="pcp-card pcp-body pcp-stack">
+                <h3>{{ __('Publish Settings') }}</h3>
+                <label class="pcp-field">
+                    <span class="pcp-label">{{ __('Status') }}</span>
+                    <select name="status" x-ref="status">
+                        @foreach(['draft' => __('Draft'), 'published' => __('Published'), 'scheduled' => __('Scheduled')] as $v => $text)
+                            <option value="{{ $v }}" @selected(old('status', 'draft') === $v)>{{ $text }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="pcp-field">
+                    <span class="pcp-label">{{ __('Publish Date') }}</span>
+                    <input type="datetime-local" name="published_at" value="{{ old('published_at', now()->format('Y-m-d\TH:i')) }}">
+                </label>
+                <label class="pcp-check">
+                    <input type="checkbox" name="is_sticky" value="1" @checked(old('is_sticky'))>
+                    <span><b>{{ __('Sticky') }}</b><small>{{ __('Pin to top of archive.') }}</small></span>
+                </label>
+                <label class="pcp-check">
+                    <input type="checkbox" name="allow_comments" value="1" @checked(old('allow_comments', '1'))>
+                    <span><b>{{ __('Allow Comments') }}</b><small>{{ __('Enable comment form.') }}</small></span>
+                </label>
+            </section>
+
+            <section class="pcp-card pcp-body">
+                {!! $imageField('featured_image', __('Featured Image')) !!}
+            </section>
+
+            @if($type !== 'page')
+                <section class="pcp-card pcp-body pcp-stack">
+                    <h3>{{ __('Categories') }}</h3>
+                    @if($categories->isEmpty())
+                        <p class="pcp-muted">{{ __('No categories yet.') }} <a href="{{ route('admin.posts.categories.create') }}" target="_blank" rel="noopener">{{ __('Create one →') }}</a></p>
+                    @else
+                        <div class="pcp-list">
+                            @foreach($categories as $cat)
+                                <label class="pcp-check">
+                                    <input type="checkbox" name="categories[]" value="{{ $cat->id }}" @checked(in_array($cat->id, old('categories', [])))>
+                                    <span>{{ $cat->indented_name }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
+
+                <section class="pcp-card pcp-body pcp-stack">
+                    <h3>{{ __('Tags') }}</h3>
+                    @if($tags->isEmpty())
+                        <p class="pcp-muted">{{ __('No tags yet.') }} <a href="{{ route('admin.posts.tags') }}" target="_blank" rel="noopener">{{ __('Create one →') }}</a></p>
+                    @else
+                        <div class="pcp-list">
+                            @foreach($tags as $tag)
+                                <label class="pcp-check">
+                                    <input type="checkbox" name="tags[]" value="{{ $tag->id }}" @checked(in_array($tag->id, old('tags', [])))>
+                                    <span>{{ $tag->name }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
+            @endif
+        </aside>
+    </div>
+
+    <div class="pcp-bar">
+        <a href="{{ $back }}" class="pcp-btn">{{ __('Cancel') }}</a>
+        <button type="submit" class="pcp-btn pcp-main" :disabled="publishing" @click="saveAsDraft(editMode === 'builder')"
+                x-text="publishing ? '…' : (editMode !== 'builder' ? @js(__('Save Draft')) : (isDesktop ? @js(__('Save & Open Builder')) : @js(__('Save'))))">{{ __('Save Draft') }}</button>
+    </div>
+</form>
 </div>
+
+<style>
+    .pcp { --accent: #7c3aed; --line: #e8e8ee; min-width: 0; color: #1f2937; }
+    .pcp *, .pcp *::before, .pcp *::after { box-sizing: border-box; }
+    .pcp [x-cloak] { display: none !important; }
+    .pcp h2, .pcp h3, .pcp h4, .pcp p, .pcp ul { margin: 0; }
+    .pcp h2 { font-size: 20px; font-weight: 700; }
+    .pcp h3 { font-size: 15px; font-weight: 700; }
+    .pcp h4 { font-size: 13px; font-weight: 700; }
+    .pcp small { display: block; font-size: 12px; color: #6b7280; }
+    .pcp .pcp-muted { font-size: 12px; color: #6b7280; }
+    .pcp .pcp-muted a { color: var(--accent); }
+    .pcp .pcp-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .pcp .pcp-head, .pcp .pcp-title { display: flex; align-items: center; gap: 12px; }
+    .pcp .pcp-title { justify-content: space-between; flex-wrap: wrap; }
+    .pcp .pcp-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: #f3f4f6; font-size: 20px; }
+    .pcp .pcp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+    .pcp .pcp-card { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+    .pcp .pcp-body { padding: 18px; }
+
+    .pcp .pcp-nav { contain: inline-size; width: 100%; padding: 8px; }
+    .pcp .pcp-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #f3f4f6; border-radius: 12px; }
+    .pcp .pcp-tabs button, .pcp .pcp-switch button { min-height: 40px; border: 0; border-radius: 9px; background: none; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; }
+    .pcp .pcp-tabs button.on, .pcp .pcp-switch button.on { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+    .pcp .pcp-langs { display: flex; gap: 6px; margin-top: 8px; }
+    .pcp .pcp-langlist { position: relative; display: flex; flex: 1 1 0; min-width: 0; gap: 6px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x pan-y; cursor: grab; user-select: none; }
+    .pcp .pcp-lang { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 7px; min-height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; white-space: nowrap; cursor: pointer; }
+    .pcp .pcp-lang.on { border-color: var(--accent); background: #f5f3ff; color: var(--accent); font-weight: 600; }
+    .pcp .pcp-lang img, .pcp .pcp-lang i { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #e5e7eb; font-size: 8px; font-style: normal; line-height: 20px; text-align: center; }
+    .pcp .pcp-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .pcp .pcp-dot.base { background: #ec4899; }
+    .pcp .pcp-dot.err { background: #ef4444; }
+    .pcp .pcp-arrow { flex: 0 0 34px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 20px; cursor: pointer; }
+
+    .pcp .pcp-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; }
+    .pcp .pcp-label { font-size: 13px; font-weight: 600; }
+    .pcp input[type="text"], .pcp input[type="datetime-local"], .pcp select, .pcp .pcp-field textarea { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 16px; background-color: #fff; }
+    .pcp .pcp-field textarea.pcp-code { font-family: monospace; font-size: 14px; }
+    .pcp .pcp-hint { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #6b7280; }
+    .pcp .pcp-hint b { color: #ef4444; font-weight: 500; }
+    .pcp .pcp-meter { height: 4px; border-radius: 9px; background: #eee; overflow: hidden; }
+    .pcp .pcp-meter i { display: block; height: 100%; background: #9ca3af; transition: width .2s; }
+    .pcp .pcp-meter i.good { background: #16a34a; }
+    .pcp .pcp-meter i.long { background: #f59e0b; }
+    .pcp .pcp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+
+    .pcp .pcp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border: 1px solid #d1d5db; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .pcp .pcp-main { border: 0; background: linear-gradient(90deg, #7c3aed, #db2777); color: #fff; }
+    .pcp .pcp-btn:disabled { opacity: .55; }
+    .pcp .pcp-note { padding: 12px 14px; border-radius: 12px; font-size: 13px; }
+    .pcp .pcp-warn { background: #fffbeb; color: #92400e; }
+    .pcp .pcp-error { background: #fef2f2; color: #991b1b; }
+    .pcp .pcp-info { background: #eff6ff; color: #1e40af; }
+    .pcp .pcp-thumb { position: relative; }
+    .pcp .pcp-thumb img { width: 100%; height: 160px; object-fit: cover; border-radius: 12px; }
+    .pcp .pcp-thumb button { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #dc2626; color: #fff; font-size: 20px; cursor: pointer; }
+    .pcp .pcp-drop { min-height: 48px; border: 2px dashed #d1d5db; border-radius: 12px; background: none; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    .pcp .pcp-preview { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: #f8f8fb; }
+    .pcp .pcp-switch { display: flex; gap: 3px; padding: 3px; border-radius: 11px; background: #ececf2; }
+    .pcp .pcp-switch button { padding: 0 14px; min-height: 34px; }
+    .pcp .pcp-serp { width: 100%; max-width: 620px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere; font-family: Arial, sans-serif; }
+    .pcp .pcp-serp.mobile { max-width: 380px; margin: 0 auto; border-radius: 18px; }
+    .pcp .pcp-serp-site { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .pcp .pcp-serp-site i { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: #eef2ff; font-style: normal; font-weight: 700; }
+    .pcp .pcp-serp-site div { min-width: 0; font-size: 12px; }
+    .pcp .pcp-serp-site b, .pcp .pcp-serp-site span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .pcp .pcp-serp-title { color: #1a0dab; font-size: 20px; line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .pcp .pcp-serp.mobile .pcp-serp-title { font-size: 18px; white-space: normal; }
+    .pcp .pcp-serp-title, .pcp .pcp-serp p { margin-bottom: 4px; }
+    .pcp .pcp-serp.mobile .pcp-serp-title, .pcp .pcp-serp p, .pcp .pcp-share b, .pcp .pcp-share p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .pcp .pcp-serp p { flex: 1; font-size: 14px; color: #4d5156; line-height: 1.5; }
+    .pcp .pcp-serp.mobile p { -webkit-line-clamp: 3; }
+    .pcp .pcp-serp-row { display: flex; gap: 10px; }
+    .pcp .pcp-serp-row img { width: 82px; height: 82px; object-fit: cover; border-radius: 10px; }
+    .pcp .pcp-checks { display: grid; gap: 8px; padding: 0; list-style: none; font-size: 13px; }
+    .pcp .pcp-checks li { display: flex; align-items: center; gap: 8px; }
+    .pcp .pcp-checks i { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; background: #fef3c7; color: #92400e; font-style: normal; font-size: 11px; font-weight: 700; }
+    .pcp .pcp-checks li.ok i { background: #dcfce7; color: #166534; }
+
+    .pcp .pcp-share { width: 100%; max-width: 480px; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow-wrap: anywhere; }
+    .pcp .pcp-share-img { display: flex; align-items: center; justify-content: center; aspect-ratio: 1.91 / 1; overflow: hidden; background: #f3f4f6; font-size: 12px; color: #9ca3af; }
+    .pcp .pcp-share-img img { width: 100%; height: 100%; object-fit: cover; }
+    .pcp .pcp-share-text { min-width: 0; padding: 12px; }
+    .pcp .pcp-share p { font-size: 13px; color: #6b7280; }
+    .pcp .pcp-share.small { display: flex; }
+    .pcp .pcp-share.small .pcp-share-img { flex: 0 0 110px; aspect-ratio: 1; }
+
+    .pcp .pcp-choice, .pcp .pcp-check { display: flex; align-items: flex-start; gap: 10px; margin: 0; cursor: pointer; font-size: 14px; }
+    .pcp .pcp-choice { padding: 12px; border: 2px solid var(--line); border-radius: 12px; }
+    .pcp .pcp-choice.on { border-color: var(--accent); background: #f5f3ff; }
+    .pcp .pcp-check { min-height: 36px; align-items: center; }
+    .pcp .pcp-check input, .pcp .pcp-choice input { flex-shrink: 0; width: 20px; height: 20px; accent-color: var(--accent); }
+    .pcp .pcp-check b, .pcp .pcp-choice b { display: block; font-size: 14px; }
+    .pcp .pcp-amber { color: #b45309; }
+    .pcp .pcp-list { max-height: 240px; overflow-y: auto; }
+
+    .pcp .pcp-bar { position: sticky; bottom: 12px; z-index: 30; display: flex; justify-content: flex-end; gap: 10px; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, .1); }
+
+    @media (min-width: 1024px) {
+        .pcp .pcp-grid { grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); }
+    }
+
+    @media (max-width: 1023px) {
+        .pcp .pcp-bar { bottom: calc(var(--rj-bn-h, 68px) + env(safe-area-inset-bottom, 0px) + 8px); }
+        .pcp .pcp-bar .pcp-btn { flex: 1; min-width: 0; padding: 0 8px; }
+        .pcp { padding-bottom: calc(var(--rj-bn-h, 68px) + env(safe-area-inset-bottom, 0px)); }
+    }
+
+    @media (max-width: 640px) {
+        .pcp .pcp-body { padding: 14px; }
+        .pcp .pcp-arrow { display: none; }
+        .pcp .pcp-title .pcp-btn { width: 100%; }
+    }
+</style>
 
 @include('admin.posts.partials.rich-editor-assets')
 
@@ -919,76 +577,40 @@
 function postCreator() {
     const baseLocale = @js($baseLocale);
     const errLocales = @js($rjErrLocales);
-    const errTab = @js($rjErrTab);
-    const siteName = @js(rj_get_option('site_name', config('app.name')));
-    const isPost = @js($type === 'post');
 
     return {
-        activeTab: 'content',
-        activeLocale: errLocales.length ? errLocales[0] : baseLocale,
-        baseLocale: baseLocale,
+        activeTab: @js($rjErrTab) || 'content',
+        activeLocale: errLocales[0] || baseLocale,
         editMode: @js(old('edit_mode', $type === 'page' ? 'builder' : 'classic')),
         themeTemplate: @js(old('theme_template', '')),
+        siteName: String(@js(rj_get_option('site_name', config('app.name')))),
+        isPost: @js($type === 'post'),
         publishing: false,
         seoLoading: false,
         isDesktop: true,
+        serp: window.innerWidth < 768 ? 'mobile' : 'desktop',
+        checks: [],
+        previewTitle: '', previewDescription: '', previewUrl: '',
+        ogTitle: '', ogDescription: '', ogImage: '',
+        twitterCard: 'summary_large_image', twitterTitle: '', twitterDescription: '', twitterImage: '',
+        down: false, moved: false, startX: 0, startLeft: 0,
 
-        siteName: siteName,
-        isPost: isPost,
-
-        previewTitle: '',
-        previewDescription: '',
-        previewUrl: '',
-
-        ogTitle: '',
-        ogDescription: '',
-        ogImage: '',
-
-        twitterCard: 'summary_large_image',
-        twitterTitle: '',
-        twitterDescription: '',
-        twitterImage: '',
+        box: null,
 
         init() {
+            this.box = this.$el;
             this.detectDevice();
-
-            if (errTab) this.activeTab = errTab;
-
-            this.$watch('activeTab', (val) => {
-                if (val === 'seo' || val === 'social') {
-                    this.$nextTick(() => this.refreshPreview());
-                }
-            });
-
-            this.$watch('activeLocale', () => {
-                this.$nextTick(() => this.refreshPreview());
-            });
-
-            window.addEventListener('input', (e) => {
-                if (!e.target.closest('form')) return;
-                if (this.activeTab === 'seo' || this.activeTab === 'social') {
-                    this.refreshPreview();
-                }
-            });
-
-            window.addEventListener('change', (e) => {
-                if (!e.target.closest('form')) return;
-                if (this.activeTab === 'seo' || this.activeTab === 'social') {
-                    this.refreshPreview();
-                }
-            });
-
-            this.$nextTick(() => this.refreshPreview());
+            this.$watch('activeTab', () => this.$nextTick(() => { this.reveal(); this.refreshPreview(); }));
+            this.$watch('activeLocale', () => this.$nextTick(() => { this.reveal(); this.refreshPreview(); }));
+            this.$nextTick(() => { this.reveal(); this.refreshPreview(); });
         },
 
         detectDevice() {
             const ua = navigator.userAgent || '';
             const mobileUa = /Android|iPhone|iPad|iPod|Mobi|Tablet|Silk|Kindle|PlayBook/i.test(ua);
             const ipadOs = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
-            const coarse = window.matchMedia('(pointer: coarse)').matches;
-            const noHover = window.matchMedia('(hover: none)').matches;
-            const narrow = window.innerWidth < 1024;
-            this.isDesktop = !(mobileUa || ipadOs || coarse || noHover || narrow);
+            const touch = window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches;
+            this.isDesktop = !(mobileUa || ipadOs || touch || window.innerWidth < 1024);
         },
 
         saveAsDraft(openBuilder) {
@@ -996,15 +618,33 @@ function postCreator() {
             const blocked = openBuilder && !this.isDesktop;
             this.$refs.openBuilder.value = (openBuilder && this.isDesktop) ? '1' : '0';
             this.$refs.builderBlocked.value = blocked ? '1' : '0';
-            if ((!openBuilder || blocked) && this.$refs.status) {
-                this.$refs.status.value = 'draft';
-            }
+            if ((!openBuilder || blocked) && this.$refs.status) this.$refs.status.value = 'draft';
+        },
+
+        scrollLangs(dir) {
+            this.$refs.langs.scrollBy({ left: dir * 200, behavior: 'smooth' });
+        },
+        reveal() {
+            const nav = this.$refs.langs;
+            const el = nav.querySelector('[data-lang="' + this.activeLocale + '"]');
+            if (el) nav.scrollTo({ left: el.offsetLeft - (nav.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+        },
+        dragStart(e) {
+            this.moved = false;
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            this.down = true;
+            this.startX = e.clientX;
+            this.startLeft = this.$refs.langs.scrollLeft;
+        },
+        dragMove(e) {
+            if (!this.down) return;
+            const dx = e.clientX - this.startX;
+            if (Math.abs(dx) > 5) this.moved = true;
+            if (this.moved) this.$refs.langs.scrollLeft = this.startLeft - dx;
         },
 
         slugify(value, max) {
-            return String(value || '')
-                .trim()
-                .toLowerCase()
+            return String(value || '').trim().toLowerCase()
                 .replace(/\s+/g, '-')
                 .replace(/[^\p{L}\p{N}\-_]+/gu, '')
                 .replace(/-+/g, '-')
@@ -1013,75 +653,54 @@ function postCreator() {
                 .replace(/-$/, '');
         },
 
+        field(name) {
+            const loc = this.activeLocale;
+            return this.box.querySelector('[name="' + (loc === baseLocale ? name : 'translations[' + loc + '][' + name + ']') + '"]');
+        },
+
         refreshPreview() {
-            const loc = this.activeLocale || baseLocale;
-            const isBase = loc === baseLocale;
-            const nameOf = (f) => isBase ? f : 'translations[' + loc + '][' + f + ']';
-
-            const get = (f) => {
-                const el = document.querySelector('[name="' + nameOf(f) + '"]');
-                const val = el ? (el.value || '').trim() : '';
-
-                if (val) return val;
-
-                if (!isBase) {
-                    const baseEl = document.querySelector('[name="' + f + '"]');
-                    return baseEl ? (baseEl.value || '').trim() : '';
-                }
-
-                return '';
+            const loc = this.activeLocale;
+            const val = (name) => {
+                const own = (this.field(name)?.value || '').trim();
+                if (own || loc === baseLocale) return own;
+                return (this.box.querySelector('[name="' + name + '"]')?.value || '').trim();
             };
 
-            const title = get('title');
-            const slug = get('slug');
-            const excerpt = get('excerpt');
-            const seoTitle = get('seo_title');
-            const seoDesc = get('seo_description');
-            const canonical = get('canonical_url');
-            const seoImage = get('seo_image');
+            const title = val('title');
+            const slug = val('slug') || this.slugify(title, 100);
+            const seoTitle = val('seo_title');
+            const seoDesc = val('seo_description');
 
             this.previewTitle = seoTitle || title || 'Untitled';
-            this.previewDescription = seoDesc || excerpt || '';
+            this.previewDescription = seoDesc || val('excerpt');
+            this.previewUrl = val('canonical_url') || window.location.origin + '/' + loc + (slug ? (this.isPost ? '/blog/' : '/') + slug : '');
 
-            if (canonical) {
-                this.previewUrl = canonical;
-            } else if (slug) {
-                const path = this.isPost ? ('/' + loc + '/blog/' + slug) : ('/' + loc + '/' + slug);
-                this.previewUrl = window.location.origin + path;
-            } else {
-                this.previewUrl = window.location.origin + '/' + loc;
-            }
+            const featured = this.box.querySelector('[name="featured_image"]')?.value || '';
+            this.ogTitle = val('og_title') || this.previewTitle;
+            this.ogDescription = val('og_description') || this.previewDescription;
+            this.ogImage = val('og_image') || val('seo_image') || featured;
+            this.twitterCard = val('twitter_card') || 'summary_large_image';
+            this.twitterTitle = val('twitter_title') || this.ogTitle;
+            this.twitterDescription = val('twitter_description') || this.ogDescription;
+            this.twitterImage = val('twitter_image') || this.ogImage;
 
-            const ogTitle = get('og_title');
-            const ogDesc = get('og_description');
-            const ogImage = get('og_image');
-            const featuredImageEl = document.querySelector('[name="featured_image"]');
-            const featuredImage = featuredImageEl ? (featuredImageEl.value || '').trim() : '';
-
-            this.ogTitle = ogTitle || this.previewTitle;
-            this.ogDescription = ogDesc || this.previewDescription;
-            this.ogImage = ogImage || seoImage || featuredImage || '';
-
-            const twCard = get('twitter_card');
-            const twTitle = get('twitter_title');
-            const twDesc = get('twitter_description');
-            const twImage = get('twitter_image');
-
-            this.twitterCard = twCard || 'summary_large_image';
-            this.twitterTitle = twTitle || this.ogTitle;
-            this.twitterDescription = twDesc || this.ogDescription;
-            this.twitterImage = twImage || this.ogImage;
+            const kw = val('focus_keyword').toLowerCase();
+            const has = (text) => kw !== '' && text.toLowerCase().includes(kw);
+            this.checks = [
+                { label: @js(__('SEO title is 40-65 characters')), ok: this.previewTitle.length >= 40 && this.previewTitle.length <= 65 },
+                { label: @js(__('Description is 140-165 characters')), ok: this.previewDescription.length >= 140 && this.previewDescription.length <= 165 },
+                { label: @js(__('Focus keyword is set')), ok: kw !== '' },
+                { label: @js(__('Keyword appears in the title')), ok: has(this.previewTitle) },
+                { label: @js(__('Keyword appears in the description')), ok: has(this.previewDescription) },
+                { label: @js(__('Keyword appears in the URL')), ok: kw !== '' && this.previewUrl.toLowerCase().includes(this.slugify(kw, 100)) },
+                { label: @js(__('Share image is selected')), ok: this.ogImage !== '' },
+            ];
         },
 
         async generateSeo() {
-            const isBase = this.activeLocale === baseLocale;
-            const titleSel = isBase ? 'title' : 'translations[' + this.activeLocale + '][title]';
-
-            const titleInput = document.querySelector('[name="' + titleSel + '"]');
-            const contentInput = isBase ? document.querySelector('[name="content"]') : null;
-
-            const title = titleInput ? titleInput.value : '';
-            const content = contentInput ? contentInput.value : '';
+            const locale = this.activeLocale;
+            const title = this.field('title')?.value || '';
+            const content = locale === baseLocale ? (this.field('content')?.value || '') : '';
 
             if (!title) {
                 alert(@js(__('Please enter a title first.')));
@@ -1089,47 +708,31 @@ function postCreator() {
             }
 
             this.seoLoading = true;
-
             try {
                 const res = await fetch(@js(route('admin.posts.ai.generate-seo')), {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': @js(csrf_token()),
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        title: title,
-                        content: content,
-                        locale: this.activeLocale
-                    })
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()), 'Accept': 'application/json' },
+                    body: JSON.stringify({ title, content, locale }),
                 });
                 const data = await res.json();
 
-                if (data.success) {
-                    const n = (f) => isBase ? f : 'translations[' + this.activeLocale + '][' + f + ']';
-                    const setVal = (field, val) => {
-                        const el = document.querySelector('[name="' + n(field) + '"]');
-                        if (el) {
-                            el.value = val;
-                            el.dispatchEvent(new Event('input'));
-                        }
-                    };
-
-                    setVal('seo_title', data.seo_title);
-                    setVal('seo_description', data.seo_description);
-                    setVal('focus_keyword', data.focus_keyword);
-
-                    this.refreshPreview();
-                } else {
+                if (!data.success) {
                     alert(data.message || @js(__('AI generation failed.')));
+                    return;
                 }
+                ['seo_title', 'seo_description', 'focus_keyword'].forEach((name) => {
+                    const el = this.box.querySelector('[name="' + (locale === baseLocale ? name : 'translations[' + locale + '][' + name + ']') + '"]');
+                    if (el) {
+                        el.value = data[name] || '';
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                });
             } catch (e) {
                 alert(@js(__('Network error.')));
             } finally {
                 this.seoLoading = false;
             }
-        }
+        },
     };
 }
 </script>
