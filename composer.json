@@ -9,6 +9,7 @@
     "require": {
         "php": "^8.2",
         "6tail/lunar-php": "^1.4",
+        "arm092/laravel-translation": "4.1.9",
         "laravel/framework": "^12.0",
         "laravel/tinker": "^2.10.1",
         "league/commonmark": "^2.10",

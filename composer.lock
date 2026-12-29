@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d419abb2f364bb5adab08ce2fe660e2a",
+    "content-hash": "90d7ebc19f7584c857f3d9db30873f06",
     "packages": [
         {
             "name": "6tail/lunar-php",
@@ -82,6 +82,73 @@
                 "source": "https://github.com/6tail/lunar-php/tree/1.4.8"
             },
             "time": "2026-11-05T12:39:55+00:00"
+        },
+        {
+            "name": "arm092/laravel-translation",
+            "version": "4.1.9",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/arm092/laravel-translation.git",
+                "reference": "21552df2c6264f7e24f3056ce3221172eaa82c2b"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/arm092/laravel-translation/zipball/21552df2c6264f7e24f3056ce3221172eaa82c2b",
+                "reference": "21552df2c6264f7e24f3056ce3221172eaa82c2b",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/support": "^10.0||^11.0||^12.0||^13.0",
+                "nikic/php-parser": "^5.0",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "larastan/larastan": "^2.9||^3.0",
+                "laravel/pint": "^1.18.1",
+                "mockery/mockery": "^1.6.10",
+                "orchestra/testbench": "^8.0||^9.0||^10.0||^11.0",
+                "phpstan/phpstan": "^1.12||^2.1",
+                "phpunit/phpunit": "^10.5.62||^11.5.50||^12.5.8||^13.0.3"
+            },
+            "suggest": {
+                "livewire/livewire": "Install ^4.0 to use the optional Livewire inline translation editor"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Arm092\\Translation\\TranslationServiceProvider",
+                        "Arm092\\Translation\\TranslationBindingsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Arm092\\Translation\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Arm092",
+                    "email": "arman.khachatryan@apricode.am"
+                }
+            ],
+            "description": "A tool for managing all of your Laravel 10+ translations",
+            "support": {
+                "source": "https://github.com/arm092/laravel-translation/tree/4.1.9"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/arm092",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-11-09T17:40:18+00:00",
+            "published-time": "2026-11-09T17:40:47+00:00"
         },
         {
             "name": "brick/math",
@@ -9667,5 +9734,5 @@
         "php": "^8.2"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
