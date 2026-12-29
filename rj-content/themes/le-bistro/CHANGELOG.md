@@ -5,6 +5,25 @@ All notable changes to the Le Bistro theme will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-29
+
+### Added
+- **Menu admin: server-side search, status filter and pagination** — `LeBistroMenuController::menu()` now accepts `tab`, `q`, `status`, `items_page`, `cat_page`, `tag_page` query parameters. Search spans `slug`, `translations` (name/description/ingredients/allergens) and `category.translations.name`. Multi-word queries are split on whitespace and every word must match (`applySearch()`). Each tab paginates independently at `PER_PAGE = 20` via a shared `paginateList()` helper that provides out-of-range page fallback and `withQueryString()` so `q`, `status` and the active tab survive page navigation. The menu dashboard view (`admin/menu/dashboard.blade.php`) now uses server-side tabs (`<a href>` links) instead of Alpine tab switching, a GET search form, status filter links (All/Active/Inactive) with absolute counts, pagination per tab, and split empty states — "no items yet" (empty DB) vs. "no items found" (empty filter result, with a Clear filter action).
+- **Tags admin: server-side search, status filter and pagination** — `LeBistroMenuController::indexTags()` now supports `q`, `status` (`all`/`active`/`inactive`) and `page` query parameters with independent pagination. The tags index view (`admin/menu/tags/index.blade.php`) migrated from client-side Alpine filtering to full server-side filtering. Removed the client-side `applyFilter()`, `activeFilter` state, `#lbtFilter` click handler and `#lbtSearch` input listener. The toolbar search is now a GET form (submit on Enter), filter buttons are `<a href>` links that preserve `q`, tab counts come from `$counts` (absolute totals, not the current page count), and empty states are split the same way as the menu dashboard.
+- **Guests admin: server-side search, status filter and pagination** — `LeBistroGuestsController::index(Request $request)` now supports `tab` (`guests`/`countries`), `q`, `status`, `guests_page`, `countries_page`. Guest search spans `slug`, `translations.name/role/quote/meta` and `country.name`; country search spans `name`. Each tab has its own paginator at `PER_PAGE = 20`. The full country list is still passed to the view separately (as `$countries`) so the guest form dropdown and edit lookup continue to work; the paginated country list (`$countriesTab`) is used only for the countries tab display. The guests admin view (`admin/guests/index.blade.php`) migrated from Alpine `activeTab` switching to server-side `<a href>` tabs, added a search + status filter toolbar, per-tab pagination, split empty states (with "Clear filters"), and converted the FAB to a Blade-level conditional. Alpine's `guests` data now holds only the current page's items (`$guests->getCollection()`).
+- **Themed 404 error page** — added a Le Bistro–styled `views/errors/404.blade.php` that matches the restaurant's visual language (Playfair Display headings, script accents, `--lb-bg` / `--lb-accent` / `--lb-gold` palette, hero styling) instead of the default framework error page. Uses the theme's existing layout and locale-aware strings so the 404 page stays consistent across languages.
+
+### Changed
+- **Public menu template: sticky category nav blended with page background** — the sticky `.lb-nav` in `views/templates/menu.blade.php` no longer renders its own opaque background, `backdrop-filter: blur`, or `border-block` separators. The nav now visually merges with the page background (`--lb-bg`), so the header's language switcher region is no longer obscured by a semi-transparent bar. Sticky positioning (`top: 0`), scroll-spy, active category highlighting, horizontal scroll, arrow buttons, drag-to-scroll and smooth category scrolling are all unchanged.
+
+### Upgrade Notes
+No database changes are required. Just update the theme files.
+
+- Pagination controls only appear when a tab contains more than 20 rows (`PER_PAGE = 20` in both `LeBistroMenuController` and `LeBistroGuestsController`). If your database has fewer entries, no pagination controls will show — this is the expected behavior.
+- Admin search on the tags and guests pages is now server-side (submit on Enter) rather than instant client-side filtering. Filters, tab switches and pagination preserve `q` and `status` via `withQueryString()`.
+- If you customized `views/errors/404.blade.php` in your copy of the theme, back up your version before updating — the theme now ships its own default.
+- After the update, clear the view cache if the admin pages or the public menu still render the old markup.
+
 ## [1.3.3] - 2026-12-29
 
 ### Fixed
