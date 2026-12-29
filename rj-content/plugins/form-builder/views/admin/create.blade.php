@@ -7,7 +7,36 @@
     $locales = $locales ?? rj_frontend_locales();
     $baseLocale = config('app.base_locale', config('app.locale'));
     $translationLocales = array_values(array_diff($locales, [$baseLocale]));
+
+    $rjFlagUrl = function (string $code) {
+        static $cache = [];
+        if (array_key_exists($code, $cache)) {
+            return $cache[$code];
+        }
+
+        $names = array_values(array_unique(array_filter([
+            $code,
+            strtolower($code),
+            str_replace('_', '-', strtolower($code)),
+            strtolower(preg_split('/[-_]/', $code)[0] ?? ''),
+        ])));
+
+        foreach ($names as $n) {
+            foreach (['svg', 'webp', 'png', 'jpg', 'jpeg', 'gif', 'avif'] as $e) {
+                if (file_exists(public_path("images/flags/{$n}.{$e}"))) {
+                    return $cache[$code] = asset("images/flags/{$n}.{$e}");
+                }
+            }
+        }
+
+        return $cache[$code] = null;
+    };
 @endphp
+
+<style>
+    .rj-cflag { display: inline-block; flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #e2e8f0; box-shadow: 0 0 0 1px rgba(15, 23, 42, .08), 0 2px 5px -1px rgba(15, 23, 42, .18); transition: box-shadow .2s, transform .2s; }
+    .rj-cflag-ph { display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+</style>
 
 <div class="max-w-5xl mx-auto space-y-6" x-data="formCreator(@js($translationLocales))">
 
@@ -88,9 +117,15 @@
             <div class="border-b border-gray-100 px-6">
                 <nav class="flex gap-1 -mb-px overflow-x-auto">
                     @foreach($translationLocales as $locale)
+                        @php $flag = $rjFlagUrl($locale); @endphp
                         <button type="button" @click="activeTransLocale = @js($locale)"
                                 :class="activeTransLocale === @js($locale) ? 'border-rj-purple text-rj-purple' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
                                 class="px-3 py-3 border-b-2 text-sm font-medium transition whitespace-nowrap flex items-center gap-2">
+                            @if ($flag)
+                                <img src="{{ $flag }}" alt="" class="rj-cflag" loading="lazy" draggable="false">
+                            @else
+                                <span class="rj-cflag rj-cflag-ph" aria-hidden="true">{{ substr($locale, 0, 2) }}</span>
+                            @endif
                             {{ rj_lang_name($locale) }}
                             <span class="uppercase text-xs opacity-60">{{ $locale }}</span>
                         </button>
@@ -236,8 +271,13 @@
                                         @if(!empty($translationLocales))
                                         <div class="grid grid-cols-1 md:grid-cols-{{ min(count($translationLocales), 3) }} gap-2 mt-1.5">
                                             @foreach($translationLocales as $locale)
+                                                @php $flag = $rjFlagUrl($locale); @endphp
                                                 <div class="flex items-center gap-2">
-                                                    <span class="text-[10px] font-bold uppercase text-gray-400 w-8 flex-shrink-0">{{ $locale }}</span>
+                                                    @if ($flag)
+                                                        <img src="{{ $flag }}" alt="" class="rj-cflag" loading="lazy" draggable="false" style="width:16px;height:16px;">
+                                                    @else
+                                                        <span class="rj-cflag rj-cflag-ph" aria-hidden="true" style="width:16px;height:16px;font-size:7px;">{{ substr($locale, 0, 2) }}</span>
+                                                    @endif
                                                     <input type="text" x-model="opt.translations['{{ $locale }}']" placeholder="{{ rj_lang_name($locale) }}"
                                                            class="flex-1 rounded-lg border-gray-200 text-xs focus:border-rj-purple focus:ring-rj-purple">
                                                 </div>
@@ -263,8 +303,14 @@
 
                             <div class="mt-3 space-y-3">
                                 @foreach($translationLocales as $locale)
+                                    @php $flag = $rjFlagUrl($locale); @endphp
                                     <div class="p-3 bg-white border border-gray-200 rounded-lg">
                                         <div class="text-xs font-bold text-gray-700 uppercase mb-2 flex items-center gap-2">
+                                            @if ($flag)
+                                                <img src="{{ $flag }}" alt="" class="rj-cflag" loading="lazy" draggable="false" style="width:16px;height:16px;">
+                                            @else
+                                                <span class="rj-cflag rj-cflag-ph" aria-hidden="true" style="width:16px;height:16px;font-size:7px;">{{ substr($locale, 0, 2) }}</span>
+                                            @endif
                                             {{ rj_lang_name($locale) }}
                                             <span class="text-gray-400 font-normal">{{ $locale }}</span>
                                         </div>
