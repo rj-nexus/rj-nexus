@@ -455,6 +455,31 @@
                             </ul>
                         </div>
 
+                        <div class="rounded-lg border border-indigo-100 bg-indigo-50/50 p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                                    <h4 class="text-xs font-bold text-indigo-900 uppercase tracking-wide">{{ __('Google SERP Preview') }}</h4>
+                                </div>
+                                <span class="inline-flex items-center gap-1 text-[10px] text-indigo-600">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
+                                    {{ __('Live') }}
+                                </span>
+                            </div>
+
+                            <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+                                <div class="flex items-center gap-2 text-xs text-gray-700 mb-1">
+                                    <span class="w-4 h-4 rounded-full bg-gray-100 inline-flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-2.5 h-2.5 text-gray-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 00-8 8c0 3.5 2.2 6.4 5.2 7.5.4.1.5-.2.5-.4v-1.4c-2.1.5-2.6-.9-2.6-.9-.4-.9-.9-1.1-.9-1.1-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.7-.2-3.5-.9-3.5-3.9 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .6-.2 2.1.8a7 7 0 013.7 0c1.5-1 2.1-.8 2.1-.8.5 1.1.2 1.9.1 2.1.5.5.8 1.3.8 2.1 0 3-1.8 3.7-3.5 3.9.3.2.5.7.5 1.4v2.1c0 .2.1.5.5.4A8 8 0 0018 10a8 8 0 00-8-8z"/></svg>
+                                    </span>
+                                    <span class="truncate" x-text="previewUrl"></span>
+                                </div>
+                                <div class="text-[20px] leading-snug text-blue-700 hover:underline cursor-pointer mb-1 line-clamp-2" x-text="previewTitle"></div>
+                                <div class="text-sm text-gray-700 leading-relaxed line-clamp-2" x-text="previewDescription || @js(__('No description set yet.'))"></div>
+                            </div>
+                            <p class="text-[10px] text-indigo-700/70 mt-2">{{ __('Approximate preview. Actual search results may vary.') }}</p>
+                        </div>
+
                         @foreach ($locales as $locale)
                             @php
                                 $t = $post->translations->firstWhere('locale', $locale);
@@ -573,6 +598,97 @@
                         <div>
                             <h3 class="text-sm font-semibold text-gray-900">{{ __('Social Media Preview') }}</h3>
                             <p class="text-xs text-gray-500 mt-0.5">{{ __('How this content looks when shared. Empty fields fall back to SEO values.') }}</p>
+                        </div>
+
+                        <div class="rounded-lg border border-sky-100 bg-sky-50/50 p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-sky-600" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
+                                    <h4 class="text-xs font-bold text-sky-900 uppercase tracking-wide">{{ __('Facebook / WhatsApp Preview') }}</h4>
+                                </div>
+                                <span class="inline-flex items-center gap-1 text-[10px] text-sky-600">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                                    {{ __('Live') }}
+                                </span>
+                            </div>
+
+                            <div class="max-w-[480px] rounded-lg border border-gray-200 overflow-hidden bg-white shadow-sm">
+                                <template x-if="ogImage">
+                                    <div class="bg-gray-100 overflow-hidden" style="aspect-ratio: 1.91/1;">
+                                        <img :src="ogImage" alt="" class="w-full h-full object-cover">
+                                    </div>
+                                </template>
+                                <template x-if="!ogImage">
+                                    <div class="bg-gray-100 overflow-hidden flex items-center justify-center" style="aspect-ratio: 1.91/1;">
+                                        <div class="text-center text-xs text-gray-400">
+                                            <svg class="w-8 h-8 mx-auto text-gray-300 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                            {{ __('No image') }}
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="p-3">
+                                    <div class="text-[11px] text-gray-500 uppercase tracking-wide mb-1 truncate" x-text="siteName"></div>
+                                    <div class="text-[15px] font-semibold text-gray-900 leading-snug mb-1 line-clamp-2" x-text="ogTitle"></div>
+                                    <div class="text-[13px] text-gray-600 leading-snug line-clamp-2" x-text="ogDescription"></div>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-sky-700/70 mt-2">{{ __('Approximate preview. Actual results may vary by platform.') }}</p>
+                        </div>
+
+                        <div class="rounded-lg border border-gray-200 bg-gray-50/50 p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-gray-900" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                    <h4 class="text-xs font-bold text-gray-900 uppercase tracking-wide">{{ __('Twitter / X Preview') }}</h4>
+                                </div>
+                                <span class="inline-flex items-center gap-1 text-[10px] text-gray-600">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-gray-500 animate-pulse"></span>
+                                    {{ __('Live') }}
+                                </span>
+                            </div>
+
+                            <template x-if="twitterCard === 'summary'">
+                                <div class="max-w-[480px] rounded-2xl border border-gray-200 overflow-hidden bg-white shadow-sm flex">
+                                    <div class="w-32 h-32 bg-gray-100 flex-shrink-0 overflow-hidden">
+                                        <template x-if="twitterImage">
+                                            <img :src="twitterImage" alt="" class="w-full h-full object-cover">
+                                        </template>
+                                        <template x-if="!twitterImage">
+                                            <div class="w-full h-full flex items-center justify-center text-[10px] text-gray-400">{{ __('No image') }}</div>
+                                        </template>
+                                    </div>
+                                    <div class="flex-1 min-w-0 p-3">
+                                        <div class="text-[15px] font-semibold text-gray-900 leading-snug mb-1 line-clamp-2" x-text="twitterTitle"></div>
+                                        <div class="text-[13px] text-gray-600 leading-snug line-clamp-2" x-text="twitterDescription"></div>
+                                        <div class="text-[11px] text-gray-500 mt-1" x-text="siteName"></div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <template x-if="twitterCard !== 'summary'">
+                                <div class="max-w-[480px] rounded-2xl border border-gray-200 overflow-hidden bg-white shadow-sm">
+                                    <template x-if="twitterImage">
+                                        <div class="bg-gray-100 overflow-hidden" style="aspect-ratio: 1.91/1;">
+                                            <img :src="twitterImage" alt="" class="w-full h-full object-cover">
+                                        </div>
+                                    </template>
+                                    <template x-if="!twitterImage">
+                                        <div class="bg-gray-100 overflow-hidden flex items-center justify-center" style="aspect-ratio: 1.91/1;">
+                                            <div class="text-center text-xs text-gray-400">
+                                                <svg class="w-8 h-8 mx-auto text-gray-300 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                                {{ __('No image') }}
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <div class="p-3">
+                                        <div class="text-[15px] font-semibold text-gray-900 leading-snug mb-1 line-clamp-2" x-text="twitterTitle"></div>
+                                        <div class="text-[13px] text-gray-600 leading-snug line-clamp-2" x-text="twitterDescription"></div>
+                                        <div class="text-[11px] text-gray-500 mt-1" x-text="siteName"></div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <p class="text-[10px] text-gray-500 mt-2">{{ __('Approximate preview. Actual results may vary by platform.') }}</p>
                         </div>
 
                         @foreach ($locales as $locale)
@@ -984,6 +1100,8 @@ function postEditor() {
     const errLocales = @js($rjErrLocales);
     const errTab = @js($rjErrTab);
     const tabKey = 'rj_post_editor_tab_' + @js($post->id);
+    const siteName = @js(rj_get_option('site_name', config('app.name')));
+    const isPost = @js($post->type === 'post');
 
     return {
         activeTab: 'content',
@@ -1002,6 +1120,22 @@ function postEditor() {
 
         seoLoading: false,
 
+        siteName: siteName,
+        isPost: isPost,
+
+        previewTitle: '',
+        previewDescription: '',
+        previewUrl: '',
+
+        ogTitle: '',
+        ogDescription: '',
+        ogImage: '',
+
+        twitterCard: 'summary_large_image',
+        twitterTitle: '',
+        twitterDescription: '',
+        twitterImage: '',
+
         init() {
             this.detectDevice();
 
@@ -1014,7 +1148,31 @@ function postEditor() {
 
             this.$watch('activeTab', (val) => {
                 try { sessionStorage.setItem(tabKey, val); } catch (e) {}
+
+                if (val === 'seo' || val === 'social') {
+                    this.$nextTick(() => this.refreshPreview());
+                }
             });
+
+            this.$watch('activeLocale', () => {
+                this.$nextTick(() => this.refreshPreview());
+            });
+
+            window.addEventListener('input', (e) => {
+                if (!e.target.closest('form')) return;
+                if (this.activeTab === 'seo' || this.activeTab === 'social') {
+                    this.refreshPreview();
+                }
+            });
+
+            window.addEventListener('change', (e) => {
+                if (!e.target.closest('form')) return;
+                if (this.activeTab === 'seo' || this.activeTab === 'social') {
+                    this.refreshPreview();
+                }
+            });
+
+            this.$nextTick(() => this.refreshPreview());
         },
 
         detectDevice() {
@@ -1031,6 +1189,66 @@ function postEditor() {
             this.builderNotice = true;
             clearTimeout(this.noticeTimer);
             this.noticeTimer = setTimeout(() => { this.builderNotice = false; }, 6000);
+        },
+
+        refreshPreview() {
+            const loc = this.activeLocale || baseLocale;
+            const isBase = loc === baseLocale;
+            const nameOf = (f) => isBase ? f : 'translations[' + loc + '][' + f + ']';
+
+            const get = (f) => {
+                const el = document.querySelector('[name="' + nameOf(f) + '"]');
+                const val = el ? (el.value || '').trim() : '';
+
+                if (val) return val;
+
+                if (!isBase) {
+                    const baseEl = document.querySelector('[name="' + f + '"]');
+                    return baseEl ? (baseEl.value || '').trim() : '';
+                }
+
+                return '';
+            };
+
+            const title = get('title');
+            const slug = get('slug');
+            const excerpt = get('excerpt');
+            const seoTitle = get('seo_title');
+            const seoDesc = get('seo_description');
+            const canonical = get('canonical_url');
+            const seoImage = get('seo_image');
+
+            this.previewTitle = seoTitle || title || 'Untitled';
+            this.previewDescription = seoDesc || excerpt || '';
+
+            if (canonical) {
+                this.previewUrl = canonical;
+            } else if (slug) {
+                const path = this.isPost ? ('/' + loc + '/blog/' + slug) : ('/' + loc + '/' + slug);
+                this.previewUrl = window.location.origin + path;
+            } else {
+                this.previewUrl = window.location.origin + '/' + loc;
+            }
+
+            const ogTitle = get('og_title');
+            const ogDesc = get('og_description');
+            const ogImage = get('og_image');
+            const featuredImageEl = document.querySelector('[name="featured_image"]');
+            const featuredImage = featuredImageEl ? (featuredImageEl.value || '').trim() : '';
+
+            this.ogTitle = ogTitle || this.previewTitle;
+            this.ogDescription = ogDesc || this.previewDescription;
+            this.ogImage = ogImage || seoImage || featuredImage || '';
+
+            const twCard = get('twitter_card');
+            const twTitle = get('twitter_title');
+            const twDesc = get('twitter_description');
+            const twImage = get('twitter_image');
+
+            this.twitterCard = twCard || 'summary_large_image';
+            this.twitterTitle = twTitle || this.ogTitle;
+            this.twitterDescription = twDesc || this.ogDescription;
+            this.twitterImage = twImage || this.ogImage;
         },
 
         slugify(value, max) {
@@ -1097,6 +1315,8 @@ function postEditor() {
                     if (kwEl) {
                         kwEl.value = data.focus_keyword;
                     }
+
+                    this.refreshPreview();
                 } else {
                     alert(data.message || @js(__('AI generation failed.')));
                 }
