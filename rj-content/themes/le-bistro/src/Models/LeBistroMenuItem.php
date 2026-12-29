@@ -48,16 +48,12 @@ class LeBistroMenuItem extends Model
 
     public function name(?string $locale = null): string
     {
-        $locale = $locale ?? app()->getLocale();
-        $t = $this->translations->firstWhere('locale', $locale);
-        return $t ? $t->name : ($this->translations->first()?->name ?? '');
+        return $this->translatedField('name', $locale);
     }
 
     public function description(?string $locale = null): string
     {
-        $locale = $locale ?? app()->getLocale();
-        $t = $this->translations->firstWhere('locale', $locale);
-        return $t?->description ?? '';
+        return $this->translatedField('description', $locale);
     }
 
     public function ingredients(?string $locale = null): string
