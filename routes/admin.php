@@ -45,6 +45,7 @@ use App\Http\Controllers\Admin\MarketingController;
 use App\Http\Controllers\Admin\NewsletterController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Admin\AiTestController;
+use App\Http\Controllers\Admin\RedirectController;
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', fn() => redirect()->route('admin.dashboard'))->name('home');
@@ -549,6 +550,17 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::get('/language/{locale}/translations', [SettingsController::class, 'translations'])->name('language.translations');
         Route::put('/language/{locale}/translations', [SettingsController::class, 'updateTranslations'])->name('language.translations.update');
         Route::post('/language/{locale}/ai-translate', [SettingsController::class, 'aiTranslate'])->name('language.ai-translate');
+
+        Route::prefix('redirects')->name('redirects.')->group(function () {
+            Route::get('/', [RedirectController::class, 'index'])->name('index');
+            Route::get('/create', [RedirectController::class, 'create'])->name('create');
+            Route::post('/', [RedirectController::class, 'store'])->name('store');
+            Route::post('/clear-hits', [RedirectController::class, 'clearHits'])->name('clear-hits');
+            Route::get('/{redirect}/edit', [RedirectController::class, 'edit'])->name('edit');
+            Route::put('/{redirect}', [RedirectController::class, 'update'])->name('update');
+            Route::delete('/{redirect}', [RedirectController::class, 'destroy'])->name('destroy');
+            Route::post('/{redirect}/toggle', [RedirectController::class, 'toggle'])->name('toggle');
+        });
 
         Route::get('/colors', [ColorsSettingsController::class, 'index'])->name('colors');
         Route::put('/colors', [ColorsSettingsController::class, 'update'])->name('colors.update');
