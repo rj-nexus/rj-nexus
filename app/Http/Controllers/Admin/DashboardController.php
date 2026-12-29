@@ -8,12 +8,11 @@ use App\Models\Comment;
 use App\Models\User;
 use App\Models\Media;
 use App\Services\AiAgentService;
-use App\Services\DocSearchService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(AiAgentService $aiService)
     {
         $stats = [
             'posts' => Post::where('type', 'post')->count(),
@@ -27,20 +26,24 @@ class DashboardController extends Controller
 
         $recentComments = Comment::with('post')->orderByDesc('created_at')->limit(5)->get();
 
-        return view('admin.dashboard', compact('stats', 'recentPosts', 'recentComments'));
+        $aiModels = $aiService->getAvailableModels();
+        $aiDefault = $aiService->defaultModel();
+
+        return view('admin.dashboard', compact('stats', 'recentPosts', 'recentComments', 'aiModels', 'aiDefault'));
     }
 
-    public function askAi(Request $request, AiAgentService $aiService, DocSearchService $docSearch)
-{
-    $validated = $request->validate([
-        'question' => 'required|string|max:1000',
-    ]);
+    public function askAi(Request $request, AiAgentService $aiService)
+    {
+        $validated = $request->validate([
+            'question' => 'required|string|max:2000',
+            'model' => 'nullable|string|in:free,openrouter',
+        ]);
 
-    $question = $validated['question'];
+        $question = $validated['question'];
+        $model = $validated['model'] ?? $aiService->defaultModel();
 
-    $searchResult = $docSearch->getContext($question);
-    $extraContext = is_array($searchResult) ? ($searchResult['context'] ?? '') : '';
-
-    return response()->json($aiService->ask($question, $extraContext));
-}
+        return response()->json($aiService->ask($question, '', [
+            'model' => $model,
+        ]));
+    }
 }
