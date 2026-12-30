@@ -1,7 +1,6 @@
 @php
     $uid = 'xvhero_' . substr(md5(uniqid('', true)), 0, 6);
 
-    $badgeText  = trim((string)($settings['badge_text'] ?? '')) ?: 'SÖZLƏR · ŞEİR · MUSİQİ';
     $heading    = trim((string)($settings['heading'] ?? '')) ?: "Dəmlər sevməz şərab\nŞair sərvət-fünun\nAşiqlik istedad\nƏzəl Məcnudan füzun";
     $subtitle   = trim((string)($settings['subtitle'] ?? '')) ?: 'Sözün ritmi, ruhun səsi — lirik sətirlərlə musiqinin kəsişdiyi yer.';
     $ctaText    = trim((string)($settings['cta_text'] ?? '')) ?: 'OXU VƏ DİNLƏ';
@@ -20,20 +19,11 @@
 
 <section class="rj-xv-hero" id="{{ $uid }}">
     <div class="rj-xv-hero-bg" aria-hidden="true"></div>
-    <div class="rj-xv-hero-glow-a" aria-hidden="true"></div>
-    <div class="rj-xv-hero-glow-b" aria-hidden="true"></div>
     <div class="rj-xv-hero-vignette" aria-hidden="true"></div>
     <div class="rj-xv-hero-watermark" aria-hidden="true">VERSE</div>
 
     <div class="rj-xv-hero-inner">
         <div class="rj-xv-hero-left">
-            @if($badgeText !== '')
-                <div class="rj-xv-hero-badge">
-                    <span class="rj-xv-badge-dot"></span>
-                    <span>{{ $badgeText }}</span>
-                </div>
-            @endif
-
             <div class="rj-xv-poem" aria-label="{{ str_replace("\n", ' ', $heading) }}">
                 @foreach($lines as $lineIdx => $line)
                     <div class="rj-xv-poem-line {{ $lineIdx % 2 === 1 ? 'is-outline' : '' }}" style="--d:{{ $lineIdx * 0.12 }}s">
@@ -67,8 +57,6 @@
 
         <div class="rj-xv-hero-right">
             <div class="rj-xv-hero-art">
-                <div class="rj-xv-art-glow" aria-hidden="true"></div>
-                <div class="rj-xv-art-horizon" aria-hidden="true"></div>
                 <img src="{{ $imageUrl }}" alt="{{ str_replace("\n", ' ', $heading) }}" class="rj-xv-hero-img" loading="eager">
                 <div class="rj-xv-art-fade" aria-hidden="true"></div>
             </div>
@@ -77,33 +65,28 @@
 
     @if($showWave)
         <div class="rj-xv-hero-wave" aria-hidden="true">
-            <div class="rj-xv-wave-glow"></div>
             <div class="rj-xv-wave-track rj-xv-wave-track-a">
                 <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
                     <defs>
                         <linearGradient id="{{ $uid }}_g1" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#ff2e63"/>
-                            <stop offset="22%" stop-color="#ff9f1c"/>
-                            <stop offset="45%" stop-color="#ffd60a"/>
-                            <stop offset="68%" stop-color="#00f0ff"/>
-                            <stop offset="88%" stop-color="#7c3aed"/>
-                            <stop offset="100%" stop-color="#ff2e63"/>
+                            <stop offset="0%" stop-color="#2a0a10"/>
+                            <stop offset="35%" stop-color="#5e1220"/>
+                            <stop offset="65%" stop-color="#3a0d18"/>
+                            <stop offset="100%" stop-color="#1a0508"/>
                         </linearGradient>
                     </defs>
-                    <path d="M0,86 C180,34 360,128 540,78 C720,28 900,122 1080,74 C1260,26 1380,96 1440,72 L1440,160 L0,160 Z" fill="url(#{{ $uid }}_g1)" opacity="0.16"/>
+                    <path d="M0,90 C180,40 360,130 540,84 C720,36 900,124 1080,78 C1260,34 1380,100 1440,74 L1440,160 L0,160 Z" fill="url(#{{ $uid }}_g1)" opacity="0.55"/>
                 </svg>
                 <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
                     <defs>
                         <linearGradient id="{{ $uid }}_g2" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#ff2e63"/>
-                            <stop offset="22%" stop-color="#ff9f1c"/>
-                            <stop offset="45%" stop-color="#ffd60a"/>
-                            <stop offset="68%" stop-color="#00f0ff"/>
-                            <stop offset="88%" stop-color="#7c3aed"/>
-                            <stop offset="100%" stop-color="#ff2e63"/>
+                            <stop offset="0%" stop-color="#2a0a10"/>
+                            <stop offset="35%" stop-color="#5e1220"/>
+                            <stop offset="65%" stop-color="#3a0d18"/>
+                            <stop offset="100%" stop-color="#1a0508"/>
                         </linearGradient>
                     </defs>
-                    <path d="M0,86 C180,34 360,128 540,78 C720,28 900,122 1080,74 C1260,26 1380,96 1440,72 L1440,160 L0,160 Z" fill="url(#{{ $uid }}_g2)" opacity="0.16"/>
+                    <path d="M0,90 C180,40 360,130 540,84 C720,36 900,124 1080,78 C1260,34 1380,100 1440,74 L1440,160 L0,160 Z" fill="url(#{{ $uid }}_g2)" opacity="0.55"/>
                 </svg>
             </div>
 
@@ -111,26 +94,22 @@
                 <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
                     <defs>
                         <linearGradient id="{{ $uid }}_g3" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#00f0ff"/>
-                            <stop offset="30%" stop-color="#7c3aed"/>
-                            <stop offset="55%" stop-color="#ff2e63"/>
-                            <stop offset="80%" stop-color="#ffd60a"/>
-                            <stop offset="100%" stop-color="#00f0ff"/>
+                            <stop offset="0%" stop-color="#1a0508"/>
+                            <stop offset="50%" stop-color="#3a0d18"/>
+                            <stop offset="100%" stop-color="#1a0508"/>
                         </linearGradient>
                     </defs>
-                    <path d="M0,96 C200,136 400,36 600,84 C800,132 1000,32 1200,80 C1320,106 1400,62 1440,74" fill="none" stroke="url(#{{ $uid }}_g3)" stroke-width="2.5" opacity="0.55"/>
+                    <path d="M0,100 C200,140 400,40 600,86 C800,132 1000,34 1200,82 C1320,106 1400,66 1440,76" fill="none" stroke="url(#{{ $uid }}_g3)" stroke-width="2" opacity="0.6"/>
                 </svg>
                 <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
                     <defs>
                         <linearGradient id="{{ $uid }}_g4" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#00f0ff"/>
-                            <stop offset="30%" stop-color="#7c3aed"/>
-                            <stop offset="55%" stop-color="#ff2e63"/>
-                            <stop offset="80%" stop-color="#ffd60a"/>
-                            <stop offset="100%" stop-color="#00f0ff"/>
+                            <stop offset="0%" stop-color="#1a0508"/>
+                            <stop offset="50%" stop-color="#3a0d18"/>
+                            <stop offset="100%" stop-color="#1a0508"/>
                         </linearGradient>
                     </defs>
-                    <path d="M0,96 C200,136 400,36 600,84 C800,132 1000,32 1200,80 C1320,106 1400,62 1440,74" fill="none" stroke="url(#{{ $uid }}_g4)" stroke-width="2.5" opacity="0.55"/>
+                    <path d="M0,100 C200,140 400,40 600,86 C800,132 1000,34 1200,82 C1320,106 1400,66 1440,76" fill="none" stroke="url(#{{ $uid }}_g4)" stroke-width="2" opacity="0.6"/>
                 </svg>
             </div>
         </div>
@@ -142,7 +121,7 @@
         position: relative;
         min-height: 100vh;
         min-height: 100svh;
-        background: #070707;
+        background: #0a0a0a;
         color: #ffffff;
         overflow: hidden;
         display: flex;
@@ -157,27 +136,9 @@
             90deg,
             rgba(255, 255, 255, 0) 0px,
             rgba(255, 255, 255, 0) 62px,
-            rgba(255, 255, 255, 0.022) 62px,
-            rgba(255, 255, 255, 0.022) 140px
+            rgba(255, 255, 255, 0.018) 62px,
+            rgba(255, 255, 255, 0.018) 140px
         );
-        z-index: 0;
-    }
-
-    #{{ $uid }} .rj-xv-hero-glow-a {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background: radial-gradient(720px circle at 82% 46%, rgba(255, 46, 99, 0.18), transparent 65%);
-        z-index: 0;
-    }
-
-    #{{ $uid }} .rj-xv-hero-glow-b {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background:
-            radial-gradient(560px circle at 10% 24%, rgba(0, 240, 255, 0.08), transparent 65%),
-            radial-gradient(900px circle at 50% 118%, rgba(124, 58, 237, 0.14), transparent 70%);
         z-index: 0;
     }
 
@@ -185,7 +146,7 @@
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background: radial-gradient(120% 100% at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.7) 100%);
+        background: radial-gradient(120% 100% at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.72) 100%);
         z-index: 1;
     }
 
@@ -202,7 +163,7 @@
         line-height: 0.8;
         letter-spacing: -0.05em;
         color: transparent;
-        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.07);
+        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.06);
         white-space: nowrap;
     }
 
@@ -226,40 +187,13 @@
         padding-right: 24px;
     }
 
-    #{{ $uid }} .rj-xv-hero-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 14px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.82);
-        margin-bottom: 28px;
-        opacity: 0;
-        animation: xvHeroFadeUp 0.8s ease 0.1s forwards;
-    }
-
-    #{{ $uid }} .rj-xv-badge-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #ff2e63;
-        box-shadow: 0 0 12px #ff2e63;
-        animation: xvPulseDot 2s ease-in-out infinite;
-    }
-
     #{{ $uid }} .rj-xv-poem {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        margin: 0 0 30px;
-        padding-left: 20px;
-        border-left: 1px solid rgba(255, 255, 255, 0.12);
+        gap: 10px;
+        margin: 0 0 34px;
+        padding-left: 22px;
+        border-left: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     #{{ $uid }} .rj-xv-poem-line {
@@ -275,7 +209,7 @@
         font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
         font-size: 11px;
         letter-spacing: 0.12em;
-        color: rgba(255, 255, 255, 0.32);
+        color: rgba(255, 255, 255, 0.28);
     }
 
     #{{ $uid }} .rj-xv-poem-text {
@@ -285,12 +219,12 @@
         font-size: clamp(1.4rem, 2.5vw, 2.35rem);
         line-height: 1.22;
         letter-spacing: 0.005em;
-        color: #ffffff;
+        color: #f0f0f0;
     }
 
     #{{ $uid }} .rj-xv-poem-line.is-outline .rj-xv-poem-text {
         color: transparent;
-        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.72);
+        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.55);
     }
 
     #{{ $uid }} .rj-xv-poem-word {
@@ -310,7 +244,7 @@
         max-width: 440px;
         font-size: 15px;
         line-height: 1.7;
-        color: rgba(255, 255, 255, 0.6);
+        color: rgba(255, 255, 255, 0.55);
         opacity: 0;
         animation: xvHeroFadeUp 0.9s ease 0.95s forwards;
     }
@@ -326,17 +260,15 @@
         gap: 10px;
         padding: 14px 26px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.24);
-        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: transparent;
         color: #ffffff;
         font-size: 13px;
         font-weight: 800;
         letter-spacing: 0.14em;
         text-transform: uppercase;
         text-decoration: none;
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+        transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
     }
 
     #{{ $uid }} .rj-xv-hero-cta svg {
@@ -347,10 +279,9 @@
 
     #{{ $uid }} .rj-xv-hero-cta:hover {
         background: #ffffff;
-        color: #070707;
+        color: #0a0a0a;
         border-color: #ffffff;
         transform: translateY(-2px);
-        box-shadow: 0 16px 44px -16px rgba(255, 255, 255, 0.4);
     }
 
     #{{ $uid }} .rj-xv-hero-cta:hover svg {
@@ -377,30 +308,6 @@
         animation: xvArtIn 1.1s cubic-bezier(0.2, 0.9, 0.3, 1) 0.2s forwards;
     }
 
-    #{{ $uid }} .rj-xv-art-glow {
-        position: absolute;
-        right: -12%;
-        bottom: 8%;
-        width: 78%;
-        height: 72%;
-        background: radial-gradient(circle at 60% 50%, rgba(255, 46, 99, 0.3), rgba(124, 58, 237, 0.14) 45%, transparent 72%);
-        filter: blur(70px);
-        pointer-events: none;
-        z-index: 0;
-    }
-
-    #{{ $uid }} .rj-xv-art-horizon {
-        position: absolute;
-        left: 4%;
-        right: 0;
-        bottom: 13%;
-        height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(255, 46, 99, 0.55), rgba(0, 240, 255, 0.55), transparent);
-        opacity: 0.5;
-        pointer-events: none;
-        z-index: 1;
-    }
-
     #{{ $uid }} .rj-xv-hero-img {
         position: relative;
         z-index: 2;
@@ -411,7 +318,7 @@
         object-fit: contain;
         object-position: bottom right;
         margin-right: -5%;
-        filter: drop-shadow(0 40px 70px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 34px rgba(255, 46, 99, 0.16));
+        filter: drop-shadow(0 40px 70px rgba(0, 0, 0, 0.8));
         -webkit-mask-image: linear-gradient(to bottom, #000 56%, rgba(0, 0, 0, 0.55) 78%, transparent 97%);
         mask-image: linear-gradient(to bottom, #000 56%, rgba(0, 0, 0, 0.55) 78%, transparent 97%);
         animation: xvFloat 7s ease-in-out 1.4s infinite;
@@ -424,7 +331,7 @@
         right: 0;
         bottom: 0;
         height: 36%;
-        background: linear-gradient(to top, #070707 6%, rgba(7, 7, 7, 0.8) 42%, transparent 100%);
+        background: linear-gradient(to top, #0a0a0a 6%, rgba(10, 10, 10, 0.8) 42%, transparent 100%);
         pointer-events: none;
         z-index: 3;
     }
@@ -438,17 +345,6 @@
         overflow: hidden;
         pointer-events: none;
         z-index: 4;
-    }
-
-    #{{ $uid }} .rj-xv-wave-glow {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 100px;
-        background: linear-gradient(90deg, rgba(255, 46, 99, 0.14), rgba(255, 214, 10, 0.1), rgba(0, 240, 255, 0.14), rgba(124, 58, 237, 0.14));
-        filter: blur(30px);
-        opacity: 0.7;
     }
 
     #{{ $uid }} .rj-xv-wave-track {
@@ -514,17 +410,6 @@
         }
     }
 
-    @keyframes xvPulseDot {
-        0%, 100% {
-            opacity: 1;
-            transform: scale(1);
-        }
-        50% {
-            opacity: 0.45;
-            transform: scale(0.75);
-        }
-    }
-
     @keyframes xvWaveLeft {
         from {
             transform: translateX(0);
@@ -573,13 +458,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        #{{ $uid }} .rj-xv-badge-dot,
         #{{ $uid }} .rj-xv-hero-img,
         #{{ $uid }} .rj-xv-wave-track-a,
         #{{ $uid }} .rj-xv-wave-track-b {
             animation: none !important;
         }
-        #{{ $uid }} .rj-xv-hero-badge,
         #{{ $uid }} .rj-xv-hero-sub,
         #{{ $uid }} .rj-xv-hero-actions,
         #{{ $uid }} .rj-xv-hero-art,
