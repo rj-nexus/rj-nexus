@@ -3,6 +3,7 @@
 namespace XxxVerse;
 
 use Illuminate\Support\ServiceProvider;
+use XxxVerse\Widgets\XxxVerseHeaderWidget;
 
 class XxxVerseServiceProvider extends ServiceProvider
 {
@@ -23,6 +24,8 @@ class XxxVerseServiceProvider extends ServiceProvider
 
         require_once __DIR__ . '/Controllers/Admin/LeBistroMenuController.php';
         require_once __DIR__ . '/Controllers/Admin/LeBistroGuestsController.php';
+
+        require_once __DIR__ . '/Widgets/XxxVerseHeaderWidget.php';
     }
 
     public function boot(): void
@@ -87,7 +90,10 @@ class XxxVerseServiceProvider extends ServiceProvider
         }
 
         rj_add_filter('builder.widgets', function ($existing) {
-            return $existing;
+            $widgets = [
+                new XxxVerseHeaderWidget(),
+            ];
+            return array_merge($existing, $widgets);
         });
     }
 
