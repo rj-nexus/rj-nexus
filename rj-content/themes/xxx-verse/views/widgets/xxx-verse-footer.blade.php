@@ -18,36 +18,36 @@
     }
     if (empty($menuItems)) {
         $menuItems = [
-            ['label' => __('HOME'), 'url' => '/'],
-            ['label' => __('PARTNERS'), 'url' => '/partners'],
-            ['label' => __('CAREERS'), 'url' => '/careers'],
-            ['label' => __('CONTACT'), 'url' => '/contact'],
+            ['label' => 'HOME', 'url' => '/'],
+            ['label' => 'PARTNERS', 'url' => '/partners'],
+            ['label' => 'CAREERS', 'url' => '/careers'],
+            ['label' => 'CONTACT', 'url' => '/contact'],
         ];
     }
 
-    $marqueeText   = trim((string)($settings['marquee_text'] ?? 'THE #1 RAP PLATFORM * XPERT VERSE *')) ?: 'THE #1 RAP PLATFORM * XPERT VERSE *';
-    $heading       = trim((string)($settings['heading'] ?? "JOIN THE\nMOVEMENT")) ?: "JOIN THE\nMOVEMENT";
-    $subtitle      = trim((string)($settings['subtitle'] ?? ''));
-    $ctaText       = trim((string)($settings['cta_text'] ?? 'GET IN TOUCH')) ?: 'GET IN TOUCH';
-    $ctaUrl        = trim((string)($settings['cta_url'] ?? '/contact')) ?: '/contact';
-    $copyrightText = trim((string)($settings['copyright_text'] ?? '© ' . date('Y') . ' XXX Verse all rights reserved'));
-    $craftedText   = trim((string)($settings['crafted_text'] ?? 'Crafted by XXX Verse'));
+    $marqueeText   = trim((string)($settings['marquee_text'] ?? '')) ?: 'THE #1 RAP PLATFORM * XPERT VERSE *';
+    $heading       = trim((string)($settings['heading'] ?? '')) ?: "JOIN THE\nMOVEMENT";
+    $subtitle      = trim((string)($settings['subtitle'] ?? '')) ?: 'Do you want to collaborate with the platform for the new generation of music lovers?';
+    $ctaText       = trim((string)($settings['cta_text'] ?? '')) ?: 'GET IN TOUCH';
+    $ctaUrl        = trim((string)($settings['cta_url'] ?? '')) ?: '/contact';
+    $copyrightText = trim((string)($settings['copyright_text'] ?? '')) ?: '© ' . date('Y') . ' XXX Verse all rights reserved';
+    $craftedText   = trim((string)($settings['crafted_text'] ?? '')) ?: 'Crafted by XXX Verse';
 
     $socials = [
         'instagram' => [
-            'url' => trim((string)($settings['instagram'] ?? '')),
+            'url' => trim((string)($settings['instagram'] ?? '')) ?: '#',
             'svg' => '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
         ],
         'tiktok' => [
-            'url' => trim((string)($settings['tiktok'] ?? '')),
+            'url' => trim((string)($settings['tiktok'] ?? '')) ?: '#',
             'svg' => '<path d="M9 12a4 4 0 104 4V4a5 5 0 005 5"/>',
         ],
         'spotify' => [
-            'url' => trim((string)($settings['spotify'] ?? '')),
+            'url' => trim((string)($settings['spotify'] ?? '')) ?: '#',
             'svg' => '<circle cx="12" cy="12" r="10"/><path d="M8 15.5c2.5-1 5.5-1 8-2.5M7 12c3-1.5 7-1 10-3M9 8.5c2.5-.5 5.5 0 7.5 1.5" stroke-width="2"/>',
         ],
         'youtube' => [
-            'url' => trim((string)($settings['youtube'] ?? '')),
+            'url' => trim((string)($settings['youtube'] ?? '')) ?: '#',
             'svg' => '<path d="M22.54 6.42a2.78 2.78 0 00-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 00-1.94 2A29 29 0 001 11.75a29 29 0 00.46 5.33A2.78 2.78 0 003.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 001.94-2 29 29 0 00.46-5.25 29 29 0 00-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/>',
         ],
     ];
