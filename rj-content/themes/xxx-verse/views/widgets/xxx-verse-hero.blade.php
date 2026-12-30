@@ -20,7 +20,10 @@
 
 <section class="rj-xv-hero" id="{{ $uid }}">
     <div class="rj-xv-hero-bg" aria-hidden="true"></div>
-    <div class="rj-xv-hero-glow" aria-hidden="true"></div>
+    <div class="rj-xv-hero-glow-a" aria-hidden="true"></div>
+    <div class="rj-xv-hero-glow-b" aria-hidden="true"></div>
+    <div class="rj-xv-hero-vignette" aria-hidden="true"></div>
+    <div class="rj-xv-hero-watermark" aria-hidden="true">VERSE</div>
 
     <div class="rj-xv-hero-inner">
         <div class="rj-xv-hero-left">
@@ -31,21 +34,22 @@
                 </div>
             @endif
 
-            <div class="rj-xv-hero-quote" aria-hidden="true">“</div>
-
-            <h1 class="rj-xv-hero-title" aria-label="{{ str_replace("\n", ' ', $heading) }}">
+            <div class="rj-xv-poem" aria-label="{{ str_replace("\n", ' ', $heading) }}">
                 @foreach($lines as $lineIdx => $line)
-                    <span class="rj-xv-title-line {{ $lineIdx % 2 === 1 ? 'is-outline' : '' }}">
-                        @foreach(preg_split('/\s+/u', $line) as $wIdx => $word)
-                            <span class="rj-xv-title-word">
-                                @foreach(mb_str_split($word) as $char)
-                                    <span class="rj-xv-title-char" style="animation-delay:{{ 0.15 + ($charIndex++) * 0.03 }}s">{{ $char }}</span>
-                                @endforeach
-                            </span>
-                        @endforeach
-                    </span>
+                    <div class="rj-xv-poem-line {{ $lineIdx % 2 === 1 ? 'is-outline' : '' }}" style="--d:{{ $lineIdx * 0.12 }}s">
+                        <span class="rj-xv-poem-num">{{ str_pad($lineIdx + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                        <span class="rj-xv-poem-text">
+                            @foreach(preg_split('/\s+/u', $line) as $wIdx => $word)
+                                <span class="rj-xv-poem-word">
+                                    @foreach(mb_str_split($word) as $char)
+                                        <span class="rj-xv-poem-char" style="animation-delay:{{ 0.15 + ($charIndex++) * 0.028 }}s">{{ $char }}</span>
+                                    @endforeach
+                                </span>
+                            @endforeach
+                        </span>
+                    </div>
                 @endforeach
-            </h1>
+            </div>
 
             @if($subtitle !== '')
                 <p class="rj-xv-hero-sub">{{ $subtitle }}</p>
@@ -63,8 +67,10 @@
 
         <div class="rj-xv-hero-right">
             <div class="rj-xv-hero-art">
-                <div class="rj-xv-hero-ring" aria-hidden="true"></div>
+                <div class="rj-xv-art-glow" aria-hidden="true"></div>
+                <div class="rj-xv-art-horizon" aria-hidden="true"></div>
                 <img src="{{ $imageUrl }}" alt="{{ str_replace("\n", ' ', $heading) }}" class="rj-xv-hero-img" loading="eager">
+                <div class="rj-xv-art-fade" aria-hidden="true"></div>
             </div>
         </div>
     </div>
@@ -84,7 +90,7 @@
                             <stop offset="100%" stop-color="#ff2e63"/>
                         </linearGradient>
                     </defs>
-                    <path d="M0,86 C180,34 360,128 540,78 C720,28 900,122 1080,74 C1260,26 1380,96 1440,72 L1440,160 L0,160 Z" fill="url(#{{ $uid }}_g1)" opacity="0.22"/>
+                    <path d="M0,86 C180,34 360,128 540,78 C720,28 900,122 1080,74 C1260,26 1380,96 1440,72 L1440,160 L0,160 Z" fill="url(#{{ $uid }}_g1)" opacity="0.16"/>
                 </svg>
                 <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
                     <defs>
@@ -97,7 +103,7 @@
                             <stop offset="100%" stop-color="#ff2e63"/>
                         </linearGradient>
                     </defs>
-                    <path d="M0,86 C180,34 360,128 540,78 C720,28 900,122 1080,74 C1260,26 1380,96 1440,72 L1440,160 L0,160 Z" fill="url(#{{ $uid }}_g2)" opacity="0.22"/>
+                    <path d="M0,86 C180,34 360,128 540,78 C720,28 900,122 1080,74 C1260,26 1380,96 1440,72 L1440,160 L0,160 Z" fill="url(#{{ $uid }}_g2)" opacity="0.16"/>
                 </svg>
             </div>
 
@@ -112,7 +118,7 @@
                             <stop offset="100%" stop-color="#00f0ff"/>
                         </linearGradient>
                     </defs>
-                    <path d="M0,96 C200,136 400,36 600,84 C800,132 1000,32 1200,80 C1320,106 1400,62 1440,74" fill="none" stroke="url(#{{ $uid }}_g3)" stroke-width="3" opacity="0.85"/>
+                    <path d="M0,96 C200,136 400,36 600,84 C800,132 1000,32 1200,80 C1320,106 1400,62 1440,74" fill="none" stroke="url(#{{ $uid }}_g3)" stroke-width="2.5" opacity="0.55"/>
                 </svg>
                 <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
                     <defs>
@@ -124,7 +130,7 @@
                             <stop offset="100%" stop-color="#00f0ff"/>
                         </linearGradient>
                     </defs>
-                    <path d="M0,96 C200,136 400,36 600,84 C800,132 1000,32 1200,80 C1320,106 1400,62 1440,74" fill="none" stroke="url(#{{ $uid }}_g4)" stroke-width="3" opacity="0.85"/>
+                    <path d="M0,96 C200,136 400,36 600,84 C800,132 1000,32 1200,80 C1320,106 1400,62 1440,74" fill="none" stroke="url(#{{ $uid }}_g4)" stroke-width="2.5" opacity="0.55"/>
                 </svg>
             </div>
         </div>
@@ -136,12 +142,10 @@
         position: relative;
         min-height: 100vh;
         min-height: 100svh;
-        background: #0a0a0a;
+        background: #070707;
         color: #ffffff;
-        display: flex;
-        align-items: center;
         overflow: hidden;
-        padding: 132px 0 110px;
+        display: flex;
         font-family: 'Inter', 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
     }
 
@@ -152,34 +156,66 @@
         background: repeating-linear-gradient(
             90deg,
             rgba(255, 255, 255, 0) 0px,
-            rgba(255, 255, 255, 0) 60px,
-            rgba(255, 255, 255, 0.028) 60px,
-            rgba(255, 255, 255, 0.028) 140px
+            rgba(255, 255, 255, 0) 62px,
+            rgba(255, 255, 255, 0.022) 62px,
+            rgba(255, 255, 255, 0.022) 140px
         );
         z-index: 0;
     }
 
-    #{{ $uid }} .rj-xv-hero-glow {
+    #{{ $uid }} .rj-xv-hero-glow-a {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(720px circle at 82% 46%, rgba(255, 46, 99, 0.18), transparent 65%);
+        z-index: 0;
+    }
+
+    #{{ $uid }} .rj-xv-hero-glow-b {
         position: absolute;
         inset: 0;
         pointer-events: none;
         background:
-            radial-gradient(600px circle at 78% 42%, rgba(255, 46, 99, 0.16), transparent 65%),
-            radial-gradient(520px circle at 20% 25%, rgba(0, 240, 255, 0.1), transparent 65%);
+            radial-gradient(560px circle at 10% 24%, rgba(0, 240, 255, 0.08), transparent 65%),
+            radial-gradient(900px circle at 50% 118%, rgba(124, 58, 237, 0.14), transparent 70%);
         z-index: 0;
+    }
+
+    #{{ $uid }} .rj-xv-hero-vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(120% 100% at 50% 42%, transparent 55%, rgba(0, 0, 0, 0.7) 100%);
+        z-index: 1;
+    }
+
+    #{{ $uid }} .rj-xv-hero-watermark {
+        position: absolute;
+        right: -1.5%;
+        bottom: 3%;
+        z-index: 1;
+        pointer-events: none;
+        user-select: none;
+        font-family: 'Inter', 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+        font-size: clamp(7rem, 19vw, 17rem);
+        font-weight: 900;
+        line-height: 0.8;
+        letter-spacing: -0.05em;
+        color: transparent;
+        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.07);
+        white-space: nowrap;
     }
 
     #{{ $uid }} .rj-xv-hero-inner {
         position: relative;
         z-index: 2;
         width: 100%;
-        max-width: var(--rj-container, 1280px);
-        margin: 0 auto;
-        padding: 0 32px;
         display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
         align-items: center;
-        gap: 40px;
+        gap: 24px;
+        min-height: 100svh;
+        padding: 120px 0 96px max(28px, calc((100vw - 1280px) / 2 + 32px));
     }
 
     #{{ $uid }} .rj-xv-hero-left {
@@ -187,6 +223,7 @@
         display: flex;
         flex-direction: column;
         align-items: flex-start;
+        padding-right: 24px;
     }
 
     #{{ $uid }} .rj-xv-hero-badge {
@@ -195,14 +232,14 @@
         gap: 10px;
         padding: 8px 14px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.12);
         font-size: 11px;
         font-weight: 800;
         letter-spacing: 0.16em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.85);
-        margin-bottom: 26px;
+        color: rgba(255, 255, 255, 0.82);
+        margin-bottom: 28px;
         opacity: 0;
         animation: xvHeroFadeUp 0.8s ease 0.1s forwards;
     }
@@ -216,66 +253,71 @@
         animation: xvPulseDot 2s ease-in-out infinite;
     }
 
-    #{{ $uid }} .rj-xv-hero-quote {
-        font-family: 'Playfair Display', 'Times New Roman', Georgia, serif;
-        font-size: clamp(4.4rem, 9vw, 8rem);
-        line-height: 0.7;
-        color: rgba(255, 46, 99, 0.35);
-        margin-bottom: 8px;
-        opacity: 0;
-        animation: xvHeroFadeUp 0.8s ease 0.2s forwards;
-    }
-
-    #{{ $uid }} .rj-xv-hero-title {
-        margin: 0 0 26px;
+    #{{ $uid }} .rj-xv-poem {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
+        margin: 0 0 30px;
+        padding-left: 20px;
+        border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    #{{ $uid }} .rj-xv-poem-line {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        opacity: 0;
+        animation: xvHeroFadeUp 0.7s ease calc(var(--d) + 0.15s) forwards;
+    }
+
+    #{{ $uid }} .rj-xv-poem-num {
+        flex-shrink: 0;
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        color: rgba(255, 255, 255, 0.32);
+    }
+
+    #{{ $uid }} .rj-xv-poem-text {
         font-family: 'Playfair Display', 'Times New Roman', Georgia, serif;
-        font-size: clamp(1.7rem, 3.2vw, 2.9rem);
         font-style: italic;
-        font-weight: 700;
-        line-height: 1.18;
-        letter-spacing: 0.01em;
+        font-weight: 600;
+        font-size: clamp(1.4rem, 2.5vw, 2.35rem);
+        line-height: 1.22;
+        letter-spacing: 0.005em;
         color: #ffffff;
     }
 
-    #{{ $uid }} .rj-xv-title-line {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 0.28em;
-    }
-
-    #{{ $uid }} .rj-xv-title-line.is-outline {
+    #{{ $uid }} .rj-xv-poem-line.is-outline .rj-xv-poem-text {
         color: transparent;
-        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.78);
+        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.72);
     }
 
-    #{{ $uid }} .rj-xv-title-word {
+    #{{ $uid }} .rj-xv-poem-word {
         display: inline-flex;
         white-space: nowrap;
     }
 
-    #{{ $uid }} .rj-xv-title-char {
+    #{{ $uid }} .rj-xv-poem-char {
         display: inline-block;
         opacity: 0;
-        transform: translateY(40px) rotate(6deg);
-        animation: xvCharRise 0.8s cubic-bezier(0.2, 1.1, 0.3, 1) forwards;
+        transform: translateY(30px) rotate(5deg);
+        animation: xvCharRise 0.75s cubic-bezier(0.2, 1.1, 0.3, 1) forwards;
     }
 
     #{{ $uid }} .rj-xv-hero-sub {
-        margin: 0 0 36px;
-        max-width: 480px;
+        margin: 0 0 34px;
+        max-width: 440px;
         font-size: 15px;
         line-height: 1.7;
-        color: rgba(255, 255, 255, 0.62);
+        color: rgba(255, 255, 255, 0.6);
         opacity: 0;
-        animation: xvHeroFadeUp 0.9s ease 0.9s forwards;
+        animation: xvHeroFadeUp 0.9s ease 0.95s forwards;
     }
 
     #{{ $uid }} .rj-xv-hero-actions {
         opacity: 0;
-        animation: xvHeroFadeUp 0.9s ease 1.05s forwards;
+        animation: xvHeroFadeUp 0.9s ease 1.1s forwards;
     }
 
     #{{ $uid }} .rj-xv-hero-cta {
@@ -284,27 +326,31 @@
         gap: 10px;
         padding: 14px 26px;
         border-radius: 999px;
-        background: #ffffff;
-        color: #0a0a0a;
-        font-size: 14px;
-        font-weight: 900;
-        letter-spacing: 0.06em;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.04);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
         text-decoration: none;
-        transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
     }
 
     #{{ $uid }} .rj-xv-hero-cta svg {
-        width: 15px;
-        height: 15px;
+        width: 14px;
+        height: 14px;
         transition: transform 0.25s ease;
     }
 
     #{{ $uid }} .rj-xv-hero-cta:hover {
-        background: #ff2e63;
-        color: #ffffff;
+        background: #ffffff;
+        color: #070707;
+        border-color: #ffffff;
         transform: translateY(-2px);
-        box-shadow: 0 12px 32px -10px rgba(255, 46, 99, 0.65);
+        box-shadow: 0 16px 44px -16px rgba(255, 255, 255, 0.4);
     }
 
     #{{ $uid }} .rj-xv-hero-cta:hover svg {
@@ -313,50 +359,74 @@
 
     #{{ $uid }} .rj-xv-hero-right {
         position: relative;
+        align-self: stretch;
         display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 420px;
+        align-items: flex-end;
+        justify-content: flex-end;
+        min-height: 100%;
     }
 
     #{{ $uid }} .rj-xv-hero-art {
         position: relative;
         display: flex;
-        align-items: center;
-        justify-content: center;
+        align-items: flex-end;
+        justify-content: flex-end;
         width: 100%;
-        max-width: 520px;
+        height: 100%;
+        opacity: 0;
+        animation: xvArtIn 1.1s cubic-bezier(0.2, 0.9, 0.3, 1) 0.2s forwards;
     }
 
-    #{{ $uid }} .rj-xv-hero-ring {
+    #{{ $uid }} .rj-xv-art-glow {
         position: absolute;
-        width: min(420px, 88%);
-        aspect-ratio: 1 / 1;
-        border-radius: 50%;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: inset 0 0 60px rgba(255, 46, 99, 0.12);
-        animation: xvSpinSlow 28s linear infinite;
+        right: -12%;
+        bottom: 8%;
+        width: 78%;
+        height: 72%;
+        background: radial-gradient(circle at 60% 50%, rgba(255, 46, 99, 0.3), rgba(124, 58, 237, 0.14) 45%, transparent 72%);
+        filter: blur(70px);
+        pointer-events: none;
+        z-index: 0;
     }
 
-    #{{ $uid }} .rj-xv-hero-ring::before {
-        content: '';
+    #{{ $uid }} .rj-xv-art-horizon {
         position: absolute;
-        inset: -12px;
-        border-radius: 50%;
-        border: 1px dashed rgba(255, 255, 255, 0.1);
+        left: 4%;
+        right: 0;
+        bottom: 13%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 46, 99, 0.55), rgba(0, 240, 255, 0.55), transparent);
+        opacity: 0.5;
+        pointer-events: none;
+        z-index: 1;
     }
 
     #{{ $uid }} .rj-xv-hero-img {
         position: relative;
         z-index: 2;
         display: block;
+        height: min(86vh, 820px);
         width: auto;
-        max-width: 100%;
-        max-height: 560px;
+        max-width: none;
         object-fit: contain;
-        filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 30px rgba(255, 46, 99, 0.15));
-        animation: xvHeroFloat 6s ease-in-out infinite;
+        object-position: bottom right;
+        margin-right: -5%;
+        filter: drop-shadow(0 40px 70px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 34px rgba(255, 46, 99, 0.16));
+        -webkit-mask-image: linear-gradient(to bottom, #000 56%, rgba(0, 0, 0, 0.55) 78%, transparent 97%);
+        mask-image: linear-gradient(to bottom, #000 56%, rgba(0, 0, 0, 0.55) 78%, transparent 97%);
+        animation: xvFloat 7s ease-in-out 1.4s infinite;
         will-change: transform;
+    }
+
+    #{{ $uid }} .rj-xv-art-fade {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 36%;
+        background: linear-gradient(to top, #070707 6%, rgba(7, 7, 7, 0.8) 42%, transparent 100%);
+        pointer-events: none;
+        z-index: 3;
     }
 
     #{{ $uid }} .rj-xv-hero-wave {
@@ -364,10 +434,10 @@
         left: 0;
         right: 0;
         bottom: -2px;
-        height: 160px;
+        height: 150px;
         overflow: hidden;
         pointer-events: none;
-        z-index: 3;
+        z-index: 4;
     }
 
     #{{ $uid }} .rj-xv-wave-glow {
@@ -375,10 +445,10 @@
         left: 0;
         right: 0;
         bottom: 0;
-        height: 110px;
-        background: linear-gradient(90deg, rgba(255, 46, 99, 0.18), rgba(255, 214, 10, 0.14), rgba(0, 240, 255, 0.18), rgba(124, 58, 237, 0.18));
-        filter: blur(28px);
-        opacity: 0.75;
+        height: 100px;
+        background: linear-gradient(90deg, rgba(255, 46, 99, 0.14), rgba(255, 214, 10, 0.1), rgba(0, 240, 255, 0.14), rgba(124, 58, 237, 0.14));
+        filter: blur(30px);
+        opacity: 0.7;
     }
 
     #{{ $uid }} .rj-xv-wave-track {
@@ -387,7 +457,7 @@
         bottom: 0;
         display: flex;
         width: 200%;
-        height: 160px;
+        height: 150px;
         will-change: transform;
     }
 
@@ -424,18 +494,23 @@
         }
     }
 
-    @keyframes xvHeroFloat {
+    @keyframes xvArtIn {
+        from {
+            opacity: 0;
+            transform: translateX(60px);
+        }
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    @keyframes xvFloat {
         0%, 100% {
             transform: translateY(0);
         }
         50% {
-            transform: translateY(-16px);
-        }
-    }
-
-    @keyframes xvSpinSlow {
-        to {
-            transform: rotate(360deg);
+            transform: translateY(-14px);
         }
     }
 
@@ -469,21 +544,25 @@
     }
 
     @media (max-width: 968px) {
-        #{{ $uid }}.rj-xv-hero {
-            padding: 110px 0 96px;
-            min-height: auto;
-        }
         #{{ $uid }} .rj-xv-hero-inner {
             grid-template-columns: 1fr;
-            gap: 48px;
-            padding: 0 20px;
+            gap: 40px;
+            padding: 108px 20px 110px;
+            min-height: auto;
+        }
+        #{{ $uid }} .rj-xv-hero-left {
+            padding-right: 0;
         }
         #{{ $uid }} .rj-xv-hero-right {
-            min-height: 320px;
-            order: -1;
+            min-height: 46vh;
         }
         #{{ $uid }} .rj-xv-hero-img {
-            max-height: 360px;
+            height: min(52vh, 440px);
+            margin-right: -9%;
+        }
+        #{{ $uid }} .rj-xv-hero-watermark {
+            bottom: 1%;
+            font-size: clamp(5rem, 24vw, 10rem);
         }
         #{{ $uid }} .rj-xv-hero-wave {
             height: 110px;
@@ -495,17 +574,17 @@
 
     @media (prefers-reduced-motion: reduce) {
         #{{ $uid }} .rj-xv-badge-dot,
-        #{{ $uid }} .rj-xv-hero-ring,
         #{{ $uid }} .rj-xv-hero-img,
         #{{ $uid }} .rj-xv-wave-track-a,
         #{{ $uid }} .rj-xv-wave-track-b {
             animation: none !important;
         }
         #{{ $uid }} .rj-xv-hero-badge,
-        #{{ $uid }} .rj-xv-hero-quote,
         #{{ $uid }} .rj-xv-hero-sub,
         #{{ $uid }} .rj-xv-hero-actions,
-        #{{ $uid }} .rj-xv-title-char {
+        #{{ $uid }} .rj-xv-hero-art,
+        #{{ $uid }} .rj-xv-poem-line,
+        #{{ $uid }} .rj-xv-poem-char {
             opacity: 1 !important;
             transform: none !important;
             animation: none !important;
