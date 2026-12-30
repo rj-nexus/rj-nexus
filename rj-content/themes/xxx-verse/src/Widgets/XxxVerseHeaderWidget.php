@@ -77,6 +77,12 @@ class XxxVerseHeaderWidget extends BaseWidget
                 ],
             ],
             [
+                'name' => 'show_language',
+                'type' => 'toggle',
+                'label' => __('Show Language Switcher'),
+                'default' => true,
+            ],
+            [
                 'name' => 'office_title',
                 'type' => 'text',
                 'label' => __('Office Title'),
