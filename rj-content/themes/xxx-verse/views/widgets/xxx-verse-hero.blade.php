@@ -14,7 +14,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;800&family=Noto+Serif+Display:ital,wght@1,400;1,900&display=swap">
 
 <section class="xv" id="{{ $uid }}" lang="az" data-scene="{{ $scenes[0]['key'] ?? 'wine' }}">
-    {{-- Fon bütün eni tutur, ona görə kəsik xətt yaranmır --}}
     <div class="xv-bg xv-wine" aria-hidden="true"></div>
     <div class="xv-bg xv-poet" aria-hidden="true"></div>
     <div class="xv-bg xv-love" aria-hidden="true"></div>
@@ -40,6 +39,11 @@
             @endforeach
         </div>
     </div>
+
+    <svg class="xv-wave" aria-hidden="true">
+        <path class="xv-wave-back"></path>
+        <path class="xv-wave-front"></path>
+    </svg>
 </section>
 
 <style>
@@ -66,7 +70,6 @@
     #{{ $uid }} .xv-desert { background: radial-gradient(circle at 86% 24%, #f4dcae 0 42px, rgba(244, 220, 174, .15) 44px, transparent 160px), radial-gradient(90% 75% at 70% 108%, #7a3f1c, transparent); }
 
     #{{ $uid }} .xv-man {
-        /* sağ kənar hələ görünürsə, bu iki rəqəmi azaldın */
         --fade-start: 70%;
         --fade-end: 89%;
         position: absolute;
@@ -76,6 +79,7 @@
         height: 86%;
         width: auto;
         max-width: none;
+        transform: translateY(calc(var(--p, 0) * -90px));
         -webkit-mask-image: linear-gradient(90deg, #000 var(--fade-start), transparent var(--fade-end)), linear-gradient(#000 68%, transparent 98%);
         -webkit-mask-composite: source-in;
         mask-image: linear-gradient(90deg, #000 var(--fade-start), transparent var(--fade-end)), linear-gradient(#000 68%, transparent 98%);
@@ -92,8 +96,9 @@
         justify-content: center;
         align-items: flex-start;
         gap: 36px;
+        opacity: calc(1 - var(--p, 0) * .6);
+        transform: translateY(calc(var(--p, 0) * -160px));
     }
-    /* bütün slaydlar eyni yerdədir */
     #{{ $uid }} .xv-slides { display: grid; max-width: 620px; }
     #{{ $uid }} .xv-slide {
         grid-area: 1 / 1;
@@ -112,6 +117,10 @@
     #{{ $uid }} .xv-dots { display: flex; gap: 10px; }
     #{{ $uid }} .xv-dots button { width: 34px; height: 4px; padding: 0; border: 0; border-radius: 4px; background: rgba(248, 237, 234, .25); cursor: pointer; }
     #{{ $uid }} .xv-dots button.is-on { background: #ff4d70; }
+
+    #{{ $uid }} .xv-wave { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; opacity: 0; }
+    #{{ $uid }} .xv-wave-back { fill: rgba(116, 19, 48, .55); }
+    #{{ $uid }} .xv-wave-front { fill: none; stroke: #ff4d70; stroke-width: 6; }
 
     @media (max-width: 900px) {
         #{{ $uid }} .xv-man { right: -12%; height: 60%; opacity: .7; }
@@ -146,37 +155,58 @@
     }
     dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); play(); }));
     play();
-})();
-</script>
 
-{{-- Scroll zamanı panelin yoxa çıxması --}}
-<style>
-    #{{ $uid }} .xv-copy {
-        opacity: calc(1 - var(--p, 0));
-        transform: translateY(calc(var(--p, 0) * -120px)) scale(calc(1 - var(--p, 0) * .08));
-        filter: blur(calc(var(--p, 0) * 8px));
+    if (still) return;
+
+    const svg = root.querySelector('.xv-wave');
+    const back = root.querySelector('.xv-wave-back');
+    const front = root.querySelector('.xv-wave-front');
+    let target = 0, progress = 0, running = false;
+
+    function points(w, base, amp, phase) {
+        const list = [];
+        for (let i = 0; i <= 60; i++) {
+            const y = base + Math.sin(i / 60 * Math.PI * 3 + phase) * amp;
+            list.push([+(w * i / 60).toFixed(1), +y.toFixed(1)]);
+        }
+        return list;
     }
-    #{{ $uid }} .xv-man {
-        opacity: calc(1 - var(--p, 0));
-        transform: translateY(calc(var(--p, 0) * 140px));
+    function line(list) {
+        return list.map(([x, y]) => x + ' ' + y).join(' L ');
     }
-</style>
-
-<script>
-(function () {
-    const root = document.getElementById(@json($uid));
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let waiting = false;
-
-    function update() {
-        waiting = false;
-        // panelin 70%-i yuxarı çıxanda tam yoxa çıxır
-        const p = Math.min(Math.max(-root.getBoundingClientRect().top / (root.offsetHeight * .7), 0), 1);
+    function draw(p) {
         root.style.setProperty('--p', p.toFixed(3));
+        if (p <= 0) {
+            root.style.clipPath = '';
+            svg.style.opacity = 0;
+            return;
+        }
+        const w = root.offsetWidth;
+        const h = root.offsetHeight;
+        const swell = Math.sin(p * Math.PI);
+        const base = h * (1 - p);
+        const edge = points(w, base, swell * 60, p * 10);
+        const crest = points(w, base - swell * 50, swell * 45, p * 10 + 1.8);
+        const clip = edge.slice().reverse().map(([x, y]) => x + 'px ' + y + 'px').join(',');
+
+        root.style.clipPath = 'polygon(0px 0px,' + w + 'px 0px,' + clip + ')';
+        back.setAttribute('d', 'M ' + line(crest) + ' L ' + line(edge.slice().reverse()) + ' Z');
+        front.setAttribute('d', 'M ' + line(edge));
+        svg.style.opacity = Math.min(swell * 3, 1);
     }
-    window.addEventListener('scroll', () => {
-        if (!waiting) { waiting = true; requestAnimationFrame(update); }
-    }, { passive: true, capture: true });
+    function tick() {
+        progress += (target - progress) * .12;
+        if (Math.abs(target - progress) < .001) progress = target;
+        draw(progress);
+        running = progress !== target;
+        if (running) requestAnimationFrame(tick);
+    }
+    function update() {
+        target = Math.min(Math.max(-root.getBoundingClientRect().top / (root.offsetHeight * .8), 0), 1);
+        if (!running) { running = true; requestAnimationFrame(tick); }
+    }
+    window.addEventListener('scroll', update, { passive: true, capture: true });
+    window.addEventListener('resize', update, { passive: true });
     update();
 })();
 </script>
