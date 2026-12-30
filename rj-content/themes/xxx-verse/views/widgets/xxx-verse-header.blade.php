@@ -111,6 +111,9 @@
     .rj-xv-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1500; pointer-events: none; }
     .rj-xv-bar { display: flex; align-items: center; justify-content: space-between; padding: 24px 32px; pointer-events: auto; }
 
+    .rj-xv-header.is-builder { position: relative; z-index: 1; }
+    .rj-xv-header.is-builder .rj-xv-bar { background: rgba(10, 10, 10, .82); pointer-events: none; }
+
     .rj-xv-logo { display: inline-flex; align-items: center; text-decoration: none; line-height: 1; flex-shrink: 0; }
     .rj-xv-logo img { display: block; height: 32px; width: auto; max-width: 200px; object-fit: contain; }
 
@@ -165,6 +168,10 @@
 (function () {
     var root = document.getElementById(@js('rj-xv-' . $uid));
     if (!root) return;
+
+    if (window.self !== window.top) {
+        root.classList.add('is-builder');
+    }
 
     var overlay   = root.querySelector('.rj-xv-overlay');
     var burger    = root.querySelector('.rj-xv-burger');
