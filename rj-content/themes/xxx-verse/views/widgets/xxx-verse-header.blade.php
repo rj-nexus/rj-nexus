@@ -74,22 +74,12 @@
         </a>
         <button type="button" class="rj-xv-burger" aria-label="Menu">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-            <span>MENU</span>
         </button>
     </div>
 
     <div class="rj-xv-overlay" aria-hidden="true">
         <div class="rj-xv-scrim"></div>
         <aside class="rj-xv-panel">
-            @if($showLang && count($locales) > 1)
-                <div class="rj-xv-langs">
-                    @foreach($locales as $loc)
-                        <a href="{{ route('rj.widget.locale', ['locale' => $loc, 'redirect' => $getLocaleRedirect($loc)]) }}"
-                           class="rj-xv-lang-item {{ $loc === $currentLocale ? 'is-active' : '' }}">{{ $langName($loc) }}</a>
-                    @endforeach
-                </div>
-            @endif
-
             <div class="rj-xv-panel-head">
                 <a href="{{ $logoUrl }}" class="rj-xv-logo" aria-label="{{ $logoText }}">
                     @if($logoImage !== '')
@@ -103,6 +93,18 @@
                     <span>CLOSE</span>
                 </button>
             </div>
+
+            @if($showLang && count($locales) > 1)
+                <div class="rj-xv-lang-window">
+                    <span class="rj-xv-lang-title">{{ __('Language') }}</span>
+                    <div class="rj-xv-lang-items">
+                        @foreach($locales as $loc)
+                            <a href="{{ route('rj.widget.locale', ['locale' => $loc, 'redirect' => $getLocaleRedirect($loc)]) }}"
+                               class="rj-xv-lang-item {{ $loc === $currentLocale ? 'is-active' : '' }}">{{ $langName($loc) }}</a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
 
             <nav class="rj-xv-nav">
                 @foreach($menuItems as $i => $item)
@@ -146,26 +148,39 @@
     .rj-xv-logo { display: inline-flex; align-items: center; text-decoration: none; line-height: 1; flex-shrink: 0; }
     .rj-xv-logo img { display: block; height: 32px; width: auto; max-width: 200px; object-fit: contain; }
 
-    .rj-xv-burger { display: inline-flex; align-items: center; gap: 10px; background: transparent; border: 0; color: #fff; cursor: pointer; font-family: var(--rj-font-heading, 'Inter', sans-serif); font-size: 16px; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; padding: 6px 0; }
-    .rj-xv-burger svg { width: 24px; height: 24px; }
-    .rj-xv-burger span { line-height: 1; }
+    .rj-xv-burger { display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 0; color: #fff; cursor: pointer; padding: 6px; }
+    .rj-xv-burger svg { width: 26px; height: 26px; display: block; }
 
     .rj-xv-overlay { position: fixed; inset: 0; z-index: 2000; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility .35s ease; }
     .rj-xv-overlay.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
 
     .rj-xv-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
 
-    .rj-xv-panel { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; min-width: 380px; max-width: 760px; background: #0a0a0a; color: #fff; padding: 24px 48px 36px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; transform: translateX(40px); transition: transform .45s cubic-bezier(.2,.9,.3,1); }
+    .rj-xv-panel { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; min-width: 380px; max-width: 760px; background: #0a0a0a; color: #fff; padding: 24px 48px 36px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; transform: translateX(40px); transition: transform .45s cubic-bezier(.2,.9,.3,1); }
     .rj-xv-overlay.is-open .rj-xv-panel { transform: none; }
-
-    .rj-xv-langs { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; flex-shrink: 0; }
-    .rj-xv-lang-item { font-family: var(--rj-font-heading, 'Inter', sans-serif); font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #6f6f6f; text-decoration: none; transition: color .2s ease; }
-    .rj-xv-lang-item:hover, .rj-xv-lang-item.is-active { color: #fff; }
 
     .rj-xv-panel-head { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
     .rj-xv-close { display: inline-flex; align-items: center; gap: 10px; background: transparent; border: 0; color: #fff; cursor: pointer; font-family: var(--rj-font-heading, 'Inter', sans-serif); font-size: 16px; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; padding: 6px 0; }
     .rj-xv-close svg { width: 22px; height: 22px; }
     .rj-xv-close span { line-height: 1; }
+
+    .rj-xv-lang-window {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 14px;
+        background: #141414;
+        border: 1px solid #262626;
+        border-radius: 12px;
+        box-shadow: 0 16px 40px -20px rgba(0,0,0,.8);
+        align-self: flex-start;
+        flex-shrink: 0;
+    }
+    .rj-xv-lang-title { font-family: var(--rj-font-heading, 'Inter', sans-serif); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #6f6f6f; }
+    .rj-xv-lang-items { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rj-xv-lang-item { padding: 6px 12px; border-radius: 6px; font-family: var(--rj-font-heading, 'Inter', sans-serif); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; text-decoration: none; transition: color .2s ease, background .2s ease; }
+    .rj-xv-lang-item:hover { color: #fff; background: #1f1f1f; }
+    .rj-xv-lang-item.is-active { color: #fff; background: #262626; }
 
     .rj-xv-nav { display: flex; flex-direction: column; gap: 0; position: relative; flex: 1; justify-content: center; }
     .rj-xv-nav-item { position: relative; display: block; padding: 6px 0; text-decoration: none; color: #6f6f6f; transition: color .25s ease; }
@@ -187,8 +202,9 @@
     @media (max-width: 768px) {
         .rj-xv-bar { padding: 16px 20px; }
         .rj-xv-logo img { height: 26px; max-width: 150px; }
-        .rj-xv-burger, .rj-xv-close { font-size: 14px; }
-        .rj-xv-burger svg, .rj-xv-close svg { width: 20px; height: 20px; }
+        .rj-xv-burger svg { width: 22px; height: 22px; }
+        .rj-xv-close { font-size: 14px; }
+        .rj-xv-close svg { width: 20px; height: 20px; }
         .rj-xv-panel { width: 100%; max-width: none; min-width: 0; padding: 18px 24px 28px; }
         .rj-xv-preview { width: 160px; height: 200px; top: 78px; right: 24px; }
         .rj-xv-label { font-size: clamp(2rem, 11vw, 3.4rem); }
