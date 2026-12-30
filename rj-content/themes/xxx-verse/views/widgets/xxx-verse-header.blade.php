@@ -31,6 +31,8 @@
     }
 
     $logoText    = trim((string)($settings['logo_text'] ?? 'XPERT')) ?: 'XPERT';
+    $logoImage   = trim((string)($settings['logo_image'] ?? ''));
+    $logoDefault = 'https://cdn.jsdelivr.net/gh/rj-nexus/xxx-verse@main/assets/xxxverse-white-logo.png';
     $logoUrl     = trim((string)($settings['logo_url'] ?? '/')) ?: '/';
     $officeTitle = $settings['office_title'] ?? 'OFFICE';
     $officeText  = $settings['office_text'] ?? '';
@@ -40,7 +42,13 @@
 
 <header class="rj-xv-header" id="rj-xv-{{ $uid }}">
     <div class="rj-xv-bar">
-        <a href="{{ $logoUrl }}" class="rj-xv-logo">{{ $logoText }}</a>
+        <a href="{{ $logoUrl }}" class="rj-xv-logo" aria-label="{{ $logoText }}">
+            @if($logoImage !== '')
+                <img src="{{ $logoImage }}" alt="{{ $logoText }}">
+            @else
+                <img src="{{ $logoDefault }}" alt="{{ $logoText }}">
+            @endif
+        </a>
         <button type="button" class="rj-xv-burger" aria-label="Menu">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             <span>MENU</span>
@@ -51,7 +59,13 @@
         <div class="rj-xv-scrim"></div>
         <aside class="rj-xv-panel">
             <div class="rj-xv-panel-head">
-                <span class="rj-xv-logo">{{ $logoText }}</span>
+                <a href="{{ $logoUrl }}" class="rj-xv-logo" aria-label="{{ $logoText }}">
+                    @if($logoImage !== '')
+                        <img src="{{ $logoImage }}" alt="{{ $logoText }}">
+                    @else
+                        <img src="{{ $logoDefault }}" alt="{{ $logoText }}">
+                    @endif
+                </a>
                 <button type="button" class="rj-xv-close" aria-label="Close">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
                     <span>CLOSE</span>
@@ -97,7 +111,8 @@
     .rj-xv-header { position: fixed; top: 0; left: 0; right: 0; z-index: 1500; pointer-events: none; }
     .rj-xv-bar { display: flex; align-items: center; justify-content: space-between; padding: 24px 32px; pointer-events: auto; }
 
-    .rj-xv-logo { font-family: var(--rj-font-heading, 'Inter', sans-serif); font-size: 22px; font-weight: 800; letter-spacing: .06em; color: #fff; text-transform: uppercase; text-decoration: none; line-height: 1; }
+    .rj-xv-logo { display: inline-flex; align-items: center; text-decoration: none; line-height: 1; flex-shrink: 0; }
+    .rj-xv-logo img { display: block; height: 32px; width: auto; max-width: 200px; object-fit: contain; }
 
     .rj-xv-burger { display: inline-flex; align-items: center; gap: 10px; background: transparent; border: 0; color: #fff; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 6px 0; }
     .rj-xv-burger svg { width: 22px; height: 22px; }
@@ -134,7 +149,7 @@
 
     @media (max-width: 768px) {
         .rj-xv-bar { padding: 16px 20px; }
-        .rj-xv-logo { font-size: 18px; }
+        .rj-xv-logo img { height: 26px; max-width: 150px; }
         .rj-xv-panel { width: 100%; max-width: none; min-width: 0; padding: 20px 24px 28px; }
         .rj-xv-preview { width: 160px; height: 200px; top: 78px; right: 24px; }
         .rj-xv-label { font-size: clamp(2rem, 11vw, 3.4rem); }
