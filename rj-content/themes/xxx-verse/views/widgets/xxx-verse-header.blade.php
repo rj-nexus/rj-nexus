@@ -38,6 +38,29 @@
     $officeText  = $settings['office_text'] ?? '';
     $contactTitle = $settings['contact_title'] ?? 'CONTACT';
     $contactText  = $settings['contact_text'] ?? '';
+
+    $showLang = $settings['show_language'] ?? true;
+    $currentLocale = app()->getLocale();
+    $locales = function_exists('rj_frontend_locales') ? rj_frontend_locales() : ['en'];
+    $currentPost = $post ?? null;
+
+    $getLocaleRedirect = function (string $targetLoc) use ($currentPost) {
+        if ($currentPost instanceof \App\Models\Post) {
+            $slug = $currentPost->localizedSlug($targetLoc);
+            if ($slug) {
+                return $currentPost->type === 'page' ? '/' . $targetLoc . '/' . $slug : '/' . $targetLoc . '/blog/' . $slug;
+            }
+        }
+        $currentPath = request()->path();
+        $currentLoc = app()->getLocale();
+        if ($currentPath === $currentLoc || $currentPath === $currentLoc . '/') return '/' . $targetLoc;
+        if (str_starts_with($currentPath, $currentLoc . '/')) $currentPath = substr($currentPath, strlen($currentLoc) + 1);
+        return '/' . $targetLoc . '/' . ltrim($currentPath, '/');
+    };
+
+    $langName = function (string $code): string {
+        return function_exists('rj_lang_name') ? rj_lang_name($code) : strtoupper($code);
+    };
 @endphp
 
 <header class="rj-xv-header" id="rj-xv-{{ $uid }}">
@@ -58,6 +81,15 @@
     <div class="rj-xv-overlay" aria-hidden="true">
         <div class="rj-xv-scrim"></div>
         <aside class="rj-xv-panel">
+            @if($showLang && count($locales) > 1)
+                <div class="rj-xv-langs">
+                    @foreach($locales as $loc)
+                        <a href="{{ route('rj.widget.locale', ['locale' => $loc, 'redirect' => $getLocaleRedirect($loc)]) }}"
+                           class="rj-xv-lang-item {{ $loc === $currentLocale ? 'is-active' : '' }}">{{ $langName($loc) }}</a>
+                    @endforeach
+                </div>
+            @endif
+
             <div class="rj-xv-panel-head">
                 <a href="{{ $logoUrl }}" class="rj-xv-logo" aria-label="{{ $logoText }}">
                     @if($logoImage !== '')
@@ -123,8 +155,12 @@
 
     .rj-xv-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
 
-    .rj-xv-panel { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; min-width: 380px; max-width: 760px; background: #0a0a0a; color: #fff; padding: 28px 48px 36px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; transform: translateX(40px); transition: transform .45s cubic-bezier(.2,.9,.3,1); }
+    .rj-xv-panel { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; min-width: 380px; max-width: 760px; background: #0a0a0a; color: #fff; padding: 24px 48px 36px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; transform: translateX(40px); transition: transform .45s cubic-bezier(.2,.9,.3,1); }
     .rj-xv-overlay.is-open .rj-xv-panel { transform: none; }
+
+    .rj-xv-langs { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; flex-shrink: 0; }
+    .rj-xv-lang-item { font-family: var(--rj-font-heading, 'Inter', sans-serif); font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #6f6f6f; text-decoration: none; transition: color .2s ease; }
+    .rj-xv-lang-item:hover, .rj-xv-lang-item.is-active { color: #fff; }
 
     .rj-xv-panel-head { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
     .rj-xv-close { display: inline-flex; align-items: center; gap: 10px; background: transparent; border: 0; color: #fff; cursor: pointer; font-family: var(--rj-font-heading, 'Inter', sans-serif); font-size: 16px; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; padding: 6px 0; }
@@ -153,7 +189,7 @@
         .rj-xv-logo img { height: 26px; max-width: 150px; }
         .rj-xv-burger, .rj-xv-close { font-size: 14px; }
         .rj-xv-burger svg, .rj-xv-close svg { width: 20px; height: 20px; }
-        .rj-xv-panel { width: 100%; max-width: none; min-width: 0; padding: 20px 24px 28px; }
+        .rj-xv-panel { width: 100%; max-width: none; min-width: 0; padding: 18px 24px 28px; }
         .rj-xv-preview { width: 160px; height: 200px; top: 78px; right: 24px; }
         .rj-xv-label { font-size: clamp(2rem, 11vw, 3.4rem); }
         .rj-xv-panel-foot { grid-template-columns: 1fr; gap: 20px; }
