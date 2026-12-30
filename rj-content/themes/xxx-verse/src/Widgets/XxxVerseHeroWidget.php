@@ -23,7 +23,7 @@ class XxxVerseHeroWidget extends BaseWidget
 
     public function description(): string
     {
-        return __('Lyrical hero with animated verse on the left, PNG image on the right, and a moving rainbow wave at the bottom.');
+        return __('Lyrical hero with animated verse on the left, PNG image on the right, and a moving wave at the bottom.');
     }
 
     public function icon(): string
@@ -34,12 +34,6 @@ class XxxVerseHeroWidget extends BaseWidget
     public function schema(): array
     {
         return [
-            [
-                'name' => 'badge_text',
-                'type' => 'text',
-                'label' => __('Badge Text'),
-                'default' => 'SÖZLƏR · ŞEİR · MUSİQİ',
-            ],
             [
                 'name' => 'heading',
                 'type' => 'textarea',
