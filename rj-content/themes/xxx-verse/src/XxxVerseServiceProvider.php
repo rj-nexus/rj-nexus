@@ -6,6 +6,8 @@ use Illuminate\Support\ServiceProvider;
 use XxxVerse\Widgets\XxxVerseHeaderWidget;
 use XxxVerse\Widgets\XxxVerseHeroWidget;
 use XxxVerse\Widgets\XxxVerseFooterWidget;
+use XxxVerse\Widgets\XxxVerseVideoSectorWidget;
+
 
 class XxxVerseServiceProvider extends ServiceProvider
 {
@@ -30,6 +32,8 @@ class XxxVerseServiceProvider extends ServiceProvider
         require_once __DIR__ . '/Widgets/XxxVerseHeaderWidget.php';
         require_once __DIR__ . '/Widgets/XxxVerseHeroWidget.php';
         require_once __DIR__ . '/Widgets/XxxVerseFooterWidget.php';
+        require_once __DIR__ . '/Widgets/XxxVerseVideoSectorWidget.php';
+
     }
 
     public function boot(): void
@@ -98,6 +102,8 @@ class XxxVerseServiceProvider extends ServiceProvider
                 new XxxVerseHeaderWidget(),
                 new XxxVerseHeroWidget(),
                 new XxxVerseFooterWidget(),
+                new XxxVerseVideoSectorWidget(),
+
             ];
             return array_merge($existing, $widgets);
         });
