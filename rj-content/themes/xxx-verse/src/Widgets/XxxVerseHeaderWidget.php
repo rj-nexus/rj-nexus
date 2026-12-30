@@ -41,6 +41,12 @@ class XxxVerseHeaderWidget extends BaseWidget
                 'default' => 'XPERT',
             ],
             [
+                'name' => 'logo_image',
+                'type' => 'media',
+                'label' => __('Logo Image'),
+                'default' => '',
+            ],
+            [
                 'name' => 'logo_url',
                 'type' => 'text',
                 'label' => __('Logo URL'),
