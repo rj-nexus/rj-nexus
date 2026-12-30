@@ -1,19 +1,19 @@
 @php
     $uid = 'xvhero_' . substr(md5(uniqid('', true)), 0, 6);
 
-    $badgeText  = trim((string)($settings['badge_text'] ?? '')) ?: 'AZERBAIJANI RAP ARTIST';
-    $heading    = trim((string)($settings['heading'] ?? '')) ?: "XPERT\nVERSE";
-    $subtitle   = trim((string)($settings['subtitle'] ?? '')) ?: 'Raw bars, real stories. Made in Baku, heard everywhere.';
-    $ctaText    = trim((string)($settings['cta_text'] ?? '')) ?: 'LISTEN NOW';
-    $ctaUrl     = trim((string)($settings['cta_url'] ?? '')) ?: '/music';
+    $badgeText  = trim((string)($settings['badge_text'] ?? '')) ?: 'SÖZLƏR · ŞEİR · MUSİQİ';
+    $heading    = trim((string)($settings['heading'] ?? '')) ?: "Dəmlər sevməz şərab\nŞair sərvət-fünun\nAşiqlik istedad\nƏzəl Məcnudan füzun";
+    $subtitle   = trim((string)($settings['subtitle'] ?? '')) ?: 'Sözün ritmi, ruhun səsi — lirik sətirlərlə musiqinin kəsişdiyi yer.';
+    $ctaText    = trim((string)($settings['cta_text'] ?? '')) ?: 'OXU VƏ DİNLƏ';
+    $ctaUrl     = trim((string)($settings['cta_url'] ?? '')) ?: '/verse';
     $image      = trim((string)($settings['image'] ?? ''));
-    $fallback   = 'https://cdn.jsdelivr.net/gh/rj-nexus/xxx-verse@main/assets/xxxverse-white-logo.png';
-    $imageUrl   = $image !== '' ? $image : $fallback;
+    $imageFallback = trim((string)($settings['image_fallback'] ?? '')) ?: 'https://res.cloudinary.com/fzp3fiqr/image/upload/v1798601713/Ads%C4%B1z_Tasar%C4%B1m_1.png';
+    $imageUrl   = $image !== '' ? $image : $imageFallback;
     $showWave   = $settings['show_wave'] ?? true;
 
     $lines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $heading))));
     if (empty($lines)) {
-        $lines = ['XPERT', 'VERSE'];
+        $lines = ['Dəmlər sevməz şərab', 'Şair sərvət-fünun', 'Aşiqlik istedad', 'Əzəl Məcnudan füzun'];
     }
     $charIndex = 0;
 @endphp
@@ -31,13 +31,15 @@
                 </div>
             @endif
 
+            <div class="rj-xv-hero-quote" aria-hidden="true">“</div>
+
             <h1 class="rj-xv-hero-title" aria-label="{{ str_replace("\n", ' ', $heading) }}">
                 @foreach($lines as $lineIdx => $line)
                     <span class="rj-xv-title-line {{ $lineIdx % 2 === 1 ? 'is-outline' : '' }}">
                         @foreach(preg_split('/\s+/u', $line) as $wIdx => $word)
                             <span class="rj-xv-title-word">
                                 @foreach(mb_str_split($word) as $char)
-                                    <span class="rj-xv-title-char" style="animation-delay:{{ 0.15 + ($charIndex++) * 0.045 }}s">{{ $char }}</span>
+                                    <span class="rj-xv-title-char" style="animation-delay:{{ 0.15 + ($charIndex++) * 0.03 }}s">{{ $char }}</span>
                                 @endforeach
                             </span>
                         @endforeach
@@ -181,6 +183,7 @@
     }
 
     #{{ $uid }} .rj-xv-hero-left {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: flex-start;
@@ -213,27 +216,39 @@
         animation: xvPulseDot 2s ease-in-out infinite;
     }
 
+    #{{ $uid }} .rj-xv-hero-quote {
+        font-family: 'Playfair Display', 'Times New Roman', Georgia, serif;
+        font-size: clamp(4.4rem, 9vw, 8rem);
+        line-height: 0.7;
+        color: rgba(255, 46, 99, 0.35);
+        margin-bottom: 8px;
+        opacity: 0;
+        animation: xvHeroFadeUp 0.8s ease 0.2s forwards;
+    }
+
     #{{ $uid }} .rj-xv-hero-title {
         margin: 0 0 26px;
         display: flex;
         flex-direction: column;
-        gap: 4px;
-        font-size: clamp(3.4rem, 8vw, 7.4rem);
-        font-weight: 900;
-        line-height: 0.92;
-        letter-spacing: -0.03em;
-        text-transform: uppercase;
+        gap: 10px;
+        font-family: 'Playfair Display', 'Times New Roman', Georgia, serif;
+        font-size: clamp(1.7rem, 3.2vw, 2.9rem);
+        font-style: italic;
+        font-weight: 700;
+        line-height: 1.18;
+        letter-spacing: 0.01em;
+        color: #ffffff;
     }
 
     #{{ $uid }} .rj-xv-title-line {
         display: flex;
         flex-wrap: wrap;
-        gap: 0 0.22em;
+        gap: 0 0.28em;
     }
 
     #{{ $uid }} .rj-xv-title-line.is-outline {
         color: transparent;
-        -webkit-text-stroke: 1.8px rgba(255, 255, 255, 0.82);
+        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.78);
     }
 
     #{{ $uid }} .rj-xv-title-word {
@@ -244,23 +259,23 @@
     #{{ $uid }} .rj-xv-title-char {
         display: inline-block;
         opacity: 0;
-        transform: translateY(70px) rotate(8deg);
-        animation: xvCharRise 0.85s cubic-bezier(0.2, 1.1, 0.3, 1) forwards;
+        transform: translateY(40px) rotate(6deg);
+        animation: xvCharRise 0.8s cubic-bezier(0.2, 1.1, 0.3, 1) forwards;
     }
 
     #{{ $uid }} .rj-xv-hero-sub {
         margin: 0 0 36px;
         max-width: 480px;
-        font-size: 16px;
-        line-height: 1.62;
-        color: rgba(255, 255, 255, 0.66);
+        font-size: 15px;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.62);
         opacity: 0;
-        animation: xvHeroFadeUp 0.9s ease 0.65s forwards;
+        animation: xvHeroFadeUp 0.9s ease 0.9s forwards;
     }
 
     #{{ $uid }} .rj-xv-hero-actions {
         opacity: 0;
-        animation: xvHeroFadeUp 0.9s ease 0.8s forwards;
+        animation: xvHeroFadeUp 0.9s ease 1.05s forwards;
     }
 
     #{{ $uid }} .rj-xv-hero-cta {
@@ -337,7 +352,7 @@
         display: block;
         width: auto;
         max-width: 100%;
-        max-height: 540px;
+        max-height: 560px;
         object-fit: contain;
         filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 30px rgba(255, 46, 99, 0.15));
         animation: xvHeroFloat 6s ease-in-out infinite;
@@ -487,6 +502,7 @@
             animation: none !important;
         }
         #{{ $uid }} .rj-xv-hero-badge,
+        #{{ $uid }} .rj-xv-hero-quote,
         #{{ $uid }} .rj-xv-hero-sub,
         #{{ $uid }} .rj-xv-hero-actions,
         #{{ $uid }} .rj-xv-title-char {
