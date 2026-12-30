@@ -148,3 +148,35 @@
     play();
 })();
 </script>
+
+{{-- Scroll zamanı panelin yoxa çıxması --}}
+<style>
+    #{{ $uid }} .xv-copy {
+        opacity: calc(1 - var(--p, 0));
+        transform: translateY(calc(var(--p, 0) * -120px)) scale(calc(1 - var(--p, 0) * .08));
+        filter: blur(calc(var(--p, 0) * 8px));
+    }
+    #{{ $uid }} .xv-man {
+        opacity: calc(1 - var(--p, 0));
+        transform: translateY(calc(var(--p, 0) * 140px));
+    }
+</style>
+
+<script>
+(function () {
+    const root = document.getElementById(@json($uid));
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let waiting = false;
+
+    function update() {
+        waiting = false;
+        // panelin 70%-i yuxarı çıxanda tam yoxa çıxır
+        const p = Math.min(Math.max(-root.getBoundingClientRect().top / (root.offsetHeight * .7), 0), 1);
+        root.style.setProperty('--p', p.toFixed(3));
+    }
+    window.addEventListener('scroll', () => {
+        if (!waiting) { waiting = true; requestAnimationFrame(update); }
+    }, { passive: true, capture: true });
+    update();
+})();
+</script>
